@@ -237,7 +237,7 @@
       init(JSON.parse(embedded.textContent));
       return;
     }
-    const response = await fetch('finance-eu.json');
+    const response = await fetch('finance-eu.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     init(await response.json());
   }

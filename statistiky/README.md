@@ -14,6 +14,8 @@ Každý podíl používá částky ve stejné měně, ze stejné sady a téhož 
 
 ## Obnova dat
 
+Veřejný web kontroluje Eurostat v 11.37 a 23.37 pražského času. Úloha načítá i starší roky, takže zachytí revize již publikovaných údajů. Při chybě stahování nebo nesouladu součtů zůstane dostupné předchozí vydání. Každý měsíc a při změně dat uloží úloha kontrolní součet JSON. Po nasazení porovná obsah na doméně s ověřeným souborem. Běh lze spustit ručně v GitHub Actions. [Historie aktualizací](https://github.com/matesbrunat-bot/matous-space/actions/workflows/eurostat.yml) · [Kontrolní součet veřejných dat](https://matous.space/statistiky/finance/overeni.sha256)
+
 Import vyžaduje Python 3.10 nebo novější. Spouští se z kořenového adresáře repozitáře.
 
 ```sh

@@ -1,0 +1,84 @@
+name: Aktualizace tabulek Eurostatu
+
+on:
+  schedule:
+    - cron: '37 11,23 * * *'
+      timezone: Europe/Prague
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/eurostat.yml'
+      - 'statistiky/*.py'
+      - 'statistiky/oblasti.json'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: eurostat-finance
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATA_DIR: docs/statistiky/finance
+      PUBLIC_URL: https://matous.space/statistiky/finance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - name: Načíst všechna období a ověřit součty
+        run: python3 statistiky/import_finance.py
+
+      - name: Uložit ověřená data a měsíční kontrolní součet
+        shell: bash
+        working-directory: docs/statistiky/finance
+        run: |
+          {
+            date -u '+# Eurostat %Y-%m UTC'
+            sha256sum finance-eu.json
+          } > overeni.sha256
+          git add -- finance-eu.json overeni.sha256
+          if git diff --cached --quiet; then
+            echo 'Data i záznam ověření jsou aktuální.'
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Aktualizuj ověřená data Eurostatu'
+          git push origin HEAD:main
+
+      - name: Zveřejnit změny a ověřit obsah na matous.space
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          live_matches() {
+            local check="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$1"
+            for file in overeni.sha256 finance-eu.json; do
+              curl --fail --silent --show-error --location --max-time 30 --retry 1 \
+                "$PUBLIC_URL/$file?overeni=$check" --output "$RUNNER_TEMP/$file" || return 1
+              cmp -s "$DATA_DIR/$file" "$RUNNER_TEMP/$file" || return 1
+            done
+          }
+          if live_matches 0; then
+            echo 'Veřejné tabulky jsou aktuální.'
+            exit 0
+          fi
+          # A push with GITHUB_TOKEN does not start a branch-based Pages build.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          for attempt in {1..30}; do
+            sleep 15
+            if live_matches "$attempt"; then
+              echo 'Zveřejněná data odpovídají ověřenému souboru.'
+              exit 0
+            fi
+          done
+          echo 'Na matous.space se nepodařilo potvrdit nové vydání.' >&2
+          exit 1
