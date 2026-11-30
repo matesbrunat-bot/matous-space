@@ -69,9 +69,15 @@ test("all three sections open directly and the atlas keeps its image addresses",
   const firstPhoto = page.locator(".object-card img").first();
   assert.ok(new URL(await firstPhoto.evaluate(image => image.src)).pathname.startsWith("/photos/"));
   await page.getByRole("link", { name: /zpět na rozcestník/ }).click();
-  const gates = page.getByRole("navigation", { name: "Hlavní rozcestník" }).getByRole("link");
+  const navigation = page.getByRole("navigation", { name: "Hlavní rozcestník" });
+  const gates = navigation.getByRole("link");
   assert.deepEqual(await gates.evaluateAll(links => links.map(link => new URL(link.href).pathname)),
     ["/vesmir/", "/portfolio/", "/statistiky/"]);
+  const { width, height } = page.viewportSize();
+  const panorama = await navigation.boundingBox();
+  const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+  assert.ok(panorama.x === 0 && panorama.y === 0 && panorama.width >= width - 1 && panorama.height >= height - 1);
+  assert.ok(Math.abs(title.x + title.width / 2 - width / 2) < 1);
   await gates.getByText("Portfolio", { exact: true }).click();
   await page.reload();
   await page.getByRole("heading", { name: "Portfolio", exact: true }).waitFor();

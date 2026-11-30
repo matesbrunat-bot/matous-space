@@ -4,25 +4,27 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Matoušovy astrofotografie a atlas oblohy, portfolio fyzikálního modelování a statistiky států.">
-    <meta name="theme-color" content="#f7f8fa">
+    <meta name="theme-color" content="#080e1b">
     <title>matous.space · Vesmír, portfolio a statistiky</title>
-    <link rel="stylesheet" href="assets/sekce.css">
+    <link rel="stylesheet" href="assets/sekce.css?v=2">
   </head>
   <body class="hub">
-    <main class="shell">
+    <main class="hub-layout">
       <header class="hub-header">
         <h1 class="brand">matous<span>.</span>space</h1>
       </header>
       <nav class="gates" aria-label="Hlavní rozcestník">
         <a class="gate sky-gate" href="vesmir/" aria-labelledby="sky-title" aria-describedby="sky-description">
-          <img class="night-sky" src="photos/thumbs/Milky-Way-La-Palma-2026.webp" width="900" height="600" alt="" fetchpriority="high">
+          <img class="night-sky" src="photos/thumbs/Milky-Way-La-Palma-2026.webp"
+               srcset="photos/thumbs/Milky-Way-La-Palma-2026.webp 900w, assets/mlecna-draha-rozcestnik.webp 1920w"
+               sizes="(max-width: 48rem) 100vw, max(40vw, 150vh)" width="900" height="600" alt="" fetchpriority="high">
           <div class="gate-copy">
             <h2 id="sky-title">Vesmír</h2>
             <p id="sky-description">Moje astrofotografie a atlas pro pozorování noční oblohy.</p>
           </div>
         </a>
         <a class="gate lab-gate" href="portfolio/" aria-labelledby="lab-title" aria-describedby="lab-description">
-          <div class="gate-art lab-art">
+          <div class="lab-art" aria-hidden="true">
             <img src="assets/proudnice-svetle.webp" width="1600" height="1000" alt="">
           </div>
           <div class="gate-copy">
@@ -31,9 +33,12 @@
           </div>
         </a>
         <a class="gate data-gate" href="statistiky/" aria-labelledby="data-title" aria-describedby="data-description">
-          <div class="gate-art data-art" aria-hidden="true">
+          <div class="data-art" aria-hidden="true">
             <span>Veřejný dluh Česka v % HDP</span>
-            <img src="assets/dluh-ceska-kompakt.webp" width="740" height="450" alt="">
+            <picture>
+              <source media="(min-width: 48.01rem) and (min-aspect-ratio: 2/1)" srcset="assets/dluh-ceska.webp" width="1640" height="580">
+              <img src="assets/dluh-ceska-kompakt.webp" width="740" height="450" alt="">
+            </picture>
           </div>
           <div class="gate-copy">
             <h2 id="data-title">Statistiky</h2>
