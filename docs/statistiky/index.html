@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Jak velkou část elektřiny vyrábějí státy EU z jádra? Interaktivní srovnání 27 zemí podle dat Eurostatu za roky 2023 a 2024.">
+    <title>Svět v číslech · matous.space</title>
+    <link rel="stylesheet" href="../assets/rozcestnik.css">
+    <script src="elektrina.js" defer></script>
+  </head>
+  <body>
+    <div class="container">
+      <header class="site-header">
+        <a class="wordmark" href="../" aria-label="matous.space – rozcestník">matous<span>.</span>space</a>
+        <nav aria-label="Sekce webu"><a href="../vesmir/">Vesmír</a><a href="../portfolio/">Portfolio</a><a href="./" aria-current="page">Svět v číslech</a></nav>
+      </header>
+      <main>
+        <header class="section-heading">
+          <h1>Svět v číslech</h1>
+          <p>Srovnání států v datech.</p>
+        </header>
+        <article class="study data-study" aria-labelledby="data-title">
+          <div class="study-text">
+            <p class="eyebrow">Energetika · Evropská unie</p>
+            <h2 id="data-title">Kolik elektřiny vyrábí jádro?</h2>
+            <p>V Česku pokrylo jádro v roce 2024 dvě pětiny domácí výroby elektřiny. Ve Francii to byly dvě třetiny. Jak vychází další země?</p>
+            <h3>Co graf měří</h3>
+            <p>Podíl je hrubá výroba elektřiny z jádra dělená celkovou hrubou výrobou v dané zemi a roce. Dovoz do výpočtu nevstupuje. Objem výroby pod grafem je v terawatthodinách.</p>
+            <a class="source" href="https://ec.europa.eu/eurostat/databrowser/view/nrg_bal_peh/default/table?lang=en">Zdroj dat · Eurostat, nrg_bal_peh</a>
+          </div>
+          <div class="comparison">
+            <div class="chart-controls" id="chart-controls" hidden>
+              <label>První stát<select id="country-a"></select></label>
+              <label>Druhý stát<select id="country-b"></select></label>
+              <label>Rok<select id="data-year"><option>2024</option><option>2023</option></select></label>
+            </div>
+            <figure class="bar-chart">
+              <figcaption>Podíl jádra na výrobě elektřiny <span id="chart-year">2024</span></figcaption>
+              <div class="bar-item">
+                <div class="bar-label"><span data-country>Česko</span><strong data-share>40,2 %</strong></div>
+                <div class="bar-track" aria-hidden="true"><span data-bar style="width:40.18%"></span></div>
+                <p data-volume>29,7 z 73,9 TWh</p>
+              </div>
+              <div class="bar-item">
+                <div class="bar-label"><span data-country>Francie</span><strong data-share>66,6 %</strong></div>
+                <div class="bar-track" aria-hidden="true"><span data-bar style="width:66.64%"></span></div>
+                <p data-volume>380,5 z 570,9 TWh</p>
+              </div>
+              <p class="comparison-result" id="comparison-result" aria-live="polite">Rozdíl mezi státy je 26,5 procentního bodu.</p>
+            </figure>
+          </div>
+        </article>
+        <details id="all-data" hidden>
+          <summary>Tabulka všech 27 států EU <span id="table-year">2024</span></summary>
+          <div class="table-scroll">
+            <table>
+              <caption class="visually-hidden">Hrubá výroba elektřiny v členských státech EU</caption>
+              <thead><tr><th scope="col">Stát</th><th scope="col">Jádro (TWh)</th><th scope="col">Celkem (TWh)</th><th scope="col">Podíl jádra</th></tr></thead>
+              <tbody id="country-table"></tbody>
+            </table>
+          </div>
+        </details>
+      </main>
+    </div>
+  </body>
+</html>
