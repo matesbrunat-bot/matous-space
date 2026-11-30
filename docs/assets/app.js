@@ -326,6 +326,7 @@ window.AstroLocation = AstroLocation;
 
 const state = {
   objects: [],
+  objectsLoadVersion: 0,
   filtered: [],
   catalog: {
     metadata: null,
@@ -414,6 +415,7 @@ const state = {
     error: null,
   },
   time: {
+    instant: null,
     playing: false,
     timerId: null,
     timelineRenderId: null,
@@ -839,6 +841,7 @@ const milkyWayMaskContext = milkyWayMaskCanvas.getContext("2d");
 milkyWayMaskCanvas.width = MILKY_WAY_MASK_WIDTH;
 milkyWayMaskCanvas.height = MILKY_WAY_MASK_HEIGHT;
 let visibilityMaskKey = "";
+let horizonFrame = null;
 let milkyWayMaskReady = false;
 let altitudeContourCache = { key: "", segments: [] };
 
@@ -983,7 +986,7 @@ function parseDec(value) {
     .replace(/[:]/g, " ");
   const numbers = normalized.match(/[+-]?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
   if (numbers.length === 0 || numbers.some(Number.isNaN)) return null;
-  const sign = raw.trim().startsWith("-") || numbers[0] < 0 ? -1 : 1;
+  const sign = normalized.startsWith("-") || numbers[0] < 0 ? -1 : 1;
   const degrees = Math.abs(numbers[0]) + (numbers[1] || 0) / 60 + (numbers[2] || 0) / 3600;
   return Math.max(-90, Math.min(90, sign * degrees));
 }
@@ -1033,7 +1036,9 @@ function getSelectedPlace() {
 }
 
 function getVisibilityDate() {
-  return timeControlsApi.parseLocal(elements.visibilityDate.value, elements.visibilityTime.value || "00:00");
+  const date = elements.visibilityDate.value;
+  const time = elements.visibilityTime.value || "00:00";
+  return timeControlsApi.parseLocal(date, time, state.time.instant);
 }
 
 function getAtlasCalculationContext() {
@@ -1047,30 +1052,25 @@ function getVisibilityContext() {
   const calculationContext = getAtlasCalculationContext();
   if (!calculationContext) return null;
   const { place, date } = calculationContext;
-  const lstDeg = localSiderealTimeDeg(date, place.lon);
-  return {
-    place,
-    date,
-    lstDeg,
-    latRad: place.lat * DEG_TO_RAD,
-  };
+  const key = `${date.getTime()}:${place.lat}:${place.lon}`;
+  if (horizonFrame?.key !== key) {
+    const rotation = catalogVisibilityApi.horizonRotation(date, place);
+    const inverse = window.Astronomy.InverseRotation(rotation);
+    const zenith = catalogVisibilityApi.catalogFromHorizontal(90, 0, date, inverse);
+    horizonFrame = { key, rotation, inverse, zenith, lstDeg: localSiderealTimeDeg(date, place.lon) };
+  }
+  return { ...horizonFrame, place, date };
 }
 
 function altitudeSine(raDeg, decDeg, visibilityContext) {
   return catalogVisibilityApi.altitudeSineFromLst(
-    raDeg,
-    decDeg,
-    visibilityContext.lstDeg,
-    visibilityContext.place.lat,
+    raDeg, decDeg, visibilityContext.zenith.raDeg, visibilityContext.zenith.decDeg,
   );
 }
 
 function horizontalCoordinates(raDeg, decDeg, visibilityContext) {
-  const horizontal = catalogVisibilityApi.horizontalFromLst(
-    raDeg,
-    decDeg,
-    visibilityContext.lstDeg,
-    visibilityContext.place.lat,
+  const horizontal = catalogVisibilityApi.horizontalCoordinates(
+    raDeg, decDeg, visibilityContext.date, visibilityContext.place, visibilityContext.rotation,
   );
   return {
     alt: horizontal.altitudeDeg,
@@ -1079,24 +1079,7 @@ function horizontalCoordinates(raDeg, decDeg, visibilityContext) {
 }
 
 function equatorialFromHorizontal(altDeg, azDeg, visibilityContext) {
-  const altitudeRad = altDeg * DEG_TO_RAD;
-  const azimuthRad = azDeg * DEG_TO_RAD;
-  const sinLatitude = Math.sin(visibilityContext.latRad);
-  const rawCosLatitude = Math.cos(visibilityContext.latRad);
-  const cosLatitude = Math.abs(rawCosLatitude) < 1e-12 ? 0 : rawCosLatitude;
-  const sinDec =
-    Math.sin(altitudeRad) * sinLatitude +
-    Math.cos(altitudeRad) * cosLatitude * Math.cos(azimuthRad);
-  const decRad = Math.asin(Math.max(-1, Math.min(1, sinDec)));
-  const hourAngleRad = Math.atan2(
-    -Math.sin(azimuthRad) * Math.cos(altitudeRad),
-    Math.sin(altitudeRad) * cosLatitude -
-      Math.cos(altitudeRad) * sinLatitude * Math.cos(azimuthRad),
-  );
-  return {
-    raDeg: normalizeDegrees(visibilityContext.lstDeg - hourAngleRad * RAD_TO_DEG),
-    decDeg: decRad * RAD_TO_DEG,
-  };
+  return catalogVisibilityApi.catalogFromHorizontal(altDeg, azDeg, visibilityContext.date, visibilityContext.inverse);
 }
 
 function altitudeDeg(raDeg, decDeg, visibilityContext) {
@@ -1275,17 +1258,26 @@ async function loadConstellations() {
 }
 
 async function loadObjects() {
-  const response = await fetch("data/objects.json?v=93f9acb730");
+  const version = ++state.objectsLoadVersion;
+  const response = await fetch("data/objects.json?v=7f5ffb897d");
   if (!response.ok) {
     throw new Error("Nepovedlo se načíst data atlasu.");
   }
   const localObjects = await response.json();
-  let uploadedObjects = [];
-  if (typeof window.AtlasPublicUpload?.loadObjects === "function") {
-    uploadedObjects = await window.AtlasPublicUpload.loadObjects();
-  }
+  if (version !== state.objectsLoadVersion) return;
+  applyPhotoRecords(localObjects);
+  if (typeof window.AtlasPublicUpload?.loadObjects !== "function") return;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 15000);
+  window.AtlasPublicUpload.loadObjects(controller.signal).then((uploaded) => {
+    if (version === state.objectsLoadVersion && uploaded.length) applyPhotoRecords([...localObjects, ...uploaded]);
+  }).catch((error) => console.warn("Veřejné snímky se nepovedlo načíst.", error))
+    .finally(() => window.clearTimeout(timeout));
+}
+
+function applyPhotoRecords(records) {
   const recordsById = new Map();
-  for (const record of [...localObjects, ...uploadedObjects]) {
+  for (const record of records) {
     if (record && typeof record === "object" && record.id) recordsById.set(String(record.id), record);
   }
   state.objects = [...recordsById.values()];
@@ -1294,9 +1286,9 @@ async function loadObjects() {
     state.selectedId = state.objects[0].id;
   }
   rebuildFilters();
-  applyFilters();
   renderConstellationOptions();
   applyCatalogFilters({ preserveSelection: true, render: false });
+  applyFilters();
   updateLayerPanel();
 }
 
@@ -2079,6 +2071,7 @@ function syncTimeControls() {
 function setAtlasDateTime(date, shouldDraw = true) {
   const values = timeControlsApi.toInputValues(date);
   if (!values) return false;
+  state.time.instant = new Date(Math.floor(date.getTime() / 60000) * 60000);
   elements.visibilityDate.value = values.date;
   elements.visibilityTime.value = values.time;
   syncTimeControls();
@@ -2204,7 +2197,7 @@ function applyFilters() {
       .join(" ")
       .toLocaleLowerCase("cs");
     return (
-      (!state.photoTargetFilterId || record.catalogTargetId === state.photoTargetFilterId) &&
+      (!state.photoTargetFilterId || catalogMapApi.photoTargetIds(record).includes(state.photoTargetFilterId)) &&
       (!query || text.includes(query)) &&
       (!constellation || record.constellation === constellation) &&
       (!type || record.type === type) &&
@@ -2342,6 +2335,7 @@ function renderDetail() {
   }
 
   const position = getObjectPosition(record);
+  const catalogNames = photoCatalogNames(record);
   const coords = position ? `${display(record.ra)} / ${display(record.dec)}` : "Bez pozice";
   const visibilityContext = getVisibilityContext();
   const positionStatus =
@@ -2376,7 +2370,7 @@ function renderDetail() {
         ${metaItem("Místo", record.location)}
       </div>
       ${record.notes ? `<div class="notes-box">${escapeHtml(record.notes)}</div>` : ""}
-      ${record.catalogTargetId ? `<div class="catalog-link-note">Katalogový cíl · ${escapeHtml(state.catalog.byId.get(record.catalogTargetId)?.displayName || record.catalogTargetId)}</div>` : ""}
+      ${catalogNames ? `<div class="catalog-link-note">Katalog · ${escapeHtml(catalogNames)}</div>` : ""}
       <div class="detail-actions">
         ${position ? `<button class="ghost-button" type="button" data-action="center">Vycentrovat</button>` : ""}
       </div>
@@ -2877,7 +2871,7 @@ function renderCatalogDetail() {
     target.photometry?.vMag !== null ? catalogFact("V magnituda", formatDecimal(target.photometry.vMag, 2)) : "",
     target.photometry?.bMag !== null ? catalogFact("B magnituda", formatDecimal(target.photometry.bMag, 2)) : "",
     target.photometry?.surfaceBrightnessB !== null
-      ? catalogFact("Plošný jas B", `${formatDecimal(target.photometry.surfaceBrightnessB, 2)} mag/arcmin²`)
+      ? catalogFact("Plošný jas B", `${formatDecimal(target.photometry.surfaceBrightnessB, 2)} mag/arcsec²`)
       : "",
   ].join("");
 
@@ -3159,6 +3153,10 @@ function renderRecommendationResults() {
   `;
 }
 
+function photoCatalogNames(record) {
+  return catalogMapApi.photoTargetIds(record).map((id) => state.catalog.byId.get(id)?.displayName || id).join(", ");
+}
+
 function renderObjectList() {
   const html = state.filtered
     .map((record) => {
@@ -3168,7 +3166,7 @@ function renderObjectList() {
       const facts = [record.constellation, record.type, getYear(record) || record.equipment, position ? "RA/Dec" : "bez pozice"]
         .filter(Boolean)
         .join(" · ");
-      const catalogTarget = state.catalog.byId.get(record.catalogTargetId);
+      const catalogNames = photoCatalogNames(record);
       return `
         <button class="object-card${active}" type="button" data-id="${escapeHtml(record.id)}">
           <img src="${imageSrc(record.thumbnail || record.image)}" alt="${escapeHtml(record.title)}" loading="lazy" />
@@ -3176,7 +3174,7 @@ function renderObjectList() {
             <span class="card-title">${escapeHtml(display(record.title, "Snímek"))}</span>
             <span class="card-subtitle">${escapeHtml(display(subtitle))}</span>
             <span class="card-facts">${escapeHtml(display(facts))}</span>
-            ${catalogTarget ? `<span class="card-catalog-link">Katalog · ${escapeHtml(catalogTarget.displayName)}</span>` : ""}
+            ${catalogNames ? `<span class="card-catalog-link">Katalog · ${escapeHtml(catalogNames)}</span>` : ""}
           </span>
         </button>
       `;
@@ -3265,20 +3263,20 @@ function drawVisibilityLayer() {
 }
 
 function updateVisibilityMask(visibilityContext) {
-  const key = `${visibilityContext.place.lat.toFixed(6)}:${visibilityContext.lstDeg.toFixed(6)}`;
+  const key = visibilityContext.key;
   if (visibilityMaskKey === key) return;
 
   const image = visibilityMaskContext.createImageData(VISIBILITY_MASK_WIDTH, VISIBILITY_MASK_HEIGHT);
   const data = image.data;
-  const sinLatitude = Math.sin(visibilityContext.latRad);
-  const rawCosLatitude = Math.cos(visibilityContext.latRad);
-  const cosLatitude = Math.abs(rawCosLatitude) < 1e-12 ? 0 : rawCosLatitude;
+  const zenithDec = visibilityContext.zenith.decDeg * DEG_TO_RAD;
+  const sinLatitude = Math.sin(zenithDec);
+  const cosLatitude = Math.cos(zenithDec);
   const cosHourAngles = new Float64Array(VISIBILITY_MASK_WIDTH);
   const edgeSine = Math.sin(0.45 * DEG_TO_RAD);
 
   for (let x = 0; x < VISIBILITY_MASK_WIDTH; x += 1) {
     const raDeg = 360 - ((x + 0.5) / VISIBILITY_MASK_WIDTH) * 360;
-    const hourAngle = normalizeSignedDegrees(visibilityContext.lstDeg - raDeg) * DEG_TO_RAD;
+    const hourAngle = (visibilityContext.zenith.raDeg - raDeg) * DEG_TO_RAD;
     cosHourAngles[x] = Math.cos(hourAngle);
   }
 
@@ -3322,20 +3320,20 @@ function drawProjectedGuide(points, strokeStyle, lineWidth, dash = []) {
 }
 
 function altitudeContourSegments(visibilityContext, altitudeDegValue) {
-  const cacheKey = `${visibilityContext.place.lat.toFixed(6)}:${visibilityContext.lstDeg.toFixed(6)}:${altitudeDegValue}`;
+  const cacheKey = `${visibilityContext.key}:${altitudeDegValue}`;
   if (altitudeContourCache.key === cacheKey) return altitudeContourCache.segments;
   const columns = ALTITUDE_CONTOUR_COLUMNS;
   const rows = ALTITUDE_CONTOUR_ROWS;
   const values = new Float32Array((columns + 1) * (rows + 1));
-  const sinLatitude = Math.sin(visibilityContext.latRad);
-  const rawCosLatitude = Math.cos(visibilityContext.latRad);
-  const cosLatitude = Math.abs(rawCosLatitude) < 1e-12 ? 0 : rawCosLatitude;
+  const zenithDec = visibilityContext.zenith.decDeg * DEG_TO_RAD;
+  const sinLatitude = Math.sin(zenithDec);
+  const cosLatitude = Math.cos(zenithDec);
   const target = Math.sin(altitudeDegValue * DEG_TO_RAD);
   const cosHourAngles = new Float64Array(columns + 1);
 
   for (let x = 0; x <= columns; x += 1) {
     const raDeg = 360 - (x / columns) * 360;
-    cosHourAngles[x] = Math.cos(normalizeSignedDegrees(visibilityContext.lstDeg - raDeg) * DEG_TO_RAD);
+    cosHourAngles[x] = Math.cos((visibilityContext.zenith.raDeg - raDeg) * DEG_TO_RAD);
   }
   for (let y = 0; y <= rows; y += 1) {
     const decRad = (90 - (y / rows) * 180) * DEG_TO_RAD;
@@ -4854,6 +4852,7 @@ function bindEvents() {
   }
   for (const input of [elements.visibilityDate, elements.visibilityTime]) {
     input.addEventListener("input", () => {
+      state.time.instant = null;
       stopTimePlayback();
       updateVisibilityState();
     });

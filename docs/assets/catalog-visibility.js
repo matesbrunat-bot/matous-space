@@ -1,6 +1,7 @@
 (function attachCatalogVisibility(globalScope) {
   "use strict";
 
+  const astronomy = globalScope.Astronomy || (typeof require === "function" ? require("./vendor/astronomy-engine-2.1.19.min.js") : null);
   const DEG_TO_RAD = Math.PI / 180;
   const RAD_TO_DEG = 180 / Math.PI;
   const SIDEREAL_RATE = 1.00273790935;
@@ -77,20 +78,8 @@
     return count;
   }
 
-  function julianDate(dateValue) {
-    const date = dateValue instanceof Date ? dateValue : new Date(dateValue);
-    return date.getTime() / 86400000 + 2440587.5;
-  }
-
   function greenwichSiderealTimeDeg(dateValue) {
-    const jd = julianDate(dateValue);
-    const t = (jd - 2451545.0) / 36525;
-    return normalizeDegrees(
-      280.46061837 +
-        360.98564736629 * (jd - 2451545.0) +
-        0.000387933 * t * t -
-        (t * t * t) / 38710000,
-    );
+    return astronomy.SiderealTime(new Date(dateValue)) * 15;
   }
 
   function localSiderealTimeDeg(dateValue, longitudeDeg) {
@@ -124,9 +113,28 @@
     };
   }
 
-  function horizontalCoordinates(raDeg, decDeg, dateValue, place) {
-    const lstDeg = localSiderealTimeDeg(dateValue, place?.lon);
-    return horizontalFromLst(raDeg, decDeg, lstDeg, place?.lat);
+  function horizonRotation(date, place) {
+    return astronomy.Rotation_EQJ_HOR(date, new astronomy.Observer(Number(place.lat), Number(place.lon), 0));
+  }
+
+  function catalogVector(raDeg, decDeg, date) {
+    return astronomy.VectorFromSphere(new astronomy.Spherical(decDeg, raDeg, 1), date);
+  }
+
+  function horizontalFromVector(vector, rotation) {
+    const horizon = astronomy.HorizonFromVector(astronomy.RotateVector(rotation, vector), null);
+    return { altitudeDeg: horizon.lat, azimuthDeg: horizon.lon };
+  }
+
+  function horizontalCoordinates(raDeg, decDeg, dateValue, place, rotation) {
+    const date = new Date(dateValue);
+    return horizontalFromVector(catalogVector(raDeg, decDeg, date), rotation || horizonRotation(date, place));
+  }
+
+  function catalogFromHorizontal(altDeg, azDeg, date, inverseRotation) {
+    const horizon = astronomy.VectorFromHorizon(new astronomy.Spherical(altDeg, azDeg, 1), date, null);
+    const equator = astronomy.EquatorFromVector(astronomy.RotateVector(inverseRotation, horizon));
+    return { raDeg: equator.ra * 15, decDeg: equator.dec };
   }
 
   function hasStableCardinalDirections(place) {
@@ -185,14 +193,19 @@
     return new Date(date.getTime() + deltaSolarHours * 3600000);
   }
 
-  function fixedTargetEvents(raDeg, decDeg, dateValue, place) {
-    const date = dateValue instanceof Date ? dateValue : new Date(dateValue);
+  function fixedTargetEvents(j2000RaDeg, j2000DecDeg, dateValue, place) {
+    const date = new Date(dateValue);
+    const equator = astronomy.EquatorFromVector(astronomy.RotateVector(
+      astronomy.Rotation_EQJ_EQD(date), catalogVector(j2000RaDeg, j2000DecDeg, date),
+    ));
+    const raDeg = equator.ra * 15;
+    const decDeg = equator.dec;
     const latitudeDeg = Number(place?.lat);
     const longitudeDeg = Number(place?.lon);
     const currentLstDeg = localSiderealTimeDeg(date, longitudeDeg);
     const transitAltitudeDeg = 90 - Math.abs(latitudeDeg - Number(decDeg));
 
-    if (!hasStableCardinalDirections(place) || Math.abs(Math.cos(Number(decDeg) * DEG_TO_RAD)) < 1e-12) {
+    if (Math.abs(Math.cos(latitudeDeg * DEG_TO_RAD) * Math.cos(decDeg * DEG_TO_RAD)) < 1e-12) {
       const current = horizontalFromLst(raDeg, decDeg, currentLstDeg, latitudeDeg);
       return {
         rise: null,
@@ -239,15 +252,22 @@
     return Math.acos(Math.max(-1, Math.min(1, cosine))) * RAD_TO_DEG;
   }
 
-  function analyzeTarget(target, dateValue, place, settingsValue, moonPosition = null) {
+  function analyzeTarget(target, dateValue, place, settingsValue, moonPosition = null, rotations = new Map()) {
     const settings = normalizeSettings(settingsValue);
     const date = dateValue instanceof Date ? dateValue : new Date(dateValue);
     const raDeg = Number(target?.coordinates?.raDeg ?? target?.raDeg);
     const decDeg = Number(target?.coordinates?.decDeg ?? target?.decDeg);
     if (!Number.isFinite(raDeg) || !Number.isFinite(decDeg) || !Number.isFinite(date.getTime())) return null;
 
+    // All targets in one calculation share the same observing site and sample times.
+    const vector = catalogVector(raDeg, decDeg, date);
+    function atTime(time) {
+      const key = time.getTime();
+      if (!rotations.has(key)) rotations.set(key, horizonRotation(time, place));
+      return horizontalFromVector(vector, rotations.get(key));
+    }
     const stableDirections = hasStableCardinalDirections(place);
-    const currentHorizontal = horizontalCoordinates(raDeg, decDeg, date, place);
+    const currentHorizontal = atTime(date);
     const current = usablePosition(currentHorizontal, settings, stableDirections);
     const totalMinutes = settings.windowHours * 60;
     const intervalCount = Math.ceil(totalMinutes / SAMPLE_MINUTES);
@@ -267,7 +287,7 @@
       const endMinute = Math.min(totalMinutes, (index + 1) * SAMPLE_MINUTES);
       const middleMinute = (startMinute + endMinute) / 2;
       const middleDate = new Date(date.getTime() + middleMinute * 60000);
-      const horizontal = horizontalCoordinates(raDeg, decDeg, middleDate, place);
+      const horizontal = atTime(middleDate);
       const position = usablePosition(horizontal, settings, stableDirections);
       const duration = endMinute - startMinute;
       timeline.push(position.usable ? 1 : 0);
@@ -333,8 +353,9 @@
 
   function buildVisibilityIndex(targets, date, place, settings, moonPosition = null) {
     const index = new Map();
+    const rotations = new Map();
     for (const target of Array.isArray(targets) ? targets : []) {
-      const analysis = analyzeTarget(target, date, place, settings, moonPosition);
+      const analysis = analyzeTarget(target, date, place, settings, moonPosition, rotations);
       if (analysis) index.set(String(target.targetId || ""), analysis);
     }
     return index;
@@ -371,6 +392,8 @@
     greenwichSiderealTimeDeg,
     hasStableCardinalDirections,
     horizonAltitudeAt,
+    catalogFromHorizontal,
+    horizonRotation,
     horizontalCoordinates,
     horizontalFromLst,
     localSiderealTimeDeg,

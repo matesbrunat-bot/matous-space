@@ -2,17 +2,17 @@
 
 ## Stav
 
-Implementace je připravená a lokálně ověřená. Produkční publikování je záměrně podmíněné existencí nasazeného Cloudflare Workeru a Turnstile site key. Bez těchto dvou hodnot generátor zachová dnešní veřejný web bez uploadovacího tlačítka.
+Veřejný atlas se publikuje z adresáře `docs/` na GitHub Pages. Tlačítko pro nahrání snímku se zobrazí po nastavení adresy Workeru a veřejného klíče Turnstile v `docs/assets/upload-config.js`.
 
 ## Tok dat
 
 1. `matous.space` zůstává na GitHub Pages.
-2. `static/public-upload.js` zmenší fotografii v prohlížeči, vytvoří náhled a odešle oba soubory s metadaty.
+2. `docs/assets/public-upload.js` zmenší fotografii v prohlížeči, vytvoří náhled a odešle oba soubory s metadaty. K hlavnímu cíli lze přidat další katalogové objekty ze stejného snímku.
 3. Cloudflare Worker ověří Origin, jednorázový Turnstile token, velikost, binární signaturu, rozměry, metadata a kvóty.
 4. Worker přidělí UUID a uloží plný obrázek i náhled do R2.
 5. Metadata jsou u plného R2 objektu; není potřeba katalogová databáze fotografií.
-6. Nový snímek má stav `pending`. Veřejný `GET /v1/photos` vrací jen `approved` položky.
-7. Veřejná sestava připojí schválené položky ke statickému `data/objects.json`. Stávající mapa, filtry, katalogové vazby a prohlížeč fotografií je zpracují stejně jako lokální snímky.
+6. Nový snímek má stav `pending`. Worker zpřístupní snímek i náhled návštěvníkům po schválení. Správce může rozpracovanou kontrolu otevřít s administračním tokenem.
+7. Atlas načte místní fotografie z `docs/data/objects.json` a po odpovědi veřejného API doplní schválené snímky do mapy a galerie.
 
 ## Limity
 
@@ -54,14 +54,10 @@ Secret hodnoty nepatří do Gitu. Lokální `.dev.vars` je ignorovaný.
 
 ## Publikování webu
 
-```powershell
-$env:ATLAS_UPLOAD_API_URL = "https://matous-space-uploads.<account>.workers.dev"
-$env:ATLAS_TURNSTILE_SITE_KEY = "<public-site-key>"
-python publish_web.py
-```
+Nastav `apiBase` a `turnstileSiteKey` v `docs/assets/upload-config.js`. Při změně konfigurace aktualizuj verzi tohoto souboru v `docs/index.html`. GitHub Pages publikuje web z větve `main` a složky `/docs`. Lokální náhled spustíš z kořene repozitáře příkazem `python -m http.server 8033 --directory docs`.
 
-Generátor vloží veřejnou konfiguraci, uploadovací modul a dialog. Když některá hodnota chybí, odstraní všechny tři části a nevznikne nefunkční tlačítko.
+Příkazy pro spuštění testů, vytvoření úložiště a nasazení Workeru jsou v [návodu uploadovací služby](../upload-worker/README.md).
 
 ## Kontrola snímků
 
-Pomocný skript `upload-worker/tools/admin.mjs` podporuje `list`, `approve` a `delete`. Neexistuje k němu veřejné webové rozhraní. Vyžaduje proměnné `UPLOAD_API_URL` a `ADMIN_TOKEN` pouze v prostředí procesu.
+Správce používá `upload-worker/tools/admin.mjs` přes příkazy `list`, `update`, `approve` a `delete`. Skript čte `UPLOAD_API_URL` a `ADMIN_TOKEN` z prostředí procesu.

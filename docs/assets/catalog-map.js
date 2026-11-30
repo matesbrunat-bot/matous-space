@@ -94,33 +94,38 @@
     return PHOTO_STATUS_FILTERS.includes(value) ? value : "all";
   }
 
+  function photoTargetIds(record) {
+    const additional = Array.isArray(record?.additionalCatalogTargetIds) ? record.additionalCatalogTargetIds : [];
+    return [...new Set([record?.catalogTargetId, ...additional].filter((id) => typeof id === "string")
+      .map((id) => id.trim()).filter(Boolean))];
+  }
+
   function buildPhotoLinkIndex(records, validTargetIds = null) {
     const validIds = validTargetIds instanceof Set ? validTargetIds : null;
     const byTargetId = new Map();
     const unlinked = [];
     const invalidLinks = [];
     let photoCount = 0;
+    let linkedPhotoCount = 0;
 
     for (const record of Array.isArray(records) ? records : []) {
       if (!String(record?.image || "").trim()) continue;
       photoCount += 1;
-      const targetId = String(record?.catalogTargetId || "").trim();
-      if (!targetId) {
-        unlinked.push(record);
-        continue;
+      const ids = photoTargetIds(record);
+      if (!ids.length) unlinked.push(record);
+      const valid = validIds ? ids.filter((id) => validIds.has(id)) : ids;
+      if (valid.length < ids.length) invalidLinks.push(record);
+      if (valid.length) linkedPhotoCount += 1;
+      for (const id of valid) {
+        if (!byTargetId.has(id)) byTargetId.set(id, []);
+        byTargetId.get(id).push(record);
       }
-      if (validIds && !validIds.has(targetId)) {
-        invalidLinks.push(record);
-        continue;
-      }
-      if (!byTargetId.has(targetId)) byTargetId.set(targetId, []);
-      byTargetId.get(targetId).push(record);
     }
 
     return {
       byTargetId,
       invalidLinks,
-      linkedPhotoCount: [...byTargetId.values()].reduce((sum, photos) => sum + photos.length, 0),
+      linkedPhotoCount,
       photoCount,
       photographedTargetCount: byTargetId.size,
       unlinked,
@@ -318,6 +323,7 @@
     PRIORITY_ORDER,
     activeCatalogFilterCount,
     buildPhotoLinkIndex,
+    photoTargetIds,
     catalogSearchText,
     defaultCatalogFilters,
     densityForScale,

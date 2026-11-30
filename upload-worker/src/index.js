@@ -52,6 +52,7 @@ const ADMIN_EDITABLE_FIELDS = Object.freeze([
   "location",
   "notes",
   "catalogTargetId",
+  "additionalCatalogTargetIds",
 ]);
 
 function splitSetting(value) {
@@ -127,8 +128,8 @@ function cleanText(source, field, required = false) {
 }
 
 function formatRa(hoursValue) {
-  const totalSeconds = Math.round(hoursValue * 3600 * 10) / 10;
-  const hours = Math.floor(totalSeconds / 3600) % 24;
+  const totalSeconds = (Math.round(hoursValue * 36000) % 864000) / 10;
+  const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds - hours * 3600 - minutes * 60;
   return `${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${seconds.toFixed(1).padStart(4, "0")}s`;
@@ -151,6 +152,15 @@ function validDate(value) {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+function additionalTargetIds(value, primaryId) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > 32 || value.some((id) =>
+    typeof id !== "string" || id.length > FIELD_LIMITS.catalogTargetId || !/^[A-Za-z0-9_-]+$/.test(id))) {
+    throw new Error("Další katalogové cíle musí být seznam nejvýše 32 platných ID.");
+  }
+  return [...new Set(value)].filter((id) => id !== primaryId);
+}
+
 export function applyAdminRecordPatch(record, patch, updatedAt = new Date().toISOString()) {
   if (!record || typeof record !== "object" || Array.isArray(record)) {
     throw new Error("Původní metadata nemají platný formát.");
@@ -165,6 +175,7 @@ export function applyAdminRecordPatch(record, patch, updatedAt = new Date().toIS
 
   const updated = { ...record };
   for (const field of fields) {
+    if (field === "additionalCatalogTargetIds") continue;
     const value = String(patch[field] ?? "").trim();
     if (["title", "objectId", "type"].includes(field) && !value) {
       throw new Error(`Pole ${field} je povinné.`);
@@ -178,6 +189,12 @@ export function applyAdminRecordPatch(record, patch, updatedAt = new Date().toIS
     if (value || ["title", "objectId", "type", "ra", "dec"].includes(field)) updated[field] = value;
     else delete updated[field];
   }
+  const ids = additionalTargetIds(
+    Object.hasOwn(patch, "additionalCatalogTargetIds") ? patch.additionalCatalogTargetIds : updated.additionalCatalogTargetIds,
+    updated.catalogTargetId,
+  );
+  if (ids.length) updated.additionalCatalogTargetIds = ids;
+  else delete updated.additionalCatalogTargetIds;
   updated.updatedAt = updatedAt;
   return updated;
 }
@@ -187,8 +204,8 @@ export function validateMetadata(source) {
     throw new Error("Metadata nemají platný formát.");
   }
   const withoutCoordinates = source.withoutCoordinates === true;
-  const raHours = Number(source.raHours);
-  const decDeg = Number(source.decDeg);
+  const raHours = source.raHours == null || String(source.raHours).trim() === "" ? NaN : Number(source.raHours);
+  const decDeg = source.decDeg == null || String(source.decDeg).trim() === "" ? NaN : Number(source.decDeg);
   if (!withoutCoordinates) {
     if (!Number.isFinite(raHours) || raHours < 0 || raHours >= 24) {
       throw new Error("RA musí být číslo od 0 do méně než 24 hodin.");
@@ -204,6 +221,7 @@ export function validateMetadata(source) {
   if (catalogTargetId && !/^[A-Za-z0-9_-]+$/.test(catalogTargetId)) {
     throw new Error("Katalogový cíl má neplatné ID.");
   }
+  const additional = additionalTargetIds(source.additionalCatalogTargetIds, catalogTargetId);
 
   return {
     title: cleanText(source, "title", true),
@@ -219,6 +237,7 @@ export function validateMetadata(source) {
     location: cleanText(source, "location"),
     notes: cleanText(source, "notes"),
     ...(catalogTargetId ? { catalogTargetId } : {}),
+    ...(additional.length ? { additionalCatalogTargetIds: additional } : {}),
   };
 }
 
@@ -407,17 +426,38 @@ async function handleList(request, env, origin) {
   return response;
 }
 
+async function mediaOwner(bucket, object) {
+  if (object.key.startsWith(PHOTO_PREFIX)) return object;
+  const thumbnailKey = object.key;
+  const stem = PHOTO_PREFIX + thumbnailKey.slice(THUMB_PREFIX.length).replace(/\.[^./]+$/, "");
+  const fullKey = object.customMetadata?.fullKey;
+  const candidates = fullKey ? [fullKey] : ["webp", "jpg", "png"].map((ext) => `${stem}.${ext}`);
+  for (const candidate of candidates) {
+    if (!candidate.startsWith(PHOTO_PREFIX)) continue;
+    const photo = await bucket.head(candidate);
+    if (photo?.customMetadata?.thumbnailKey === thumbnailKey) return photo;
+  }
+  return null;
+}
+
 async function handleMedia(request, env, key) {
-  if (!key || (!key.startsWith(PHOTO_PREFIX) && !key.startsWith(THUMB_PREFIX))) return new Response("Not found", { status: 404 });
+  const missing = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store", Vary: "Authorization" } });
+  if (!key.startsWith(PHOTO_PREFIX) && !key.startsWith(THUMB_PREFIX)) return missing();
   const object = await env.PHOTOS.get(key, { onlyIf: request.headers });
-  if (!object) return new Response("Not found", { status: 404 });
+  if (!object) return missing();
+  const owner = await mediaOwner(env.PHOTOS, object);
+  const approved = owner?.customMetadata?.status === "approved";
+  if (!owner || (!approved && !authorizedAdmin(request, env))) return missing();
+
   const headers = new Headers();
   object.writeHttpMetadata(headers);
   headers.set("ETag", object.httpEtag);
-  headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  headers.set("Cache-Control", approved ? "public, no-cache" : "private, no-store");
+  headers.set("Vary", "Authorization");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Cross-Origin-Resource-Policy", "cross-origin");
-  return new Response("body" in object ? object.body : null, { status: object.body ? 200 : 304, headers });
+  const hasBody = "body" in object;
+  return new Response(hasBody ? object.body : null, { status: hasBody ? 200 : 304, headers });
 }
 
 async function handleUpload(request, env, origin) {
@@ -472,10 +512,11 @@ async function handleUpload(request, env, origin) {
 
   const totalBytes = imageBytes.byteLength + thumbnailBytes.byteLength;
   const ipHash = await hashIp(ip, env.IP_HASH_SALT);
-  const dayKey = dateKeyForPrague();
+  const now = Date.now();
+  const dayKey = dateKeyForPrague(new Date(now));
   let reservation;
   try {
-    reservation = await quotaCall(env, "reserve", { bytes: totalBytes, ipHash, dayKey, now: Date.now() });
+    reservation = await quotaCall(env, "reserve", { bytes: totalBytes, ipHash, dayKey, now });
   } catch (error) {
     return errorResponse(error.message, error.status || 429, origin, env, error.code);
   }
@@ -484,7 +525,7 @@ async function handleUpload(request, env, origin) {
   const path = datePath(dayKey);
   const fullKey = `${PHOTO_PREFIX}${path}/${id}.${fileExtension(imageInfo.mime)}`;
   const thumbnailKey = `${THUMB_PREFIX}${path}/${id}.${fileExtension(thumbnailInfo.mime)}`;
-  const createdAt = new Date().toISOString();
+  const createdAt = new Date(now).toISOString();
   const status = env.REQUIRE_APPROVAL === "false" ? "approved" : "pending";
   const record = {
     id,
@@ -496,10 +537,11 @@ async function handleUpload(request, env, origin) {
 
   try {
     await env.PHOTOS.put(thumbnailKey, thumbnailBytes, {
-      httpMetadata: { contentType: thumbnailInfo.mime, cacheControl: "public, max-age=31536000, immutable" },
+      httpMetadata: { contentType: thumbnailInfo.mime },
+      customMetadata: { fullKey },
     });
     await env.PHOTOS.put(fullKey, imageBytes, {
-      httpMetadata: { contentType: imageInfo.mime, cacheControl: "public, max-age=31536000, immutable" },
+      httpMetadata: { contentType: imageInfo.mime },
       customMetadata: {
         record: encodeRecord(record),
         status,
@@ -591,7 +633,7 @@ async function handleAdminDelete(request, env, photoId) {
   const record = decodeRecord(listed.customMetadata?.record);
   await quotaCall(env, "remove", {
     bytes: listed.size + (thumbnail?.size || 0),
-    dayKey: record?.createdAt ? dateKeyForPrague(new Date(record.createdAt)) : "",
+    photoDay: record?.createdAt ? dateKeyForPrague(new Date(record.createdAt)) : "",
     now: Date.now(),
   });
   return jsonResponse({ ok: true, id: photoId });
@@ -607,10 +649,11 @@ export class UploadQuota {
     const action = new URL(request.url).pathname.slice(1);
     const payload = await request.json();
     const now = Number(payload.now) || Date.now();
+    const today = dateKeyForPrague(new Date(now));
     const usage = (await this.storage.get("usage")) || {
       totalCount: 0,
       totalBytes: 0,
-      dayKey: payload.dayKey || dateKeyForPrague(new Date(now)),
+      dayKey: today,
       dayCount: 0,
       dayBytes: 0,
       ipDaily: {},
@@ -621,12 +664,12 @@ export class UploadQuota {
     for (const [id, reservation] of Object.entries(usage.reservations || {})) {
       if (now - reservation.createdAt > RESERVATION_TTL_MS) delete usage.reservations[id];
     }
-    if (payload.dayKey && usage.dayKey !== payload.dayKey) {
-      usage.dayKey = payload.dayKey;
+    if (today > usage.dayKey) {
+      usage.dayKey = today;
       usage.dayCount = 0;
       usage.dayBytes = 0;
       usage.ipDaily = {};
-      usage.ipLastAt = {};
+      usage.ipLastAt = Object.fromEntries(Object.entries(usage.ipLastAt).filter(([, at]) => now - at < LIMITS.cooldownMs));
     }
 
     if (action === "reserve") {
@@ -637,7 +680,7 @@ export class UploadQuota {
       }
       const active = Object.values(usage.reservations || {});
       const reservedBytes = active.reduce((sum, item) => sum + item.bytes, 0);
-      const reservedToday = active.filter((item) => item.dayKey === payload.dayKey);
+      const reservedToday = active.filter((item) => item.dayKey === usage.dayKey);
       const reservedDayBytes = reservedToday.reduce((sum, item) => sum + item.bytes, 0);
       const reservedForIp = reservedToday.filter((item) => item.ipHash === ipHash).length;
       const lastAt = Number(usage.ipLastAt[ipHash] || 0);
@@ -656,7 +699,7 @@ export class UploadQuota {
         return jsonResponse({ error: "Úložiště atlasu dosáhlo celkového limitu.", code: "total_limit" }, 507);
       }
       const reservationId = crypto.randomUUID();
-      usage.reservations[reservationId] = { bytes, ipHash, dayKey: payload.dayKey, createdAt: now };
+      usage.reservations[reservationId] = { bytes, ipHash, dayKey: usage.dayKey, createdAt: now };
       usage.ipLastAt[ipHash] = now;
       await this.storage.put("usage", usage);
       return jsonResponse({ reservationId });
@@ -685,7 +728,7 @@ export class UploadQuota {
     if (action === "remove") {
       usage.totalCount = Math.max(0, usage.totalCount - 1);
       usage.totalBytes = Math.max(0, usage.totalBytes - Math.max(0, Number(payload.bytes) || 0));
-      if (payload.dayKey && payload.dayKey === usage.dayKey) {
+      if ((payload.photoDay ?? payload.dayKey) === usage.dayKey) {
         usage.dayCount = Math.max(0, usage.dayCount - 1);
         usage.dayBytes = Math.max(0, usage.dayBytes - Math.max(0, Number(payload.bytes) || 0));
       }

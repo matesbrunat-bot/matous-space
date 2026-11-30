@@ -26,6 +26,9 @@ if (command === "approve") {
   throw new Error("Supported commands: list, approve, update, delete");
 }
 
+const value = field === "additionalCatalogTargetIds"
+  ? valueParts.flatMap((part) => part.split(",")).map((id) => id.trim()).filter(Boolean)
+  : valueParts.join(" ");
 const response = await fetch(`${apiBase}${path}`, {
   method,
   headers: {
@@ -33,7 +36,7 @@ const response = await fetch(`${apiBase}${path}`, {
     Accept: "application/json",
     ...(command === "update" ? { "Content-Type": "application/json" } : {}),
   },
-  ...(command === "update" ? { body: JSON.stringify({ [field]: valueParts.join(" ") }) } : {}),
+  ...(command === "update" ? { body: JSON.stringify({ [field]: value }) } : {}),
 });
 const payload = await response.json().catch(() => ({ error: `HTTP ${response.status}` }));
 if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);

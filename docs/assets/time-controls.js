@@ -9,11 +9,14 @@
   }
 
   function validDate(value) {
+    if (value == null) return null;
     const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
     return Number.isFinite(date.getTime()) ? date : null;
   }
 
-  function parseLocal(dateText, timeText = "00:00") {
+  function parseLocal(dateText, timeText = "00:00", preferredInstant = null) {
+    const preferred = toInputValues(preferredInstant);
+    if (preferred && preferred.date === dateText && preferred.time === timeText) return validDate(preferredInstant);
     const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateText || ""));
     const timeMatch = /^(\d{2}):(\d{2})$/.exec(String(timeText || "00:00"));
     if (!dateMatch || !timeMatch) return null;
@@ -60,8 +63,10 @@
     const date = validDate(value);
     const minute = Math.max(0, Math.min(MINUTES_PER_DAY - 1, Math.round(Number(minuteValue) || 0)));
     if (!date) return null;
-    date.setHours(Math.floor(minute / 60), minute % 60, 0, 0);
-    return date;
+    const localDay = toInputValues(date).date;
+    const time = `${pad(Math.floor(minute / 60))}:${pad(minute % 60)}`;
+    const candidate = addElapsedMinutes(date, minute - minuteOfDay(date));
+    return parseLocal(localDay, time, candidate);
   }
 
   function normalizePlaybackStep(value) {

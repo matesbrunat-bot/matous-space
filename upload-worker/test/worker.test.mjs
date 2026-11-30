@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import {
+import worker, {
   applyAdminRecordPatch,
   LIMITS,
   UploadQuota,
@@ -163,4 +163,104 @@ test("quota enforces per-IP daily count", async () => {
   });
   assert.equal(blocked.status, 429);
   assert.equal((await blocked.json()).code, "ip_daily_limit");
+});
+
+test("catalog links and sexagesimal coordinates survive metadata validation and moderation", () => {
+  const input = {
+    title: "Field", type: "galaxie", objectId: "M84 / M86", raHours: 23.999999, decDeg: -0.8233,
+    catalogTargetId: "NGC4374", additionalCatalogTargetIds: ["NGC4374", "NGC4406", "NGC4406"],
+  };
+  const photo = validateMetadata(input);
+  assert.equal(photo.ra, "00h 00m 00.0s");
+  assert.equal(photo.dec, "−00° 49' 24\"");
+  assert.deepEqual(photo.additionalCatalogTargetIds, ["NGC4406"]);
+  assert.throws(() => validateMetadata({ ...input, raHours: null }), /RA/);
+  assert.throws(() => validateMetadata({ ...input, decDeg: "" }), /Dec/);
+  assert.throws(() => validateMetadata({ ...input, additionalCatalogTargetIds: ["invalid id"] }), /ID/);
+  assert.throws(() => applyAdminRecordPatch(photo, { additionalCatalogTargetIds: "NGC4406" }), /seznam/);
+  assert.deepEqual(applyAdminRecordPatch(photo, { additionalCatalogTargetIds: ["NGC4435"] }).additionalCatalogTargetIds, ["NGC4435"]);
+  assert.equal(applyAdminRecordPatch(photo, { additionalCatalogTargetIds: [] }).additionalCatalogTargetIds, undefined);
+});
+
+test("full images and thumbnails follow their owner's moderation state, including legacy mixed extensions", async () => {
+  const fullKey = "full/2026/08/21/photo.png";
+  const thumbKey = "thumb/2026/08/21/photo.webp";
+  const full = { key: fullKey, customMetadata: { status: "pending", thumbnailKey: thumbKey } };
+  const thumb = { key: thumbKey, customMetadata: {} };
+  const objects = new Map([[fullKey, full], [thumbKey, thumb]]);
+  const env = {
+    ADMIN_TOKEN: "test-only-moderator",
+    PHOTOS: {
+      head: async (key) => objects.get(key),
+      async get(key, { onlyIf }) {
+        const object = objects.get(key);
+        if (!object) return null;
+        const etag = '"fixture"';
+        const result = { ...object, httpEtag: etag, writeHttpMetadata(headers) { headers.set("Content-Type", "image/webp"); } };
+        if (onlyIf.get("If-None-Match") !== etag) result.body = new Uint8Array([1, 2, 3]);
+        return result;
+      },
+    },
+  };
+  const read = (key, headers) => worker.fetch(new Request("https://atlas.test/media/" + key, { headers }), env);
+  for (const metadata of [{}, { fullKey }]) {
+    thumb.customMetadata = metadata;
+    full.customMetadata.status = "pending";
+    for (const key of [fullKey, thumbKey]) {
+      const withheld = await read(key, { "If-None-Match": '"fixture"' });
+      assert.equal(withheld.status, 404);
+      assert.equal(withheld.headers.get("Cache-Control"), "no-store");
+      assert.equal((await read(key)).status, 404);
+      const moderator = await read(key, { Authorization: "Bearer " + env.ADMIN_TOKEN });
+      assert.equal(moderator.status, 200);
+      assert.match(moderator.headers.get("Cache-Control"), /no-store/);
+    }
+    full.customMetadata.status = "approved";
+    for (const key of [fullKey, thumbKey]) {
+      const published = await read(key);
+      assert.equal(published.status, 200);
+      assert.deepEqual(new Uint8Array(await published.arrayBuffer()), new Uint8Array([1, 2, 3]));
+      assert.match(published.headers.get("Cache-Control"), /no-cache/);
+      assert.equal((await read(key, { "If-None-Match": published.headers.get("ETag") })).status, 304);
+    }
+  }
+  full.customMetadata.thumbnailKey = "thumb/other.webp";
+  assert.equal((await read(thumbKey)).status, 404);
+  objects.delete(fullKey);
+  assert.equal((await read(thumbKey)).status, 404);
+});
+
+test("deleting an older photo preserves today's counts and active reservations across Prague midnight", async () => {
+  const storage = new MemoryStorage();
+  const quota = new UploadQuota({ storage });
+  const midnight = Date.parse("2026-08-21T22:00:00Z");
+  async function reserve(ipHash, now, dayKey) {
+    const response = await quotaRequest(quota, "reserve", { bytes: 200, ipHash, now, dayKey });
+    assert.equal(response.status, 200);
+    return (await response.json()).reservationId;
+  }
+  async function commit(reservationId, now) {
+    assert.equal((await quotaRequest(quota, "commit", { reservationId, now })).status, 200);
+  }
+  await commit(await reserve("older", midnight - 240000, "2026-08-21"), midnight - 230000);
+  const crossing = await reserve("late", midnight - 20000, "2026-08-21");
+  await commit(crossing, midnight + 1000);
+  const blocked = await quotaRequest(quota, "reserve", { bytes: 200, ipHash: "late", dayKey: "2026-08-22", now: midnight + 2000 });
+  assert.equal((await blocked.json()).code, "cooldown");
+  await commit(await reserve("today", midnight + 3000, "2026-08-22"), midnight + 4000);
+  const pending = await reserve("next", midnight + 5000, "2026-08-22");
+  await quotaRequest(quota, "remove", { bytes: 200, photoDay: "2026-08-21", now: midnight + 6000 });
+  let usage = await storage.get("usage");
+  assert.equal(usage.dayKey, "2026-08-22");
+  assert.equal(usage.dayCount, 1);
+  assert.equal(usage.dayBytes, 200);
+  assert.equal(usage.ipDaily.today, 1);
+  assert.equal(usage.totalCount, 2);
+  assert.equal(usage.totalBytes, 400);
+  await commit(pending, midnight + 7000);
+  await quotaRequest(quota, "remove", { bytes: 200, photoDay: "2026-08-22", now: midnight + 8000 });
+  usage = await storage.get("usage");
+  assert.equal(usage.dayCount, 1);
+  assert.equal(usage.dayBytes, 200);
+  assert.equal(usage.totalCount, 2);
 });
