@@ -31,6 +31,12 @@ Pro mapu rozdílu teplot odečítá skript hodnoty v uzlech totožných 9 055 tr
 python model/temperature_figure.py results/sst-fine/metal-field.csv ../../docs/portfolio/nasa-c3x/rozdil-modelu.webp --subtract results/transition-fine/metal-field.csv
 ```
 
+Kontrolní přechodový výpočet použil po stejném časovém rozběhu plně sdružený Newtonův řešič. Po 81 iteracích vyšla průměrná absolutní změna oproti segregovanému řešení v 75 teplotních sondách 0,055 K. Největší rozdíl 0,46 K leží na sací straně v 59,23 % axiální tětivy. Na 28 tlakových odběrech činí průměrný rozdíl poměru tlaků 0,0000038. [Sondy Newtonova řešiče](results/transition-fine/newton-probes.csv) · [Bilance Newtonova řešiče](results/transition-fine/newton-checks.json)
+
+```powershell
+python model/run.py --variant transition --mesh fine --seed results/sst-fine/solved.mph --warmup --newton --output "$env:TEMP/nasa-c3x-newton"
+```
+
 Sondy leží na hranách skutečné výpočetní sítě v axiálních souřadnicích publikovaných pro příslušnou stranu lopatky. Součinitel přestupu na vnějším povrchu se počítá z normálové složky toku do kovu a z teplotního rozdílu `811[K] - T`; stejnou referenční teplotu použili Wlassow a kol. Obě bilance tepla jsou uváděné na metr rozpětí. Vstupní a výstupní hmotnostní průtoky jsou v kg/(m·s).
 
 ## Soubory pro model
