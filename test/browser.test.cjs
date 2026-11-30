@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 const docs = path.resolve(__dirname, "../docs");
 const origin = "https://atlas.test";
 const photos = require("../docs/data/objects.json");
-const mime = { ".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".css": "text/css", ".webp": "image/webp" };
+const mime = { ".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".css": "text/css", ".webp": "image/webp", ".woff2": "font/woff2" };
 const now = "2026-11-30T01:30:00Z";
 let browser;
 
@@ -44,7 +44,8 @@ async function openAtlas(t, options = {}) {
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === origin) {
-      const file = path.resolve(docs, "." + (url.pathname === "/" ? "/index.html" : url.pathname));
+      const pathname = url.pathname.endsWith("/") ? url.pathname + "index.html" : url.pathname;
+      const file = path.resolve(docs, "." + pathname);
       assert.ok(file.startsWith(docs + path.sep));
       return route.fulfill({ body: await fs.readFile(file), contentType: mime[path.extname(file)] });
     }
@@ -58,10 +59,38 @@ async function openAtlas(t, options = {}) {
     if (url.hostname === "challenges.cloudflare.com" && options.challenge) return options.challenge(route);
     return route.abort();
   });
-  await page.goto(origin, { waitUntil: "domcontentloaded" });
+  await page.goto(origin + "/vesmir/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction((count) => state.objects.length >= count && state.catalog.targets.length === 650, photos.length);
   return page;
 }
+
+test("the hub, atlas, portfolio and country comparison work from their own addresses", async (t) => {
+  const page = await openAtlas(t);
+  const galleryPhoto = page.locator(".object-card img").first();
+  assert.equal(new URL(await galleryPhoto.evaluate(image => image.src)).pathname.startsWith("/photos/"), true);
+  await page.getByRole("link", { name: /zpět na rozcestník/ }).click();
+  assert.equal(new URL(page.url()).pathname, "/");
+  const hubLinks = page.getByRole("navigation", { name: "Hlavní rozcestník" }).getByRole("link");
+  assert.deepEqual(await hubLinks.evaluateAll(links => links.map(link => new URL(link.href).pathname)), ["/vesmir/", "/portfolio/", "/statistiky/"]);
+  await hubLinks.filter({ hasText: "Portfolio" }).click();
+  await page.reload();
+  await page.locator("#probe-angle").focus();
+  await page.keyboard.press("Home");
+  assert.equal(await page.locator("#probe-speed").innerText(), "0,00 × U");
+  await page.getByRole("link", { name: "Svět v číslech" }).click();
+  await page.locator("#data-year").selectOption("2023");
+  await page.locator("#country-a").selectOption("DE");
+  await page.locator("#country-b").selectOption("FR");
+  assert.deepEqual(await page.locator("[data-share]").allTextContents(), ["1,4 %", "64,4 %"]);
+  await page.locator("#data-year").selectOption("2024");
+  assert.equal(await page.locator("[data-share]").first().innerText(), "0,0 %");
+  await page.locator("#all-data summary").click();
+  assert.equal(await page.locator("#country-table tr").count(), 27);
+  await page.setViewportSize({ width: 320, height: 740 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.getByRole("link", { name: "Vesmír" }).click();
+  await page.waitForFunction(() => typeof state !== "undefined" && state.catalog.targets.length === 650);
+});
 
 test("local gallery loads first and a new public photo respects the active target and selection", async (t) => {
   const remote = deferred();

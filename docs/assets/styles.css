@@ -87,6 +87,13 @@ button:disabled {
   align-items: center;
   gap: 12px;
   min-width: 230px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand:hover strong,
+.brand:focus-visible strong {
+  text-decoration: underline;
 }
 
 .brand-mark {

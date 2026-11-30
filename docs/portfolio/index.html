@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Portfolio fyzikálního modelování. Prozkoumej referenční řešení proudění kolem válce jako příklad pro ověření simulace v COMSOL Multiphysics.">
+    <title>Portfolio · matous.space</title>
+    <link rel="stylesheet" href="../assets/rozcestnik.css">
+    <script src="proudeni.js" defer></script>
+  </head>
+  <body>
+    <div class="container">
+      <header class="site-header">
+        <a class="wordmark" href="../" aria-label="matous.space – rozcestník">matous<span>.</span>space</a>
+        <nav aria-label="Sekce webu"><a href="../vesmir/">Vesmír</a><a href="./" aria-current="page">Portfolio</a><a href="../statistiky/">Svět v číslech</a></nav>
+      </header>
+      <main>
+        <header class="section-heading">
+          <h1>Portfolio</h1>
+          <p>Fyzikální modelování v COMSOL Multiphysics.</p>
+        </header>
+        <article class="study" aria-labelledby="study-title">
+          <div class="study-text">
+            <p class="eyebrow">Analytická ukázka</p>
+            <h2 id="study-title">Proudění kolem válce</h2>
+            <p>Před válcem se proud rozdělí. Po jeho stranách se proudnice přiblíží k sobě a tekutina zrychlí. Jak velký rozdíl udělá poloha na povrchu?</p>
+            <h3>Jak ověřit simulaci</h3>
+            <p>Pro ideální 2D proud bez viskozity a cirkulace platí na povrchu válce vztah <span class="formula">v/U = 2 |sin θ|</span>. Dává dvě kontrolní hodnoty pro odpovídající model v COMSOLu. V náběžném bodě je rychlost nulová, na boku dosahuje dvojnásobku přítokové rychlosti.</p>
+            <a class="source" href="https://web.mit.edu/fluids-modules/www/potential_flows/Lectures/lec10/lecture10.pdf">Odvození modelu · MIT (PDF)</a>
+          </div>
+          <figure class="flow-figure">
+            <div class="flow-image">
+              <img src="../assets/proudnice.webp" width="1080" height="720" alt="Řez prouděním zleva doprava. Proudnice obcházejí kruhový průřez válce.">
+              <span class="probe-point" id="probe-point" aria-hidden="true"></span>
+            </div>
+            <figcaption>
+              <div class="probe" hidden>
+                <label for="probe-angle">Poloha na povrchu <output id="angle-label" for="probe-angle">90°</output></label>
+                <input id="probe-angle" type="range" min="0" max="180" step="1" value="90" aria-describedby="probe-note">
+              </div>
+              <p class="probe-reading">Rychlost v označeném bodě <strong id="probe-speed">2,00 × U</strong></p>
+              <p class="figure-note" id="probe-note">Úhel se měří od levého náběžného bodu přes horní stranu válce. U je rychlost přitékající tekutiny.</p>
+            </figcaption>
+          </figure>
+        </article>
+      </main>
+    </div>
+  </body>
+</html>
