@@ -2,6 +2,7 @@
   "massIn": 11.597379962218628,
   "massOut": 11.598378503646922,
   "meanExitMach": 0.8910315739579124,
+  "maxMach": 1.0261824818747192,
   "meanFirstCellYplus": 0.31696300940397926,
   "maxFirstCellYplus": 0.587421371074471,
   "maxMetal_K": 664.2677958624026,

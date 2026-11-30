@@ -361,11 +361,13 @@ public class C3X {
 
     private static void archive(Model m) throws Exception {
         String solution = flowSolver(m);
-        String[] tags = {"steel", "flow"};
-        String[] labels = {"Teplota oceli", "Machovo číslo v kaskádě"};
-        String[] domains = {"steeldom", "airdom"};
-        String[] expressions = {"T", "hmnf.Ma"};
-        for (int i = coupled() ? 0 : 1; i < tags.length; i++) {
+        boolean transition = VARIANT.equals("transition");
+        String[] tags = {"steel", "flow", "intermittency"};
+        String[] labels = {"Teplota oceli", "Machovo číslo v kaskádě", "Intermitence v mezní vrstvě"};
+        String[] domains = {"steeldom", "airdom", "airdom"};
+        String[] expressions = {"T", "hmnf.Ma", "gamma"};
+        int plotCount = transition ? tags.length : 2;
+        for (int i = coupled() ? 0 : 1; i < plotCount; i++) {
             String dataset = tags[i] + "Data";
             DatasetFeature data = m.result().dataset().create(dataset, "Solution");
             data.set("solution", solution);
@@ -380,7 +382,7 @@ public class C3X {
             group.run();
         }
         m.label("NASA C3X – experiment 158 – " + VARIANT + " (" + LEVEL + ")");
-        m.save(OUT + "/NASA-C3X-158.mph");
+        m.save(OUT + (transition ? "/NASA-C3X-158-transition.mph" : "/NASA-C3X-158.mph"));
         ExportFeature picture = m.result().export().create("machImage", "flowPlot", "Image");
         picture.set("imagetype", "png");
         picture.set("pngfilename", OUT+"/mach.png");

@@ -17,6 +17,7 @@
 .case .sources li { margin-bottom: .6rem; }
 .case .scroll { overflow-x: auto; }
 .case table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-block: 1rem; }
+.case caption { text-align: left; font-weight: 600; padding-bottom: .4rem; }
 .case th, .case td { border-bottom: 1px solid var(--rule); text-align: right; padding: .6rem .65rem; }
 .case th:first-child, .case td:first-child { text-align: left; }
 .case th { vertical-align: bottom; font-size: .9rem; }

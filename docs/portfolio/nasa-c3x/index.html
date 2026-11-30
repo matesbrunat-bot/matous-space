@@ -42,14 +42,27 @@
         </section>
         <section aria-labelledby="compare">
           <h2 id="compare">Jak přesná je předpověď?</h2>
-          <p>Na 75 místech s termočlánky má plně turbulentní model SST průměrnou absolutní odchylku <strong>16,9 K</strong>. Na tlakové straně je to 10,9 K, na sací 20,7 K. Největší odchylka je 27,2 K na sací straně ve 22,3 % axiální tětivy.</p>
+          <p>Na stejné síti jsme spočítali dvě varianty turbulence. V 75 místech s termočlánky vychází průměrná absolutní odchylka teploty <strong>16,9 K pro plně turbulentní SST</strong> a <strong>37,3 K pro SST s přechodem</strong> z laminárního do turbulentního proudění. U obou variant je odchylka větší na sací straně.</p>
           <figure><img loading="lazy" src="mereni.webp" width="1724" height="651" alt="Profil a místa termočlánků, barevně podle změřené teploty povrchu.">
             <figcaption>Teploty změřené NASA. Poslední termočlánek na sací straně leží v 93,3 % axiální tětivy. Maximum teploty v celé simulované oceli proto posuzujeme odděleně od chyb v místech měření.</figcaption></figure>
           <figure><a href="wall-temperature.svg"><img loading="lazy" src="wall-temperature.svg" alt="Teplota povrchu podél tlakové a sací strany. Body ukazují měření NASA, křivky výpočet a spodní graf jejich rozdíl."></a></figure>
-          <p id="transition">Při zapnutí modelu přechodu do turbulence zůstala chyba turbulentních proměnných i po 650 stacionárních iteracích nad tolerancí 0,001. Grafy proto ukazují konvergované řešení SST. Wlassow a kol. použili pro přechod jinou korelaci.</p>
+          <p id="transition">Největší rozdíl mezi oběma předpověďmi je patrný kolem středu sací strany. V 54,5 % axiální tětivy naměřila NASA <strong>609,4 K</strong>. SST dává 589,8 K a model s přechodem 506,5 K. Ten předpovídá chladnější povrch ve všech 75 měřicích místech. Wlassow a kol. použili pro přechod jinou korelaci.</p>
+          <div class="scroll"><table>
+            <caption>Průměrná absolutní odchylka teploty na jemné síti</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col">Tlaková strana · 29 bodů</th><th scope="col">Náběžná hrana · 1 bod</th><th scope="col">Sací strana · 45 bodů</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Plně turbulentní SST</th><td>10,9 K</td><td>21,1 K</td><td>20,7 K</td></tr>
+              <tr><th scope="row">SST s přechodem</th><td>26,9 K</td><td>5,8 K</td><td>44,7 K</td></tr>
+            </tbody>
+          </table></div>
+          <details><summary>Kde v oceli se oba modely nejvíc rozcházejí?</summary>
+            <figure><a href="rozdil-modelu.webp"><img loading="lazy" src="rozdil-modelu.webp" width="1724" height="650" alt="Průřez lopatkou. Největší rozdíl teplot obou výpočtů tvoří úzký pás na sací straně přibližně v polovině axiální tětivy."></a>
+              <figcaption>Teplota plně turbulentního SST minus teplota SST s přechodem v odpovídajících uzlech téže sítě. Přechodový model předpovídá v oceli o 6,8 až 83,8 K nižší teplotu. Největší rozdíl je poblíž povrchu sací strany.</figcaption>
+            </figure>
+          </details>
           <details><summary>Tlak na povrchu a přestup tepla</summary>
-            <p>Na 28 tlakových odběrech je průměrná absolutní odchylka modelu SST v poměru místního statického tlaku ke vstupnímu celkovému tlaku 0,0133. Na 75 tepelných sondách se součinitel přestupu tepla od publikované hodnoty liší v průměru o 109 W/(m²·K). NASA tento součinitel odvodila z teplotního pole. Pro srovnání používáme stejnou referenční teplotu 811 K.</p>
-            <p>Do pásma experimentální nejistoty součinitele přestupu spadá <strong>12 ze 75</strong> předpovědí SST. Svislé úsečky ukazují nejistotu udanou NASA pro danou část povrchu. Je přibližně ±7 % u náběžné hrany a v posledním úseku před odtokovou hranou dosahuje ±23,5 %. <a href="https://ntrs.nasa.gov/api/citations/19830020105/downloads/19830020105.pdf#page=34">NASA, tabulka VI</a></p>
+            <p>Obě varianty dávají podobný povrchový tlak. Na 28 odběrech je průměrná absolutní odchylka v poměru místního statického tlaku ke vstupnímu celkovému tlaku 0,0133 pro SST a 0,0132 pro SST s přechodem.</p>
+            <p>Větší rozdíl se projeví u součinitele přestupu tepla. NASA jej odvodila z teplotního pole a pro srovnání používáme stejnou referenční teplotu 811 K. Průměrná absolutní odchylka je 109 W/(m²·K) pro SST a 162 W/(m²·K) pro SST s přechodem. Do pásma experimentální nejistoty spadá <strong>12 ze 75</strong> předpovědí SST a <strong>10 ze 75</strong> u varianty s přechodem. Svislé úsečky ukazují nejistotu udanou NASA pro danou část povrchu, od ±6,2 % do ±23,5 %. <a href="https://ntrs.nasa.gov/api/citations/19830020105/downloads/19830020105.pdf#page=34">NASA, tabulka VI</a></p>
             <figure><a href="surface-pressure.svg"><img loading="lazy" src="surface-pressure.svg" alt="Srovnání povrchového statického tlaku s 28 odběry NASA."></a></figure>
             <figure><a href="heat-transfer.svg"><img loading="lazy" src="heat-transfer.svg" alt="Součinitel přestupu tepla na obou stranách lopatky podle výpočtu a vyhodnocení NASA."></a></figure>
           </details>
@@ -65,12 +78,14 @@
             </tbody>
           </table></div>
           <p>Při prvním zjemnění se teploty v měřicích místech změnily v průměru o 7,83 K, při druhém o 4,42 K. Největší změna mezi střední a jemnou sítí stále dosahuje 8,87 K. Na jemné síti do kovu vstupuje 37,66 kW/m a chladivem odchází 37,43 kW/m. Rozdíl odpovídá 0,61 % přivedeného tepla.</p>
-          <p>Rozdíl vstupního a výstupního hmotnostního průtoku je 0,009 %. Rozlišení u stěny vychází v průměru <i>y</i><sup>+</sup> = 0,32 a v maximu 0,59 pro středy první vrstvy buněk. K nejistotám patří vstupní délková škála turbulence 1,524 mm, kterou experiment neurčil, a poloha kanálů převzatá z digitální geometrie.</p>
+          <p>U SST se vstupní a výstupní hmotnostní průtok liší o 0,009 %. Rozlišení u stěny vychází v průměru <i>y</i><sup>+</sup> = 0,32 a v maximu 0,59 pro středy první vrstvy buněk. Model s přechodem dosáhl tolerance 0,001 po časovém rozběhu 2 ms a navazujícím stacionárním výpočtu. Na téže jemné síti předpovídá maximum oceli 657,4 K. Chladicí kanály odvádějí 31,93 kW/m a rozdíl v tepelné bilanci činí 0,65 %.</p>
+          <p>Studie zjemnění sítě pokrývá plně turbulentní SST. Přechodová varianta používá jemnou síť. K nejistotám obou výpočtů patří vstupní délková škála turbulence 1,524 mm, kterou experiment neurčil, a poloha kanálů převzatá z digitální geometrie.</p>
         </section>
         <section aria-labelledby="sources">
           <h2 id="sources">Podklady k reprodukci</h2>
           <ul class="sources">
-            <li>Vypočtený model jemné sítě SST, včetně polí teploty a Machova čísla. <a href="https://github.com/matesbrunat-bot/matous-space/releases/download/nasa-c3x-158-v1/NASA-C3X-158.mph">Stáhnout model pro COMSOL 6.4 (.mph, 28 MiB)</a></li>
+            <li>Vypočtený model jemné sítě SST, včetně polí teploty a Machova čísla. <a href="https://github.com/matesbrunat-bot/matous-space/releases/download/nasa-c3x-158-v2/NASA-C3X-158.mph">Stáhnout model pro COMSOL 6.4 (.mph, 28 MiB)</a></li>
+            <li>Model SST s přechodem na stejné síti obsahuje také pole intermitence v mezní vrstvě. <a href="https://github.com/matesbrunat-bot/matous-space/releases/download/nasa-c3x-158-v2/NASA-C3X-158-transition.mph">Stáhnout přechodový model pro COMSOL 6.4 (.mph, 152 MiB)</a></li>
             <li>Hylton a kol., původní geometrie, provozní podmínky a měření. <a href="https://ntrs.nasa.gov/api/citations/19830020105/downloads/19830020105.pdf#page=201">NASA CR-168015, příloha A, měření 158 (PDF)</a></li>
             <li>Wlassow a kol., vlastnosti oceli, podmínky chlazení a porovnání s experimentem. <a href="https://cerfacs.fr/~cfdbib/repository/TR_CFD_10_105.pdf">ASME GT2010-22513, fig. 8 (PDF)</a></li>
             <li>Strojově čitelné vstupy, definice modelu a výpočet odchylek. <a href="https://github.com/matesbrunat-bot/matous-space/tree/main/portfolio/NASA%20C3X">Projekt NASA C3X na GitHubu</a></li>

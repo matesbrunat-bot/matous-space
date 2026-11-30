@@ -4,7 +4,7 @@ Podklady pro stacionární 2D model ve středním řezu lopatky. Cílem je před
 
 ## Sestavení a výpočet
 
-V [portfoliu](https://matous.space/portfolio/nasa-c3x/) jsou porovnávací grafy, vliv sítě a kontrola bilancí. [Vydání s vypočteným modelem SST](https://github.com/matesbrunat-bot/matous-space/releases/tag/nasa-c3x-158-v1) obsahuje soubor MPH s výsledky na jemné síti. [Výsledky v sondách](results/probes.csv), [odchylky pro jednotlivé strany](results/validation.csv) a [změny po zjemnění sítě](results/mesh-convergence.csv) jsou součástí repozitáře.
+Teploty z plně turbulentního SST se v 75 místech s termočlánky liší od měření v průměru o 16,9 K v absolutní hodnotě. SST s přechodem předpovídá v každém z těchto míst nižší teplotu než experiment a jeho průměrná absolutní odchylka dosahuje 37,3 K. Na 28 tlakových odběrech mají obě varianty podobnou odchylku v poměru statického a vstupního celkového tlaku, přibližně 0,013. [Studie a grafy](https://matous.space/portfolio/nasa-c3x/) · [Oba vypočtené modely pro COMSOL 6.4](https://github.com/matesbrunat-bot/matous-space/releases/tag/nasa-c3x-158-v2) · [Výsledky v sondách](results/probes.csv) · [Odchylky podle stran](results/validation.csv) · [Změny po zjemnění sítě](results/mesh-convergence.csv)
 
 Skript [run.py](model/run.py) sestavuje nativní model z [definice pro COMSOL Java API](model/C3X.java.in) a tabulek ve složce `data`. Na Windows vyžaduje COMSOL Multiphysics 6.4 s CFD Modulem, Python 3 a JDK 17 nebo 21 s `javac` na cestě PATH. Umístění jiné instalace určuje přepínač `--comsol`. Příkazy se spouštějí z této složky.
 
@@ -13,13 +13,23 @@ python model/run.py --variant adiabatic --mesh coarse
 python model/run.py --variant sst --mesh coarse
 python model/run.py --variant sst --mesh medium
 python model/run.py --variant sst --mesh fine --seed results/sst-coarse/solved.mph
-python model/run.py --variant transition --mesh fine --seed results/sst-coarse/solved.mph
+python model/run.py --variant transition --mesh fine --seed results/sst-fine/solved.mph --warmup
+python model/run.py --variant sst --mesh fine --mode archive
+python model/run.py --variant transition --mesh fine --mode archive
 python validate.py --mesh fine
 ```
 
-Každý běh vytvoří ve vlastní složce pod `results` zasíťovaný `model.mph`, po konvergenci `solved.mph`, export sond a kontrolu bilancí. Režim `--mode build` uloží model k otevření v grafickém rozhraní. Režim `--mode post` znovu vyhodnotí uložené řešení a `--mode archive` připraví soubor MPH s výsledkovými grafy teploty a Machova čísla. Pro grafy webu je potřeba Matplotlib a NumPy.
+Každý běh vytvoří ve vlastní složce pod `results` zasíťovaný `model.mph`, po konvergenci `solved.mph`, export sond a kontrolu bilancí. Režim `--mode build` uloží model k otevření v grafickém rozhraní. Režim `--mode post` znovu vyhodnotí uložené řešení a `--mode archive` připraví soubor MPH s grafy teploty a Machova čísla. Přechodový model obsahuje také pole intermitence. Grafy pro web vyžadují Matplotlib a NumPy.
 
-Stacionární řešič postupně zvyšuje tlakový rozdíl. Jemné sítě využívají jako počáteční stav konvergované hrubé řešení, vzdálenost od stěny se počítá znovu. Všechny sítě mají v plynu vrstvy podél lopatky. Vzduch je ideální plyn s konstantním měrným teplem 1004,675 J/(kg·K), viskozita a tepelná vodivost závisejí na teplotě podle Sutherlandova zákona. Model předpokládá axiální přítok.
+Při výpočtu od počátku stacionární řešič postupně zvyšuje tlakový rozdíl. SST na jemné síti začíná konvergovaným hrubým řešením. Vzdálenost od stěny se počítá znovu. Všechny sítě mají v plynu vrstvy podél lopatky. Vzduch je ideální plyn s konstantním měrným teplem 1004,675 J/(kg·K), viskozita a tepelná vodivost závisejí na teplotě podle Sutherlandova zákona. Model předpokládá axiální přítok.
+
+Přechodová varianta vychází z řešení SST na téže jemné síti při plném zatížení. Časový rozběh v délce 2 ms připraví počáteční pole pro stacionární výpočet. Po 327 segregovaných iteracích činily odhady chyby řešení 0,00019 pro skupinu proudění a teploty a 0,00099 pro turbulentní proměnné při toleranci 0,001. Intermitence v plynu dosahuje 0,0200 až 1,0012. Rozdíl mezi tokem do oceli a odvodem deseti kanály odpovídá 0,61 % pro SST a 0,65 % pro SST s přechodem. Přechodová varianta byla spočítaná na jemné síti, studie tří sítí se vztahuje k plně turbulentnímu SST. [Bilance SST](results/sst-fine/checks.json) · [Bilance přechodové varianty](results/transition-fine/checks.json)
+
+Pro mapu rozdílu teplot odečítá skript hodnoty v uzlech totožných 9 055 trojúhelníků oceli. Vypočtený rozdíl SST minus SST s přechodem v těchto uzlech je 6,8 až 83,8 K.
+
+```powershell
+python model/temperature_figure.py results/sst-fine/metal-field.csv ../../docs/portfolio/nasa-c3x/rozdil-modelu.webp --subtract results/transition-fine/metal-field.csv
+```
 
 Sondy leží na hranách skutečné výpočetní sítě v axiálních souřadnicích publikovaných pro příslušnou stranu lopatky. Součinitel přestupu na vnějším povrchu se počítá z normálové složky toku do kovu a z teplotního rozdílu `811[K] - T`; stejnou referenční teplotu použili Wlassow a kol. Obě bilance tepla jsou uváděné na metr rozpětí. Vstupní a výstupní hmotnostní průtoky jsou v kg/(m·s).
 

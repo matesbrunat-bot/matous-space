@@ -78,7 +78,7 @@ def main():
     ap.add_argument("--output", type=Path, default=CASE / "results")
     ap.add_argument("--comsol", type=Path, default=Path(os.environ.get("COMSOL_ROOT", r"C:\Program Files\COMSOL\COMSOL64\Multiphysics")))
     ap.add_argument("--cores", type=int, default=6)
-    ap.add_argument("--seed", type=Path, help="converged, unrefined coupled SST solved.mph for remeshing")
+    ap.add_argument("--seed", type=Path, help="converged coupled SST solved.mph for mesh refinement or transition initialization")
     ap.add_argument("--warmup", action="store_true", help="time-dependent initialization of the transition model before the steady solve")
     ap.add_argument("--newton", action="store_true", help="fully coupled damped Newton iteration for a seeded steady solve")
     ap.add_argument("--gamma-continuation", action="store_true", help="release an auxiliary intermittency source to zero for transition initialization")
@@ -95,12 +95,27 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     build = out / "batch"
     build.mkdir(exist_ok=True)
+    import msvcrt  # The local COMSOL launcher uses the Windows batch executable.
+    with (build / "run.lock").open("a+b") as lock:
+        lock.seek(0)
+        try:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as exc:
+            raise RuntimeError(f"Another COMSOL job is using {out}") from exc
+        try:
+            run_batch(args, out, build)
+        finally:
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+
+
+def run_batch(args, out, build):
     config, probes = configuration(args, out)
     template = (Path(__file__).parent / "C3X.java.in").read_text(encoding="utf-8")
     (build / "C3X.java").write_text(template.replace("// CASE_INPUTS", config), encoding="utf-8")
     javac = shutil.which("javac")
     if not javac:
-        ap.error("Java JDK with javac is required (17 or 21)")
+        raise RuntimeError("Java JDK with javac is required (17 or 21)")
     subprocess.run([javac, "-proc:none", "--release", "17", "-encoding", "UTF-8", "-cp",
                     str(args.comsol / "apiplugins" / "*"), str(build / "C3X.java")], check=True)
     log = build / f"{args.mode}.log"
@@ -122,7 +137,7 @@ def main():
         readings = {int(idx): (float(t), float(p), float(h)) for idx, t, p, h in matches}
         if set(readings) != set(range(len(probes))) or not all(math.isfinite(v) for row in readings.values() for v in row):
             raise ValueError("COMSOL probe export is incomplete")
-        with (out / "probes.csv").open("w", newline="", encoding="utf-8") as stream:
+        with (build / "next-probes.csv").open("w", newline="", encoding="utf-8") as stream:
             w = csv.writer(stream)
             w.writerow(["variant", "mesh", "side", "x_over_axial_chord", "Tw_K", "p_static_over_p0_in", "h_W_m2K"])
             thermal = {(r["side"], r["x_over_axial_chord"]) for r in csv_rows("run158-wall.csv")}
@@ -138,9 +153,12 @@ def main():
             if line.startswith(("C3X_BALANCE ", "C3X_HEAT ", "C3X_WALL ", "C3X_METAL ", "C3X_GAMMA ")):
                 balances.update({key: float(value) for key, value in
                                  (item.split("=", 1) for item in line.split()[1:])})
-        if "massIn" not in balances or (args.variant != "adiabatic" and "cooling_W_per_m" not in balances):
+        if (not all(math.isfinite(v) for v in balances.values()) or "massIn" not in balances
+                or (args.variant != "adiabatic" and "cooling_W_per_m" not in balances)):
             raise ValueError("COMSOL balance export is incomplete")
-        (out / "checks.json").write_text(json.dumps(balances, indent=2) + "\n", encoding="utf-8")
+        (build / "next-checks.json").write_text(json.dumps(balances, indent=2) + "\n", encoding="utf-8")
+        (build / "next-checks.json").replace(out / "checks.json")
+        (build / "next-probes.csv").replace(out / "probes.csv")
     for line in combined.splitlines():
         if line.startswith("C3X_") and not line.startswith("C3X_PROBE"):
             print(line)
