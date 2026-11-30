@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>matous.space | Atlas oblohy</title>
-    <link rel="stylesheet" href="assets/styles.css?v=94c4c45a2d" />
+    <link rel="stylesheet" href="assets/styles.css?v=50e394264d" />
   </head>
   <body>
     <div class="app-shell">
@@ -23,7 +23,7 @@
         </nav>
 
         <div class="toolbar" data-atlas-controls>
-          <button id="uploadButton" class="primary-button" type="button">Nahrát snímek</button>
+          <button id="uploadButton" class="primary-button" type="button" hidden>Nahrát snímek</button>
         </div>
       </header>
 
@@ -719,6 +719,10 @@
               <option value="">Bez vazby na katalog</option>
             </select>
           </label>
+          <label class="wide-field">
+            <span>Další cíle na snímku (volitelné)</span>
+            <select id="publicUploadAdditionalTargets" name="additionalCatalogTargetIds" multiple size="4"></select>
+          </label>
           <label>
             <span>Název</span>
             <input id="publicUploadTitleInput" name="title" maxlength="80" autocomplete="off" required />
@@ -808,16 +812,16 @@
 
     <script src="assets/vendor/astronomy-engine-2.1.19.min.js?v=f41139a879" defer></script>
     <script src="assets/solar-system.js?v=4837a62281" defer></script>
-    <script src="assets/catalog-visibility.js?v=8b12839990" defer></script>
+    <script src="assets/catalog-visibility.js?v=e39ba93c22" defer></script>
     <script src="assets/catalog-recommendations.js?v=e9141dcb38" defer></script>
-    <script src="assets/catalog-map.js?v=5447e16a95" defer></script>
+    <script src="assets/catalog-map.js?v=94ed7ffcb5" defer></script>
     <script src="assets/constellation-atlas.js?v=6feef9ef9f" defer></script>
     <script src="assets/milky-way.js?v=bec2352920" defer></script>
-    <script src="assets/time-controls.js?v=be6ac4967d" defer></script>
+    <script src="assets/time-controls.js?v=4c41f28c47" defer></script>
     <script src="assets/map-gestures.js?v=27e423d9fc" defer></script>
     <script src="assets/upload-config.js?v=04f471f1fe" defer></script>
-    <script src="assets/public-upload.js?v=ac23fc1ff7" defer></script>
-    <script src="assets/app.js?v=ba402b9f6c" defer></script>
-    <script src="assets/weather.js?v=1e1e8d6e0e" defer></script>
+    <script src="assets/public-upload.js?v=725ccc151c" defer></script>
+    <script src="assets/app.js?v=d163fd9cff" defer></script>
+    <script src="assets/weather.js?v=4791a69c76" defer></script>
   </body>
 </html>

@@ -961,7 +961,7 @@ textarea:focus {
   position: absolute;
   top: 14px;
   left: 14px;
-  right: 14px;
+  right: 66px;
   z-index: 3;
   display: flex;
   align-items: flex-start;
@@ -4190,7 +4190,7 @@ body:has(.public-upload-dialog[open]) {
   .map-top-panels {
     top: 10px;
     left: 10px;
-    right: 10px;
+    right: 62px;
     flex-direction: column;
     align-items: stretch;
     gap: 6px;
@@ -4531,7 +4531,7 @@ body.map-fullscreen .sky-map-surface {
 
   body.map-fullscreen .map-top-panels {
     top: auto;
-    right: max(8px, env(safe-area-inset-right));
+    right: max(58px, calc(env(safe-area-inset-right) + 48px));
     bottom: max(8px, env(safe-area-inset-bottom));
     left: max(8px, env(safe-area-inset-left));
     z-index: 6;

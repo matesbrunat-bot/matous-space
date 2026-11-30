@@ -232,6 +232,7 @@
       button.setAttribute("aria-selected", String(active));
     });
     if (showForecast) {
+      rebuildNightKeys();
       renderForecast();
     } else {
       window.dispatchEvent(new Event("resize"));
@@ -258,6 +259,7 @@
       button.addEventListener("click", () => {
         forecastState.kind = button.dataset.forecastKind;
         forecastState.nightIndex = 0;
+        rebuildNightKeys();
         document.querySelectorAll("[data-forecast-kind]").forEach((item) => {
           const active = item.dataset.forecastKind === forecastState.kind;
           item.classList.toggle("is-active", active);
@@ -571,21 +573,22 @@
     );
   }
 
-  function rebuildNightKeys() {
-    const today = dateKeyAtLocation(new Date());
-    forecastState.nightKeys = Array.from({ length: 5 }, (_, index) => addDaysToKey(today, index));
+  function rebuildNightKeys(now = new Date()) {
+    const today = dateKeyAtLocation(now);
+    const first = forecastState.kind === "astronomy" && sunAltitudeAt(now, getSelectedPlace()) < -0.833
+      ? nightKeyForDate(now) : today;
+    forecastState.nightKeys = Array.from({ length: 5 }, (_, index) => addDaysToKey(first, index));
     forecastState.nightIndex = clamp(forecastState.nightIndex, 0, forecastState.nightKeys.length - 1);
   }
 
   async function loadForecast(force = false, replaceActive = false) {
     if (forecastState.loading && !replaceActive) return;
-    if (forecastState.loading && replaceActive) forecastState.controller?.abort();
+    const requestId = ++forecastState.requestId;
+    forecastState.controller?.abort();
+    forecastState.controller = null;
+    forecastState.loading = false;
     const place = getSelectedPlace();
     if (!isWithinCzechWeatherArea(place)) {
-      forecastState.requestId += 1;
-      forecastState.controller?.abort();
-      forecastState.controller = null;
-      forecastState.loading = false;
       forecastState.forecast = null;
       forecastState.error = null;
       forecastState.fetchedAt = null;
@@ -601,6 +604,7 @@
       forecastState.timeZone = forecastState.forecast.timeZone;
       forecastState.fetchedAt = new Date(cached.fetchedAt);
       forecastState.error = null;
+      updateForecastLoading();
       rebuildNightKeys();
       renderForecast();
       return;
@@ -609,14 +613,13 @@
     forecastState.loading = true;
     forecastState.error = null;
     updateForecastLoading();
-    const requestId = forecastState.requestId + 1;
-    forecastState.requestId = requestId;
 
     const params = new URLSearchParams({
       latitude: String(place.lat),
       longitude: String(place.lon),
       timezone: "auto",
       timeformat: "unixtime",
+      past_days: "1",
       forecast_days: String(FORECAST_DAYS),
       wind_speed_unit: "kmh",
       hourly: HOURLY_VARIABLES.join(","),
@@ -736,9 +739,7 @@
     const sunAltitude = sunAltitudeAt(date, place);
     const moon = moonAt(date, place);
 
-    const cloudRisk = Number.isFinite(cloud)
-      ? clamp(cloud + (Number.isFinite(cloudSpread) ? cloudSpread * 0.22 : 0), 0, 100)
-      : 55;
+    const cloudRisk = clamp(cloud + (cloudSpread || 0) * 0.22, 0, 100);
     const rainPenalty = rainModels.length
       ? (rainCount / rainModels.length) * 34 + clamp((precipitationMax || 0) * 24, 0, 26)
       : 8;
@@ -749,11 +750,11 @@
     const moonPenalty = moon.altitude > 0
       ? moon.illumination * clamp((moon.altitude + 5) / 55, 0, 1) * 18
       : 0;
-    const score = clamp(
+    const score = Number.isFinite(cloud) ? clamp(
       100 - cloudRisk * 0.7 - rainPenalty - fogPenalty - dewPenalty - windPenalty - darknessPenalty - moonPenalty,
       0,
       100,
-    );
+    ) : null;
 
     return {
       date,
@@ -902,6 +903,9 @@
       "aria-label",
       forecastState.kind === "general" ? "Den předpovědi" : "Pozorovací noc",
     );
+    const today = dateKeyAtLocation(new Date());
+    const yesterday = addDaysToKey(today, -1);
+    const tomorrow = addDaysToKey(today, 1);
     forecastState.nightKeys.forEach((key, index) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -910,7 +914,7 @@
       button.setAttribute("aria-selected", String(index === forecastState.nightIndex));
       const label = forecastState.kind === "general"
         ? index === 0 ? "Dnes" : index === 1 ? "Zítra" : weekdayForKey(key)
-        : index === 0 ? "Dnešní noc" : index === 1 ? "Zítřejší noc" : weekdayForKey(key);
+        : key === yesterday ? "Probíhající noc" : key === today ? "Dnešní noc" : key === tomorrow ? "Zítřejší noc" : weekdayForKey(key);
       button.innerHTML = `<strong>${label}</strong><span>${shortDateForKey(key)}</span>`;
       button.addEventListener("click", () => {
         forecastState.nightIndex = index;
@@ -942,21 +946,28 @@
     forecastElements.matrix.append(empty);
   }
 
+  function riskSummary(hours, countKey, totalKey, label, clearLabel) {
+    const available = hours.filter((hour) => hour[totalKey] > 0);
+    if (!available.length) return `${label} – bez dat`;
+    const peak = available.reduce((best, hour) =>
+      hour[countKey] / hour[totalKey] > best[countKey] / best[totalKey] ? hour : best);
+    if (peak[countKey]) return `${label} podle ${peak[countKey]}/${peak[totalKey]} modelů`;
+    return available.length === hours.length ? clearLabel : `${clearLabel} v dostupných hodinách`;
+  }
+
   function renderForecastSummary(night, bestWindow) {
     if (forecastState.kind === "general") {
       renderGeneralForecastSummary(night);
       return;
     }
     setForecastSummaryLabels();
-    const bestHours = bestWindow?.hours || night.hours;
-    const score = bestWindow?.score ?? median(bestHours.map((hour) => hour.score));
+    const bestHours = bestWindow?.hours || night.hours.filter((hour) => hour.date.getTime() + 3600000 > Date.now());
+    const score = bestWindow?.score ?? null;
     const agreement = modelAgreement(bestHours);
-    const maxRainCount = maximum(bestHours.map((hour) => hour.rainCount)) || 0;
-    const maxFogCount = maximum(bestHours.map((hour) => hour.fogCount)) || 0;
     const minDewGap = minimum(bestHours.map((hour) => hour.dewGap));
     const details = [
-      maxRainCount ? `déšť ukazuje až ${maxRainCount}/5 modelů` : "bez srážek",
-      maxFogCount ? `mlhu ukazuje až ${maxFogCount}/5 modelů` : "bez mlhy",
+      riskSummary(bestHours, "rainCount", "rainModelCount", "srážky", "bez srážek"),
+      riskSummary(bestHours, "fogCount", "fogModelCount", "mlha", "bez mlhy"),
       dewSummary(minDewGap),
     ];
     const middleHour = bestHours[Math.floor(bestHours.length / 2)] || night.hours[Math.floor(night.hours.length / 2)];
@@ -1038,25 +1049,23 @@
   }
 
   function findBestWindow(hours) {
-    const now = Date.now() - 30 * 60 * 1000;
-    const future = hours.filter((hour) => hour.date.getTime() >= now);
-    const candidates = future.length >= 3 ? future : hours;
-    if (!candidates.length) return null;
-    const windowLength = Math.min(3, candidates.length);
-    let best = null;
-    for (let index = 0; index <= candidates.length - windowLength; index += 1) {
-      const windowHours = candidates.slice(index, index + windowLength);
-      const score = windowHours.reduce((sum, hour) => sum + hour.score, 0) / windowHours.length;
-      if (!best || score > best.score) {
-        best = {
-          score,
-          hours: windowHours,
-          start: windowHours[0].date,
-          end: new Date(windowHours[windowHours.length - 1].date.getTime() + 60 * 60 * 1000),
-        };
+    const now = Date.now();
+    const candidates = hours.filter((hour) => hour.date.getTime() + 3600000 > now && Number.isFinite(hour.score));
+    for (let length = Math.min(3, candidates.length); length > 0; length -= 1) {
+      let best = null;
+      for (let index = 0; index <= candidates.length - length; index += 1) {
+        const windowHours = candidates.slice(index, index + length);
+        const first = windowHours[0].date.getTime();
+        const last = windowHours[length - 1].date.getTime();
+        if (last - first !== (length - 1) * 3600000) continue;
+        const score = average(windowHours.map((hour) => hour.score));
+        if (!best || score > best.score) {
+          best = { score, hours: windowHours, start: new Date(Math.max(now, first)), end: new Date(last + 3600000) };
+        }
       }
+      if (best) return best;
     }
-    return best;
+    return null;
   }
 
   function modelAgreement(hours) {
@@ -1130,7 +1139,7 @@
     forecastElements.matrix.append(corner);
     hours.forEach((hour, index) => {
       const cell = createMatrixCell("forecast-time-cell");
-      if (hour.date.getTime() < Date.now() - 30 * 60 * 1000) cell.classList.add("is-past");
+      if (hour.date.getTime() + 3600000 <= Date.now()) cell.classList.add("is-past");
       if (index === hours.length - 1) cell.classList.add("is-last-column");
       const context = forecastState.kind === "general" ? hour.condition.label : shortScoreLabel(hour.score);
       cell.innerHTML = `<strong>${formatTime(hour.date)}</strong><small>${context}</small>`;
@@ -1168,7 +1177,7 @@
       color,
       title,
       missing,
-      past: hour.date.getTime() < Date.now() - 30 * 60 * 1000,
+      past: hour.date.getTime() + 3600000 <= Date.now(),
     };
   }
 
@@ -1410,8 +1419,7 @@
   }
 
   function forecastCacheKey(place) {
-    const suffix = place.id === locationManager?.customId ? `.${place.lat.toFixed(4)}.${place.lon.toFixed(4)}` : "";
-    return `astroAtlas.forecast.v2.${place.id}${suffix}`;
+    return `astroAtlas.forecast.v3.${place.id}.${place.lat}.${place.lon}`;
   }
 
   function readForecastCache(place) {
@@ -1542,6 +1550,7 @@
   }
 
   function colorForScore(score) {
+    if (!Number.isFinite(score)) return COLORS.muted;
     if (score >= 75) return COLORS.excellent;
     if (score >= 55) return COLORS.good;
     if (score >= 35) return COLORS.fair;
@@ -1549,6 +1558,7 @@
   }
 
   function verdictForScore(score) {
+    if (!Number.isFinite(score)) return "Nedostatek dat";
     if (score >= 75) return "Výborné podmínky";
     if (score >= 55) return "Dobré podmínky";
     if (score >= 35) return "Proměnlivé podmínky";
@@ -1557,6 +1567,7 @@
   }
 
   function shortScoreLabel(score) {
+    if (!Number.isFinite(score)) return "bez dat";
     if (score >= 75) return "výborné";
     if (score >= 55) return "dobré";
     if (score >= 35) return "smíšené";

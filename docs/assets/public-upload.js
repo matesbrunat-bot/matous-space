@@ -10,12 +10,13 @@
   const FULL_MAX_EDGE = 4096;
   const THUMBNAIL_MAX_EDGE = 900;
 
-  async function loadObjects() {
+  async function loadObjects(signal) {
     if (!apiBase) return [];
     try {
       const response = await fetch(`${apiBase}/v1/photos`, {
         headers: { Accept: "application/json" },
         mode: "cors",
+        signal,
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
@@ -43,6 +44,7 @@
     previewInfo: document.querySelector("#publicUploadPreviewInfo"),
     status: document.querySelector("#publicUploadStatus"),
     catalogTarget: document.querySelector("#publicUploadCatalogTarget"),
+    additionalTargets: document.querySelector("#publicUploadAdditionalTargets"),
     constellationOptions: document.querySelector("#publicUploadConstellationOptions"),
     withoutCoordinates: document.querySelector("#publicUploadWithoutCoordinates"),
     ra: document.querySelector("#publicUploadRa"),
@@ -60,11 +62,13 @@
     notes: document.querySelector("#publicUploadNotes"),
   };
   if (Object.values(elements).some((element) => !element)) return;
+  elements.openButton.hidden = false;
 
   const state = {
     catalog: [],
     constellations: new Map(),
     processed: null,
+    fileVersion: 0,
     previewUrl: "",
     turnstileId: null,
     turnstileToken: "",
@@ -87,6 +91,7 @@
   function setSubmitting(active) {
     state.submitting = active;
     elements.submit.disabled = active;
+    elements.file.disabled = active;
     elements.cancel.disabled = active;
     elements.close.disabled = active;
     elements.submit.textContent = active ? "Odesílám…" : "Odeslat";
@@ -98,6 +103,7 @@
   }
 
   function resetImage() {
+    state.fileVersion += 1;
     revokePreview();
     state.processed = null;
     elements.preview.removeAttribute("src");
@@ -119,6 +125,7 @@
   function resetCompletedForm() {
     if (!state.completed) return;
     elements.form.reset();
+    elements.file.disabled = false;
     state.completed = false;
     elements.submit.disabled = false;
     elements.submit.textContent = "Odeslat";
@@ -130,20 +137,20 @@
     if (window.turnstile) return Promise.resolve(window.turnstile);
     if (state.turnstilePromise) return state.turnstilePromise;
     state.turnstilePromise = new Promise((resolve, reject) => {
-      const existing = document.querySelector('script[data-atlas-turnstile]');
-      if (existing) {
-        existing.addEventListener("load", () => resolve(window.turnstile), { once: true });
-        existing.addEventListener("error", () => reject(new Error("Ověření se nepovedlo načíst.")), { once: true });
-        return;
-      }
       const script = document.createElement("script");
       script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       script.async = true;
-      script.defer = true;
       script.dataset.atlasTurnstile = "";
-      script.addEventListener("load", () => resolve(window.turnstile), { once: true });
-      script.addEventListener("error", () => reject(new Error("Ověření se nepovedlo načíst.")), { once: true });
+      const fail = () => {
+        script.remove();
+        reject(new Error("Ověření se nepovedlo načíst."));
+      };
+      script.addEventListener("load", () => window.turnstile ? resolve(window.turnstile) : fail(), { once: true });
+      script.addEventListener("error", fail, { once: true });
       document.head.append(script);
+    }).catch((error) => {
+      state.turnstilePromise = null;
+      throw error;
     });
     return state.turnstilePromise;
   }
@@ -193,6 +200,7 @@
           : `${target.displayName} · ${target.targetId}`;
         fragment.append(option);
       }
+      elements.additionalTargets.append(fragment.cloneNode(true));
       elements.catalogTarget.append(fragment);
       elements.constellationOptions.innerHTML = [...state.constellations.values()]
         .sort((left, right) => left.localeCompare(right, "cs"))
@@ -297,9 +305,7 @@
     throw new Error(`Výsledný obrázek je stále větší než ${formatBytes(maximumBytes)}.`);
   }
 
-  async function processFile(file) {
-    if (!file) return;
-    resetImage();
+  async function processFile(file, version) {
     setStatus("Připravuji fotografii…");
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       throw new Error("Podporované jsou pouze JPEG, PNG a WebP.");
@@ -307,16 +313,19 @@
     if (file.size > MAX_SOURCE_BYTES) throw new Error("Zdrojová fotografie překračuje 8 MB.");
     const source = await decodeImage(file);
     try {
+      if (version !== state.fileVersion) return;
       const full = await renderWithinLimit(source, [
         { edge: FULL_MAX_EDGE, quality: 0.9 },
         { edge: FULL_MAX_EDGE, quality: 0.84 },
         { edge: 3600, quality: 0.84 },
         { edge: 3200, quality: 0.8 },
       ], MAX_FULL_BYTES);
+      if (version !== state.fileVersion) return;
       const thumbnail = await renderWithinLimit(source, [
         { edge: THUMBNAIL_MAX_EDGE, quality: 0.82 },
         { edge: THUMBNAIL_MAX_EDGE, quality: 0.72 },
       ], MAX_THUMBNAIL_BYTES);
+      if (version !== state.fileVersion) return;
       state.processed = { file, full, thumbnail };
       state.previewUrl = URL.createObjectURL(full.blob);
       elements.preview.src = state.previewUrl;
@@ -332,6 +341,8 @@
   function readMetadata() {
     return {
       catalogTargetId: elements.catalogTarget.value,
+      additionalCatalogTargetIds: Array.from(elements.additionalTargets.selectedOptions, (o) => o.value)
+        .filter((id) => id !== elements.catalogTarget.value),
       title: elements.title.value.trim(),
       objectId: elements.objectId.value.trim(),
       commonName: elements.commonName.value.trim(),
@@ -357,7 +368,7 @@
   async function submitUpload(event) {
     event.preventDefault();
     if (state.submitting) return;
-    if (!state.processed) {
+    if (!state.processed || state.processed.file !== elements.file.files?.[0]) {
       setStatus("Nejprve vyber fotografii.", "error");
       elements.file.focus();
       return;
@@ -414,9 +425,17 @@
     if (event.target === elements.dialog) closeDialog();
   });
   elements.file.addEventListener("change", async () => {
+    resetImage();
+    const file = elements.file.files?.[0];
+    const version = state.fileVersion;
+    if (!file) {
+      setStatus("");
+      return;
+    }
     try {
-      await processFile(elements.file.files?.[0]);
+      await processFile(file, version);
     } catch (error) {
+      if (version !== state.fileVersion) return;
       resetImage();
       setStatus(error.message, "error");
       elements.file.value = "";

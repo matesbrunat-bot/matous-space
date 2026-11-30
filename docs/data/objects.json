@@ -56,7 +56,10 @@
     "createdAt": "2026-08-13T07:28:00+00:00",
     "updatedAt": "2026-08-13T07:28:00+00:00",
     "catalogTargetId": "NGC6992",
-    "thumbnail": "photos/thumbs/C33-Eastern-Veil.webp?v=08d7a1a6fd"
+    "thumbnail": "photos/thumbs/C33-Eastern-Veil.webp?v=08d7a1a6fd",
+    "additionalCatalogTargetIds": [
+      "NGC6995"
+    ]
   },
   {
     "id": "m16-eagle-nebula",
@@ -76,7 +79,10 @@
     "createdAt": "2026-08-13T07:28:00+00:00",
     "updatedAt": "2026-08-13T07:28:00+00:00",
     "catalogTargetId": "NGC6611",
-    "thumbnail": "photos/thumbs/M16-Eagle-Nebula.webp?v=3fd59734a4"
+    "thumbnail": "photos/thumbs/M16-Eagle-Nebula.webp?v=3fd59734a4",
+    "additionalCatalogTargetIds": [
+      "IC4703"
+    ]
   },
   {
     "id": "m31-andromeda",
@@ -96,7 +102,11 @@
     "createdAt": "2026-08-13T07:28:00+00:00",
     "updatedAt": "2026-08-13T07:28:00+00:00",
     "catalogTargetId": "NGC0224",
-    "thumbnail": "photos/thumbs/M31-Andromeda.webp?v=bd521fb49c"
+    "thumbnail": "photos/thumbs/M31-Andromeda.webp?v=bd521fb49c",
+    "additionalCatalogTargetIds": [
+      "NGC0221",
+      "NGC0205"
+    ]
   },
   {
     "id": "m20-trifid",
@@ -116,7 +126,10 @@
     "createdAt": "2026-08-13T07:28:00+00:00",
     "updatedAt": "2026-08-13T07:28:00+00:00",
     "catalogTargetId": "NGC6514",
-    "thumbnail": "photos/thumbs/M20-Trifid.webp?v=01e3b4a2e3"
+    "thumbnail": "photos/thumbs/M20-Trifid.webp?v=01e3b4a2e3",
+    "additionalCatalogTargetIds": [
+      "NGC6531"
+    ]
   },
   {
     "id": "markarians-chain",
@@ -136,7 +149,12 @@
     "createdAt": "2026-08-13T07:28:00+00:00",
     "updatedAt": "2026-08-13T07:28:00+00:00",
     "catalogTargetId": "NGC4374",
-    "thumbnail": "photos/thumbs/Markarians-Chain.webp?v=d9ae44335b"
+    "thumbnail": "photos/thumbs/Markarians-Chain.webp?v=d9ae44335b",
+    "additionalCatalogTargetIds": [
+      "NGC4406",
+      "NGC4435",
+      "NGC4438"
+    ]
   },
   {
     "id": "ngc7000-north-america",
@@ -156,7 +174,10 @@
     "createdAt": "2026-08-13T07:28:00+00:00",
     "updatedAt": "2026-08-13T07:28:00+00:00",
     "catalogTargetId": "NGC7000",
-    "thumbnail": "photos/thumbs/NGC7000-North-America.webp?v=45f23fda8a"
+    "thumbnail": "photos/thumbs/NGC7000-North-America.webp?v=45f23fda8a",
+    "additionalCatalogTargetIds": [
+      "IC5070"
+    ]
   },
   {
     "id": "c34-western-veil",
