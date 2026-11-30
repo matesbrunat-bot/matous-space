@@ -1,0 +1,237 @@
+"""Refresh the static public finance database used by /statistiky/finance/."""
+
+import argparse
+import json
+import os
+import re
+import tempfile
+from pathlib import Path
+
+from eurostat import COUNTRIES, FILTERS, SOCIAL, START_YEAR, load_sources, source_url
+from polozky import REVENUE, SPENDING, TAXES, TAX_TOTAL
+
+
+HERE = Path(__file__).resolve().parent
+OUTPUT = HERE.parent / 'docs' / 'statistiky' / 'finance' / 'finance-eu.json'
+MAIN, TAX, COFOG, EDP = 'gov_10a_main', 'gov_10a_taxag', 'gov_10a_exp', 'gov_10dd_edpt1'
+UNITS = ('MIO_EUR', 'MIO_NAC')
+NATIONAL_CURRENCIES = {'CZ':'CZK', 'DK':'DKK', 'HU':'HUF', 'PL':'PLN', 'RO':'RON', 'SE':'SEK'}
+TOTALS = {MAIN:'TE', TAX:TAX_TOTAL, COFOG:'TOTAL', EDP:'B9', **dict.fromkeys(SOCIAL, 'SPR')}
+
+
+def item_dimension(source):
+    if source in SOCIAL:
+        return 'spdep'
+    return 'cofog99' if source == COFOG else 'na_item'
+
+
+def catalog(cubes):
+    labels = json.loads((HERE / 'oblasti.json').read_text(encoding='utf-8'))
+    cofog = [('TOTAL', None, 'Výdaje podle účelu celkem')]
+    for code in sorted(cubes[COFOG].indices['cofog99']):
+        if re.fullmatch(r'GF\d{2}(\d{2})?', code):
+            parent = code[:4] if len(code) == 6 else 'TOTAL'
+            cofog.append((code, parent, labels['cofog'].get(code) or cubes[COFOG].labels['cofog99'][code]))
+    if len([code for code, parent, _ in cofog if parent == 'TOTAL']) != 10:
+        raise ValueError('Unexpected COFOG divisions')
+    sections = [
+        ('prijmy', 'Příjmy podle druhu', MAIN, REVENUE),
+        ('dane', 'Daně a sociální příspěvky', TAX, TAXES),
+        ('vydaje', 'Výdaje podle druhu', MAIN, SPENDING),
+        ('ucel', 'Výdaje podle účelu (COFOG)', COFOG, cofog),
+    ]
+    group_labels = {
+        'CASH':'Peněžní dávky', 'CASH_P':'Pravidelné peněžní dávky',
+        'CASH_LUMP':'Jednorázové peněžní dávky', 'KND':'Věcná plnění a služby',
+        'KND_RENT':'Podpora nájemního bydlení', 'KND_IN':'Lůžková péče',
+        'KND_OUT':'Ambulantní péče', 'KND_OUT_DPR':'Přímo poskytnutá ambulantní péče',
+        'KND_OUT_REMB':'Proplácené náklady na ambulantní péči',
+    }
+    for source, function in SOCIAL.items():
+        items = cubes[source].indices['spdep']
+        rows = [('SPR', None, 'Dávky a služby celkem – ' + function)]
+        for code in sorted(items, key=items.get):
+            if code == 'SPR':
+                continue
+            parent = code.rpartition('_')[0]
+            while parent and parent not in items:
+                parent = parent.rpartition('_')[0]
+            name = labels['benefits'].get(code) or group_labels.get(code) or cubes[source].labels['spdep'][code]
+            rows.append((code, parent or 'SPR', name))
+        sections.append((source, function, source, rows))
+    result = []
+    for key, name, source, rows in sections:
+        known = set()
+        for code, parent, _ in rows:
+            if code in known or (parent and parent not in known) or code not in cubes[source].indices[item_dimension(source)]:
+                raise ValueError(f'Invalid category hierarchy: {source}/{code}')
+            known.add(code)
+        result.append({'id':key, 'name':name, 'source':source, 'root':rows[0][0],
+                       'rows':[{'code':k,'parent':p,'name':n} for k,p,n in rows]})
+    return result
+
+
+def verify_dataset(source, cube):
+    expected = {**FILTERS[source], 'freq':'A'}
+    for dim, value in expected.items():
+        if set(cube.indices[dim]) != {value}:
+            raise ValueError(f'{source}: unexpected filter {dim}')
+    if set(cube.indices['geo']) != set(COUNTRIES) or set(cube.indices['unit']) != set(UNITS):
+        raise ValueError(f'{source}: unexpected countries or units')
+    if not cube.indices['time'] or any(not re.fullmatch(r'\d{4}', t) or int(t) < START_YEAR for t in cube.indices['time']):
+        raise ValueError(f'{source}: invalid reference period')
+
+
+def compact_observation(cube, coords):
+    (eur, eur_flag), (national, national_flag) = [cube.observation(unit=u, **coords) for u in UNITS]
+    if eur is None and national is None and not eur_flag and not national_flag:
+        return None
+    amounts = [eur, national]
+    if eur_flag or national_flag:
+        amounts.extend([eur_flag, national_flag])
+    return amounts
+
+
+def amount(cells, code):
+    entry = cells.get(code)
+    return entry[0] if entry else None
+
+
+def check_sum(cells, total, parts, tolerance, context):
+    actual = amount(cells, total)
+    values = [amount(cells, k.lstrip('-')) for k in parts]
+    if actual is None or None in values:
+        return 0
+    calculated = sum(-v if code.startswith('-') else v for code, v in zip(parts, values))
+    if abs(actual - calculated) > tolerance:
+        raise ValueError(f'{context} {total}: {actual} vs {calculated} million EUR')
+    return 1
+
+
+def consistency_checks(sections):
+    checks = [
+        (MAIN, 'B9', ['TR','-TE']),
+        (TAX, TAX_TOTAL, ['D2_D5_D91','D61','-D995']),
+        (TAX, 'D2_D5_D91', ['D2','D5','D91']),
+        (TAX, 'D21', ['D211','D212','D214']),
+    ]
+    for section in sections:
+        rows, src = section['rows'], section['source']
+        if src in SOCIAL:
+            parents = {r['parent'] for r in rows}
+            checks.append((src, 'SPR', [r['code'] for r in rows if r['code'] not in parents]))
+        elif src == COFOG:
+            checks.extend((src, p['code'], [r['code'] for r in rows if r['parent'] == p['code']])
+                          for p in rows if p['parent'] in (None, 'TOTAL'))
+        elif src == MAIN:
+            checks.append((src, section['root'], [r['code'] for r in rows if r['parent'] == section['root']]))
+    return checks
+
+
+def build(cubes):
+    for source, cube in cubes.items():
+        verify_dataset(source, cube)
+    years = sorted(set().union(*(c.indices['time'] for c in cubes.values())))
+    sections = catalog(cubes)
+    codes = {source:[] for source in cubes}
+    for section in sections:
+        codes[section['source']].extend(r['code'] for r in section['rows'])
+    codes[MAIN].append('B9')
+    codes[EDP].append('B9')
+    checks = consistency_checks(sections)
+    sources = {}
+    for key, cube in cubes.items():
+        meta = 'spr' if key in SOCIAL else 'gov_10dd' if key == EDP else key
+        sources[key] = {
+            'updated':cube.updated, 'url':f'https://ec.europa.eu/eurostat/databrowser/view/{key}/default/table?lang=en',
+            'metadata':f'https://ec.europa.eu/eurostat/cache/metadata/en/{meta}_esms.htm',
+            'query':source_url(key), 'coverage':dict.fromkeys(years, 0), 'coverageIndicator':TOTALS[key],
+        }
+    data = {}
+    verified = 0
+    for year in years:
+        data[year] = {}
+        for geo in COUNTRIES:
+            country = {}
+            for source, cube in cubes.items():
+                if year not in cube.indices['time']:
+                    continue
+                dim = item_dimension(source)
+                cells = {}
+                for code in codes[source]:
+                    item = compact_observation(cube, {'time':year, 'geo':geo, dim:code})
+                    if item is not None:
+                        cells[code] = item
+                if cells:
+                    country[source] = cells
+                if amount(cells, TOTALS[source]) is not None:
+                    sources[source]['coverage'][year] += 1
+            for source, total, parts in checks:
+                # Eurostat amounts arrive rounded. Some national accounts are rounded to whole millions.
+                tolerance = max(0.51, 0.051 * (1 + len(parts))) if source not in SOCIAL else 0.006 * (1 + len(parts))
+                verified += check_sum(country.get(source, {}), total, parts, tolerance, f'{geo}/{year}/{source}')
+            data[year][geo] = country
+    # Default to the most recent year with functional and social detail for all members.
+    # Individual cells (including deliberately withheld totals) may still be missing.
+    shared = [year for year in years if all(sources[k]['coverage'][year] == len(COUNTRIES)
+              for k in [MAIN, COFOG, *SOCIAL])]
+    if not shared or any(not any(s['coverage'].values()) for s in sources.values()):
+        raise ValueError('Missing source or no common reference year')
+    countries = [{'code':g,'name':name,'currency':NATIONAL_CURRENCIES.get(g, 'EUR')} for g,name in COUNTRIES.items()]
+    meta = {
+        'schemaVersion':1, 'units':['MIO_EUR','MIO_NAC'], 'observationFields':['millionEUR','millionNational','statusEUR','statusNational'],
+        'countries':countries, 'years':years, 'defaultYear':shared[-1], 'sources':sources, 'sections':sections,
+    }
+    return meta, data, verified
+
+
+def save(path, metadata, data):
+    # One atomic snapshot. Each country/year has its own line for legible revision diffs.
+    header = json.dumps(metadata, ensure_ascii=False, indent=2, allow_nan=False)
+    year_blocks = []
+    for year, countries in data.items():
+        lines = ['      ' + json.dumps(geo) + ':' + json.dumps(v, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+                 for geo, v in countries.items()]
+        year_blocks.append('    "' + year + '":{\n' + ',\n'.join(lines) + '\n    }')
+    content = (header[:-2] + ',\n  "data":{\n' + ',\n'.join(year_blocks) + '\n  }\n}\n').encode()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists() and path.read_bytes() == content:
+        return
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+        temp = Path(tmp.name)
+    try:
+        temp.write_bytes(content)
+        os.replace(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
+
+
+def portable_view(target, snapshot):
+    template = (OUTPUT.parent / 'index.html').read_text(encoding='utf-8')
+    script = (OUTPUT.parent / 'finance.js').read_text(encoding='utf-8')
+    # Keep JSON text inert when embedding it into HTML.
+    raw = snapshot.read_text(encoding='utf-8').replace('<', '\\u003c')
+    page = template.replace('<!-- OFFLINE_DATA -->', '<script id="snapshot" type="application/json">' + raw + '</script>')
+    page = page.replace('<script src="finance.js" defer></script>', '<script>' + script + '</script>')
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(page, encoding='utf-8')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    cache = parser.add_mutually_exclusive_group()
+    cache.add_argument('--read-cache', type=Path, help='Read previously downloaded Eurostat JSON-stat responses')
+    cache.add_argument('--save-cache', type=Path, help='Keep original JSON-stat responses alongside a live refresh')
+    parser.add_argument('--output', type=Path, default=OUTPUT)
+    parser.add_argument('--portable', type=Path, help='Also export a self-contained HTML reader for offline use')
+    args = parser.parse_args()
+    meta, data, verified = build(load_sources(args.read_cache, args.save_cache))
+    save(args.output, meta, data)
+    if args.portable:
+        portable_view(args.portable, args.output)
+    print(f'{len(COUNTRIES)} countries, {len(data)} years, {len(meta["sources"])} sources, {verified} reconciled totals.')
+    print(f'Latest common breakdown: {meta["defaultYear"]}. Data: {args.output}')
+
+
+if __name__ == '__main__':
+    main()
