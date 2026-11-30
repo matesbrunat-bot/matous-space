@@ -7,7 +7,7 @@ const { chromium } = require("playwright");
 const docs = path.resolve(__dirname, "../docs");
 const origin = "https://atlas.test";
 const photos = require("../docs/data/objects.json");
-const mime = { ".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".css": "text/css", ".webp": "image/webp" };
+const mime = { ".js": "text/javascript", ".html": "text/html", ".json": "application/json", ".css": "text/css", ".webp": "image/webp", ".woff2": "font/woff2" };
 const now = "2026-11-30T01:30:00Z";
 let browser;
 
@@ -44,7 +44,8 @@ async function openAtlas(t, options = {}) {
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === origin) {
-      const file = path.resolve(docs, "." + (url.pathname === "/" ? "/index.html" : url.pathname));
+      const pathname = url.pathname.endsWith("/") ? url.pathname + "index.html" : url.pathname;
+      const file = path.resolve(docs, "." + pathname);
       assert.ok(file.startsWith(docs + path.sep));
       return route.fulfill({ body: await fs.readFile(file), contentType: mime[path.extname(file)] });
     }
@@ -58,10 +59,31 @@ async function openAtlas(t, options = {}) {
     if (url.hostname === "challenges.cloudflare.com" && options.challenge) return options.challenge(route);
     return route.abort();
   });
-  await page.goto(origin, { waitUntil: "domcontentloaded" });
+  await page.goto(origin + "/vesmir/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction((count) => state.objects.length >= count && state.catalog.targets.length === 650, photos.length);
   return page;
 }
+
+test("all three sections open directly and the atlas keeps its image addresses", async (t) => {
+  const page = await openAtlas(t);
+  const firstPhoto = page.locator(".object-card img").first();
+  assert.ok(new URL(await firstPhoto.evaluate(image => image.src)).pathname.startsWith("/photos/"));
+  await page.getByRole("link", { name: /zpět na rozcestník/ }).click();
+  const gates = page.getByRole("navigation", { name: "Hlavní rozcestník" }).getByRole("link");
+  assert.deepEqual(await gates.evaluateAll(links => links.map(link => new URL(link.href).pathname)),
+    ["/vesmir/", "/portfolio/", "/statistiky/"]);
+  await gates.getByText("Portfolio", { exact: true }).click();
+  await page.reload();
+  await page.getByRole("heading", { name: "Portfolio", exact: true }).waitFor();
+  await page.getByRole("link", { name: "Statistiky", exact: true }).click();
+  await page.setViewportSize({ width: 320, height: 710 });
+  await page.reload();
+  await page.getByRole("heading", { name: "Statistiky", exact: true }).waitFor();
+  assert.equal(await page.locator(".data-figure img").evaluate(image => image.complete && image.naturalWidth > 0), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.getByRole("link", { name: "Vesmír", exact: true }).click();
+  await page.waitForFunction(() => typeof state !== "undefined" && state.catalog.targets.length === 650);
+});
 
 test("local gallery loads first and a new public photo respects the active target and selection", async (t) => {
   const remote = deferred();
