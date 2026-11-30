@@ -1,0 +1,10 @@
+{
+  "massIn": 11.597379962218628,
+  "massOut": 11.598378503646922,
+  "meanExitMach": 0.8910315739579124,
+  "meanFirstCellYplus": 0.31696300940397926,
+  "maxFirstCellYplus": 0.587421371074471,
+  "maxMetal_K": 664.2677958624026,
+  "skinIntoSteel_W_per_m": 37664.692158690945,
+  "cooling_W_per_m": 37434.602237057305
+}

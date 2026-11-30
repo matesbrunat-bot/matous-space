@@ -1,0 +1,489 @@
+import com.comsol.model.*;
+import com.comsol.model.physics.*;
+import com.comsol.model.util.ModelUtil;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/** COMSOL 6.4 physics, mesh, study and wall probes for Hylton run 158.
+ * run.py inserts the input tables in SI units before compiling this source. */
+public class C3X {
+    // CASE_INPUTS
+
+    private static boolean coupled() {
+        return !VARIANT.equals("adiabatic");
+    }
+
+    private static int[] ids(List<Integer> list) {
+        return list.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    // Wall-distance initialization also creates a separate Solution Store.
+    private static String flowSolver(Model m) {
+        String[] sequences = m.sol().tags();
+        for (int i = sequences.length-1; i >= 0; i--) {
+            List<String> steps = Arrays.asList(m.sol(sequences[i]).feature().tags());
+            if (steps.contains("v2") && steps.contains("s2")) return sequences[i];
+        }
+        throw new IllegalStateException("No wall-distance and flow solver in " + Arrays.toString(sequences));
+    }
+
+    private static void named(Model m, String tag, String label, int dim, int... entities) {
+        if (entities.length == 0) throw new IllegalStateException("Empty selection: " + tag);
+        m.component("comp1").selection().create(tag, "Explicit");
+        m.component("comp1").selection(tag).label(label);
+        m.component("comp1").selection(tag).geom("geom1", dim);
+        m.component("comp1").selection(tag).set(entities);
+    }
+
+    private static void geometry(Model m) {
+        GeomSequence g = m.component("comp1").geom().create("geom1", 2);
+        g.lengthUnit("m");
+        double cax = m.param().evaluate("cax_c3x");
+        double pitch = m.param().evaluate("pitch_c3x");
+        double slope = Math.tan(m.param().evaluate("stagger_c3x"));
+        double min = Double.POSITIVE_INFINITY, max = Double.NEGATIVE_INFINITY;
+        for (double[] xy : PROFILE) {
+            double ordinate = xy[1] + slope * xy[0];
+            min = Math.min(min, ordinate);
+            max = Math.max(max, ordinate);
+        }
+        if (max - min >= pitch) throw new IllegalStateException("Vane crosses periodic boundary");
+        double center = (min + max) / 2;
+        double xin = -0.7 * cax, xout = 1.8 * cax;
+        double lo = center - pitch/2, hi = center + pitch/2;
+        GeomFeature passage = g.create("passage", "Polygon");
+        passage.set("x", new double[]{xin, xout, xout, xin});
+        passage.set("y", new double[]{lo-slope*xin, lo-slope*xout, hi-slope*xout, hi-slope*xin});
+        GeomFeature vane = g.create("vane", "InterpolationCurve");
+        vane.set("type", "solid");
+        vane.set("source", "table");
+        vane.set("rtol", 0);
+        vane.set("table", PROFILE);
+        GeomFeature gas = g.create("gas", "Difference");
+        gas.selection("input").set("passage");
+        gas.selection("input2").set("vane");
+        gas.set("keepsubtract", true);
+        gas.set("selresult", "on");
+        String[] circles = new String[HOLES.length];
+        for (int i = 0; i < HOLES.length; i++) {
+            circles[i] = "circ" + (i+1);
+            GeomFeature h = g.create(circles[i], "Circle");
+            h.set("pos", new double[]{HOLES[i][0], HOLES[i][1]});
+            h.set("r", HOLES[i][2] / 2);
+        }
+        GeomFeature steel = g.create("metal", "Difference");
+        steel.selection("input").set("vane");
+        steel.selection("input2").set(circles);
+        steel.set("selresult", "on");
+        g.run();
+        int gasId = m.component("comp1").selection("geom1_gas_dom").entities(2)[0];
+        int steelId = m.component("comp1").selection("geom1_metal_dom").entities(2)[0];
+        if (gasId == steelId || g.getNDomains() != 2) throw new IllegalStateException("Expected gas and steel domains");
+        named(m, "airdom", "Cascade passage", 2, gasId);
+        named(m, "steeldom", "ASTM 310 vane", 2, steelId);
+        List<Integer> skin = new ArrayList<>(), periodic = new ArrayList<>();
+        List<List<Integer>> holes = new ArrayList<>();
+        for (int i = 0; i < HOLES.length; i++) holes.add(new ArrayList<>());
+        double[][] vertices = g.getVertexCoord();
+        int inlet = 0, outlet = 0;
+        for (int b = 1; b <= g.getNBoundaries(); b++) {
+            int[] doms = g.getAdj(1, 2, b);
+            if (doms.length == 2) {
+                skin.add(b);
+                continue;
+            }
+            int[] ends = g.getAdj(1, 0, b);
+            if (ends.length == 0) throw new IllegalStateException("Cannot identify boundary " + b);
+            double x = vertices[0][ends[0]-1], y = vertices[1][ends[0]-1];
+            if (doms[0] == gasId) {
+                double x2 = vertices[0][ends[ends.length-1]-1];
+                if (Math.abs(x-xin) < 1e-7 && Math.abs(x2-xin) < 1e-7) inlet = b;
+                else if (Math.abs(x-xout) < 1e-7 && Math.abs(x2-xout) < 1e-7) outlet = b;
+                else periodic.add(b);
+            } else {
+                int match = -1;
+                for (int i = 0; i < HOLES.length; i++) {
+                    double[] h = HOLES[i];
+                    if (Math.abs(Math.hypot(x-h[0], y-h[1])-h[2]/2) < 1e-7) match = i;
+                }
+                if (match < 0) throw new IllegalStateException("Unidentified steel edge " + b +
+                    " end=" + Arrays.toString(ends) + " at " + x + "," + y +
+                    " dom=" + Arrays.toString(doms) + " gas=" + gasId + " steel=" + steelId +
+                    " coordinateShape=" + vertices.length + "x" + vertices[0].length);
+                holes.get(match).add(b);
+            }
+        }
+        if (inlet == 0 || outlet == 0 || periodic.size() != 2) throw new IllegalStateException("Passage selections incomplete");
+        named(m, "inlet", "Inlet", 1, inlet);
+        named(m, "outlet", "Outlet", 1, outlet);
+        named(m, "periodic", "Pitch-periodic edges", 1, ids(periodic));
+        named(m, "skin", "Vane gas–steel interface", 1, ids(skin));
+        for (int i = 0; i < holes.size(); i++) named(m, "hole"+(i+1), "Cooling channel "+(i+1), 1, ids(holes.get(i)));
+        System.out.println("C3X_GEOMETRY domains=" + g.getNDomains() + " boundaries=" + g.getNBoundaries() +
+            " gas=" + gasId + " steel=" + steelId + " skin=" + skin + " coolingChannels=" + holes.size());
+    }
+
+    private static void physics(Model m) {
+        Physics p = m.component("comp1").physics().create("hmnf", "HighMachNumberFlowTurbulentSST", "geom1");
+        if (!coupled()) p.selection().named("airdom");
+        p.prop("TurbulenceModelProperty").set("WallTreatment", "LowReynoldsNumber");
+        p.prop("TurbulenceModelProperty").set("includeTransitionModeling", VARIANT.equals("transition"));
+        PhysicsFeature fluid = p.feature("fluid1");
+        fluid.set("fluidType", "idealGas");
+        fluid.set("gasConstantType", "specificGC");
+        fluid.set("Rs_mat", "userdef");
+        fluid.set("Rs", "287.05[J/(kg*K)]");
+        fluid.set("CpOrGammaOption", "Cp");
+        fluid.set("Cp_mat", "userdef");
+        fluid.set("Cp", "1004.675[J/(kg*K)]");
+        fluid.set("mu_mat", "SutherlandsLaw");
+        fluid.set("k_mat", "SutherlandsLaw");
+        if (coupled()) {
+            PhysicsFeature solid = p.create("solid", "SolidHeatTransferModel", 2);
+            solid.selection().named("steeldom");
+            solid.set("rho_mat", "userdef");
+            solid.set("rho", "rho_310");
+            solid.set("Cp_mat", "userdef");
+            solid.set("Cp", "cp_310");
+            solid.set("k_mat", "userdef");
+            solid.set("k", "k0_310+k1_310*T");
+            for (int i = 0; i < HOLES.length; i++) {
+                PhysicsFeature cool = p.create("cool"+(i+1), "HeatFluxBoundary", 1);
+                cool.label("Cooling channel " + (i+1));
+                cool.selection().named("hole"+(i+1));
+                cool.set("HeatFluxType", "ConvectiveHeatFlux");
+                cool.set("h", HOLES[i][4]+"[W/(m^2*K)]");
+                cool.set("Text", HOLES[i][3]+"[K]");
+            }
+        }
+        PhysicsFeature inlet = p.create("hin", "HighMachNumberFlowInlet", 1);
+        inlet.selection().named("inlet");
+        inlet.set("FlowCondition", "CharacteristicsBased");
+        inlet.set("InputState", "TotalConditions");
+        inlet.set("p0tot", "p0_in");
+        inlet.set("T0tot", "T0_in");
+        inlet.set("Ma0", "load_c3x*Ma_in_ref");
+        inlet.set("IT_list", "user_defined");
+        inlet.set("LT_list", "user_defined");
+        inlet.set("IT", "Tu_in");
+        inlet.set("LT", "Lt_in_trial");
+        inlet.set("Uref", "load_c3x*Uin_ref");
+        PhysicsFeature outlet = p.create("hout", "HighMachNumberFlowOutlet", 1);
+        outlet.selection().named("outlet");
+        outlet.set("FlowCondition", "Subsonic");
+        outlet.set("BoundaryCondition", "Pressure");
+        outlet.set("p0", "p_exit_stage");
+        PhysicsFeature periodic = p.create("pitch", "PeriodicCondition", 1);
+        periodic.selection().named("periodic");
+        PhysicsFeature init = p.feature("init1");
+        init.set("u_init", new String[]{"load_c3x*Uin_ref", "-load_c3x*Uin_ref*3.15*min(1,max(0,x/cax_c3x))", "0"});
+        init.set("p_init", "p0_in-(p0_in-p_exit_stage)*min(1,max(0,x/cax_c3x))");
+        init.set("Tinit", "T0_in/(1+0.2*(Ma_out_ref*load_c3x)^2*min(1,max(0,x/cax_c3x)))");
+        init.set("k_init", "1.5*(Tu_in*Uin_ref*load_c3x)^2");
+        init.set("om_init", "sqrt(1.5)*Tu_in*Uin_ref*load_c3x/(0.09^0.25*Lt_in_trial)");
+    }
+
+    private static void mesh(Model m, String meshTag) {
+        MeshSequence mesh = m.component("comp1").mesh().create(meshTag);
+        mesh.feature("size").set("custom", "on");
+        mesh.feature("size").set("hmax", BULK);
+        mesh.feature("size").set("hmin", WALL/8);
+        mesh.feature("size").set("hgrad", 1.25);
+        mesh.feature("size").set("hcurve", 0.25);
+        MeshFeature local = mesh.create("wallsize", "Size");
+        local.selection().geom("geom1", 1);
+        local.selection().named("skin");
+        local.set("custom", "on");
+        local.set("hmaxactive", true);
+        local.set("hmax", WALL);
+        mesh.create("tri", "FreeTri");
+        MeshFeature bl = mesh.create("bl", "BndLayer");
+        bl.selection().geom("geom1", 2);
+        bl.selection().named("airdom");
+        String[] children = bl.feature().tags();
+        MeshFeature layer = children.length == 0 ? bl.create("blp", "BndLayerProp") : bl.feature(children[0]);
+        layer.selection().geom("geom1", 1);
+        layer.selection().named("skin");
+        layer.set("inittype", "blhmin");
+        layer.set("blhmin", FIRST);
+        layer.set("blnlayers", LAYERS);
+        layer.set("blstretch", GROWTH);
+        mesh.run();
+        System.out.println("C3X_MESH elements=" + mesh.getNumElem() + " triangles=" + mesh.getNumElem("tri") +
+            " quads=" + mesh.getNumElem("quad") + " vertices=" + mesh.getNumVertex());
+    }
+
+    private static double statistic(Model m, String tag, String type, String selection, String expr) {
+        NumericalFeature surface = m.result().numerical().create(tag, type);
+        surface.set("data", "caseData");
+        surface.selection().named(selection);
+        surface.set("expr", expr);
+        double[][] values = surface.getReal();
+        return values[0][values[0].length-1];
+    }
+
+    private static String heatIntoSteel(Model m) {
+        int metal = m.component("comp1").selection("steeldom").entities(2)[0];
+        return "nx*if(down(dom)==" + metal + ",down((k0_310+k1_310*T)*Tx),-up((k0_310+k1_310*T)*Tx))" +
+               "+ny*if(down(dom)==" + metal + ",down((k0_310+k1_310*T)*Ty),-up((k0_310+k1_310*T)*Ty))";
+    }
+
+    private static String gasSide(int gas, String expr) {
+        return "if(down(dom)==" + gas + ",down(" + expr + "),up(" + expr + "))";
+    }
+
+    private static String cellYplus(Model m) {
+        if (!coupled()) return "hmnf.lplus_cc";
+        int gas = m.component("comp1").selection("airdom").entities(2)[0];
+        // Tangential component of the Newtonian viscous traction on a stationary wall.
+        String shearRate = "(nx^2-ny^2)*" + gasSide(gas, "uy+vx") + "+2*nx*ny*" + gasSide(gas, "vy-ux");
+        return gasSide(gas, "elemavg(2,hmnf.l_w)") + "*sqrt(" + gasSide(gas, "hmnf.rho/hmnf.mu") +
+               "*abs(" + shearRate + "))";
+    }
+
+    private static void checks(Model m) {
+        double incoming = statistic(m, "minlet", "IntLine", "inlet", "hmnf.rho*u");
+        double outgoing = statistic(m, "moutlet", "IntLine", "outlet", "hmnf.rho*u");
+        double mach = statistic(m, "machout", "AvLine", "outlet", "hmnf.Ma");
+        double machMax = statistic(m, "machmax", "MaxSurface", "airdom", "hmnf.Ma");
+        System.out.println("C3X_BALANCE massIn=" + incoming + " massOut=" + outgoing + " meanExitMach=" + mach + " maxMach=" + machMax);
+        if (VARIANT.equals("transition")) {
+            double gammaMin = statistic(m, "gmin", "MinSurface", "airdom", "gamma");
+            double gammaMax = statistic(m, "gmax", "MaxSurface", "airdom", "gamma");
+            System.out.println("C3X_GAMMA minIntermittency=" + gammaMin + " maxIntermittency=" + gammaMax);
+        }
+        double yMean = statistic(m, "ymean", "AvLine", "skin", cellYplus(m));
+        double yMax = statistic(m, "ymax", "MaxLine", "skin", cellYplus(m));
+        System.out.println("C3X_WALL meanFirstCellYplus=" + yMean + " maxFirstCellYplus=" + yMax);
+        if (!coupled()) return;
+        double tMax = statistic(m, "hotmax", "MaxSurface", "steeldom", "T");
+        System.out.println("C3X_METAL maxMetal_K=" + tMax);
+        double extracted = 0;
+        for (int i = 0; i < HOLES.length; i++) {
+            String flux = HOLES[i][4] + "[W/(m^2*K)]*(T-" + HOLES[i][3] + "[K])";
+            extracted += statistic(m, "qh"+(i+1), "IntLine", "hole"+(i+1), flux);
+        }
+        double wallHeat = statistic(m, "qskin", "IntLine", "skin", heatIntoSteel(m));
+        System.out.println("C3X_HEAT skinIntoSteel_W_per_m=" + wallHeat + " cooling_W_per_m=" + extracted);
+    }
+
+    private static void solidMap(Model m) {
+        if (!coupled()) return;
+        MeshSequence mesh = solutionMesh(m);
+        double[][] xy = mesh.getVertex();
+        int[][] triangles = mesh.getElem("tri");
+        int[] domain = mesh.getElemEntity("tri");
+        int steel = m.component("comp1").selection("steeldom").entities(2)[0];
+        NumericalFeature section = m.result().numerical().create("metalmap", "Interp");
+        section.set("data", "caseData");
+        section.set("edim", 2);
+        section.selection().named("steeldom");
+        section.set("expr", new String[]{"T"});
+        section.set("ext", 1);
+        section.setInterpolationCoordinates(xy);
+        double[][] temperatures = section.getData(0);
+        double[] last = temperatures[temperatures.length-1];
+        if (last.length != xy[0].length) throw new IllegalStateException("Steel sample count " + last.length + " for " + xy[0].length + " mesh nodes");
+        List<double[]> rows = new ArrayList<>();
+        for (int i = 0; i < domain.length; i++) {
+            if (domain[i] != steel) continue;
+            double[] element = new double[9];
+            for (int j = 0; j < 3; j++) {
+                int node = triangles[j][i];
+                element[3*j] = 1000*xy[0][node];
+                element[3*j+1] = 1000*xy[1][node];
+                element[3*j+2] = last[node];
+                if (!Double.isFinite(last[node])) throw new IllegalStateException("Missing steel temperature at node " + node);
+            }
+            rows.add(element);
+        }
+        TableFeature table = m.result().table().create("maptable", "Table");
+        table.setColumnHeaders(new String[]{"x1_mm","y1_mm","T1_K","x2_mm","y2_mm","T2_K","x3_mm","y3_mm","T3_K"});
+        table.setTableData(rows.toArray(new double[0][]));
+        table.save(OUT + "/metal-field.csv");
+    }
+
+    private static MeshSequence solutionMesh(Model m) {
+        String tag = Arrays.asList(m.study().tags()).contains("refine") ? "mesh2" : "mesh1";
+        return m.component("comp1").mesh(tag);
+    }
+
+    private static double[][] wallCoordinates(Model m) {
+        MeshSequence mesh = solutionMesh(m);
+        double[][] vertex = mesh.getVertex();
+        int[][] edge = mesh.getElem("edg");
+        int[] entity = mesh.getElemEntity("edg");
+        int[] skin = m.component("comp1").selection("skin").entities(1);
+        Arrays.sort(skin);
+        double[][] coords = new double[2][PROBES.length];
+        for (int i = 0; i < PROBES.length; i++) {
+            double target = PROBES[i][0], side = PROBES[i][1];
+            double bestShift = Double.POSITIVE_INFINITY, chosenY = 0, chosenX = 0;
+            for (int j = 0; j < entity.length; j++) {
+                if (Arrays.binarySearch(skin, entity[j]) < 0) continue;
+                int a = edge[0][j], b = edge[1][j];
+                double xa = vertex[0][a], xb = vertex[0][b];
+                double fraction = xa == xb ? 0 : Math.max(0, Math.min(1, (target-xa)/(xb-xa)));
+                double x = xa + fraction*(xb-xa);
+                double y = vertex[1][a] + fraction*(vertex[1][b]-vertex[1][a]);
+                double shift = Math.abs(x-target);
+                if (shift < bestShift-1e-13 || (Math.abs(shift-bestShift)<1e-13 && side*(y-chosenY)>0)) {
+                    bestShift=shift; chosenX=x; chosenY=y;
+                }
+            }
+            if (bestShift > 0.00006) throw new IllegalStateException("Probe outside meshed profile: " + i + " " + bestShift);
+            coords[0][i] = chosenX;
+            coords[1][i] = chosenY;
+        }
+        return coords;
+    }
+
+    private static void post(Model m) {
+        String solTag = flowSolver(m);
+        m.result().dataset().create("caseData", "Solution").set("solution", solTag);
+        NumericalFeature probe = m.result().numerical().create("wallprobe", "Interp");
+        probe.set("data", "caseData");
+        probe.set("edim", 1);
+        probe.selection().named("skin");
+        probe.set("expr", coupled() ? new String[]{"T", "p/p0_in", "("+heatIntoSteel(m)+")/(T_norm-T)"} : new String[]{"T", "p/p0_in"});
+        probe.set("ext", 1);
+        probe.setInterpolationCoordinates(wallCoordinates(m));
+        double[][][] values = probe.getData();
+        for (int i = 0; i < PROBES.length; i++) {
+            int last = values[0].length - 1;
+            double h = coupled() ? values[2][last][i] : 0;
+            System.out.println("C3X_PROBE " + i + " " + values[0][last][i] + " " + values[1][last][i] + " " + h);
+        }
+        checks(m);
+        solidMap(m);
+    }
+
+    private static void archive(Model m) throws Exception {
+        String solution = flowSolver(m);
+        String[] tags = {"steel", "flow"};
+        String[] labels = {"Teplota oceli", "Machovo číslo v kaskádě"};
+        String[] domains = {"steeldom", "airdom"};
+        String[] expressions = {"T", "hmnf.Ma"};
+        for (int i = coupled() ? 0 : 1; i < tags.length; i++) {
+            String dataset = tags[i] + "Data";
+            DatasetFeature data = m.result().dataset().create(dataset, "Solution");
+            data.set("solution", solution);
+            data.selection().geom("geom1", 2);
+            data.selection().named(domains[i]);
+            ResultFeature group = m.result().create(tags[i] + "Plot", "PlotGroup2D");
+            group.label(labels[i]);
+            group.set("data", dataset);
+            ResultFeature surface = group.create("surface", "Surface");
+            surface.set("expr", expressions[i]);
+            if (i == 0) surface.set("colortable", "ThermalLight");
+            group.run();
+        }
+        m.label("NASA C3X – experiment 158 – " + VARIANT + " (" + LEVEL + ")");
+        m.save(OUT + "/NASA-C3X-158.mph");
+        ExportFeature picture = m.result().export().create("machImage", "flowPlot", "Image");
+        picture.set("imagetype", "png");
+        picture.set("pngfilename", OUT+"/mach.png");
+        picture.set("size", "manualweb");
+        picture.set("unit", "px");
+        picture.set("width", 1100);
+        picture.set("height", 800);
+        picture.set("options2d", "on");
+        picture.set("title2d", "off");
+        picture.set("logo2d", "off");
+        picture.set("legend2d", "on");
+        picture.set("axes2d", "on");
+        picture.run();
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (MODE.equals("post") || MODE.equals("archive")) {
+            Model m = ModelUtil.load("Model", OUT+"/solved.mph");
+            if (MODE.equals("post")) post(m);
+            else archive(m);
+        } else {
+            boolean refine = !SEED.isEmpty();
+            Model m = refine ? ModelUtil.load("Model", SEED) : ModelUtil.create("Model");
+            boolean sameFineMesh = refine && Arrays.asList(m.study().tags()).contains("refine");
+            String seedSolution = refine ? flowSolver(m) : "";
+            m.label("NASA C3X 158 – " + VARIANT + ", " + LEVEL);
+            for (String[] pair : PARAM) m.param().set(pair[0], pair[1]);
+            m.param().set("Uin_ref", "Ma_in_ref*sqrt(gamma_ref*287.05[J/(kg*K)]*T0_in/(1+(gamma_ref-1)*Ma_in_ref^2/2))");
+            m.param().set("load_c3x", "1", "Continuation in exit Mach number; run 158 at unity");
+            m.param().set("p_exit_stage", "p0_in/(1+(gamma_ref-1)*(load_c3x*Ma_out_ref)^2/2)^(gamma_ref/(gamma_ref-1))");
+            if (refine) {
+                if (!Arrays.asList(m.component("comp1").physics("hmnf").feature().tags()).contains("solid") ||
+                    (sameFineMesh && !LEVEL.equals("fine"))) {
+                    throw new IllegalArgumentException("Expected a coupled C3X seed on a compatible mesh");
+                }
+                m.component("comp1").physics("hmnf").prop("TurbulenceModelProperty").set("includeTransitionModeling", VARIANT.equals("transition"));
+                if (GAMMA_RAMP) {
+                    m.param().set("gammaPin", "0[1/s]", "Auxiliary relaxation; zero for the physical solution");
+                    PhysicsFeature pin = m.component("comp1").physics("hmnf").create("pinGamma", "WeakContribution", 2);
+                    pin.selection().named("airdom");
+                    String key = Arrays.asList(pin.properties()).contains("weakExpression") ? "weakExpression" : "weak";
+                    pin.set(key, "hmnf.rho*gammaPin*(1-gamma)*test(gamma)");
+                }
+            } else {
+                m.component().create("comp1", true);
+                geometry(m);
+                physics(m);
+            }
+            String meshTag = refine ? "mesh2" : "mesh1", studyTag = sameFineMesh ? "transitionStudy" : refine ? "refine" : "std1";
+            if (!sameFineMesh) mesh(m, meshTag);
+            Study study = m.study().create(studyTag);
+            study.create("wdi", "WallDistanceInitialization").mesh("geom1", meshTag);
+            if (WARMUP) {
+                StudyFeature time = study.create("warm", "Transient");
+                time.mesh("geom1", meshTag);
+                time.set("tlist", "range(0,1e-4,0.002)");
+            }
+            StudyFeature stat = study.create("stat", "Stationary");
+            stat.mesh("geom1", meshTag);
+            if (!refine) {
+                stat.set("useparam", true);
+                stat.set("pname", new String[]{"load_c3x"});
+                stat.set("plistarr", new String[]{"0.25 0.45 0.65 0.82 1"});
+                stat.set("punit", new String[]{""});
+            } else if (GAMMA_RAMP) {
+                stat.set("useparam", true);
+                stat.set("pname", new String[]{"gammaPin"});
+                stat.set("plistarr", new String[]{"1e7 1e6 1e5 1e4 1e3 100 0"});
+                stat.set("punit", new String[]{"1/s"});
+            }
+            study.createAutoSequences("all");
+            String solTag = flowSolver(m);
+            System.out.println("C3X_SEQUENCE " + solTag + " " + Arrays.toString(m.sol(solTag).feature().tags()));
+            SolverFeature variables = m.sol(solTag).feature("v2");
+            variables.set("initmethod", refine ? "sol" : "init");
+            if (refine) {
+                variables.set("initsol", seedSolution);
+                variables.set("solnum", "last");
+            }
+            SolverFeature segregated = m.sol(solTag).feature("s2").feature("se1");
+            segregated.set("subinitcfl", 0.02);
+            segregated.set("maxsegiter", 650);
+            segregated.feature("ss1").set("subdamp", 0.12);
+            boolean transition = VARIANT.equals("transition");
+            segregated.feature("ss2").set("subdamp", transition ? 0.12 : 0.25);
+            if (transition) segregated.feature("ss2").set("subiter", 1);
+            if (NEWTON) {
+                SolverFeature stationary = m.sol(solTag).feature("s2");
+                SolverFeature newton = stationary.create("newton", "FullyCoupled");
+                segregated.active(false);
+                newton.active(true);
+                newton.set("dtech", "hnlin");
+                newton.set("maxiter", 150);
+            }
+            m.save(OUT + "/model.mph");
+            System.out.println("C3X_BUILT " + OUT + "/model.mph");
+            if (MODE.equals("solve")) {
+                m.sol(solTag).runAll();
+                m.save(OUT + "/solved.mph");
+                System.out.println("C3X_SOLVED " + OUT + "/solved.mph");
+                post(m);
+            }
+        }
+        System.out.println("C3X_DONE");
+    }
+}
