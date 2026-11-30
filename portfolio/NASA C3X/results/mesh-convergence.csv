@@ -1,0 +1,7 @@
+variant,from_mesh,to_mesh,field,n,mean_abs_change,max_abs_change
+sst,coarse,medium,Tw_K,75,7.828802194,17.97097251
+sst,coarse,medium,h_W_m2K,75,37.77079193,132.6499393
+sst,coarse,medium,p_static_over_p0_in,28,0.001617251746,0.00711515082
+sst,medium,fine,Tw_K,75,4.419571527,8.867280821
+sst,medium,fine,h_W_m2K,75,22.15935694,68.65304867
+sst,medium,fine,p_static_over_p0_in,28,0.001294220795,0.004607100733

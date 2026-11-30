@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fafbf8">
+    <meta name="description" content="Replikace experimentu NASA C3X v COMSOL Multiphysics. Teplota chlazené rozváděcí lopatky a tlak na jejím povrchu při měření 158.">
+    <title>NASA C3X · Matoušovo portfolio</title>
+    <link rel="stylesheet" href="../../assets/sekce.css">
+    <link rel="stylesheet" href="case.css">
+  </head>
+  <body class="laboratory">
+    <div class="shell">
+      <header class="section-bar">
+        <a class="brand" href="../../" aria-label="matous.space – rozcestník">matous<span>.</span>space</a>
+        <nav aria-label="Sekce webu"><a href="../../vesmir/">Vesmír</a><a href="../" aria-current="location">Portfolio</a><a href="../../statistiky/">Statistiky</a></nav>
+      </header>
+      <main class="case">
+        <a class="back" href="../">← Zpět na portfolio</a>
+        <header>
+          <h1>NASA C3X</h1>
+          <p class="lead">Deset vzduchových kanálů chladí ocelovou lopatku obtékanou horkým plynem. Jak přesně COMSOL předpoví teplotu v 75 místech, kde ji NASA změřila?</p>
+          <dl class="facts">
+            <div><dt>Experiment</dt><dd>158 / 4321</dd></div>
+            <div><dt>Celková teplota na vstupu</dt><dd>808 K</dd></div>
+            <div><dt>Výstupní izoentropické Machovo číslo</dt><dd>0,91</dd></div>
+          </dl>
+        </header>
+        <figure>
+          <a href="teplota.webp"><img src="teplota.webp" width="1724" height="651" alt="Vypočtená teplota oceli s izotermami. Okolí deseti chladicích kanálů je chladnější, nejteplejší je tenká odtoková hrana vpravo."></a>
+          <figcaption>Teplota oceli z výpočtu SST na jemné síti. Nejvyšší hodnota v kovu dosahuje 664 K. Bílé kruhy jsou chladicí kanály kolmé k rovině řezu.</figcaption>
+        </figure>
+        <section aria-labelledby="model">
+          <h2 id="model">Od experimentu k modelu</h2>
+          <p>V COMSOL Multiphysics 6.4 odpovídá jeden výpočetní průchod nekonečné řadě lopatek s roztečí 117,73 mm. Stlačitelný vzduch vstupuje s celkovým tlakem 243,7 kPa a intenzitou turbulence 8,3 %. Na výstupu je předepsán statický tlak 142,53 kPa, odvozený z referenčního Machova čísla.</p>
+          <p>Na rozhraní vzduchu a oceli ASTM 310 jsou spojeny teplota a tepelný tok. Každý z deseti kanálů odvádí teplo podle své střední teploty chladiva a součinitele přestupu z publikované studie. Model tak může předpovědět teplotu vnějšího povrchu nezávisle na hodnotách z termočlánků.</p>
+          <details><summary>Machovo číslo v celém výpočetním průchodu</summary>
+            <figure><img loading="lazy" src="mach.webp" width="1100" height="800" alt="Rychlost vzduchu vyjádřená Machovým číslem v periodickém kanálu. Na sací straně proud zrychluje, za odtokovou hranou vzniká úplav.">
+              <figcaption>Přímý export z COMSOLu pro jemnou síť SST. Rovnoběžné šikmé okraje jsou propojené periodickou podmínkou. Plošný průměr Machova čísla na výstupní rovině vychází 0,891.</figcaption>
+            </figure>
+          </details>
+        </section>
+        <section aria-labelledby="compare">
+          <h2 id="compare">Jak přesná je předpověď?</h2>
+          <p>Na 75 místech s termočlánky má plně turbulentní model SST průměrnou absolutní odchylku <strong>16,9 K</strong>. Na tlakové straně je to 10,9 K, na sací 20,7 K. Největší odchylka je 27,2 K na sací straně ve 22,3 % axiální tětivy.</p>
+          <figure><img loading="lazy" src="mereni.webp" width="1724" height="651" alt="Profil a místa termočlánků, barevně podle změřené teploty povrchu.">
+            <figcaption>Teploty změřené NASA. Poslední termočlánek na sací straně leží v 93,3 % axiální tětivy. Maximum teploty v celé simulované oceli proto posuzujeme odděleně od chyb v místech měření.</figcaption></figure>
+          <figure><a href="wall-temperature.svg"><img loading="lazy" src="wall-temperature.svg" alt="Teplota povrchu podél tlakové a sací strany. Body ukazují měření NASA, křivky výpočet a spodní graf jejich rozdíl."></a></figure>
+          <p id="transition">Při zapnutí modelu přechodu do turbulence zůstala chyba turbulentních proměnných i po 650 stacionárních iteracích nad tolerancí 0,001. Grafy proto ukazují konvergované řešení SST. Wlassow a kol. použili pro přechod jinou korelaci.</p>
+          <details><summary>Tlak na povrchu a přestup tepla</summary>
+            <p>Na 28 tlakových odběrech je průměrná absolutní odchylka modelu SST v poměru místního statického tlaku ke vstupnímu celkovému tlaku 0,0133. Na 75 tepelných sondách se součinitel přestupu tepla od publikované hodnoty liší v průměru o 109 W/(m²·K). NASA tento součinitel odvodila z teplotního pole. Pro srovnání používáme stejnou referenční teplotu 811 K.</p>
+            <p>Do pásma experimentální nejistoty součinitele přestupu spadá <strong>12 ze 75</strong> předpovědí SST. Svislé úsečky ukazují nejistotu udanou NASA pro danou část povrchu. Je přibližně ±7 % u náběžné hrany a v posledním úseku před odtokovou hranou dosahuje ±23,5 %. <a href="https://ntrs.nasa.gov/api/citations/19830020105/downloads/19830020105.pdf#page=34">NASA, tabulka VI</a></p>
+            <figure><a href="surface-pressure.svg"><img loading="lazy" src="surface-pressure.svg" alt="Srovnání povrchového statického tlaku s 28 odběry NASA."></a></figure>
+            <figure><a href="heat-transfer.svg"><img loading="lazy" src="heat-transfer.svg" alt="Součinitel přestupu tepla na obou stranách lopatky podle výpočtu a vyhodnocení NASA."></a></figure>
+          </details>
+        </section>
+        <section aria-labelledby="mesh">
+          <h2 id="mesh">Vliv sítě a tepelná bilance</h2>
+          <div class="scroll"><table>
+            <thead><tr><th scope="col">Síť SST</th><th scope="col">Prvky</th><th scope="col">První vrstva</th><th scope="col">Maximum v oceli</th><th scope="col">Odvod kanály</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Hrubá</th><td>14 256</td><td>3,0 µm</td><td>653,7 K</td><td>35,29 kW/m</td></tr>
+              <tr><th scope="row">Střední</th><td>23 059</td><td>2,0 µm</td><td>660,8 K</td><td>36,65 kW/m</td></tr>
+              <tr><th scope="row">Jemná</th><td>40 526</td><td>1,4 µm</td><td>664,3 K</td><td>37,43 kW/m</td></tr>
+            </tbody>
+          </table></div>
+          <p>Při prvním zjemnění se teploty v měřicích místech změnily v průměru o 7,83 K, při druhém o 4,42 K. Největší změna mezi střední a jemnou sítí stále dosahuje 8,87 K. Na jemné síti do kovu vstupuje 37,66 kW/m a chladivem odchází 37,43 kW/m. Rozdíl odpovídá 0,61 % přivedeného tepla.</p>
+          <p>Rozdíl vstupního a výstupního hmotnostního průtoku je 0,009 %. Rozlišení u stěny vychází v průměru <i>y</i><sup>+</sup> = 0,32 a v maximu 0,59 pro středy první vrstvy buněk. K nejistotám patří vstupní délková škála turbulence 1,524 mm, kterou experiment neurčil, a poloha kanálů převzatá z digitální geometrie.</p>
+        </section>
+        <section aria-labelledby="sources">
+          <h2 id="sources">Podklady k reprodukci</h2>
+          <ul class="sources">
+            <li>Vypočtený model jemné sítě SST, včetně polí teploty a Machova čísla. <a href="https://github.com/matesbrunat-bot/matous-space/releases/download/nasa-c3x-158-v1/NASA-C3X-158.mph">Stáhnout model pro COMSOL 6.4 (.mph, 28 MiB)</a></li>
+            <li>Hylton a kol., původní geometrie, provozní podmínky a měření. <a href="https://ntrs.nasa.gov/api/citations/19830020105/downloads/19830020105.pdf#page=201">NASA CR-168015, příloha A, měření 158 (PDF)</a></li>
+            <li>Wlassow a kol., vlastnosti oceli, podmínky chlazení a porovnání s experimentem. <a href="https://cerfacs.fr/~cfdbib/repository/TR_CFD_10_105.pdf">ASME GT2010-22513, fig. 8 (PDF)</a></li>
+            <li>Strojově čitelné vstupy, definice modelu a výpočet odchylek. <a href="https://github.com/matesbrunat-bot/matous-space/tree/main/portfolio/NASA%20C3X">Projekt NASA C3X na GitHubu</a></li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

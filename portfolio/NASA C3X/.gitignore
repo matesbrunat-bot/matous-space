@@ -1,0 +1,8 @@
+__pycache__/
+*.mph.lock
+*.mph.status
+results/*/batch/
+results/*/*.mph
+results/*/metal-field.csv
+results/*/mach.png
+sources/*.pdf
