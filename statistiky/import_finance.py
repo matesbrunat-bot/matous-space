@@ -223,7 +223,8 @@ def portable_view(target, snapshot):
     # Keep JSON text inert when embedding it into HTML.
     raw = snapshot.read_text(encoding='utf-8').replace('<', '\\u003c')
     page = template.replace('<!-- OFFLINE_DATA -->', '<script id="snapshot" type="application/json">' + raw + '</script>')
-    page = page.replace('<link rel="stylesheet" href="finance.css">', '<style>/*\n' + licenses + '\n*/\n' + styles + '</style>')
+    page = re.sub(r'<link rel="stylesheet" href="finance\.css(?:\?[^"]*)?">',
+                  lambda _: '<style>/*\n' + licenses + '\n*/\n' + styles + '</style>', page, count=1)
     page = re.sub(r'<script src="finance\.js(?:\?[^"]*)?" defer></script>',
                   lambda _: '<script>' + script + '</script>', page, count=1)
     target.parent.mkdir(parents=True, exist_ok=True)

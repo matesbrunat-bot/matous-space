@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#103085">
   <meta name="description" content="Rozpočtová kniha 27 států EU. Veřejné příjmy, výdaje, daně a sociální dávky v datech Eurostatu.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="finance.css">
+  <link rel="stylesheet" href="finance.css?v=srovnani-1">
 </head>
 <body>
   <main class="book">
@@ -25,7 +25,7 @@
     </header>
     <header class="book-head">
       <h1><span id="title-first">Rozpočtová</span> <em id="title-last">kniha</em></h1>
-      <p class="edition"><b id="edition"></b><span id="standard">Vládní instituce · ESA 2010</span></p>
+      <p class="edition"><b id="edition"></b><span id="standard">Vládní instituce · ESA 2010</span><a id="compare-jump" href="#srovnani" hidden>Srovnání států</a></p>
     </header>
     <p class="notice" id="status" role="status">Načítání dat Eurostatu…</p>
     <label class="notice" id="local-file" hidden>Otevřít místní soubor finance-eu.json <input id="file" type="file" accept=".json,application/json"></label>
@@ -46,6 +46,59 @@
             <span class="balance-key" id="coverage-label"></span><b class="mono" id="coverage-amount"></b>
             <div class="gauge" id="gauge" aria-hidden="true"><i></i></div>
             <div class="gauge-labels mono" id="gauge-labels" aria-hidden="true"><span id="gauge-min"></span><span>100</span><span id="gauge-max"></span></div>
+          </div>
+        </section>
+        <section id="srovnani" class="comparison" aria-labelledby="compare-title">
+          <header class="comparison-head">
+            <h2 id="compare-title" tabindex="-1">Srovnání <em>států</em></h2>
+            <div class="comparison-edition"><label>Rok <span class="pick"><select id="compare-year" aria-label="Rok srovnání"></select></span></label><span class="mono" id="compare-coverage"></span></div>
+          </header>
+          <div class="comparison-filters">
+            <label>Členění <span class="pick"><select id="compare-section"></select></span></label>
+            <label>Položka <span class="pick"><select id="compare-item"></select></span></label>
+            <label>Porovnat s <span class="pick"><select id="compare-peer"></select></span></label>
+          </div>
+          <figure class="comparison-figure" aria-labelledby="compare-metric" aria-describedby="compare-unit">
+            <figcaption>
+              <div><h3 id="compare-metric"></h3><p id="compare-unit"></p></div>
+              <div class="comparison-difference" aria-live="polite" aria-atomic="true">
+                <span id="compare-difference-label"></span><strong id="compare-difference"></strong>
+              </div>
+            </figcaption>
+            <div class="comparison-scale" id="compare-scale">
+              <div class="scale-row primary-row">
+                <span class="scale-label pick primary-country"><select id="compare-country" aria-label="První srovnávaný stát"></select></span>
+                <div class="scale-track" id="compare-primary-mark" aria-hidden="true"><i class="scale-fill"></i><i class="scale-mark"></i></div>
+                <strong class="scale-value mono" id="compare-primary-value"></strong>
+              </div>
+              <div class="scale-row peer-row">
+                <span class="scale-label" id="compare-peer-name"></span>
+                <div class="scale-track" id="compare-peer-mark" aria-hidden="true"><i class="scale-fill"></i><i class="scale-mark"></i></div>
+                <strong class="scale-value mono" id="compare-peer-value"></strong>
+              </div>
+              <div class="scale-row distribution-row">
+                <span class="scale-label">Státy EU</span>
+                <div class="scale-track" id="compare-distribution" role="group" aria-label="Volba druhého státu na měřítku"></div>
+              </div>
+              <div class="scale-row axis-row" aria-hidden="true"><div class="scale-axis mono" id="compare-axis"></div></div>
+            </div>
+            <p class="comparison-note" id="compare-note" hidden></p>
+          </figure>
+          <div class="comparison-foot">
+            <details class="comparison-ranking">
+              <summary>Pořadí všech států</summary>
+              <div class="scroll"><table aria-label="Státy podle podílu vybrané položky">
+                <thead><tr><th scope="col">Pořadí</th><th scope="col">Stát</th><th scope="col">Podíl</th><th scope="col">Stav údajů</th></tr></thead>
+                <tbody id="compare-ranking"></tbody>
+              </table></div>
+            </details>
+            <details class="comparison-method">
+              <summary>Jak číst graf</summary>
+              <p>Každá značka v řádku „Státy EU“ představuje podíl jednoho státu v uvedeném roce. Kliknutím na značku vybereš druhý stát. Na klávesnici se mezi značkami pohybuješ šipkami a volbu potvrdíš klávesou Enter. Přerušovaná svislice vyznačuje medián.</p>
+              <p>Podíl se počítá z částek ve stejné měně a ze stejné tabulky Eurostatu. Každý stát má při výpočtu mediánu stejnou váhu. Při sudém počtu údajů je medián průměrem dvou prostředních hodnot.</p>
+              <p>Rozdíl v procentních bodech (p. b.) získáme odečtením druhého podílu od prvního. Pro rozdíl i pořadí používáme nezaokrouhlené podíly. Chybějící údaje a nulové základy se vynechávají.</p>
+            </details>
+            <a id="compare-source" href="https://ec.europa.eu/eurostat/">Eurostat</a>
           </div>
         </section>
       </article>
@@ -82,6 +135,6 @@
     <noscript><p class="notice">Pro otevření knihy zapněte JavaScript. <a href="finance-eu.json">Úplná data v JSON</a></p></noscript>
   </main>
   <!-- OFFLINE_DATA -->
-  <script src="finance.js?v=kniha-1" defer></script>
+  <script src="finance.js?v=srovnani-1" defer></script>
 </body>
 </html>
