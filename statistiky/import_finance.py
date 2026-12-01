@@ -209,7 +209,6 @@ def save(path, metadata, data):
 
 def portable_view(target, snapshot):
     template = (OUTPUT.parent / 'index.html').read_text(encoding='utf-8')
-    script = (OUTPUT.parent / 'finance.js').read_text(encoding='utf-8')
     styles = (OUTPUT.parent / 'finance.css').read_text(encoding='utf-8')
     fonts = OUTPUT.parents[2] / 'assets' / 'fonts'
 
@@ -225,8 +224,10 @@ def portable_view(target, snapshot):
     page = template.replace('<!-- OFFLINE_DATA -->', '<script id="snapshot" type="application/json">' + raw + '</script>')
     page = re.sub(r'<link rel="stylesheet" href="finance\.css(?:\?[^"]*)?">',
                   lambda _: '<style>/*\n' + licenses + '\n*/\n' + styles + '</style>', page, count=1)
-    page = re.sub(r'<script src="finance\.js(?:\?[^"]*)?" defer></script>',
-                  lambda _: '<script>' + script + '</script>', page, count=1)
+    for filename in ('pojmy.js', 'finance.js'):
+        script = (OUTPUT.parent / filename).read_text(encoding='utf-8')
+        pattern = rf'<script src="{re.escape(filename)}(?:\?[^"]*)?" defer></script>'
+        page = re.sub(pattern, lambda _: '<script>' + script + '</script>', page, count=1)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(page, encoding='utf-8')
 

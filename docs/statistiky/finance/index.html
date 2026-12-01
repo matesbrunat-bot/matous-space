@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#103085">
   <meta name="description" content="Rozpočtová kniha 27 států EU. Veřejné příjmy, výdaje, daně a sociální dávky v datech Eurostatu.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="finance.css?v=vyvoj-1">
+  <link rel="stylesheet" href="finance.css?v=pojmy-1">
 </head>
 <body>
   <main class="book">
@@ -64,7 +64,7 @@
           </div>
           <figure class="comparison-figure" aria-labelledby="compare-metric" aria-describedby="compare-unit">
             <figcaption>
-              <div><h3 id="compare-metric"></h3><p id="compare-unit"></p></div>
+              <div><h3 id="compare-metric"></h3><p id="compare-meaning"></p><p id="compare-unit"></p></div>
               <div class="comparison-difference" id="year-gap" aria-live="polite" aria-atomic="true">
                 <span id="compare-difference-label"></span><strong id="compare-difference"></strong>
               </div>
@@ -97,7 +97,7 @@
                 <label class="trend-year">Rok <span class="pick"><select id="trend-year" aria-label="Rok odečtu v grafu"></select></span></label>
                 <div class="trend-stat"><span class="trend-label"><i class="trend-key" aria-hidden="true"></i><span id="trend-primary-name"></span></span><strong id="trend-primary-value"></strong></div>
                 <div class="trend-stat"><span class="trend-label"><i class="trend-key peer-key" aria-hidden="true"></i><span id="trend-peer-name"></span></span><strong id="trend-peer-value"></strong></div>
-                <div class="trend-stat trend-gap"><span class="trend-label">Rozdíl</span><strong id="trend-gap-value"></strong></div>
+                <div class="trend-stat trend-gap"><span class="trend-label" id="trend-gap-label">Rozdíl</span><strong id="trend-gap-value"></strong></div>
               </div>
               <svg id="trend-plot" role="img" aria-labelledby="trend-title">
                 <title id="trend-title"></title><g id="trend-drawing"></g><g id="trend-cursor"></g>
@@ -162,7 +162,24 @@
     </div>
     <noscript><p class="notice">Pro otevření knihy zapněte JavaScript. <a href="finance-eu.json">Úplná data v JSON</a></p></noscript>
   </main>
+  <dialog id="term-dialog" class="term-dialog" aria-labelledby="term-title">
+    <article class="term-sheet">
+      <div class="term-top"><span id="term-section"></span><form method="dialog"><button class="term-close" autofocus>Zavřít <span aria-hidden="true">×</span></button></form></div>
+      <header class="term-head">
+        <h2 id="term-title"></h2>
+        <p id="term-brief"></p>
+      </header>
+      <div class="term-content">
+        <h3>Podrobně</h3>
+        <p id="term-detail"></p>
+        <p id="term-scope" class="term-scope" hidden></p>
+        <div id="term-values"></div>
+        <footer class="term-sources"><span id="term-code" class="mono"></span><nav aria-label="Zdroje ukazatele"><a id="term-source">Tabulka Eurostatu</a><a id="term-guide"></a></nav></footer>
+      </div>
+    </article>
+  </dialog>
   <!-- OFFLINE_DATA -->
-  <script src="finance.js?v=vyvoj-1" defer></script>
+  <script src="pojmy.js?v=pojmy-1" defer></script>
+  <script src="finance.js?v=pojmy-1" defer></script>
 </body>
 </html>

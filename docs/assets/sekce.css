@@ -158,6 +158,13 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
 .period { color: #c9ecff; font: 500 .94rem/1.4 var(--mono); }
 .data-figure h2 { margin-block: .65rem .7rem; font-size: clamp(1.8rem, 2.75vw, 2.95rem); line-height: 1.1; letter-spacing: -.035em; }
 .data-figure p { color: #e2edff; }
+.debt-definition summary { display: block; cursor: pointer; }
+.debt-definition summary::-webkit-details-marker { display: none; }
+.debt-definition summary h2 { text-decoration: underline dotted 1px; text-underline-offset: .15em; }
+.debt-definition summary:hover h2 { text-decoration-style: solid; }
+.debt-definition h2::after { content: "+"; display: inline-block; vertical-align: middle; margin-left: .4em; font: 500 .58em/1 var(--mono); }
+.debt-definition[open] h2::after { content: "−"; }
+.debt-definition > p { margin-top: .75rem; }
 .data-figure a { display: inline-block; margin-top: 1rem; color: #fff; }
 .data-figure picture, .data-figure img { display: block; min-width: 0; width: 100%; }
 @media (max-width: 57rem) {
