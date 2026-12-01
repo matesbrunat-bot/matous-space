@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#103085">
   <meta name="description" content="Rozpočtová kniha 27 států EU. Veřejné příjmy, výdaje, daně a sociální dávky v datech Eurostatu.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="finance.css?v=srovnani-1">
+  <link rel="stylesheet" href="finance.css?v=vyvoj-1">
 </head>
 <body>
   <main class="book">
@@ -51,23 +51,32 @@
         <section id="srovnani" class="comparison" aria-labelledby="compare-title">
           <header class="comparison-head">
             <h2 id="compare-title" tabindex="-1">Srovnání <em>států</em></h2>
-            <div class="comparison-edition"><label>Rok <span class="pick"><select id="compare-year" aria-label="Rok srovnání"></select></span></label><span class="mono" id="compare-coverage"></span></div>
+            <nav class="chart-modes" aria-label="Zobrazení srovnání">
+              <a id="mode-year" href="#srovnani" aria-current="true">Jeden rok</a>
+              <a id="mode-trend" href="#vyvoj">Vývoj v čase</a>
+            </nav>
           </header>
           <div class="comparison-filters">
             <label>Členění <span class="pick"><select id="compare-section"></select></span></label>
             <label>Položka <span class="pick"><select id="compare-item"></select></span></label>
+            <label>První stát <span class="pick"><select id="compare-country"></select></span></label>
             <label>Porovnat s <span class="pick"><select id="compare-peer"></select></span></label>
           </div>
           <figure class="comparison-figure" aria-labelledby="compare-metric" aria-describedby="compare-unit">
             <figcaption>
               <div><h3 id="compare-metric"></h3><p id="compare-unit"></p></div>
-              <div class="comparison-difference" aria-live="polite" aria-atomic="true">
+              <div class="comparison-difference" id="year-gap" aria-live="polite" aria-atomic="true">
                 <span id="compare-difference-label"></span><strong id="compare-difference"></strong>
               </div>
+              <div class="comparison-edition trend-period" id="trend-period" hidden>
+                <label>Od <span class="pick"><select id="trend-from" aria-label="Počáteční rok"></select></span></label>
+                <label>Do <span class="pick"><select id="trend-to" aria-label="Koncový rok"></select></span></label>
+              </div>
             </figcaption>
+            <div class="comparison-edition year-edition" id="year-edition"><label>Rok <span class="pick"><select id="compare-year" aria-label="Rok srovnání"></select></span></label><span class="mono" id="compare-coverage"></span></div>
             <div class="comparison-scale" id="compare-scale">
               <div class="scale-row primary-row">
-                <span class="scale-label pick primary-country"><select id="compare-country" aria-label="První srovnávaný stát"></select></span>
+                <span class="scale-label" id="compare-primary-name"></span>
                 <div class="scale-track" id="compare-primary-mark" aria-hidden="true"><i class="scale-fill"></i><i class="scale-mark"></i></div>
                 <strong class="scale-value mono" id="compare-primary-value"></strong>
               </div>
@@ -83,18 +92,37 @@
               <div class="scale-row axis-row" aria-hidden="true"><div class="scale-axis mono" id="compare-axis"></div></div>
             </div>
             <p class="comparison-note" id="compare-note" hidden></p>
+            <div id="trend-panel" hidden>
+              <div class="trend-readout">
+                <label class="trend-year">Rok <span class="pick"><select id="trend-year" aria-label="Rok odečtu v grafu"></select></span></label>
+                <div class="trend-stat"><span class="trend-label"><i class="trend-key" aria-hidden="true"></i><span id="trend-primary-name"></span></span><strong id="trend-primary-value"></strong></div>
+                <div class="trend-stat"><span class="trend-label"><i class="trend-key peer-key" aria-hidden="true"></i><span id="trend-peer-name"></span></span><strong id="trend-peer-value"></strong></div>
+                <div class="trend-stat trend-gap"><span class="trend-label">Rozdíl</span><strong id="trend-gap-value"></strong></div>
+              </div>
+              <svg id="trend-plot" role="img" aria-labelledby="trend-title">
+                <title id="trend-title"></title><g id="trend-drawing"></g><g id="trend-cursor"></g>
+              </svg>
+              <p class="comparison-note" id="trend-empty" hidden>Eurostat pro vybrané srovnání v tomto období neuvádí žádný podíl.</p>
+            </div>
           </figure>
           <div class="comparison-foot">
-            <details class="comparison-ranking">
+            <details class="comparison-ranking" id="year-ranking">
               <summary>Pořadí všech států</summary>
               <div class="scroll"><table aria-label="Státy podle podílu vybrané položky">
                 <thead><tr><th scope="col">Pořadí</th><th scope="col">Stát</th><th scope="col">Podíl</th><th scope="col">Stav údajů</th></tr></thead>
                 <tbody id="compare-ranking"></tbody>
               </table></div>
             </details>
+            <details class="trend-table" id="trend-table" hidden>
+              <summary>Roční hodnoty</summary>
+              <div class="scroll"><table aria-label="Roční hodnoty vybraných časových řad">
+                <thead id="trend-columns"></thead><tbody id="trend-rows"></tbody>
+              </table></div>
+            </details>
             <details class="comparison-method">
               <summary>Jak číst graf</summary>
-              <p>Každá značka v řádku „Státy EU“ představuje podíl jednoho státu v uvedeném roce. Kliknutím na značku vybereš druhý stát. Na klávesnici se mezi značkami pohybuješ šipkami a volbu potvrdíš klávesou Enter. Přerušovaná svislice vyznačuje medián.</p>
+              <p id="method-year">Každá značka v řádku „Státy EU“ představuje podíl jednoho státu v uvedeném roce. Kliknutím na značku vybereš druhý stát. Na klávesnici se mezi značkami pohybuješ šipkami a volbu potvrdíš klávesou Enter. Přerušovaná svislice vyznačuje medián.</p>
+              <p id="method-trend" hidden>Každý bod představuje jeden rok. Přesné hodnoty zobrazíš ukázáním na graf nebo výběrem roku. Kliknutím či klepnutím rok vybereš. Čára se přeruší při chybějícím údaji a u státu také při zlomu řady označeném Eurostatem. Medián se počítá pro každý rok ze států s dostupnými údaji.</p>
               <p>Podíl se počítá z částek ve stejné měně a ze stejné tabulky Eurostatu. Každý stát má při výpočtu mediánu stejnou váhu. Při sudém počtu údajů je medián průměrem dvou prostředních hodnot.</p>
               <p>Rozdíl v procentních bodech (p. b.) získáme odečtením druhého podílu od prvního. Pro rozdíl i pořadí používáme nezaokrouhlené podíly. Chybějící údaje a nulové základy se vynechávají.</p>
             </details>
@@ -135,6 +163,6 @@
     <noscript><p class="notice">Pro otevření knihy zapněte JavaScript. <a href="finance-eu.json">Úplná data v JSON</a></p></noscript>
   </main>
   <!-- OFFLINE_DATA -->
-  <script src="finance.js?v=srovnani-1" defer></script>
+  <script src="finance.js?v=vyvoj-1" defer></script>
 </body>
 </html>
