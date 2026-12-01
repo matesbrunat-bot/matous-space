@@ -1,6 +1,7 @@
 """Refresh the static public finance database used by /statistiky/finance/."""
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -209,10 +210,22 @@ def save(path, metadata, data):
 def portable_view(target, snapshot):
     template = (OUTPUT.parent / 'index.html').read_text(encoding='utf-8')
     script = (OUTPUT.parent / 'finance.js').read_text(encoding='utf-8')
+    styles = (OUTPUT.parent / 'finance.css').read_text(encoding='utf-8')
+    fonts = OUTPUT.parents[2] / 'assets' / 'fonts'
+
+    def embed_font(match):
+        data = base64.b64encode((fonts / match[1]).read_bytes()).decode('ascii')
+        return f'url("data:font/woff2;base64,{data}")'
+
+    styles = re.sub(r'url\("\.\./\.\./assets/fonts/([\w-]+\.woff2)"\)', embed_font, styles)
+    licenses = '\n'.join((fonts / (name + '-OFL.txt')).read_text(encoding='utf-8')
+                         for name in ('INSTRUMENT-SERIF', 'DM-SANS', 'IBM-PLEX-MONO'))
     # Keep JSON text inert when embedding it into HTML.
     raw = snapshot.read_text(encoding='utf-8').replace('<', '\\u003c')
     page = template.replace('<!-- OFFLINE_DATA -->', '<script id="snapshot" type="application/json">' + raw + '</script>')
-    page = page.replace('<script src="finance.js" defer></script>', '<script>' + script + '</script>')
+    page = page.replace('<link rel="stylesheet" href="finance.css">', '<style>/*\n' + licenses + '\n*/\n' + styles + '</style>')
+    page = re.sub(r'<script src="finance\.js(?:\?[^"]*)?" defer></script>',
+                  lambda _: '<script>' + script + '</script>', page, count=1)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(page, encoding='utf-8')
 
