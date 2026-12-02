@@ -2,6 +2,8 @@
 
 Tabulky v `docs/statistiky/finance/` čtou jeden statický soubor `finance-eu.json`. Od roku 2015 zahrnuje EU27, Island, Norsko a Švýcarsko z Eurostatu. Národní účty OECD pokrývají Austrálii, Chile, Izrael, Japonsko, Jižní Koreu, Kanadu, Kolumbii, Kostariku, Mexiko, Nový Zéland, Spojené království a USA. MMF poskytuje výkazy GFS pro Albánii, Čínu, Filipíny, Indonésii, Jihoafrickou republiku, Saúdskou Arábii, Spojené arabské emiráty, Thajsko, Turecko a Uzbekistán. Historické souhrny WEO pokrývají Indii, Malajsii, Pákistán a Vietnam. Vybírá se sektor vládních institucí S.13, u WEO se ověřuje i jeho skutečné institucionální pokrytí v metadatech. Pro Řecko zůstává kód Eurostatu `EL`.
 
+Úvodní graf českého dluhu čte při otevření přehledu přímo roční řadu Eurostatu pro Česko, sektor S.13, ukazatel GD v procentech HDP. Při nedostupnosti zdroje zobrazí uložený graf s vyznačeným obdobím. [Řada českého dluhu od roku 2015](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?freq=A&sector=S13&na_item=GD&unit=PC_GDP&geo=CZ&sinceTimePeriod=2015)
+
 | Obsah | Zdroj | Základ procent |
 |---|---|---|
 | Příjmy a výdaje podle druhu | [Hlavní účty vládních institucí](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=en) | Celkové příjmy TR nebo celkové výdaje TE |
@@ -17,7 +19,7 @@ Tabulky v `docs/statistiky/finance/` čtou jeden statický soubor `finance-eu.js
 | Populační pokrytí | [World Development Indicators, SP.POP.TOTL](https://data.worldbank.org/indicator/SP.POP.TOTL) | Součet obyvatel jednotlivých zemí dělený údajem WLD za tentýž rok. Tabulka uvádí jak všechny sledované země, tak pouze země s dostupnými příjmy, výdaji i saldem v národní měně v daném roce. |
 | Účel výdajů v Kanadě | [Statistics Canada 10-10-0005-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | Vlastní tabulka CCOFOG. Základem je součet všech deseti kanadských oblastí. Rozsah vynechává nefinanční akvizice, spotřebu fixního kapitálu a důchodové plány CPP/QPP. |
 
-Každý podíl používá částky ve stejné měně, ze stejné sady a téhož roku. Národní měna odpovídá jednotce MIO_NAC. U členů eurozóny Eurostat historické částky před přijetím eura vyjadřuje také v eurech při pevném přepočítacím kurzu. Mezi různými státy lze srovnávat sloupec MIO_EUR. Zobrazené podpoložky mohou představovat pouze část vyšší skupiny.
+Kniha, grafy, tabulky i CSV počítají podíly z částek v národní měně za stejné období. U rozpisu pochází čitatel i jmenovatel ze stejné sady. Národní měna u Eurostatu odpovídá jednotce MIO_NAC. U členů eurozóny Eurostat historické částky před přijetím eura vyjadřuje také v eurech při pevném přepočítacím kurzu. Mezi různými státy lze srovnávat sloupec MIO_EUR. Zobrazené podpoložky mohou představovat pouze část vyšší skupiny.
 
 Částky OECD, MMF a Statistics Canada vstupují v národní měně. Částka v eurech se vypočítá z průměru za označený kalendářní rok. Chybějící kurz ponechá národní částku dostupnou. Referenční medián vychází z dnešních 27 členů EU s dostupným podílem v daném roce. [Roční kurzy Eurostatu](https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en)
 

@@ -19,8 +19,14 @@
 .debt-heading, .debt-references { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1.25rem; }
 .debt-heading h2 em { color: var(--ice); }
 .debt-heading p, .debt-period { color: #dceaff; }
-.overview-debt picture, .overview-debt img { display: block; width: 100%; }
-.overview-debt picture { margin-block: 1.35rem 1rem; }
+.overview-debt picture, .overview-debt img, #debt-chart svg { display: block; width: 100%; }
+#debt-chart { margin-block: 1.35rem 1rem; }
+#debt-chart svg { height: auto; overflow: visible; }
+#debt-chart .grid { stroke: #5174b9; stroke-width: .7; }
+#debt-chart .series { fill: none; stroke: #88e9ff; stroke-width: 3.5; stroke-linejoin: round; }
+#debt-chart circle { fill: #e6fbff; }
+#debt-chart text { font: 15px var(--mono); fill: #e6f3ff; }
+#debt-chart .value { font: 600 20px var(--sans, sans-serif); fill: #fff; }
 .overview-debt img { height: auto; }
 .debt-references { padding-top: .8rem; border-top: 1px solid #7295db; color: #e6f3ff; font-size: .9rem; }
 .debt-references details { flex: 1 1 13rem; }
@@ -37,5 +43,5 @@
   .collection-metrics div:first-child { border: 0; padding-inline-start: 0; }
   .collection-metrics dd { font-size: 2.6rem; }
   .debt-heading { align-items: start; }
-  .overview-debt picture { margin-block: .8rem; }
+  #debt-chart { margin-block: .8rem; }
 }

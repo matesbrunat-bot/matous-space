@@ -147,6 +147,10 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 .row-share { display: flex; gap: .45rem; align-items: center; color: var(--quiet); font: .76rem/1.2 var(--mono); }
 .mini-rule { display: inline-block; flex: none; width: 3.35rem; height: 3px; background: #a8c2e3; }
 .mini-rule i { display: block; height: 100%; background: var(--blue); }
+.signed .mini-rule { position: relative; }
+.signed .mini-rule::after { content: ''; position: absolute; left: 50%; top: -2px; height: 7px; border-left: 1px solid var(--quiet); }
+.signed .mini-rule i { position: absolute; left: 50%; }
+.signed .mini-rule i.negative { left: auto; right: 50%; }
 .row-value { font-size: .94rem; color: var(--cover); white-space: nowrap; }
 .facts { margin: .85rem 0; }
 .fact { padding-block: .36rem; border-bottom: 1px solid var(--line); font-size: .9rem; }

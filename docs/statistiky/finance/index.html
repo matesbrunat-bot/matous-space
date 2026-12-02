@@ -7,7 +7,7 @@
   <meta name="description" content="Veřejné finance 56 států v datech Eurostatu, OECD, MMF a Statistics Canada. Rozpočtová kniha, srovnání států, časové řady a datové tabulky.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
   <link rel="stylesheet" href="pohledy.css?v=prehled-1">
-  <link rel="stylesheet" href="finance.css?v=37-zemi-1">
+  <link rel="stylesheet" href="finance.css?v=kontrola-1">
 </head>
 <body class="finance-layout">
   <aside class="nav-rail" id="nav-rail">
@@ -35,7 +35,7 @@
         <p class="edition" id="edition"></p>
       </div>
     </header>
-    <p class="notice" id="status" role="status">Načítání veřejných financí…</p>
+    <p class="notice" id="status" role="status" hidden>Načítání veřejných financí…</p>
     <label class="notice" id="local-file" hidden>Otevřít místní soubor finance-eu.json <input id="file" type="file" accept=".json,application/json"></label>
     <div id="view" hidden>
       <article id="ledger" data-side="TR" aria-label="Rozpis příjmů a výdajů">
@@ -125,7 +125,7 @@
               <summary>Jak číst graf</summary>
               <p id="method-year">Každá značka v řádku „Všechny státy“ představuje podíl jednoho státu v uvedeném roce. Kliknutím na značku vybereš druhý stát. Na klávesnici se mezi značkami pohybuješ šipkami a volbu potvrdíš klávesou Enter. Přerušovaná svislice vyznačuje medián EU27.</p>
               <p id="method-trend" hidden>Každý bod představuje jeden rok. Přesné hodnoty zobrazíš ukázáním na graf nebo výběrem roku. Kliknutím či klepnutím rok vybereš. Čára se přeruší při chybějícím údaji a u státu také při zlomu řady označeném zdrojem.</p>
-              <p>Podíl se počítá z částek ve stejné měně za stejné období. U rozpisů je základem celek zveřejněný ve stejné tabulce. U krytí výdajů dělíme příjmy dané země jejími výdaji. Medián EU27 zahrnuje pro každý rok současné členy EU s dostupnými údaji. Každý má stejnou váhu. Při sudém počtu je medián průměrem dvou prostředních hodnot.</p>
+              <p>Podíl se počítá z částek v národní měně za stejné období. U rozpisů je základem celek zveřejněný ve stejné tabulce. U krytí výdajů dělíme příjmy dané země jejími výdaji. Medián EU27 zahrnuje pro každý rok současné členy EU s dostupnými údaji. Každý má stejnou váhu. Při sudém počtu je medián průměrem dvou prostředních hodnot.</p>
               <p>Rozdíl v procentních bodech (p. b.) získáme odečtením druhého podílu od prvního. Pro rozdíl i pořadí používáme nezaokrouhlené podíly. Chybějící údaje a nulové základy se vynechávají.</p>
             </details>
             <span id="compare-source"></span>
@@ -185,6 +185,6 @@
   <!-- OFFLINE_DATA -->
   <script src="pohledy.js?v=prehled-1" defer></script>
   <script src="pojmy.js?v=asie-1" defer></script>
-  <script src="finance.js?v=asie-1" defer></script>
+  <script src="finance.js?v=kontrola-1" defer></script>
 </body>
 </html>
