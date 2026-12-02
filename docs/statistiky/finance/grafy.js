@@ -331,6 +331,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     const initial = defaultEntry ? describe(defaultEntry) : 'Ve výběru nejsou státy s dostupným údajem.';
     readout.textContent = initial;
     const bubbles = [];
+    const locations = [];
     for (const feature of data.features) {
       const entry = byCode.get(feature.code), inside = ctx.visible.has(feature.code);
       const [cx,cy] = feature.point;
@@ -358,10 +359,12 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
         symbol.onpointerenter = a.onpointerenter; symbol.onpointerleave = a.onpointerleave;
         symbol.append(svgNode('title',{},describe(entry)),circle);
         bubbles.push({r,symbol});
-      } else if (['MT','LU'].includes(feature.code)) {
+      } else if (!feature.path || ['MT','LU'].includes(feature.code)) {
         a.append(svgNode('circle',{cx,cy,r:zoom ? .7 : 2.2,fill,class:'map-location'}));
+        locations.push(a);
       }
     }
+    svg.append(...locations);
     bubbles.sort((a,b) => b.r-a.r).forEach(({symbol}) => svg.append(symbol));
     sheet.replaceChildren(svg);
     if (ctx.focusedGeo) svg.querySelector('a[data-geo="'+ctx.focusedGeo+'"]')?.focus({preventScroll:true});

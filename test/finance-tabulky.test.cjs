@@ -66,6 +66,33 @@ test('country sheets and chart drill-down use the same common observation and re
   assert.ok(!requests.some((p) => p.endsWith('/finance-eu.json')));
 });
 
+test('world profiles show reported coverage and open the available budget year', async (t) => {
+  const page = await readerPage(t);
+  const url = new URL('../staty/#stat=BR&porovnat=NG&tema=demografie&rok=2024',base);
+  await page.goto(url.href, {waitUntil:'domcontentloaded'});
+  const people = page.locator('#sheet-rows tr[data-code=obyvatele] td strong');
+  await people.first().waitFor();
+  const format = new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2});
+  assert.deepEqual(await people.allTextContents(), ['BR','NG'].map((geo) => format.format(data.indicatorData['2024'][geo].obyvatele[0])));
+  assert.equal(await page.locator('#stat option').count(),data.countries.length);
+
+  const missing = data.countries.find((c) => c.hasBudget === false);
+  if (missing) {
+    url.hash = 'stat=' + missing.code + '&tema=demografie';
+    await page.goto(url.href);
+    await page.getByText(missing.name + ' · historické rozpočtové souhrny nedostupné', {exact:true}).waitFor();
+    assert.equal(await page.locator('#sheet-links a[href*="zobrazeni=kniha"]').count(),0);
+  }
+  await page.goto(base + '#zobrazeni=kniha&stat=VE', {waitUntil:'domcontentloaded'});
+  await page.locator('#view:visible').waitFor();
+  const hasTotal = (y) => ['TR','TE'].some((key) => data.data[y]?.VE?.WEO?.[key]?.[1] != null);
+  const year = hasTotal(data.defaultYear) ? data.defaultYear : [...data.years].reverse().find(hasTotal) || data.defaultYear;
+  assert.equal(await page.locator('#year').inputValue(), year);
+  await page.goto(base + '#zobrazeni=srovnani&ukazatel=demografie.obyvatele&stat=BR&rok=2024&typ=poradi');
+  await page.locator('.visual-bar').first().waitFor();
+  assert.equal(await page.locator('.visual-bar').count(), Object.values(data.indicatorData['2024']).filter((s) => s.obyvatele).length);
+});
+
 test('annual variants use shared filters and distinguish negative, missing and absolute values', async (t) => {
   const page = await open(t,'zobrazeni=srovnani&ukazatel=dluh.saldo-hdp&rok=2024&typ=poradi',390);
   const states = data.indicatorData['2024'];

@@ -1,6 +1,7 @@
 """Population coverage of the finance catalogue using the same WDI year for every country."""
 
 import json
+from datetime import datetime, timezone
 from urllib.parse import urlencode
 
 from eurostat import START_YEAR
@@ -12,11 +13,15 @@ URL = 'https://data.worldbank.org/indicator/' + SERIES
 def add_population(meta, data, read):
     countries = meta['countries']
     keys = {'GR' if c['code'] == 'EL' else c['code']:c for c in countries}
-    query = ('https://api.worldbank.org/v2/country/' + ';'.join([*sorted(keys), 'WLD']) + '/indicator/'
-             + SERIES + '?' + urlencode({'source':2, 'format':'json', 'per_page':10000}))
+    last = datetime.now(timezone.utc).year - 1
+    query = ('https://api.worldbank.org/v2/country/all/indicator/' + SERIES + '?' +
+             urlencode({'source':2, 'date':f'{START_YEAR}:{last}', 'format':'json', 'per_page':10000}))
     page, rows = json.loads(read('SP.POP.TOTL.json', query))
     if int(page['pages']) != 1 or len(rows) != int(page['total']):
         raise ValueError('Incomplete World Bank population response')
+    rows = [r for r in rows if r['country']['id'] in keys or r['countryiso3code'] == 'WLD']
+    if {r['country']['id'] for r in rows} != {*keys, '1W'}:
+        raise ValueError('Missing country in World Bank population response')
     populations = {}
     for row in rows:
         year, geo, value = row['date'], row['country']['id'], row['value']

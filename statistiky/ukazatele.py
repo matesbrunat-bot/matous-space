@@ -10,16 +10,12 @@ from urllib.parse import urlencode
 
 from eurostat import API, START_YEAR, Cube
 from ukazatele_katalog import CATALOG, TOPICS
-from weo import FAQ, SCOPE_NAMES, URL as WEO_SITE, actual_limit
+from weo import FAQ, NO_HISTORY, URL as WEO_SITE, actual_limit, government_scope, reporting_period
 
 
 EDP = {'GD':'dluh-hdp', 'B9':'saldo-hdp'}
 ACCOUNTS = {'TR':'prijmy-hdp', 'TE':'vydaje-hdp'}
 WEO = {row[3]:row[0] for row in CATALOG['dluh'][:4]}
-WEO_SCOPE = {**SCOPE_NAMES, 'Nonfinancial Public Corporation':'nefinanční veřejné podniky',
-             'Nonmonetary Financial Public Corporations':'nemonetární veřejné finanční společnosti',
-             'Monetary Public Corporations, incl. central bank':'měnové veřejné společnosti včetně centrální banky'}
-MONTHS = {'January/December':'calendar', 'April/March':'april', 'July/June':'july', 'October/September':'october'}
 DIVISORS = {'hdp':1e9, 'obyvatele':1e6}
 
 
@@ -67,10 +63,8 @@ def weo_indicators(series, sources, reporters, read):
         if cutoff is None or int(year) > cutoff:
             continue
         geo, code = reporters[iso], WEO[key]
-        period = MONTHS[row['START_END_MONTHS_OF_REPORTING_YEAR']]
-        if period != {'IND':'april', 'PAK':'july', 'THA':'october'}.get(iso, 'calendar'):
-            raise ValueError(f'Review reporting year for {iso}: {period}')
-        scope = ', '.join(WEO_SCOPE.get(s.strip(), s.strip()) for s in row['FISCAL_SECTOR_GENERAL_GOVERNMENT_COMPOSITION'].split(';'))
+        period = reporting_period(iso, row['START_END_MONTHS_OF_REPORTING_YEAR'])
+        scope = government_scope(row)
         if iso == 'ZAF' and code == 'dluh-hdp':
             scope = 'pouze ústřední vláda podle metodické poznámky MMF'
         if iso == 'THA' and code == 'dluh-hdp':
@@ -82,7 +76,7 @@ def weo_indicators(series, sources, reporters, read):
         estimated = iso in ('IND', 'PHL') or row['HISTORICAL_DATA_SOURCE'].strip() == 'IMF Staff Estimates'
         put(series, year, geo, code, float(row['OBS_VALUE']), 'e' if estimated else '')
         releases.add(row['PUBLICATION_DATE'][:10])
-    if set(descriptions) != set(reporters.values()) or len(releases) != 1:
+    if not {geo for iso,geo in reporters.items() if iso not in NO_HISTORY} <= descriptions.keys() or len(releases) != 1:
         raise ValueError('Missing WEO reporters or inconsistent release')
     sources['WEO_GDP'] = {'provider':'MMF', 'shortName':'World Economic Outlook', 'url':WEO_SITE,
                           'metadata':FAQ, 'query':query, 'updated':releases.pop()}
@@ -96,19 +90,29 @@ def wdi_indicators(series, sources, countries, population_rows, read):
     for topic in ('ekonomika','demografie','zdravi'):
         metrics = {row[3]:row[0] for row in CATALOG[topic]}
         requested = [key for key in metrics if key != 'SP.POP.TOTL']
-        query = ('https://api.worldbank.org/v2/country/' + ';'.join(sorted(names)) + '/indicator/' + ';'.join(requested) +
+        query = ('https://api.worldbank.org/v2/country/all/indicator/' + ';'.join(requested) +
                  '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json','per_page':18000}))
         rows = []
         number = 1
+        release = None
         while True:
             page, batch = json.loads(read(f'ukazatele-WDI-{topic}-{number}.json', query + '&page=' + str(number)))
-            if int(page['page']) != number or not isinstance(batch, list):
+            page_release = (page.get('lastupdated'), int(page['total']), int(page['pages']))
+            if (int(page['page']) != number or not isinstance(batch, list)
+                    or (release is not None and release != page_release)):
                 raise ValueError(f'Unexpected WDI page for {topic}')
+            release = page_release
             rows.extend(batch)
             if number >= int(page['pages']):
                 break
             number += 1
-        if len(rows) != int(page['total']) or {r['indicator']['id'] for r in rows} != set(requested) or {r['country']['id'] for r in rows} != set(names):
+        if len(rows) != int(page['total']):
+            raise ValueError(f'Incomplete WDI response for {topic}')
+        rows = [r for r in rows if r['country']['id'] in names]
+        cells = {(r['country']['id'], r['indicator']['id'], r['date']) for r in rows}
+        periods = {r['date'] for r in rows}
+        if (not periods or len(cells) != len(rows) or len(cells) != len(names) * len(requested) * len(periods)
+                or {r['indicator']['id'] for r in rows} != set(requested)):
             raise ValueError(f'Incomplete WDI response for {topic}')
         if 'SP.POP.TOTL' in metrics:
             rows.extend(r for r in population_rows if r['country']['id'] in names and START_YEAR <= int(r['date']) <= last)

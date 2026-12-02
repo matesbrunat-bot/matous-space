@@ -5,7 +5,7 @@
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
-  <meta name="description" content="Veřejné rozpočty, dluh, ekonomika, demografie a zdraví v 56 státech. Interaktivní srovnání, časové řady a tabulky s definicemi a zdroji.">
+  <meta name="description" content="Veřejné rozpočty, dluh, ekonomika, demografie a zdraví ve státech světa. Interaktivní srovnání, časové řady a tabulky s definicemi a zdroji.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
   <link rel="stylesheet" href="pohledy.css?v=karty-1">
   <link rel="stylesheet" href="finance.css?v=grafy-1">
@@ -33,7 +33,7 @@
         <div class="filters" id="filters" hidden>
           <label>Stát <span class="pick"><select id="country"></select></span></label>
           <label>Rok <span class="pick"><select id="year"></select></span></label>
-          <label id="unit-label" hidden>Měna <span class="pick"><select id="unit"><option value="national">Národní měna</option><option value="eur">Euro</option></select></span></label>
+          <label id="unit-label" hidden>Měna <span class="pick"><select id="unit"><option value="national">Měna výkazu</option><option value="eur">Euro</option></select></span></label>
         </div>
         <p class="edition" id="edition"></p>
       </div>
@@ -158,7 +158,7 @@
         <div id="summary-tools" class="list-tools"></div>
         <div class="scroll"><table aria-labelledby="heading"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table></div>
         <p class="meta">Saldo členů EU pochází z oznámení EDP. Další země mají údaje z národních účtů nebo z databází MMF. U Číny se saldo počítá z hotovostního výkazu. Kladná hodnota znamená přebytek. Pomlčka označuje chybějící údaj.</p>
-        <p class="meta" id="fx-note" hidden>Částky OECD, MMF a Statistics Canada v eurech používají průměrný kurz kalendářního roku uvedeného v tabulce. U fiskálních roků Indie a Pákistánu jde o orientační přepočet. <a href="https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en">Roční kurzy Eurostatu</a></p>
+        <p class="meta" id="fx-note" hidden>Částky OECD, MMF a Statistics Canada v eurech používají průměrný kurz kalendářního roku uvedeného v tabulce. U účetních období přesahujících kalendářní rok jde o orientační přepočet. <a href="https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en">Roční kurzy Eurostatu</a></p>
         <section id="detail" hidden>
           <div class="table-controls">
             <label>Členění <span class="pick"><select id="section"></select></span></label>
@@ -181,7 +181,7 @@
       <p class="notice" id="gfs-note" hidden></p>
       <footer class="book-foot" id="book-foot">
         <details><summary>Definice a jednotky</summary>
-          <p>Rozsah vládních institucí vychází z výkazů země. Například u Indie zahrnuje ústřední vládu a vlády jednotlivých států. Částky jsou v běžných cenách daného období. V knize jsou v národní měně, v tabulkách lze zvolit také eura.</p>
+          <p>Rozsah vládních institucí vychází z výkazů země. Například u Indie zahrnuje ústřední vládu a vlády jednotlivých států. Částky jsou v běžných cenách daného období. Kniha uvádí měnu zdrojového výkazu, v tabulkách lze zvolit také eura.</p>
           <p id="unit-explanation"></p>
         </details>
         <span id="book-sources"></span>
@@ -229,8 +229,8 @@
   <script src="pojmy.js?v=asie-1" defer></script>
   <script src="tabulky.js?v=1" defer></script>
   <script src="uloziste.js?v=1" defer></script>
-  <script src="ukazatele.js?v=2" defer></script>
-  <script src="grafy.js?v=2" defer></script>
-  <script src="finance.js?v=karty-1" defer></script>
+  <script src="ukazatele.js?v=svet-1" defer></script>
+  <script src="grafy.js?v=svet-1" defer></script>
+  <script src="finance.js?v=svet-1" defer></script>
 </body>
 </html>

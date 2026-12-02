@@ -7,9 +7,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'statistiky'))
 from uloziste import DATA_DIR, SNAPSHOT, build_files, publish, references
+from weo import actual_limit, reporting_period
 
 
 class CountryStorageTest(unittest.TestCase):
+    def test_world_fiscal_labels_and_historical_cutoffs(self):
+        for geo, months, label, cutoff in [
+                ('BGD', 'July/June', 'july', 2025), ('BWA', 'April/March', 'april', 2024),
+                ('MMR', 'April/March', 'myanmar', 2025), ('NPL', 'August/July', 'nepal', 2025),
+                ('AFG', 'April/March', 'afghan-solar', 2024), ('RWA', 'June/May', 'weo-year', 2024)]:
+            with self.subTest(country=geo):
+                self.assertEqual(reporting_period(geo, months), label)
+                self.assertEqual(actual_limit('FY2024/25', geo), cutoff)
+                self.assertIsNone(actual_limit('0', geo))
+
     def test_published_profiles_and_comparisons_reconstruct_the_snapshot(self):
         source = json.loads(SNAPSHOT.read_bytes())
         index = json.loads((DATA_DIR / 'index.json').read_bytes())

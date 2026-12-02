@@ -87,7 +87,8 @@
       const links = countries.flatMap((c) => {
         const params = new URLSearchParams({zobrazeni:'kniha', stat:c.code});
         if (year) params.set('rok', year);
-        const result = [link('Rozpočtová kniha · ' + c.name, '../finance/#' + params)];
+        const result = [c.hasBudget === false ? node('span', c.name + ' · historické rozpočtové souhrny nedostupné') :
+          link('Rozpočtová kniha · ' + c.name, '../finance/#' + params)];
         const path = store.index.countries[c.code][topic];
         if (path) result.push(link('Datový list ' + c.code + ' (JSON)', new URL(path,store.base)));
         return result;

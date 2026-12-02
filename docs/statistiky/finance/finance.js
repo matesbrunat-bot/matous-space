@@ -177,9 +177,7 @@
   }
 
   function periodName(country, year) {
-    if (country.fiscalPeriod === 'april') return 'duben ' + year + ' – březen ' + (Number(year) + 1);
-    if (country.fiscalPeriod === 'july') return 'červenec ' + (Number(year) - 1) + ' – červen ' + year;
-    return year;
+    return countryIndicators.period(country.fiscalPeriod, year);
   }
 
   const basisNames = {AC:'akruálně', CA:'hotovostně'};
@@ -189,6 +187,11 @@
     for (const country of countries.filter((c) => ['gfs','weo'].includes(c?.profile))) {
       if (box.childNodes.length) box.append(node('br'));
       if (country.profile === 'weo') {
+        if (country.hasBudget === false) {
+          box.append(node('span', country.name + ' · MMF pro tento stát dosud nezveřejnil historické rozpočtové souhrny. '),
+            link(db.sources.WEO.url, 'MMF · WEO'));
+          continue;
+        }
         const line = node('span', country.name + ' · ' + periodName(country, year) + ' · ' + country.scope + '. ');
         if (country.code === 'IN') line.append('Souhrn sestavuje MMF odhadem z účtů ústřední vlády a indických států. ');
         if (activeView === 'kniha' || activeView === 'tabulky') line.append('WEO zveřejňuje souhrny bez položkového rozpisu. ');
@@ -1354,7 +1357,8 @@
     let year = db.years.includes(params.get('rok')) ? params.get('rok') : db.defaultYear;
     if (country && !params.has('rok') && accounts(year, country, {id:'prijmy',source:main}).TR?.[1] == null &&
         accounts(year, country, {id:'vydaje',source:main}).TE?.[1] == null) {
-      year = [...db.years].reverse().find((y) => accounts(y, country, {id:'prijmy',source:main}).TR?.[1] != null) || year;
+      year = [...db.years].reverse().find((y) => accounts(y, country, {id:'prijmy',source:main}).TR?.[1] != null ||
+        accounts(y, country, {id:'vydaje',source:main}).TE?.[1] != null) || year;
     }
     if (view === 'vyvoj') year = year < firstYear ? firstYear : year > lastYear ? lastYear : year;
     return year;

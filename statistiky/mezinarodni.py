@@ -17,6 +17,7 @@ from kanada import CANADA_SOURCE, add_canada
 from mmf import COUNTRIES as IMF_COUNTRIES, add_imf
 from pokryti import add_population
 from polozky import REVENUE, SPENDING, TAXES, TAX_TOTAL
+from svet import COUNTRIES as WORLD_COUNTRIES
 from weo import COUNTRIES as WEO_COUNTRIES, add_weo
 from ukazatele import add_indicators
 
@@ -38,10 +39,7 @@ FLOWS = {
     'dane': ('DF_TABLE10', 'C', TAX_TOTAL), 'ucel': ('DF_TABLE11', 'D', 'TOTAL'),
     'bilance': ('DF_TABLE12_BAL', 'B', 'B9'),
 }
-RATES_URL = API + 'ert_bil_eur_a?' + urlencode({
-    'freq':'A', 'statinfo':'AVG', 'sinceTimePeriod':START_YEAR,
-    'currency':[c[2] for c in INTERNATIONAL.values()],
-}, doseq=True)
+RATES_URL = API + 'ert_bil_eur_a?' + urlencode({'freq':'A', 'statinfo':'AVG', 'sinceTimePeriod':START_YEAR})
 
 
 def source_bytes(name, url, read_from=None, save_to=None, *, accept='*/*'):
@@ -102,7 +100,7 @@ MAPPINGS = {
 
 
 def observation(value, currency, year, rates, flags=''):
-    rate, rate_flag = rates.observation(currency=currency, time=year)
+    rate, rate_flag = (1, '') if currency == 'EUR' else rates.observation(currency=currency, time=year)
     if not math.isfinite(value) or (rate is not None and rate <= 0):
         raise ValueError(f'Invalid observation for {currency}/{year}')
     euros = round(value / rate, 6) if rate else None
@@ -116,8 +114,9 @@ def add_international(meta, data, read_from=None, save_to=None):
     def read(name, url, *, accept='*/*'):
         return source_bytes(name, url, read_from, save_to, accept=accept)
 
-    rates = Cube(json.loads(read('ert_bil_eur_a.json', RATES_URL)))
-    if (set(rates.indices['currency']) != {c[2] for c in INTERNATIONAL.values()}
+    rates = Cube(json.loads(read('svet-kurzy.json', RATES_URL)))
+    required_currencies = {c[2] for iso,c in INTERNATIONAL.items() if iso not in WORLD_COUNTRIES}
+    if (not required_currencies <= rates.indices['currency'].keys()
             or set(rates.indices['statinfo']) != {'AVG'} or set(rates.indices['unit']) != {'NAC'}):
         raise ValueError('Unexpected exchange-rate series')
     countries = meta['countries']

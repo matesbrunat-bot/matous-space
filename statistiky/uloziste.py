@@ -75,10 +75,12 @@ def build_files(meta, budgets, observations):
     profiles = {geo: {} for geo in countries}
     series = {code: {} for code in topic_for}
     budget_years = {}
+    with_budget_data = {geo for states in budgets.values() for geo, values in states.items() if values}
     for year, states in budgets.items():
         budget_years[year] = asset(f'srovnani/rozpocty/{year}', {'year': year, 'countries': states})
         for geo, values in states.items():
-            profiles[geo].setdefault('rozpocet', {})[year] = values
+            if geo in with_budget_data:
+                profiles[geo].setdefault('rozpocet', {})[year] = values
     for year, states in observations.items():
         for geo, values in states.items():
             for code, cell in values.items():

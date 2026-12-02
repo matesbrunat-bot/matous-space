@@ -21,6 +21,11 @@ const countryIndicators = {
     if (kind === 'april') return 'duben ' + year + ' – březen ' + (Number(year) + 1);
     if (kind === 'july') return 'červenec ' + (Number(year) - 1) + ' – červen ' + year;
     if (kind === 'october') return 'říjen ' + (Number(year) - 1) + ' – září ' + year;
+    if (kind === 'afghan-solar' && Number(year) <= 2020) return String(year);
+    if (kind === 'solar' || kind === 'afghan-solar') return '21. března ' + year + ' – 20. března ' + (Number(year) + 1);
+    if (kind === 'nepal') return '16. července ' + (Number(year) - 1) + ' – 15. července ' + year;
+    if (kind === 'myanmar') return 'fiskální rok ' + (Number(year) - 1) + '/' + String(year).slice(-2);
+    if (kind === 'weo-year') return 'fiskální období označené MMF ' + year;
     return String(year);
   },
 
