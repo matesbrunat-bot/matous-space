@@ -7,7 +7,8 @@
   const money = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 2 });
   const share = new Intl.NumberFormat('cs-CZ', { style: 'percent', maximumFractionDigits: 2 });
   const tenths = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const narrow = window.matchMedia('(max-width: 40rem)');
+  const compactMenu = window.matchMedia('(max-width: 60rem)');
+  const narrowScale = window.matchMedia('(max-width: 40rem)');
   const statuses = { p: 'předběžný údaj', e: 'odhad', b: 'zlom v řadě', m: 'údaj nedostupný', c: 'důvěrný údaj',
     d: 'odlišná definice', f: 'prognóza', i: 'viz metadata', n: 'nevýznamná hodnota', r: 'revidovaný údaj',
     s: 'odhad Eurostatu', u: 'nízká spolehlivost', z: 'nepoužije se' };
@@ -23,6 +24,7 @@
   let exportName = '';
   let nextFocus;
   let trend;
+  let activeView;
 
   function node(tag, text) {
     const item = document.createElement(tag);
@@ -76,21 +78,30 @@
     return a;
   }
 
-  function chartMode(params) {
-    if (location.hash === '#vyvoj') return 'vyvoj';
-    if (location.hash === '#srovnani') return 'srovnani';
-    return ['vyvoj', 'srovnani'].includes(params.get('graf')) ? params.get('graf') : null;
+  function route() {
+    const fragment = location.hash.slice(1);
+    const params = new URLSearchParams(fragment.includes('=') ? fragment : '');
+    let view = financeViews.has(fragment) ? fragment : params.get('zobrazeni');
+    // Older graph links selected a chart within the book; older table links only specified filters.
+    const oldChart = params.get('graf');
+    if ((!view || view === 'kniha') && ['srovnani', 'vyvoj'].includes(oldChart)) view = oldChart;
+    if (!financeViews.has(view)) {
+      const tableLink = ['rok', 'stat', 'mena', 'cleneni', 'skupina'].some((key) => params.has(key));
+      view = tableLink || el('snapshot') ? 'tabulky' : 'kniha';
+    }
+    return {view, params};
   }
 
   function href(changes) {
-    const params = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : '');
-    const graph = chartMode(params);
-    if (graph) params.set('graf', graph);
+    const {view, params} = route();
+    const destination = changes.zobrazeni || view;
+    for (const key of ['graf', 'zobrazeni', 'prijmy-strana', 'vydaje-strana']) params.delete(key);
     for (const [key, val] of Object.entries(changes)) {
+      if (key === 'zobrazeni') continue;
       if (val) params.set(key, val);
       else params.delete(key);
     }
-    return '#' + params.toString();
+    return params.size ? '#zobrazeni=' + destination + '&' + params : '#' + destination;
   }
 
   function sourceLine(section) {
@@ -105,8 +116,8 @@
   const decimal = (n) => n == null ? '—' : tenths.format(n).replace('-', '−');
   const billions = (n) => n == null ? '—' : decimal(n / 1000);
 
-  function bookLink(changes, label, focus) {
-    const a = link(href({ zobrazeni:'kniha', ...changes }), label);
+  function viewLink(changes, label, focus) {
+    const a = link(href(changes), label);
     if (focus) a.dataset.focus = focus;
     return a;
   }
@@ -198,7 +209,7 @@
   function drawScale(rows, first, reference, peerCode, median) {
     const minimum = Math.min(0, rows[rows.length - 1].value);
     const maximum = Math.max(0, rows[0].value);
-    const roughStep = (maximum - minimum || 1) / (narrow.matches ? 3 : 6);
+    const roughStep = (maximum - minimum || 1) / (narrowScale.matches ? 3 : 6);
     const step = tickStep(roughStep);
     const lowTick = Math.floor(minimum / step);
     const highTick = Math.max(lowTick + 1, Math.ceil(maximum / step));
@@ -223,7 +234,7 @@
     for (const {country, value, note} of ordered) {
       const current = country.code === first.country.code;
       const id = 'compare-spot-' + country.code;
-      const tick = current ? node('span') : bookLink({ porovnat:country.code }, '', id);
+      const tick = current ? node('span') : viewLink({ porovnat:country.code }, '', id);
       tick.className = 'country-tick';
       tick.id = id;
       tick.classList.toggle('primary-tick', current);
@@ -264,7 +275,7 @@
         state.textContent = country.name;
       } else {
         const id = 'rank-' + country.code;
-        const compare = bookLink({ porovnat:country.code }, country.name, id);
+        const compare = viewLink({ porovnat:country.code }, country.name, id);
         compare.id = id;
         compare.setAttribute('aria-label', 'Porovnat s vybraným státem · ' + country.name);
         state.append(compare);
@@ -410,22 +421,15 @@
     drawTrend();
   }
 
-  function renderComparison(year, country, params) {
+  function renderComparison(year, country, params, timeSeries) {
     const [requestedSection, requestedItem] = (params.get('ukazatel') || '').split('.');
     const activeSide = params.get('strana') === 'TE' ? 'vydaje' : 'prijmy';
     const section = db.sections.find((s) => s.id === requestedSection) ||
       db.sections.find((s) => s.id === (params.has('vydaje') && !params.has('prijmy') ? 'vydaje' : activeSide));
     const row = indicator(section, requestedSection === section.id ? requestedItem : params.get(section.id));
     const peer = db.countries.find((c) => c.code !== country.code && c.code === params.get('porovnat'));
-    const timeSeries = chartMode(params) === 'vyvoj';
     for (const id of ['year-gap', 'year-edition', 'compare-scale', 'compare-note', 'year-ranking', 'method-year']) el(id).hidden = timeSeries;
     for (const id of ['trend-period', 'trend-panel', 'trend-table', 'method-trend']) el(id).hidden = !timeSeries;
-    for (const [id, mode] of [['mode-year', 'srovnani'], ['mode-trend', 'vyvoj']]) {
-      const tab = el(id);
-      tab.href = href({ zobrazeni:'kniha', graf:mode });
-      if ((mode === 'vyvoj') === timeSeries) tab.setAttribute('aria-current', 'true');
-      else tab.removeAttribute('aria-current');
-    }
     const selector = el('compare-peer');
     for (const o of selector.options) o.disabled = o.value === country.code;
     selector.value = peer?.code || '';
@@ -439,7 +443,10 @@
     el('compare-unit').textContent = chartBases[section.id] || 'Podíl na všech dávkách a službách v oblasti „' + section.name + '“ (ESSPROS)';
     const source = el('compare-source');
     source.href = db.sources[section.source].url;
-    source.textContent = 'Eurostat · ' + (section.id === 'ucel' ? 'COFOG' : section.source.startsWith('spr_') ? 'ESSPROS' : 'ESA 2010');
+    const standard = section.id === 'ucel' ? 'COFOG' : section.source.startsWith('spr_') ? 'ESSPROS' : 'ESA 2010';
+    source.textContent = 'Eurostat · ' + standard;
+    const [start, end] = timeSeries ? trendRange(params) : [year, year];
+    el('edition').textContent = standard + ' · ' + (start === end ? start : start + '–' + end);
     if (timeSeries) {
       renderTrend(year, country, peer, section, row, params);
       return;
@@ -585,7 +592,7 @@
   function openDefinition(button) {
     const code = button.dataset.termCode;
     const group = button.dataset.termSection;
-    const comparison = Boolean(button.closest('#srovnani'));
+    const comparison = Boolean(button.closest('#comparison'));
     const year = comparison && trend ? trend.active.year : el('year').value;
     const unit = el('unit').value === 'national' ? 1 : 0;
     const country = db.countries.find((c) => c.code === (button.dataset.geo || el('country').value));
@@ -620,15 +627,10 @@
   }
 
   function renderLeaf(section, params, accounts, currency) {
-    const key = section.id, pageKey = key + '-strana';
+    const key = section.id;
     const current = section.rows.find((row) => row.code === params.get(key)) || section.rows.find((row) => row.code === section.root);
     const obs = accounts[current.code], amount = obs?.[1];
     const children = sortedChildren(section, current.code, accounts);
-    const pageSize = narrow.matches ? 7 : 3;
-    const pageCount = Math.ceil(children.length / pageSize);
-    const requestedPage = Number(params.get(pageKey));
-    const page = Math.max(1, Math.min(Number.isInteger(requestedPage) ? requestedPage : 1, pageCount));
-    const start = (page - 1) * pageSize;
     const leaf = el(section.root);
     const heading = styled('div', 'leaf-heading');
     const title = node('h2');
@@ -641,9 +643,7 @@
     const head = styled('div', 'branch-head');
     if (current.parent) {
       const parent = section.rows.find((row) => row.code === current.parent);
-      const siblings = sortedChildren(section, parent.code, accounts);
-      const parentPage = 1 + Math.floor(siblings.findIndex((row) => row.code === current.code) / pageSize);
-      const back = bookLink({ [key]:parent.code === section.root ? null : parent.code, [pageKey]:parentPage > 1 ? parentPage : null, ukazatel:chartKey(section, parent.code) },
+      const back = viewLink({ [key]:parent.code === section.root ? null : parent.code, ukazatel:chartKey(section, parent.code) },
         'Zpět · ' + shortName(parent), 'item-' + current.code);
       back.id = 'back-' + section.root;
       head.append(back);
@@ -652,10 +652,10 @@
     }
     head.append(node('span', children.length ? 'mld. ' + currency : 'Detail položky'));
     const rows = styled('div', 'book-rows');
-    for (const child of children.slice(start, start + pageSize)) {
+    for (const child of children) {
       const childObs = accounts[child.code], childAmount = childObs?.[1];
       const fraction = ratio(childAmount, amount);
-      const row = bookLink({ [key]:child.code, [pageKey]:null, ukazatel:chartKey(section, child.code) }, '', 'back-' + section.root);
+      const row = viewLink({ [key]:child.code, ukazatel:chartKey(section, child.code) }, '', 'back-' + section.root);
       row.className = 'ledger-row';
       row.id = 'item-' + child.code;
       row.title = child.name + ' · ' + reportAmount(childObs, currency);
@@ -680,21 +680,6 @@
       fact(facts, section.root === 'TR' ? 'Podíl ze všech příjmů' : 'Podíl ze všech výdajů', percentage(ratio(amount, accounts[section.root]?.[1])));
       rows.append(facts);
     }
-    const nav = styled('div', 'leaf-nav');
-    if (children.length) nav.append(node('span', (start + 1) + '–' + Math.min(children.length, start + pageSize) + ' z ' + children.length));
-    if (pageCount > 1) {
-      const pagination = styled('div', 'pagination');
-      for (const step of [-1, 1]) {
-        const target = page + step;
-        const valid = target > 0 && target <= pageCount;
-        const control = valid ? bookLink({ [pageKey]:target === 1 ? null : target }, '', 'item-' + children[(target - 1) * pageSize].code) : node('button');
-        if (!valid) { control.type = 'button'; control.disabled = true; }
-        control.setAttribute('aria-label', (step < 0 ? 'Předchozí položky' : 'Další položky') + ' · ' + shortName(current));
-        control.append(styled('span', 'pg-icon'));
-        pagination.append(control);
-      }
-      nav.append(pagination);
-    }
     leaf.replaceChildren(heading, total);
     if (current.parent) {
       const [brief, detail] = explanation(section, current.code);
@@ -702,7 +687,7 @@
       meaning.append(node('p', brief), node('p', detail));
       leaf.append(meaning);
     }
-    leaf.append(head, rows, nav);
+    leaf.append(head, rows);
   }
 
   function bookView(year, country, params) {
@@ -735,7 +720,6 @@
       el('gauge-min').textContent = lo;
       el('gauge-max').textContent = hi;
     }
-    renderComparison(year, country, params);
   }
 
   function summary(year, country, unit) {
@@ -839,45 +823,74 @@
     el('detail-body').replaceChildren(body);
   }
 
+  function showView(view) {
+    activeView = view;
+    const [first, last] = financeViews.get(view);
+    el('title-first').textContent = first;
+    el('title-last').textContent = last;
+    document.title = first + ' ' + last + ' · Statistiky · matous.space';
+    el('workspace').dataset.page = view;
+    for (const entry of el('finance-nav').querySelectorAll('[data-view]')) {
+      if (entry.dataset.view === view) entry.setAttribute('aria-current', 'page');
+      else entry.removeAttribute('aria-current');
+    }
+  }
+
   function render() {
-    const params = new URLSearchParams(location.hash.slice(1));
-    // Older shared links and portable files open their original table view.
-    const tableLink = ['rok', 'stat', 'mena', 'cleneni', 'skupina'].some((key) => params.has(key));
-    const mode = params.get('zobrazeni');
-    const chartLink = chartMode(params);
-    const inBook = mode === 'kniha' || (mode !== 'tabulky' && (chartLink || (!tableLink && !el('snapshot'))));
-    const year = db.years.includes(params.get('rok')) ? params.get('rok') : db.defaultYear;
+    const {view, params} = route();
+    const inBook = view === 'kniha', inTables = view === 'tabulky';
+    const inChart = view === 'srovnani' || view === 'vyvoj';
+    const [firstYear, lastYear] = trendRange(params);
+    let year = db.years.includes(params.get('rok')) ? params.get('rok') : db.defaultYear;
+    if (view === 'vyvoj') year = year < firstYear ? firstYear : year > lastYear ? lastYear : year;
     const selected = db.countries.find((c) => c.code === params.get('stat'));
-    const country = selected || (inBook ? db.countries.find((c) => c.code === 'CZ') || db.countries[0] : null);
+    const country = selected || (inTables ? null : db.countries.find((c) => c.code === 'CZ') || db.countries[0]);
     const section = db.sections.find((s) => s.id === params.get('cleneni')) || db.sections[0];
-    const unit = country && (inBook || params.get('mena') !== 'eur') ? 1 : 0;
+    const unit = country && (!inTables || params.get('mena') !== 'eur') ? 1 : 0;
+    showView(view);
+    el('filters').hidden = inChart;
+    el('country').options[0].hidden = el('country').options[0].disabled = !inTables;
     el('year').value = year;
     el('country').value = country?.code || '';
     el('section').value = section.id;
     el('unit').value = unit === 1 ? 'national' : 'eur';
     el('ledger').hidden = !inBook;
-    el('tables').hidden = inBook;
-    el('unit-label').hidden = el('detail').hidden = inBook || !country;
-    el('title-first').textContent = inBook ? 'Rozpočtová' : 'Datové';
-    el('title-last').textContent = inBook ? 'kniha' : 'tabulky';
-    el('edition').textContent = (country ? country.name : '27 států EU') + ' / ' + year;
-    el('standard').textContent = inBook ? 'Vládní instituce · ESA 2010' : 'Veřejné finance · Eurostat';
-    el('switch-view').textContent = inBook ? 'Datové tabulky' : 'Rozpočtová kniha';
-    el('switch-view').href = href({ zobrazeni:inBook ? 'tabulky' : 'kniha', stat:country?.code || 'CZ', rok:year });
-    el('compare-jump').hidden = !inBook;
-    el('compare-jump').href = href({ zobrazeni:'kniha', graf:chartLink || 'srovnani' });
-    document.title = (inBook ? 'Rozpočtová kniha' : 'Datové tabulky') + ' · Statistiky · matous.space';
-    sourceNotes(year, country, unit);
-    if (inBook) {
-      bookView(year, country, params);
+    el('tables').hidden = !inTables;
+    el('comparison').hidden = !inChart;
+    el('unit-label').hidden = el('detail').hidden = !inTables || !country;
+    el('book-foot').hidden = inChart;
+    for (const entry of el('finance-nav').querySelectorAll('[data-view]')) {
+      const target = entry.dataset.view;
+      const changes = {zobrazeni:target};
+      if (target === 'tabulky' && country) changes.stat = country.code;
+      if (params.has('rok') || year !== db.defaultYear) changes.rok = year;
+      if (target === 'vyvoj' && year < firstYear) changes.od = year;
+      if (target === 'vyvoj' && year > lastYear) changes.do = year;
+      entry.href = href(changes);
+    }
+    if (inChart) {
+      el('denmark').hidden = el('fixed-euro').hidden = true;
+      renderComparison(year, country, params, view === 'vyvoj');
     } else {
       trend = null;
+      sourceNotes(year, country, unit);
+    }
+    if (inBook) {
+      el('edition').textContent = 'Vládní instituce · ESA 2010';
+      el('unit-explanation').textContent = 'Procento u řádku knihy udává jeho podíl na právě otevřené položce. Eurostat u některých položek zveřejňuje jen část podrobného členění. Saldo EDP je rozdíl příjmů a výdajů vykázaný v postupu při nadměrném schodku. Pomlčka označuje chybějící údaj.';
+      bookView(year, country, params);
+    } else if (inTables) {
+      el('edition').textContent = 'Eurostat · Běžné ceny';
+      el('unit-explanation').textContent = 'Podíl z celku vztahuje částku ke všem příjmům, výdajům nebo dávkám vybraného členění. Podíl z nadřazené položky používá jako základ nejbližší vyšší skupinu. Pomlčka u podílu znamená chybějící částku nebo nulový základ.';
       summary(year, country, unit);
       if (country) detail(year, country, unit, section, params.get('skupina'));
       el('csv').disabled = exportRows.length < 2;
     }
     if (nextFocus) {
-      el(nextFocus)?.focus({ preventScroll:true });
+      const target = el(nextFocus);
+      target?.focus({ preventScroll:true });
+      if (nextFocus.startsWith('back-')) target?.closest('.leaf')?.scrollIntoView({block:'nearest'});
+      else target?.scrollIntoView({block:'nearest'});
       nextFocus = null;
     }
   }
@@ -906,8 +919,14 @@
     select.append(benefits);
   }
 
-  function scrollToComparison() {
-    el('srovnani').scrollIntoView({ block:'start' });
+  function setMenuOpen(open) {
+    el('nav-rail').classList.toggle('is-open', open);
+    el('menu-toggle').setAttribute('aria-expanded', String(open));
+  }
+
+  function focusTitle() {
+    el('view-title').focus({preventScroll:true});
+    window.scrollTo(0, 0);
   }
 
   function init(data) {
@@ -926,13 +945,7 @@
       el(id).onchange = () => {
         const section = db.sections.find((s) => s.id === el('compare-section').value);
         const item = indicator(section, id === 'compare-item' ? el(id).value : null);
-        const changes = { zobrazeni:'kniha', ukazatel:chartKey(section, item.code) };
-        if (section.id === 'prijmy' || section.id === 'vydaje') {
-          changes[section.id] = item.code;
-          changes[section.id + '-strana'] = null;
-          changes.strana = section.root === 'TE' ? 'TE' : null;
-        }
-        location.hash = href(changes);
+        location.hash = href({ukazatel:chartKey(section, item.code)});
       };
     }
     const fields = { year:'rok', country:'stat', unit:'mena', section:'cleneni', group:'skupina',
@@ -940,17 +953,8 @@
     for (const [id, key] of Object.entries(fields)) {
       el(id).onchange = () => {
         const changes = { [key]:el(id).value };
-        if (!el('ledger').hidden) changes.zobrazeni = id === 'country' && !el(id).value ? 'tabulky' : 'kniha';
         if (key === 'stat' && el(id).value === el('compare-peer').value) changes.porovnat = null;
         if (id === 'section') changes.skupina = null;
-        if (id === 'year' && !el('ledger').hidden) {
-          const params = new URLSearchParams(location.hash.slice(1));
-          if (chartMode(params) === 'vyvoj') {
-            const [start, end] = trendRange(params);
-            if (changes.rok < start) changes.od = changes.rok === db.years[0] ? null : changes.rok;
-            if (changes.rok > end) changes.do = changes.rok === db.years.at(-1) ? null : changes.rok;
-          }
-        }
         location.hash = href(changes);
       };
     }
@@ -959,41 +963,61 @@
         const from = el('trend-from').value, to = el('trend-to').value;
         const selected = trend.selected.year;
         const rok = selected < from ? from : selected > to ? to : selected;
-        location.hash = href({ zobrazeni:'kniha', graf:'vyvoj', od:from === db.years[0] ? null : from,
+        location.hash = href({ od:from === db.years[0] ? null : from,
           do:to === db.years.at(-1) ? null : to, rok });
       };
     }
     el('csv').onclick = exportCSV;
-    window.onhashchange = () => {
-      if (el('term-dialog').open) el('term-dialog').close();
-      render();
-      if (location.hash === '#srovnani' || location.hash === '#vyvoj') requestAnimationFrame(scrollToComparison);
-    };
+    el('view').hidden = false;
     render();
     el('status').hidden = el('local-file').hidden = true;
-    el('view').hidden = el('filters').hidden = false;
-    if (!el('ledger').hidden && chartMode(new URLSearchParams(location.hash.slice(1)))) {
-      requestAnimationFrame(scrollToComparison);
-    }
   }
 
+  showView(route().view);
+  window.addEventListener('hashchange', () => {
+    const view = route().view, changed = activeView !== view;
+    if (el('term-dialog').open) el('term-dialog').close();
+    if (db) render();
+    else showView(view);
+    if (changed) {
+      setMenuOpen(false);
+      focusTitle();
+    }
+  });
+  el('menu-toggle').addEventListener('click', () => setMenuOpen(el('menu-toggle').getAttribute('aria-expanded') !== 'true'));
+  el('finance-nav').addEventListener('click', (event) => {
+    const entry = event.target.closest('a[data-view]');
+    if (!entry || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    setMenuOpen(false);
+    if (entry.dataset.view === activeView) focusTitle();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && el('nav-rail').classList.contains('is-open')) {
+      setMenuOpen(false);
+      el('menu-toggle').focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (!el('nav-rail').contains(event.target)) setMenuOpen(false);
+  });
+  el('nav-rail').addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !el('nav-rail').contains(event.relatedTarget)) setMenuOpen(false);
+  });
+  compactMenu.addEventListener('change', () => {
+    setMenuOpen(false);
+    if (compactMenu.matches && el('finance-nav').contains(document.activeElement)) el('menu-toggle').focus();
+  });
   el('view').addEventListener('click', (event) => {
     const trigger = event.target.closest('button[data-term-code]');
     if (trigger) openDefinition(trigger);
+    const row = event.target.closest('a[data-focus]');
+    if (row && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) nextFocus = row.dataset.focus;
   });
   el('term-dialog').addEventListener('click', (event) => {
     const dialog = event.currentTarget;
     if (event.target !== dialog) return;
     const bounds = dialog.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-  });
-  el('compare-jump').addEventListener('click', (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const hash = el('compare-jump').hash;
-    if (location.hash !== hash) history.pushState(null, '', hash);
-    el('compare-title').focus({ preventScroll:true });
-    scrollToComparison();
   });
   el('compare-distribution').addEventListener('keydown', (event) => {
     const anchors = [...event.currentTarget.querySelectorAll('a')];
@@ -1021,14 +1045,10 @@
     if (trend && trend.active !== trend.selected) inspectYear(trend.selected);
   });
   el('trend-plot').addEventListener('click', (event) => {
-    if (trend?.layout) location.hash = href({ zobrazeni:'kniha', graf:'vyvoj', rok:pointAtPointer(event).year });
+    if (trend?.layout) location.hash = href({ rok:pointAtPointer(event).year });
   });
   new ResizeObserver(drawTrend).observe(el('trend-plot'));
-  el('ledger').addEventListener('click', (event) => {
-    const row = event.target.closest('a[data-focus]');
-    if (row && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) nextFocus = row.dataset.focus;
-  });
-  narrow.addEventListener('change', () => { if (db && !el('ledger').hidden) render(); });
+  narrowScale.addEventListener('change', () => { if (db && activeView === 'srovnani') render(); });
 
   async function load() {
     const embedded = el('snapshot');

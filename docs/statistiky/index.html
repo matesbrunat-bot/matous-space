@@ -6,7 +6,9 @@
     <meta name="description" content="Statistiky států v grafech. Veřejné finance, demografie a kvalita života.">
     <meta name="theme-color" content="#123ca6">
     <title>Statistiky · matous.space</title>
-    <link rel="stylesheet" href="../assets/sekce.css?v=pojmy-1">
+    <link rel="stylesheet" href="finance/pohledy.css?v=menu-1">
+    <link rel="stylesheet" href="../assets/sekce.css?v=menu-1">
+    <script src="finance/pohledy.js?v=menu-1" defer></script>
   </head>
   <body class="data-page">
     <div class="shell">
@@ -21,7 +23,11 @@
           <h1>Statistiky</h1>
           <p>Rozpočty a dluhy států, kvalita života a demografie.</p>
         </header>
-        <a class="finance-entry" href="finance/"><span>Rozpočtová <em>kniha</em></span><small>Příjmy a výdaje 27 států EU</small></a>
+        <section class="finance-directory" aria-labelledby="finance-title">
+          <header><h2 id="finance-title">Veřejné <em>finance</em></h2><p>27 států EU · Eurostat</p></header>
+          <nav class="view-links" data-finance-menu="finance/" aria-label="Pohledy na veřejné finance"></nav>
+          <noscript><a href="finance/">Rozpočtová kniha</a></noscript>
+        </section>
         <figure class="data-figure">
           <figcaption>
             <span class="period">2015–2025</span>

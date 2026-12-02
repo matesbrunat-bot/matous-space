@@ -224,7 +224,10 @@ def portable_view(target, snapshot):
     page = template.replace('<!-- OFFLINE_DATA -->', '<script id="snapshot" type="application/json">' + raw + '</script>')
     page = re.sub(r'<link rel="stylesheet" href="finance\.css(?:\?[^"]*)?">',
                   lambda _: '<style>/*\n' + licenses + '\n*/\n' + styles + '</style>', page, count=1)
-    for filename in ('pojmy.js', 'finance.js'):
+    menu_styles = (OUTPUT.parent / 'pohledy.css').read_text(encoding='utf-8')
+    page = re.sub(r'<link rel="stylesheet" href="pohledy\.css(?:\?[^"]*)?">',
+                  lambda _: '<style>' + menu_styles + '</style>', page, count=1)
+    for filename in ('pohledy.js', 'pojmy.js', 'finance.js'):
         script = (OUTPUT.parent / filename).read_text(encoding='utf-8')
         pattern = rf'<script src="{re.escape(filename)}(?:\?[^"]*)?" defer></script>'
         page = re.sub(pattern, lambda _: '<script>' + script + '</script>', page, count=1)

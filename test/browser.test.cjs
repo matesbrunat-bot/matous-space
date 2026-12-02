@@ -33,7 +33,7 @@ function forecast(url, fields) {
   return { hourly, timezone: "Europe/Prague" };
 }
 
-async function openAtlas(t, options = {}) {
+async function routedPage(t, options = {}) {
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 }, timezoneId: "Europe/Prague", locale: "cs-CZ" });
   t.after(() => context.close());
   const page = await context.newPage();
@@ -59,10 +59,45 @@ async function openAtlas(t, options = {}) {
     if (url.hostname === "challenges.cloudflare.com" && options.challenge) return options.challenge(route);
     return route.abort();
   });
+  return page;
+}
+
+async function openAtlas(t, options = {}) {
+  const page = await routedPage(t, options);
   await page.goto(origin + "/vesmir/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction((count) => state.objects.length >= count && state.catalog.targets.length === 650, photos.length);
   return page;
 }
+
+test("finance menu isolates views, preserves selections and opens legacy chart links", async (t) => {
+  const page = await routedPage(t);
+  await page.goto(origin + "/statistiky/finance/#zobrazeni=kniha&graf=vyvoj&rok=2021&stat=DE&porovnat=SK&ukazatel=ucel.GF07");
+  await page.locator("#trend-drawing path").first().waitFor();
+  const menu = page.getByRole("navigation", { name: "Menu statistik" });
+  assert.equal(await menu.locator('[aria-current="page"]').textContent(), "Časové řady");
+  assert.ok(await page.locator("#ledger").isHidden());
+  assert.ok(await page.locator("#year-ranking").isHidden());
+  await menu.getByRole("link", { name: "Srovnání států" }).click();
+  await page.locator("#compare-primary-value").waitFor();
+  assert.ok(await page.locator("#trend-panel").isHidden());
+  assert.equal(await page.locator("#compare-item").inputValue(), "GF07");
+  assert.equal(await page.locator("#compare-peer").inputValue(), "SK");
+  await menu.getByRole("link", { name: "Rozpočtová kniha" }).click();
+  await page.locator("#ledger").waitFor();
+  assert.ok(await page.locator("#comparison").isHidden());
+  assert.equal(await page.locator("#country").inputValue(), "DE");
+  assert.equal(await page.locator("#year").inputValue(), "2021");
+  await page.setViewportSize({ width: 360, height: 740 });
+  const toggle = page.getByRole("button", { name: "Menu", exact: true });
+  await toggle.click();
+  await menu.getByRole("link", { name: "Datové tabulky" }).click();
+  await page.locator("#detail-body button").first().waitFor();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  assert.ok(await page.locator("#ledger").isHidden());
+  await page.goBack();
+  await page.locator("#ledger").waitFor();
+  assert.equal(await page.locator("#year").inputValue(), "2021");
+});
 
 test("all three sections open directly and the atlas keeps its image addresses", async (t) => {
   const page = await openAtlas(t);

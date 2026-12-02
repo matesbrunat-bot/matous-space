@@ -4,28 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
-  <meta name="description" content="Rozpočtová kniha 27 států EU. Veřejné příjmy, výdaje, daně a sociální dávky v datech Eurostatu.">
+  <meta name="description" content="Veřejné finance 27 států EU v datech Eurostatu. Rozpočtová kniha, srovnání států, časové řady a datové tabulky.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="finance.css?v=pojmy-1">
+  <link rel="stylesheet" href="pohledy.css?v=menu-1">
+  <link rel="stylesheet" href="finance.css?v=menu-1">
 </head>
-<body>
-  <main class="book">
-    <header class="book-top">
-      <nav class="site-path" aria-label="Navigace webu">
-        <a id="brand" class="brand" href="../../">matous<span>.</span>space</a>
-        <span aria-hidden="true">/</span>
-        <a id="home" href="../">Statistiky</a>
-      </nav>
-      <div class="filters" id="filters" hidden>
-        <label>Stát <span class="pick"><select id="country"></select></span></label>
-        <label>Rok <span class="pick"><select id="year"></select></span></label>
-        <label id="unit-label" hidden>Měna <span class="pick"><select id="unit"><option value="national">Národní měna</option><option value="eur">Euro</option></select></span></label>
+<body class="finance-layout">
+  <aside class="nav-rail" id="nav-rail">
+    <div class="rail-inner">
+      <div class="rail-head">
+        <div class="rail-brand"><a id="brand" href="../../">matous<span>.</span>space</a><a id="home" href="../">Statistiky</a></div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav"><span aria-hidden="true"></span>Menu</button>
       </div>
-      <a id="switch-view" class="switch-view" href="#zobrazeni=tabulky">Datové tabulky</a>
-    </header>
+      <nav class="finance-nav" id="finance-nav" aria-label="Menu statistik">
+        <h2>Veřejné finance</h2>
+        <div class="view-links" data-finance-menu=""></div>
+      </nav>
+    </div>
+  </aside>
+  <main class="book" id="workspace">
     <header class="book-head">
-      <h1><span id="title-first">Rozpočtová</span> <em id="title-last">kniha</em></h1>
-      <p class="edition"><b id="edition"></b><span id="standard">Vládní instituce · ESA 2010</span><a id="compare-jump" href="#srovnani" hidden>Srovnání států</a></p>
+      <h1 id="view-title" tabindex="-1"><span id="title-first">Rozpočtová</span> <em id="title-last">kniha</em></h1>
+      <div class="head-tools">
+        <div class="filters" id="filters" hidden>
+          <label>Stát <span class="pick"><select id="country"></select></span></label>
+          <label>Rok <span class="pick"><select id="year"></select></span></label>
+          <label id="unit-label" hidden>Měna <span class="pick"><select id="unit"><option value="national">Národní měna</option><option value="eur">Euro</option></select></span></label>
+        </div>
+        <p class="edition" id="edition"></p>
+      </div>
     </header>
     <p class="notice" id="status" role="status">Načítání dat Eurostatu…</p>
     <label class="notice" id="local-file" hidden>Otevřít místní soubor finance-eu.json <input id="file" type="file" accept=".json,application/json"></label>
@@ -48,14 +55,8 @@
             <div class="gauge-labels mono" id="gauge-labels" aria-hidden="true"><span id="gauge-min"></span><span>100</span><span id="gauge-max"></span></div>
           </div>
         </section>
-        <section id="srovnani" class="comparison" aria-labelledby="compare-title">
-          <header class="comparison-head">
-            <h2 id="compare-title" tabindex="-1">Srovnání <em>států</em></h2>
-            <nav class="chart-modes" aria-label="Zobrazení srovnání">
-              <a id="mode-year" href="#srovnani" aria-current="true">Jeden rok</a>
-              <a id="mode-trend" href="#vyvoj">Vývoj v čase</a>
-            </nav>
-          </header>
+      </article>
+        <section id="comparison" class="comparison" aria-labelledby="view-title" hidden>
           <div class="comparison-filters">
             <label>Členění <span class="pick"><select id="compare-section"></select></span></label>
             <label>Položka <span class="pick"><select id="compare-item"></select></span></label>
@@ -64,7 +65,7 @@
           </div>
           <figure class="comparison-figure" aria-labelledby="compare-metric" aria-describedby="compare-unit">
             <figcaption>
-              <div><h3 id="compare-metric"></h3><p id="compare-meaning"></p><p id="compare-unit"></p></div>
+              <div><h2 id="compare-metric"></h2><p id="compare-meaning"></p><p id="compare-unit"></p></div>
               <div class="comparison-difference" id="year-gap" aria-live="polite" aria-atomic="true">
                 <span id="compare-difference-label"></span><strong id="compare-difference"></strong>
               </div>
@@ -106,7 +107,7 @@
             </div>
           </figure>
           <div class="comparison-foot">
-            <details class="comparison-ranking" id="year-ranking">
+            <details class="comparison-ranking" id="year-ranking" open>
               <summary>Pořadí všech států</summary>
               <div class="scroll"><table aria-label="Státy podle podílu vybrané položky">
                 <thead><tr><th scope="col">Pořadí</th><th scope="col">Stát</th><th scope="col">Podíl</th><th scope="col">Stav údajů</th></tr></thead>
@@ -129,7 +130,6 @@
             <a id="compare-source" href="https://ec.europa.eu/eurostat/">Eurostat</a>
           </div>
         </section>
-      </article>
       <section id="tables" class="tables" aria-label="Datové tabulky" hidden>
         <h2 id="heading"></h2>
         <div class="scroll"><table aria-labelledby="heading"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table></div>
@@ -152,10 +152,10 @@
       </section>
       <p class="notice" id="denmark" hidden>Eurostat pro Dánsko pozastavil zveřejnění celkových příjmů v hlavních účtech kvůli revizi daní. <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_main_esms.htm">Poznámka Eurostatu k Dánsku</a></p>
       <p class="notice" id="fixed-euro" hidden>Před přijetím eura přepočítává Eurostat řadu v národní měně pevným konverzním kurzem. Pro mezinárodní srovnání lze v datových tabulkách zvolit měnu „Euro“.</p>
-      <footer class="book-foot">
+      <footer class="book-foot" id="book-foot">
         <details><summary>Definice a jednotky</summary>
           <p>Účty zahrnují celý sektor vládních institucí včetně obcí a fondů sociálního zabezpečení. Částky jsou v běžných cenách daného roku. V knize jsou v národní měně, v tabulkách lze zvolit také eura.</p>
-          <p>Procento u řádku knihy udává jeho podíl na právě otevřené položce. Eurostat u některých položek zveřejňuje jen část podrobného členění. Saldo EDP je rozdíl příjmů a výdajů vykázaný v postupu při nadměrném schodku. Pomlčka označuje chybějící údaj.</p>
+          <p id="unit-explanation"></p>
         </details>
         <span>Eurostat · <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=en">Národní účty</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en">Saldo EDP</a></span>
       </footer>
@@ -179,7 +179,8 @@
     </article>
   </dialog>
   <!-- OFFLINE_DATA -->
+  <script src="pohledy.js?v=menu-1" defer></script>
   <script src="pojmy.js?v=pojmy-1" defer></script>
-  <script src="finance.js?v=pojmy-1" defer></script>
+  <script src="finance.js?v=menu-1" defer></script>
 </body>
 </html>
