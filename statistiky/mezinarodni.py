@@ -6,6 +6,7 @@ import io
 import json
 import math
 import time
+from http.client import IncompleteRead
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -54,7 +55,7 @@ def source_bytes(name, url, read_from=None, save_to=None):
             if exc.code == 429:
                 retry = exc.headers.get('Retry-After', '')
                 wait = min(int(retry), 300) if retry.isdecimal() else 65
-        except (URLError, TimeoutError) as exc:
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead, EOFError) as exc:
             if attempt == 3:
                 raise RuntimeError(f'{name}: {exc}') from exc
         time.sleep(wait)

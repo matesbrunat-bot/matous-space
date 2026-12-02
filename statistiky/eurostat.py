@@ -5,6 +5,7 @@ import json
 import math
 import time
 from concurrent.futures import ThreadPoolExecutor
+from http.client import IncompleteRead
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -56,6 +57,7 @@ def download(dataset):
         'User-Agent': 'matous.space/1.0 (Eurostat public finance importer)',
     })
     for attempt in range(4):
+        wait = 2 ** (attempt + 1)
         try:
             with urlopen(request, timeout=100) as response:
                 body = response.read()
@@ -70,11 +72,14 @@ def download(dataset):
         except HTTPError as error:
             if error.code not in (429, 500, 502, 503, 504):
                 raise
+            if error.code == 429:
+                delay = error.headers.get('Retry-After', '')
+                wait = min(int(delay), 300) if delay.isdecimal() else 60
             problem = str(error)
-        except (URLError, TimeoutError) as error:
+        except (URLError, TimeoutError, ConnectionError, IncompleteRead, EOFError) as error:
             problem = str(error)
         if attempt < 3:
-            time.sleep(2 ** (attempt + 1))
+            time.sleep(wait)
     raise RuntimeError(f'{dataset}: {problem}')
 
 
