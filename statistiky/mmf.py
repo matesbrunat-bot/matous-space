@@ -12,9 +12,14 @@ COUNTRIES = {
     'TUR': ('TR', 'Turecko', 'TRY'), 'ZAF': ('ZA', 'Jihoafrická republika', 'ZAR'),
     'THA': ('TH', 'Thajsko', 'THB'), 'ARE': ('AE', 'Spojené arabské emiráty', 'AED'),
     'ALB': ('AL', 'Albánie', 'ALL'),
+    'CHN': ('CN', 'Čína', 'CNY'), 'IDN': ('ID', 'Indonésie', 'IDR'),
+    'PHL': ('PH', 'Filipíny', 'PHP'), 'UZB': ('UZ', 'Uzbekistán', 'UZS'),
+    'SAU': ('SA', 'Saúdská Arábie', 'SAR'),
 }
 OPERATIONS = 'GFS_SOO'
 FUNCTIONS = 'GFS_COFOG'
+CASH = 'GFS_SSUC'
+CASH_ITEMS = {'G1_TCB_CAB':('G1','TR'), 'G2M_TCB_CAB':('G2M','TE')}
 MANUAL = 'https://www.imf.org/external/Pubs/FT/GFS/Manual/2014/gfsfinal.pdf'
 
 # The first code is the published GFS indicator. Keep native classifications for
@@ -74,8 +79,10 @@ def section(side, title, rows):
 
 
 def imf_url(flow):
-    groups, indicators = ('G1+G2M+BI', '+'.join(GROUPS)) if flow == OPERATIONS else ('G2MF', '')
-    key = '.'.join(('+'.join(COUNTRIES), 'S13', groups, indicators, 'XDC', 'A'))
+    groups, indicators = {OPERATIONS:('G1+G2M+BI', '+'.join(GROUPS)), FUNCTIONS:('G2MF', ''),
+                          CASH:('G1+G2M', '+'.join(CASH_ITEMS))}[flow]
+    reporters = 'CHN' if flow == CASH else '+'.join(COUNTRIES)
+    key = '.'.join((reporters, 'S13', groups, indicators, 'XDC', 'A'))
     return f'https://api.imf.org/external/sdmx/2.1/data/IMF.STA,{flow},/{key}?startPeriod={START_YEAR}'
 
 
@@ -88,6 +95,9 @@ def add_imf(meta, data, read, rates, observation):
                  for iso,(geo,name,currency) in COUNTRIES.items()}
     countries['ARE']['coverageNote'] = 'Některé vládní účty emirátů a penzijního fondu mají částečné pokrytí. Penzijní fond Abú Zabí je zahrnut od roku 2020.'
     countries['ARE']['coverageUrl'] = 'https://www.imf.org/-/media/files/publications/cr/2024/english/1areea2024001-print-pdf.pdf#page=41'
+    countries['CHN'].update(balanceSource=CASH, sourceOverrides={'vydaje':CASH}, bookExpense='ucel',
+                            coverageNote='Příjmy a výdaje se vykazují hotovostně. Saldo se počítá jako příjmy minus výdaje v témže hotovostním výkazu.',
+                            coverageUrl='https://data.imf.org/en/datasets/IMF.STA:GFS_SSUC')
     meta['countries'].extend(countries.values())
     catalog = next(s for s in meta['sections'] if s['id'] == 'ucel')
     functions = {'TOTOUT_T':'TOTAL'}
@@ -103,7 +113,7 @@ def add_imf(meta, data, read, rates, observation):
             # A class such as 0712 covers only part of 071 and must stay separate.
             undivided[group + '0_T'] = code
 
-    for flow in (OPERATIONS, FUNCTIONS):
+    for flow in (OPERATIONS, FUNCTIONS, CASH):
         query = imf_url(flow)
         raw = read(flow + '.csv', query, accept='application/vnd.sdmx.data+csv;version=2.0.0')
         # Source order is unspecified. Compare bases for each series in chronological order.
@@ -122,6 +132,10 @@ def add_imf(meta, data, read, rates, observation):
                 code = functions.get(indicator) or undivided.get(indicator)
                 if row['GFS_GRP'] != 'G2MF':
                     raise ValueError(f'{flow}: unexpected functional classification')
+            elif flow == CASH:
+                group, code = CASH_ITEMS[indicator]
+                if iso != 'CHN' or row['GFS_GRP'] != group or row['BASES_OF_RECORDING_CASH_NON_CASH'] != 'CA':
+                    raise ValueError(f'{flow}: unexpected cash statement {iso}/{year}/{indicator}')
             else:
                 code = CODES.get(indicator, indicator) if GROUPS.get(indicator) == row['GFS_GRP'] else None
             status = row['STATUS'].strip()
@@ -148,17 +162,37 @@ def add_imf(meta, data, read, rates, observation):
             value = float(row['OBS_VALUE']) / 1_000_000
             cells[code] = observation(value, country['currency'], year, rates, ''.join(sorted(set(flags))))
             seen.add(iso)
-        if seen != set(countries):
-            raise ValueError(f'{flow}: missing reporters {set(countries) - seen}')
+        required = {'CHN'} if flow == CASH else set(countries)
+        if flow == FUNCTIONS:
+            required -= {'PHL','SAU'}  # Query their series too, so future releases appear automatically.
+        if not required <= seen:
+            raise ValueError(f'{flow}: missing reporters {required - seen}')
         meta['sources'][flow] = {'provider':'MMF', 'url':'https://data.imf.org/en/datasets/IMF.STA:' + flow,
                                 'query':query, 'metadata':MANUAL,
-                                'coverageIndicator':'TR' if flow == OPERATIONS else 'TOTAL'}
+                                'coverageIndicator':'TOTAL' if flow == FUNCTIONS else 'TR'}
     for country in countries.values():
         geo = country['code']
         complete = set()
         for year, records in data.items():
             cells = records.get(geo, {}).get(OPERATIONS, {})
             amounts = {code:obs[1] for code,obs in cells.items()}
+            if country['balanceSource'] == CASH:
+                statements = records.get(geo, {})
+                cash = statements.get(CASH, {})
+                if not {'TR','TE'} <= cash.keys():
+                    continue
+                revenue, expense = cash['TR'][1], cash['TE'][1]
+                # The book uses the more detailed revenue and COFOG statements. Check their
+                # published totals against the cash statement before showing the breakdowns.
+                for published, expected in ((amounts.get('TR'), revenue),
+                                            (statements.get(FUNCTIONS, {}).get('TOTAL', [None,None])[1], expense)):
+                    if published is not None and not isclose(published, expected, rel_tol=0.000005, abs_tol=0.01):
+                        raise ValueError(f'{geo}/{year}: cash and breakdown statements disagree')
+                flags = ''.join(sorted({f for obs in (cash['TR'], cash['TE']) for f in (obs[3] if len(obs) > 3 else '')}))
+                cash['B9'] = observation(round(revenue - expense, 6), country['currency'], year, rates, flags)
+                if amounts.get('TR') is not None:
+                    complete.add(year)
+                continue
             if {'TR','TE','B9'} <= amounts.keys():
                 tolerance = max(0.01, abs(amounts['TE']) * 0.000005)
                 if not isclose(amounts['TR'] - amounts['TE'], amounts['B9'], abs_tol=tolerance):

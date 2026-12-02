@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
-  <meta name="description" content="Veřejné finance 47 států v datech Eurostatu, OECD, MMF a Statistics Canada. Rozpočtová kniha, srovnání států, časové řady a datové tabulky.">
+  <meta name="description" content="Veřejné finance 56 států v datech Eurostatu, OECD, MMF a Statistics Canada. Rozpočtová kniha, srovnání států, časové řady a datové tabulky.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
   <link rel="stylesheet" href="pohledy.css?v=prehled-1">
   <link rel="stylesheet" href="finance.css?v=37-zemi-1">
@@ -125,7 +125,7 @@
               <summary>Jak číst graf</summary>
               <p id="method-year">Každá značka v řádku „Všechny státy“ představuje podíl jednoho státu v uvedeném roce. Kliknutím na značku vybereš druhý stát. Na klávesnici se mezi značkami pohybuješ šipkami a volbu potvrdíš klávesou Enter. Přerušovaná svislice vyznačuje medián EU27.</p>
               <p id="method-trend" hidden>Každý bod představuje jeden rok. Přesné hodnoty zobrazíš ukázáním na graf nebo výběrem roku. Kliknutím či klepnutím rok vybereš. Čára se přeruší při chybějícím údaji a u státu také při zlomu řady označeném zdrojem.</p>
-              <p>Podíl se počítá z částek ve stejné měně a ze stejné zdrojové tabulky. Medián EU27 zahrnuje pro každý rok současné členy EU s dostupnými údaji. Každý má stejnou váhu. Při sudém počtu je medián průměrem dvou prostředních hodnot.</p>
+              <p>Podíl se počítá z částek ve stejné měně za stejné období. U rozpisů je základem celek zveřejněný ve stejné tabulce. U krytí výdajů dělíme příjmy dané země jejími výdaji. Medián EU27 zahrnuje pro každý rok současné členy EU s dostupnými údaji. Každý má stejnou váhu. Při sudém počtu je medián průměrem dvou prostředních hodnot.</p>
               <p>Rozdíl v procentních bodech (p. b.) získáme odečtením druhého podílu od prvního. Pro rozdíl i pořadí používáme nezaokrouhlené podíly. Chybějící údaje a nulové základy se vynechávají.</p>
             </details>
             <span id="compare-source"></span>
@@ -133,9 +133,10 @@
         </section>
       <section id="tables" class="tables" aria-label="Datové tabulky" hidden>
         <h2 id="heading"></h2>
+        <p class="meta" id="population-coverage" hidden></p>
         <div class="scroll"><table aria-labelledby="heading"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table></div>
-        <p class="meta">Saldo členů EU pochází z oznámení EDP. Ostatní země mají saldo z národních účtů nebo z výkazu vládních operací MMF podle GFSM 2014. Kladná hodnota znamená přebytek. Pomlčka označuje chybějící údaj.</p>
-        <p class="meta" id="fx-note" hidden>Částky OECD, MMF a Statistics Canada v eurech jsou přepočteny průměrným kurzem příslušného kalendářního roku. <a href="https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en">Roční kurzy Eurostatu</a></p>
+        <p class="meta">Saldo členů EU pochází z oznámení EDP. Další země mají údaje z národních účtů nebo z databází MMF. U Číny se saldo počítá z hotovostního výkazu. Kladná hodnota znamená přebytek. Pomlčka označuje chybějící údaj.</p>
+        <p class="meta" id="fx-note" hidden>Částky OECD, MMF a Statistics Canada v eurech používají průměrný kurz kalendářního roku uvedeného v tabulce. U fiskálních roků Indie a Pákistánu jde o orientační přepočet. <a href="https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en">Roční kurzy Eurostatu</a></p>
         <section id="detail" hidden>
           <div class="table-controls">
             <label>Členění <span class="pick"><select id="section"></select></span></label>
@@ -157,7 +158,7 @@
       <p class="notice" id="gfs-note" hidden></p>
       <footer class="book-foot" id="book-foot">
         <details><summary>Definice a jednotky</summary>
-          <p>Účty zahrnují celý sektor vládních institucí včetně obcí a fondů sociálního zabezpečení. Částky jsou v běžných cenách daného roku. V knize jsou v národní měně, v tabulkách lze zvolit také eura.</p>
+          <p>Rozsah vládních institucí vychází z výkazů země. Například u Indie zahrnuje ústřední vládu a vlády jednotlivých států. Částky jsou v běžných cenách daného období. V knize jsou v národní měně, v tabulkách lze zvolit také eura.</p>
           <p id="unit-explanation"></p>
         </details>
         <span id="book-sources"></span>
@@ -183,7 +184,7 @@
   </dialog>
   <!-- OFFLINE_DATA -->
   <script src="pohledy.js?v=prehled-1" defer></script>
-  <script src="pojmy.js?v=47-zemi-1" defer></script>
-  <script src="finance.js?v=47-zemi-1" defer></script>
+  <script src="pojmy.js?v=asie-1" defer></script>
+  <script src="finance.js?v=asie-1" defer></script>
 </body>
 </html>

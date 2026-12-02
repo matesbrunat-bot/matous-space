@@ -15,7 +15,9 @@ from urllib.request import Request, urlopen
 from eurostat import API, START_YEAR, Cube
 from kanada import CANADA_SOURCE, add_canada
 from mmf import COUNTRIES as IMF_COUNTRIES, add_imf
+from pokryti import add_population
 from polozky import REVENUE, SPENDING, TAXES, TAX_TOTAL
+from weo import COUNTRIES as WEO_COUNTRIES, add_weo
 
 
 COUNTRIES = {
@@ -27,7 +29,7 @@ COUNTRIES = {
     'CHL': ('CL', 'Chile', 'CLP'), 'COL': ('CO', 'Kolumbie', 'COP'),
     'CRI': ('CR', 'Kostarika', 'CRC'),
 }
-INTERNATIONAL = {**COUNTRIES, **IMF_COUNTRIES}
+INTERNATIONAL = {**COUNTRIES, **IMF_COUNTRIES, **WEO_COUNTRIES}
 OECD_SITE = 'https://www.oecd.org/en/data/datasets/government-finances-and-public-sector-debt.html'
 OECD_API = 'https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NASEC10@'
 FLOWS = {
@@ -171,7 +173,9 @@ def add_international(meta, data, read_from=None, save_to=None):
             'metadata':OECD_SITE, 'query':query, 'coverageIndicator':root}
     add_canada(meta, data, read('10100005-eng.zip', CANADA_SOURCE), rates, observation)
     add_imf(meta, data, read, rates, observation)
+    add_weo(meta, data, read, rates, observation)
     meta['years'] = sorted(data)
+    add_population(meta, data, read)
     for year, records in data.items():
         for c in countries:
             records.setdefault(c['code'], {})

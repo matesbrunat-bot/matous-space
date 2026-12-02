@@ -8,7 +8,9 @@
   const sourceNames = {gov_10a_main:'Národní účty', gov_10dd_edpt1:'Saldo EDP',
     gov_10a_taxag:'Daně', gov_10a_exp:'COFOG', DF_TABLE12_REV:'Příjmy', DF_TABLE12_EXP:'Výdaje',
     DF_TABLE12_BAL:'Saldo', DF_TABLE10:'Daně', DF_TABLE11:'COFOG', statcan_10100005:'CCOFOG',
-    GFS_SOO:'Vládní operace', GFS_COFOG:'COFOG'};
+    GFS_SOO:'Vládní operace', GFS_COFOG:'COFOG', GFS_SSUC:'Hotovostní výkaz', WEO:'World Economic Outlook'};
+  const coverageSection = {id:'kryti', name:'Rozpočtová bilance', source:main, root:'TE', chartOnly:true,
+    rows:[{code:'TE', parent:null, name:'Výdaje celkem'}, {code:'TR', parent:'TE', name:'Krytí veřejných výdajů příjmy'}]};
   const money = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 2 });
   const share = new Intl.NumberFormat('cs-CZ', { style: 'percent', maximumFractionDigits: 2 });
   const tenths = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -110,12 +112,17 @@
 
   function sourceKey(country, section) {
     if (section.id === 'bilance') return country?.balanceSource || edp;
+    const override = country?.sourceOverrides?.[section.bookSide || section.id];
+    if (override && (!section.profile || section.profile === country.profile)) return override;
     if (section.profile) return section.profile === country?.profile ? section.source : undefined;
     if (section.country || !country?.profile) return section.source;
     return db.sourceProfiles[country.profile][section.id];
   }
 
   function accounts(year, country, section) {
+    if (section.id === 'kryti') {
+      return {TR:accounts(year, country, {id:'prijmy',source:main}).TR, TE:accounts(year, country, {id:'vydaje',source:main}).TE};
+    }
     return db.data[year]?.[country.code]?.[sourceKey(country, section)] || {};
   }
 
@@ -134,18 +141,40 @@
     return section;
   }
 
+  function sourcesFor(country, section, code) {
+    if (section.id === 'kryti' || code === 'KRYTI') {
+      return ['prijmy','vydaje'].map((id) => sourceKey(country, {id, source:main}));
+    }
+    if (country?.profile === 'weo' && !['TR','TE','B9'].includes(code)) return [];
+    return [sourceKey(country, comparableSection(country, section, code))];
+  }
+
+  function periodName(country, year) {
+    if (country.fiscalPeriod === 'april') return 'duben ' + year + ' – březen ' + (Number(year) + 1);
+    if (country.fiscalPeriod === 'july') return 'červenec ' + (Number(year) - 1) + ' – červen ' + year;
+    return year;
+  }
+
   const basisNames = {AC:'akruálně', CA:'hotovostně'};
   function reportingNotes(year, countries) {
     const box = el('gfs-note');
     box.replaceChildren();
-    for (const country of countries.filter((c) => c?.profile === 'gfs')) {
+    for (const country of countries.filter((c) => ['gfs','weo'].includes(c?.profile))) {
+      if (box.childNodes.length) box.append(node('br'));
+      if (country.profile === 'weo') {
+        const line = node('span', country.name + ' · ' + periodName(country, year) + ' · ' + country.scope + '. ');
+        if (country.code === 'IN') line.append('Souhrn sestavuje MMF odhadem z účtů ústřední vlády a indických států. ');
+        if (activeView === 'kniha' || activeView === 'tabulky') line.append('WEO zveřejňuje souhrny bez položkového rozpisu. ');
+        line.append(link(db.sources.WEO.url, 'MMF · WEO'));
+        box.append(line);
+        continue;
+      }
       const basis = country.accountingBasis?.[year] || {};
       const parts = [['TR', 'Příjmy'], ['TE', 'Výdaje'], ['TOTAL', 'COFOG']]
         .filter(([code]) => basisNames[basis[code]]);
       const entries = parts.map(([code, name]) => name + ' ' + basisNames[basis[code]]);
       const line = node('span', country.name + ' · ' + year + ' · GFSM 2014' + (entries.length ? ' · ' + entries.join(', ') : ''));
       if (country.coverageNote) line.append('. ', country.coverageNote, ' ', link(country.coverageUrl, 'Rozsah vykazování'));
-      if (box.childNodes.length) box.append(node('br'));
       box.append(line);
     }
     box.hidden = !box.childNodes.length;
@@ -183,6 +212,7 @@
 
   const defaultIndicators = { prijmy:'D211REC', vydaje:'D1PAY', gfs_prijmy:'G11_T', gfs_vydaje:'G27_T', ucel:'GF07', dane:'D211' };
   const chartBases = {
+    kryti:'Příjmy v procentech celkových výdajů',
     prijmy:'Podíl na celkových veřejných příjmech',
     vydaje:'Podíl na celkových veřejných výdajích',
     ucel:'Podíl na celkových veřejných výdajích podle COFOG',
@@ -486,10 +516,12 @@
   function renderComparison(year, country, params, timeSeries) {
     const [requestedSection, requestedItem] = (params.get('ukazatel') || '').split('.');
     const activeSide = params.get('strana') === 'TE' ? 'vydaje' : 'prijmy';
-    const defaultSide = country.profile === 'gfs' ? 'ucel' : params.has('vydaje') && !params.has('prijmy') ? 'vydaje' : activeSide;
+    const peer = db.countries.find((c) => c.code !== country.code && c.code === params.get('porovnat'));
+    let defaultSide = params.has('vydaje') && !params.has('prijmy') ? 'vydaje' : activeSide;
+    if (country.profile === 'gfs') defaultSide = accounts(year, country, {id:'ucel'}).TOTAL ? 'ucel' : 'kryti';
+    if (country.profile === 'weo' || peer?.profile === 'weo') defaultSide = 'kryti';
     const section = db.sections.find((s) => s.id === requestedSection && !s.country) ||
       db.sections.find((s) => s.id === defaultSide);
-    const peer = db.countries.find((c) => c.code !== country.code && c.code === params.get('porovnat'));
     const selectedCode = requestedSection === section.id ? requestedItem : params.get(section.id);
     let row = indicator(section, selectedCode);
     if (!selectedCode && (country.profile || peer?.profile)) {
@@ -509,7 +541,7 @@
     el('compare-metric').replaceChildren(termButton(indicatorName(section, row), section.id, row.code));
     el('compare-meaning').textContent = explanation(section, row.code)[0];
     el('compare-unit').textContent = chartBases[section.bookSide || section.id] || 'Podíl na všech dávkách a službách v oblasti „' + section.name + '“ (ESSPROS)';
-    sourceLinks(el('compare-source'), db.countries.map((c) => sourceKey(c, comparableSection(c, section, row.code))));
+    sourceLinks(el('compare-source'), db.countries.flatMap((c) => sourcesFor(c, section, row.code)));
     const standard = section.id === 'ucel' ? 'COFOG' : section.profile === 'gfs' ? 'GFSM 2014' :
       section.source.startsWith('spr_') ? 'ESSPROS' : 'Veřejné finance';
     reportingNotes(year, [country, peer]);
@@ -592,6 +624,7 @@
   }
 
   function explanation(section, code) {
+    if (section.id === 'kryti') return financeGlossary.get('bilance', 'KRYTI');
     if (section.profile === 'gfs') {
       const row = section.rows.find((item) => item.code === code);
       return [row.definition, 'MMF vykazuje tuto položku v členění GFSM 2014 pod kódem ' + row.sourceCode +
@@ -612,17 +645,14 @@
     const box = styled('section', 'term-example');
     box.append(node('h3', country.name + ' · ' + year));
     const list = node('dl');
-    const cells = code === 'KRYTI' ? {
-      TR:accounts(year, country, {id:'prijmy',source:main}).TR,
-      TE:accounts(year, country, {id:'vydaje',source:main}).TE
-    } : accounts(year, country, section);
+    const cells = accounts(year, country, code === 'KRYTI' ? coverageSection : section);
     const currency = unit === 0 ? 'EUR' : country.currency === 'CZK' ? 'Kč' : country.currency;
     function amount(key) {
       const obs = cells[key];
       const value = obs?.[unit] == null ? 'Údaj nedostupný' : number(obs[unit]) + ' mil.\u00a0' + currency;
       return [value, flag(obs?.[unit + 2])].filter(Boolean).join(' · ');
     }
-    if (code === 'KRYTI') {
+    if (code === 'KRYTI' || section.id === 'kryti') {
       const coverage = ratio(cells.TR?.[unit], cells.TE?.[unit]);
       fact(list, 'Příjmy celkem', amount('TR'));
       fact(list, 'Výdaje celkem', amount('TE'));
@@ -672,6 +702,8 @@
 
   function balanceName(country) {
     if (!country) return 'Saldo vládních institucí';
+    if (country.balanceSource === 'GFS_SSUC') return 'Saldo hotovostního výkazu';
+    if (country.profile === 'weo') return 'Saldo podle WEO';
     if (country.profile === 'gfs') return 'Saldo podle GFSM';
     return (country.balanceSource || edp) === edp ? 'Saldo EDP' : 'Saldo národních účtů';
   }
@@ -697,7 +729,15 @@
     el('term-section').textContent = section.name;
     el('term-title').textContent = title;
     el('term-brief').textContent = brief;
-    el('term-detail').textContent = detail;
+    let meaning = detail;
+    if (code === 'B9' && country?.balanceSource === 'GFS_SSUC') {
+      meaning = 'Od hotovostních příjmů odečítáme hotovostní výdaje v čínském výkazu MMF za tentýž rok. Kladné saldo znamená přebytek.';
+    } else if (country?.profile === 'weo' && ['prijmy','vydaje','bilance'].includes(group) && ['TR','TE','B9'].includes(code)) {
+      meaning = 'MMF uvádí částku za období ' + periodName(country, year) + '. Zahrnuté instituce jsou ' + country.scope +
+        '. ' + (country.code === 'IN' ? 'Indický souhrn obsahuje odhady MMF z údajů ústřední vlády a indických států.' :
+        'V tabulce jsou historická období určená zdrojem.');
+    }
+    el('term-detail').textContent = meaning;
     const wages = ['D1PAY', 'D11PAY', 'D12PAY'].includes(code) && [country, peer].some((c) => c?.profile === 'gfs');
     const scope = wages ? 'U zemí s údaji MMF tato částka vynechává práci na investicích vytvářených vlastní činností. Národní účty ji zahrnují.' :
       section.source.startsWith('spr_') ? socialDefinition : '';
@@ -711,10 +751,10 @@
       if (peer) facts.append(countryFacts(peer, year, unit, section, code));
     }
     const participants = country ? [country, peer].filter(Boolean) : db.countries;
-    const sourceKeys = participants.flatMap((c) => code === 'KRYTI' ?
-      [sourceKey(c, {id:'prijmy',source:main}), sourceKey(c, {id:'vydaje',source:main})] : [sourceKey(c, comparableSection(c, section, row?.code || code))]);
+    const sourceKeys = participants.flatMap((c) => sourcesFor(c, section, row?.code || code));
     sourceLinks(el('term-source'), sourceKeys);
-    el('term-code').textContent = code === 'KRYTI' ? 'Výpočet z TR a TE' : calculated ? 'Výpočet z položky ' + row.code :
+    el('term-code').textContent = code === 'KRYTI' || (!calculated && section.id === 'kryti') ? 'Výpočet z TR a TE' :
+      code === 'B9' && country?.balanceSource === 'GFS_SSUC' ? 'Výpočet z hotovostních příjmů a výdajů' : calculated ? 'Výpočet z položky ' + row.code :
       row?.sourceCode ? 'Kód MMF · ' + row.sourceCode : 'Kód v knize · ' + code;
     const meta = db.sources[sourceKeys[0]];
     const provider = meta?.provider || 'Eurostat';
@@ -726,12 +766,13 @@
     el('term-dialog').scrollTop = 0;
   }
 
-  function renderLeaf(section, params, accounts, currency) {
+  function renderLeaf(section, params, accounts, currency, sideRoot, totalsOnly) {
     const key = section.id;
-    const current = section.rows.find((row) => row.code === params.get(key)) || section.rows.find((row) => row.code === section.root);
+    const current = section.rows.find((row) => row.code === (totalsOnly ? section.root : params.get(key))) ||
+      section.rows.find((row) => row.code === section.root);
     const obs = accounts[current.code], amount = obs?.[1];
     const children = sortedChildren(section, current.code, accounts);
-    const leaf = el(section.root);
+    const leaf = el(sideRoot);
     const heading = styled('div', 'leaf-heading');
     const title = node('h2');
     title.append(termButton(current.parent ? shortName(current) : current.name, key, current.code));
@@ -740,12 +781,18 @@
     total.append(node('strong', billions(amount)), styled('small', 'mono', 'mld. ' + currency));
     total.title = reportAmount(obs, currency);
     if (obs?.[3] && amount != null) total.append(styled('small', 'flag', flag(obs[3])));
+    if (totalsOnly) {
+      const facts = styled('dl', 'facts');
+      fact(facts, 'Podíl na HDP za stejné období', percentage(ratio(amount, accounts.GDP_FY?.[1])));
+      leaf.replaceChildren(heading, total, facts);
+      return;
+    }
     const head = styled('div', 'branch-head');
     if (current.parent) {
       const parent = section.rows.find((row) => row.code === current.parent);
       const back = viewLink({ [key]:parent.code === section.root ? null : parent.code, ukazatel:chartKey(section, parent.code) },
         'Zpět · ' + shortName(parent), 'item-' + current.code);
-      back.id = 'back-' + section.root;
+      back.id = 'back-' + sideRoot;
       head.append(back);
     } else {
       head.append(node('span', 'Položka · podíl z celku'));
@@ -755,7 +802,7 @@
     for (const child of children) {
       const childObs = accounts[child.code], childAmount = childObs?.[1];
       const fraction = ratio(childAmount, amount);
-      const row = viewLink({ [key]:child.code, ukazatel:chartKey(section, child.code) }, '', 'back-' + section.root);
+      const row = viewLink({ [key]:child.code, ukazatel:chartKey(section, child.code) }, '', 'back-' + sideRoot);
       row.className = 'ledger-row';
       row.id = 'item-' + child.code;
       row.title = child.name + ' · ' + reportAmount(childObs, currency);
@@ -794,12 +841,17 @@
     const currency = country.currency === 'CZK' ? 'Kč' : country.currency;
     const side = params.get('strana') === 'TE' ? 'TE' : 'TR';
     el('ledger').dataset.side = side;
-    for (const section of ['prijmy','vydaje'].map((side) => bookSection(country, side))) {
-      const tab = el('side-' + section.root);
-      tab.href = href({ zobrazeni:'kniha', strana:section.root === 'TR' ? null : 'TE', ukazatel:chartKey(section, params.get(section.id)) });
-      if (side === section.root) tab.setAttribute('aria-current', 'true');
+    for (const [id, root] of [['prijmy','TR'], ['vydaje','TE']]) {
+      let section = bookSection(country, id);
+      if (root === 'TE' && country.bookExpense && accounts(year, country, {id:country.bookExpense}).TOTAL?.[1] != null) {
+        section = db.sections.find((s) => s.id === country.bookExpense);
+      }
+      const tab = el('side-' + root);
+      const metric = country.profile === 'weo' ? 'kryti.TR' : chartKey(section, params.get(section.id));
+      tab.href = href({ zobrazeni:'kniha', strana:root === 'TR' ? null : 'TE', ukazatel:metric });
+      if (side === root) tab.setAttribute('aria-current', 'true');
       else tab.removeAttribute('aria-current');
-      renderLeaf(section, params, accounts(year, country, section), currency);
+      renderLeaf(section, params, accounts(year, country, section), currency, root, country.profile === 'weo');
     }
     const balanceObs = accounts(year, country, {id:'bilance'}).B9, balance = balanceObs?.[1];
     const name = balanceName(country);
@@ -828,6 +880,14 @@
     const countries = country ? [country] : db.countries;
     const currency = country && unit === 1 ? country.currency : 'EUR';
     el('heading').textContent = (country ? country.name : 'Přehled ' + db.countries.length + ' států') + ' · ' + year;
+    const population = db.populationCoverage?.years[year], popNote = el('population-coverage');
+    popNote.hidden = !!country || !population;
+    if (!popNote.hidden) {
+      popNote.replaceChildren('V ' + db.countries.length + ' sledovaných státech žilo v roce ' + year + ' celkem ' +
+        number(population.catalogue, 1e9) + ' mld. lidí (' + percentage(population.catalogue / population.world) +
+        ' světové populace). Příjmy, výdaje i saldo za tento rok mají státy s ' +
+        percentage(population.reporting / population.world) + ' světové populace. ', link(db.populationCoverage.url, 'Světová banka'));
+    }
     const columns = [['Příjmy', 'prijmy', 'TR'], ['Výdaje', 'vydaje', 'TE'], [balanceName(country), 'bilance', 'B9']];
     header('summary-head', ['Stát', ...columns.map(([label, section, code]) => termButton(label + ' (mld. ' + currency + ')', section, code))]);
     const body = document.createDocumentFragment();
@@ -949,12 +1009,18 @@
     const inChart = view === 'srovnani' || view === 'vyvoj';
     const [firstYear, lastYear] = trendRange(params);
     let year = db.years.includes(params.get('rok')) ? params.get('rok') : db.defaultYear;
-    if (view === 'vyvoj') year = year < firstYear ? firstYear : year > lastYear ? lastYear : year;
     const selected = db.countries.find((c) => c.code === params.get('stat'));
     const country = selected || (inTables ? null : db.countries.find((c) => c.code === 'CZ') || db.countries[0]);
+    if (country && !params.has('rok') && accounts(year, country, {id:'prijmy',source:main}).TR?.[1] == null &&
+        accounts(year, country, {id:'vydaje',source:main}).TE?.[1] == null) {
+      year = [...db.years].reverse().find((y) => accounts(y, country, {id:'prijmy',source:main}).TR?.[1] != null) || year;
+    }
+    if (view === 'vyvoj') year = year < firstYear ? firstYear : year > lastYear ? lastYear : year;
     const requested = params.get('cleneni');
+    const expenseRequested = ['vydaje','gfs_vydaje'].includes(requested);
     const section = db.sections.find((s) => s.id === requested && tableSection(country, s)) ||
-      bookSection(country, ['vydaje','gfs_vydaje'].includes(requested) ? 'vydaje' : 'prijmy');
+      (expenseRequested && country?.bookExpense && db.sections.find((s) => s.id === country.bookExpense)) ||
+      bookSection(country, expenseRequested ? 'vydaje' : 'prijmy');
     const unit = country && (!inTables || params.get('mena') !== 'eur') ? 1 : 0;
     showView(view);
     el('filters').hidden = inChart;
@@ -969,7 +1035,8 @@
     el('ledger').hidden = !inBook;
     el('tables').hidden = !inTables;
     el('comparison').hidden = !inChart;
-    el('unit-label').hidden = el('detail').hidden = !inTables || !country;
+    el('unit-label').hidden = !inTables || !country;
+    el('detail').hidden = !inTables || !country || country.profile === 'weo';
     el('book-foot').hidden = inChart;
     for (const entry of el('finance-nav').querySelectorAll('[data-view]')) {
       const target = entry.dataset.view;
@@ -988,7 +1055,7 @@
       sourceNotes(year, country, unit);
     }
     if (inBook) {
-      const standard = {oecd:'OECD / SNA', gfs:'MMF / GFSM 2014'}[country.profile] || 'ESA 2010';
+      const standard = {oecd:'OECD / SNA', gfs:'MMF / GFSM 2014', weo:'MMF / WEO'}[country.profile] || 'ESA 2010';
       el('edition').textContent = 'Vládní instituce · ' + standard;
       el('unit-explanation').textContent = 'Procento u řádku knihy udává jeho podíl na právě otevřené položce. Pomlčka označuje chybějící údaj.';
       bookView(year, country, params);
@@ -996,13 +1063,14 @@
       el('edition').textContent = 'Vládní instituce · Běžné ceny';
       el('unit-explanation').textContent = 'Podíl z celku vztahuje částku ke všem příjmům, výdajům nebo dávkám vybraného členění. Podíl z nadřazené položky používá jako základ nejbližší vyšší skupinu. Pomlčka u podílu znamená chybějící částku nebo nulový základ.';
       summary(year, country, unit);
-      if (country) detail(year, country, unit, section, params.get('skupina'));
+      if (!el('detail').hidden) detail(year, country, unit, section, params.get('skupina'));
       el('csv').disabled = exportRows.length < 2;
     }
     if (!inChart) {
       const selectedCountries = country ? [country] : db.countries;
       sourceLinks(el('book-sources'), selectedCountries.flatMap((c) => [
-        sourceKey(c, {id:'prijmy',source:main}), sourceKey(c, {id:'vydaje',source:main}), sourceKey(c, {id:'bilance'})]));
+        sourceKey(c, {id:'prijmy',source:main}), sourceKey(c, {id:'vydaje',source:main}), sourceKey(c, {id:'bilance'}),
+        c.bookExpense && sourceKey(c, {id:c.bookExpense})]));
       el('fx-note').hidden = !inTables || unit !== 0 || (country && !country.profile) || !db.exchangeRates;
     }
     if (nextFocus) {
@@ -1029,6 +1097,8 @@
   }
 
   function tableSection(country, section) {
+    if (section.chartOnly || country?.profile === 'weo') return false;
+    if (country?.bookExpense && section.bookSide === 'vydaje') return false;
     if (section.profile) return section.profile === country?.profile;
     if (country?.profile === 'gfs') return section.id === 'ucel';
     return !section.country || section.country === country?.code;
@@ -1052,7 +1122,7 @@
 
   function init(data) {
     if (data.schemaVersion !== 1 || !data.data?.[data.defaultYear]) throw new Error('Neplatný soubor dat');
-    db = data;
+    db = {...data, sections:[...data.sections, coverageSection]};
     db.countries.sort((a, b) => a.name.localeCompare(b.name, 'cs'));
     el('year').replaceChildren(...[...db.years].reverse().map((y) => option(y, y)));
     el('country').replaceChildren(option('', 'Všechny státy'), ...db.countries.map((c) => option(c.code, c.name)));
