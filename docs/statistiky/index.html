@@ -1,50 +1,76 @@
 <!doctype html>
 <html lang="cs">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Statistiky států v grafech. Veřejné finance, demografie a kvalita života.">
-    <meta name="theme-color" content="#123ca6">
-    <title>Statistiky · matous.space</title>
-    <link rel="stylesheet" href="finance/pohledy.css?v=menu-1">
-    <link rel="stylesheet" href="../assets/sekce.css?v=menu-1">
-    <script src="finance/pohledy.js?v=menu-1" defer></script>
-  </head>
-  <body class="data-page">
-    <div class="shell">
-      <header class="section-bar">
-        <a class="brand" href="../" aria-label="matous.space – rozcestník">matous<span>.</span>space</a>
-        <nav aria-label="Sekce webu">
-          <a href="../vesmir/">Vesmír</a><a href="../portfolio/">Portfolio</a><a href="./" aria-current="page">Statistiky</a>
-        </nav>
-      </header>
-      <main>
-        <header class="data-intro">
-          <h1>Statistiky</h1>
-          <p>Rozpočty a dluhy států, kvalita života a demografie.</p>
-        </header>
-        <section class="finance-directory" aria-labelledby="finance-title">
-          <header><h2 id="finance-title">Veřejné <em>finance</em></h2><p>37 států · Eurostat a OECD</p></header>
-          <nav class="view-links" data-finance-menu="finance/" aria-label="Pohledy na veřejné finance"></nav>
-          <noscript><a href="finance/">Rozpočtová kniha</a></noscript>
-        </section>
-        <figure class="data-figure">
-          <figcaption>
-            <span class="period">2015–2025</span>
-            <details class="debt-definition">
-              <summary><hgroup><h2>Veřejný dluh Česka</h2><p>Dluh vládních institucí na konci každého roku v procentech HDP.</p></hgroup></summary>
-              <p>Eurostat sčítá půjčky, dluhové cenné papíry a závazky z oběživa a vkladů v jejich jmenovité hodnotě k 31. prosinci. Zahrnuje také obce a další instituce vládního sektoru. Jejich vzájemné dluhy se při součtu vyloučí.</p>
-              <p>Dluh na konci roku se vydělí hrubým domácím produktem za celý rok v běžných cenách. Hodnota 44,2 % tak znamená 44,2 Kč dluhu na každých 100 Kč ročního HDP.</p>
-              <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10dd_esms.htm">Metodika dluhu · Eurostat</a>
-            </details>
-            <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en">Zdroj dat · Eurostat</a>
-          </figcaption>
-          <picture>
-            <source media="(max-width: 40rem)" srcset="../assets/dluh-ceska-kompakt.webp" width="740" height="450">
-            <img src="../assets/dluh-ceska.webp" width="1640" height="580" alt="V roce 2015 činil veřejný dluh 39,5 % HDP. Do roku 2019 klesl na 29,6 %. V roce 2025 dosáhl 44,2 %.">
-          </picture>
-        </figure>
-      </main>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103085">
+  <meta name="description" content="Veřejné finance 37 států a veřejný dluh Česka. Rozpočtová kniha, srovnání států, časové řady a datové tabulky.">
+  <title>Přehled statistik · matous.space</title>
+  <link rel="stylesheet" href="finance/pohledy.css?v=prehled-1">
+  <link rel="stylesheet" href="finance/finance.css?v=37-zemi-1">
+  <link rel="stylesheet" href="prehled.css?v=1">
+  <script src="finance/pohledy.js?v=prehled-1" defer></script>
+</head>
+<body class="finance-layout">
+  <aside class="nav-rail" id="nav-rail">
+    <div class="rail-inner">
+      <div class="rail-head">
+        <div class="rail-brand"><a id="brand" href="../" aria-label="matous.space – rozcestník">matous<span>.</span>space</a><a id="home" href="./">Statistiky</a></div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
+      </div>
+      <nav class="finance-nav" id="finance-nav" aria-label="Menu statistik">
+        <div class="view-links overview-link"><a href="./" id="overview-link" aria-current="page"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Přehled statistik</a></div>
+        <h2>Veřejné finance</h2>
+        <div class="view-links" data-finance-menu="finance/">
+          <noscript><a href="finance/#kniha">Rozpočtová kniha</a><a href="finance/#srovnani">Srovnání států</a><a href="finance/#vyvoj">Časové řady</a><a href="finance/#tabulky">Datové tabulky</a></noscript>
+        </div>
+      </nav>
     </div>
-  </body>
+  </aside>
+  <main class="book" id="workspace">
+    <header class="book-head">
+      <h1 id="view-title" tabindex="-1">Přehled <em>statistik</em></h1>
+    </header>
+    <section class="overview-register" aria-labelledby="finance-title">
+      <div class="collection-intro">
+        <h2 id="finance-title">Veřejné <em>finance</em></h2>
+        <p>Příjmy, výdaje a saldo vládních institucí.</p>
+        <div class="collection-links">
+          <a class="open-book" href="finance/#kniha" data-view="kniha"><span class="view-symbol" aria-hidden="true"></span>Otevřít rozpočtovou knihu</a>
+          <a href="finance/#tabulky">Tabulka všech států</a>
+        </div>
+      </div>
+      <dl class="collection-metrics">
+        <div><dt>Sledované státy</dt><dd>37</dd></div>
+        <div><dt>První rok řad</dt><dd>2015</dd></div>
+      </dl>
+    </section>
+    <figure class="overview-debt" aria-labelledby="debt-title">
+      <figcaption class="debt-heading">
+        <div>
+          <h2 id="debt-title">Veřejný dluh <em>Česka</em></h2>
+          <p>Dluh vládních institucí na konci roku v procentech HDP.</p>
+        </div>
+        <span class="debt-period">2015–2025</span>
+      </figcaption>
+      <picture>
+        <source media="(max-width: 40rem)" srcset="../assets/dluh-ceska-kompakt.webp" width="740" height="450">
+        <img src="../assets/dluh-ceska.webp" width="1640" height="580" alt="V roce 2015 činil veřejný dluh 39,5 % HDP. Do roku 2019 klesl na 29,6 %. V roce 2025 dosáhl 44,2 %.">
+      </picture>
+      <div class="debt-references">
+        <details>
+          <summary>Definice ukazatele</summary>
+          <p>Eurostat sčítá půjčky, dluhové cenné papíry a závazky z oběživa a vkladů v jejich jmenovité hodnotě k 31. prosinci. Zahrnuje také obce a další instituce vládního sektoru. Jejich vzájemné dluhy se při součtu vyloučí.</p>
+          <p>Dluh na konci roku se vydělí hrubým domácím produktem za celý rok v běžných cenách. Hodnota 44,2 % tak znamená 44,2 Kč dluhu na každých 100 Kč ročního HDP.</p>
+          <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10dd_esms.htm">Metodika dluhu · Eurostat</a>
+        </details>
+        <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en">Zdroj dat · Eurostat</a>
+      </div>
+    </figure>
+    <footer class="book-foot overview-foot">
+      <a href="../">matous.space</a>
+      <nav aria-label="Další sekce webu"><a href="../vesmir/">Vesmír</a><a href="../portfolio/">Portfolio</a></nav>
+    </footer>
+  </main>
+</body>
 </html>

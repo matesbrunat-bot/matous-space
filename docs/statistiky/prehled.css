@@ -1,0 +1,41 @@
+.overview-register, .overview-debt { padding: clamp(1.45rem, 3vw, 2.6rem) var(--edge); }
+.overview-register { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.25rem 2rem; background: var(--paper); border-bottom: 4px double #6d8aba; }
+.overview-register h2, .overview-debt h2 { margin: 0; font: 400 clamp(2.35rem, 4vw, 3.65rem)/1.04 var(--serif); letter-spacing: -.035em; }
+.overview-register h2 { color: var(--ink); }
+.overview-register h2 em { color: var(--blue); }
+.collection-intro p, .debt-heading p { margin: .55rem 0 0; }
+.collection-intro p { color: var(--quiet); }
+.collection-links { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1.2rem; margin-top: 1.2rem; font-size: .94rem; }
+.collection-links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--cover); }
+.collection-links .open-book { gap: .65rem; padding: .55rem .95rem; background: var(--cover); color: #fff; font-weight: 600; text-decoration: none; }
+.collection-links .open-book:hover { background: var(--blue); }
+.collection-metrics { display: flex; margin: 0; color: var(--cover); }
+.collection-metrics div { min-width: 7.5rem; border-inline-start: 1px solid var(--line); padding-inline: clamp(.85rem, 2vw, 1.8rem); }
+.collection-metrics div:last-child { padding-inline-end: 0; }
+.collection-metrics dt, .debt-period { font: .85rem/1.45 var(--mono); }
+.collection-metrics dt { color: var(--quiet); }
+.collection-metrics dd { margin: .3rem 0 0; color: var(--blue); font: 400 clamp(2.8rem, 4.65vw, 4.1rem)/1 var(--serif); letter-spacing: -.04em; }
+.overview-debt { --chart-blue: #123ca6; flex: 1; display: flex; flex-direction: column; justify-content: center; margin: 0; color: #fff; background: var(--chart-blue); }
+.debt-heading, .debt-references { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.debt-heading h2 em { color: var(--ice); }
+.debt-heading p, .debt-period { color: #dceaff; }
+.overview-debt picture, .overview-debt img { display: block; width: 100%; }
+.overview-debt picture { margin-block: 1.35rem 1rem; }
+.overview-debt img { height: auto; }
+.debt-references { padding-top: .8rem; border-top: 1px solid #7295db; color: #e6f3ff; font-size: .9rem; }
+.debt-references details { flex: 1 1 13rem; }
+.debt-references summary { width: fit-content; }
+.debt-references :is(summary, a), .collection-links > a:not(.open-book) { text-decoration: underline dotted 1px; text-underline-offset: .23em; }
+.debt-references :is(summary, a):hover, .collection-links > a:not(.open-book):hover { text-decoration-style: solid; }
+.debt-references p { max-width: 66ch; margin: .75rem 0; line-height: 1.55; }
+.overview-foot { align-items: center; }
+.overview-foot nav { display: flex; gap: 1.25rem; }
+@media (max-width: 44rem) {
+  .overview-register { grid-template-columns: minmax(0, 1fr); gap: 1.05rem; }
+  .collection-metrics { padding-top: .85rem; border-top: 1px solid var(--line); }
+  .collection-metrics div { flex: 1; }
+  .collection-metrics div:first-child { border: 0; padding-inline-start: 0; }
+  .collection-metrics dd { font-size: 2.6rem; }
+  .debt-heading { align-items: start; }
+  .overview-debt picture { margin-block: .8rem; }
+}

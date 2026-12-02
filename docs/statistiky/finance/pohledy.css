@@ -7,3 +7,12 @@
 [data-view="srovnani"] .view-symbol { background: linear-gradient(currentColor 0 0) 0 10% / 78% 2px, linear-gradient(currentColor 0 0) 0 50% / 100% 2px, linear-gradient(currentColor 0 0) 0 90% / 50% 2px; background-repeat: no-repeat; }
 [data-view="vyvoj"] .view-symbol { background: currentColor; clip-path: polygon(0 76%,32% 38%,55% 57%,90% 8%,100% 15%,57% 75%,33% 55%,8% 87%); }
 [data-view="tabulky"] .view-symbol { border: 1.4px solid currentColor; border-radius: .08rem; background: linear-gradient(currentColor 0 0) 0 33% / 100% 1px, linear-gradient(currentColor 0 0) 0 67% / 100% 1px, linear-gradient(currentColor 0 0) 36% 0 / 1px 100%; background-repeat: no-repeat; }
+.overview-link { margin-bottom: 1.35rem; }
+.overview-symbol { background: linear-gradient(currentColor 0 0) left top, linear-gradient(currentColor 0 0) right top, linear-gradient(currentColor 0 0) left bottom, linear-gradient(currentColor 0 0) right bottom; background-size: 41% 41%; background-repeat: no-repeat; }
+@media (max-width: 60rem) {
+  .overview-link { margin-bottom: .75rem; }
+}
+@media (max-width: 60rem) and (scripting: none) {
+  .finance-layout .nav-rail { position: static; }
+  .nav-rail .finance-nav { position: static; display: block; max-height: none; }
+}

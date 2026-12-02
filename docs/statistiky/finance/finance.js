@@ -11,7 +11,6 @@
   const money = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 2 });
   const share = new Intl.NumberFormat('cs-CZ', { style: 'percent', maximumFractionDigits: 2 });
   const tenths = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const compactMenu = window.matchMedia('(max-width: 60rem)');
   const narrowScale = window.matchMedia('(max-width: 40rem)');
   const statuses = { p: 'předběžný údaj', e: 'odhad', b: 'zlom v řadě', m: 'údaj nedostupný', c: 'důvěrný údaj',
     d: 'odlišná definice', f: 'prognóza', i: 'viz metadata', n: 'nevýznamná hodnota', r: 'revidovaný údaj',
@@ -984,11 +983,6 @@
     select.append(benefits);
   }
 
-  function setMenuOpen(open) {
-    el('nav-rail').classList.toggle('is-open', open);
-    el('menu-toggle').setAttribute('aria-expanded', String(open));
-  }
-
   function focusTitle() {
     el('view-title').focus({preventScroll:true});
     window.scrollTo(0, 0);
@@ -1044,33 +1038,12 @@
     if (el('term-dialog').open) el('term-dialog').close();
     if (db) render();
     else showView(view);
-    if (changed) {
-      setMenuOpen(false);
-      focusTitle();
-    }
+    if (changed) focusTitle();
   });
-  el('menu-toggle').addEventListener('click', () => setMenuOpen(el('menu-toggle').getAttribute('aria-expanded') !== 'true'));
   el('finance-nav').addEventListener('click', (event) => {
     const entry = event.target.closest('a[data-view]');
     if (!entry || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    setMenuOpen(false);
     if (entry.dataset.view === activeView) focusTitle();
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && el('nav-rail').classList.contains('is-open')) {
-      setMenuOpen(false);
-      el('menu-toggle').focus();
-    }
-  });
-  document.addEventListener('click', (event) => {
-    if (!el('nav-rail').contains(event.target)) setMenuOpen(false);
-  });
-  el('nav-rail').addEventListener('focusout', (event) => {
-    if (event.relatedTarget && !el('nav-rail').contains(event.relatedTarget)) setMenuOpen(false);
-  });
-  compactMenu.addEventListener('change', () => {
-    setMenuOpen(false);
-    if (compactMenu.matches && el('finance-nav').contains(document.activeElement)) el('menu-toggle').focus();
   });
   el('view').addEventListener('click', (event) => {
     const trigger = event.target.closest('button[data-term-code]');
@@ -1120,6 +1093,7 @@
     if (embedded) {
       el('brand').href = 'https://matous.space/';
       el('home').href = 'https://matous.space/statistiky/';
+      el('overview-link').href = el('home').href;
       el('raw').href = URL.createObjectURL(new Blob([embedded.textContent], { type:'application/json' }));
       init(JSON.parse(embedded.textContent));
       return;
