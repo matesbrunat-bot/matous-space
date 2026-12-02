@@ -1,6 +1,6 @@
 # Veřejné finance 56 států
 
-Tabulky v `docs/statistiky/finance/` čtou jeden statický soubor `finance-eu.json`. Od roku 2015 zahrnuje EU27, Island, Norsko a Švýcarsko z Eurostatu. Národní účty OECD pokrývají Austrálii, Chile, Izrael, Japonsko, Jižní Koreu, Kanadu, Kolumbii, Kostariku, Mexiko, Nový Zéland, Spojené království a USA. MMF poskytuje výkazy GFS pro Albánii, Čínu, Filipíny, Indonésii, Jihoafrickou republiku, Saúdskou Arábii, Spojené arabské emiráty, Thajsko, Turecko a Uzbekistán. Historické souhrny WEO pokrývají Indii, Malajsii, Pákistán a Vietnam. Vybírá se sektor vládních institucí S.13, u WEO se ověřuje i jeho skutečné institucionální pokrytí v metadatech. Pro Řecko zůstává kód Eurostatu `EL`.
+Karty, tabulky a grafy čtou datové listy z `docs/statistiky/data/v1/`. Souhrnný export `finance-eu.json` obsahuje stejné hodnoty a slouží také přenosnému prohlížeči. Databáze od roku 2015 zahrnuje EU27, Island, Norsko a Švýcarsko z Eurostatu. Národní účty OECD pokrývají Austrálii, Chile, Izrael, Japonsko, Jižní Koreu, Kanadu, Kolumbii, Kostariku, Mexiko, Nový Zéland, Spojené království a USA. MMF poskytuje výkazy GFS pro Albánii, Čínu, Filipíny, Indonésii, Jihoafrickou republiku, Saúdskou Arábii, Spojené arabské emiráty, Thajsko, Turecko a Uzbekistán. Historické souhrny WEO pokrývají Indii, Malajsii, Pákistán a Vietnam. Vybírá se sektor vládních institucí S.13, u WEO se ověřuje i jeho skutečné institucionální pokrytí v metadatech. Pro Řecko zůstává kód Eurostatu `EL`.
 
 Úvodní graf českého dluhu čte při otevření přehledu přímo roční řadu Eurostatu pro Česko, sektor S.13, ukazatel GD v procentech HDP. Při nedostupnosti zdroje zobrazí uložený graf s vyznačeným obdobím. [Řada českého dluhu od roku 2015](https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?freq=A&sector=S13&na_item=GD&unit=PC_GDP&geo=CZ&sinceTimePeriod=2015)
 
@@ -49,7 +49,7 @@ Import vyžaduje Python 3.10 nebo novější. Spouští se z kořenového adres�
 python statistiky/import_finance.py
 ```
 
-Skript načte 12 finančních a sociálních sad Eurostatu, pět toků OECD, čtyři sady MMF, kanadskou tabulku, roční směnné kurzy a populační řadu Světové banky. Kontroluje rozměry, jednotky, vykazující země, příznaky a úplné součty. Pak v jediném kroku nahradí předchozí JSON. Nové roky získá přímo z odpovědí. Volba `--save-cache ADRESÁŘ` uloží původní odpovědi a `--read-cache ADRESÁŘ` umožní stejný výstup sestavit bez sítě. Volba `--portable finance-statu-eu.html` vytvoří přenositelný prohlížeč s vloženými daty.
+Skript načte 12 finančních a sociálních sad Eurostatu, pět toků OECD, čtyři sady MMF, kanadskou tabulku, roční směnné kurzy a populační řadu Světové banky. Kontroluje rozměry, jednotky, vykazující země, příznaky a úplné součty. Z ověřených hodnot sestaví úplný export, datové listy států a srovnávací řady. Nové roky získá přímo z odpovědí. Volba `--save-cache ADRESÁŘ` uloží původní odpovědi a `--read-cache ADRESÁŘ` umožní stejný výstup sestavit bez sítě. Volba `--portable finance-statu-eu.html` vytvoří přenositelný prohlížeč s vloženými daty.
 
 ## Varianty grafů
 
@@ -65,3 +65,60 @@ V bodovém grafu určuje `osa-y` druhý ukazatel. Bez zadaného roku se vybírá
 - `data[rok][země][datová_sada][kód]` obsahuje částku v milionech EUR, částku v milionech národní měny a případné příznaky Eurostatu pro každou z těchto částek. Například české příjmy z DPH jsou v `data["2025"]["CZ"]["gov_10a_taxag"]["D211"]`.
 - `null` nebo chybějící klíč znamená nedostupný údaj. Číselná nula je vykázaná hodnota. Součet neúplných dílčích položek se nepoužívá k náhradě nevykázaného celku.
 - `defaultYear` je poslední rok s publikovanými souhrny výdajů podle účelu a všech osmi oblastí dávek pro všechny členy. Přehled nabízí také novější částečně zveřejněné roky.
+
+## Návrh datového katalogu
+
+První verze ukládá tematické listy a srovnávací řady jako statické JSON. Fyzické úložiště pro pozdější růst lze rozšířit o SQLite nebo Parquet. Úplný export popisuje oddíl [Struktura JSON](#struktura-json).
+
+### Co identifikuje jednu hodnotu
+
+| Záznam | Obsah a příklad |
+|---|---|
+| Ukazatel | Trvalé ID, český název, definice, jednotky, témata a způsob agregace. „Naděje dožití při narození“ může patřit pod zdraví i demografii se stejným ID. |
+| Členění | Číselníky zemí, pohlaví, věku, účelu výdaje nebo obchodního partnera. Každá datová sada určuje použitelné rozměry a jejich význam. Země má stabilní ID a převodník kódů jednotlivých poskytovatelů. Území a skupiny zemí mají vlastní typ a skupiny také časovou platnost svého složení. |
+| Řada | Jedna kombinace ukazatele, území, členění, frekvence, jednotky a zdrojové metodiky. Například roční naděje dožití žen při narození v Česku podle WDI. U financí, kde ovlivňují význam částky, sem patří i měna, cenová báze, sektor a účetní postup. Souběžné zdroje mají vlastní řady. Katalog určuje, které se smějí společně porovnat a které se zobrazí jako výchozí. |
+| Pozorování | ID řady, období, hodnota, příznak kvality a původ ve vydání zdroje. Období má frekvenci, začátek, konec i původní označení fiskálního roku. Ukládají se skutečně dodané kombinace, včetně výslovného označení nedostupnosti. Vykázaná nula zůstává číslem. |
+| Vydání a revize | Identifikátor zdrojové sady, datum vydání, pokud ho poskytovatel uvádí, datum převzetí, otisk vstupu a verze importu i definic. Jedna řada má za období jednu aktuální hodnotu. Změny hodnot i příznaků mají dohledatelnou historii. |
+
+Pro naději dožití by se tři současné kódy WDI mapovaly na členění „celkem“, „ženy“ a „muži“. Celkový údaj poskytuje zdroj jako samostatnou řadu. U výdajů by šlo účel vybírat z verzovaného stromu COFOG a u obchodu mezi zeměmi doplnit partnera. Procentní ukazatel musí mít určený jmenovatel. Odvozená řada má vzorec, verzi a odkazy na vstupní řady. Pro podíl výdajů na zdravotnictví musejí být výdaje na zdravotnictví i celkové výdaje ve stejné měně, za stejné období a stejný vládní sektor a podle stejné účetní báze. Při nulovém nebo nedostupném jmenovateli se podíl označí jako nedostupný. Takové členění odpovídá principu dimenzí a číselníků ve statistických datech. [Popis datových struktur Eurostatu](https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-getting-started/sdmx3.0)
+
+### Kam ukládat data
+
+- **Git** ponese importéry a malý katalog rozdělený podle témat. Definice ukazatele určí zdrojovou sadu a kódy, členění, převody jednotek a pravidla pro grafy. Identita ukazatele přežije změnu jeho názvu i zařazení v menu.
+- **Archiv vstupů** uchová komprimované změněné odpovědi podle otisku. Pro začátek se hodí přílohy v GitHub Releases. Každé naše vydání bude mít seznam použitých vstupů a verzí kódu a katalogu, ze kterých ho lze sestavit. Tak zachytíme také zpětné revize, u nichž API Eurostatu poskytuje jen poslední verzi hodnoty. [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [Revize v API Eurostatu](https://ec.europa.eu/eurostat/en/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/sdmx3-0/data-query)
+- **SQLite při importu** spojí řady a pozorování ze všech zdrojů. Pro běžný dotaz stačí vyhledat řady podle ukazatele, území a členění a jejich hodnoty podle období. Dvojice ID řady a období označuje aktuální pozorování. Revize přibude po změně hodnoty, příznaku nebo dostupnosti. Pravidelný komprimovaný snímek databáze v archivu zrychlí příští sestavení.
+- **Veřejný web** dostane v `/statistiky/data/v1/` malý rozcestník zemí a témat pro aktuální vydání. Po výběru země načte dostupná témata jejího profilu. Při výběru ukazatele pro srovnání načte dostupná členění a období tohoto ukazatele. U velkých souborů může katalog odkazovat na objektové úložiště s povoleným čtením z matous.space. GitHub Pages má pro publikovaný web limit 1 GB. [Limity GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+
+O dalším dělení rozhodnou velikost přenosu při otevření grafu a doba přepočtu změněné sady. Například u měsíčního obchodu členěného podle partnera a zboží může samotná detailní sada přerůst ostatní témata dohromady. V takovém případě lze její měření ukládat v objektovém úložišti ve sloupcových souborech Parquet po datové sadě a období. Import z nich připraví běžné souhrny pro web podle stejného katalogu. [Formát Apache Parquet](https://parquet.apache.org/docs/overview/)
+
+### Profily států a srovnání
+
+Na [kartě státu](https://matous.space/statistiky/staty/) vybereš zemi a téma. Volba druhé země načte ještě její list. Každý řádek automaticky vybere nejnovější rok s číselným údajem pro oba státy. Období můžeš také zvolit ručně. Pomlčka značí chybějící hodnotu, u fiskálních údajů se uvádí skutečné období každé země. Kliknutím na název ukazatele otevřeš graf a jeho definici. Odkaz pod tabulkou otevře přímo soubor JSON dané země a tématu.
+
+[Index vydání](../docs/statistiky/data/v1/index.json) obsahuje cesty k souborům v těchto skupinách.
+
+| Klíč v indexu | Co soubor obsahuje |
+|---|---|
+| `catalog` | Společné definice, jednotky, popisy zdrojů, dostupná období a metodiku jednotlivých zemí. |
+| `countries.CZ.zdravi` | V `staty/CZ/` jsou všechny dostupné české zdravotní řady. Pod `years → 2023 → platby-domacnosti` najdeš hodnotu a případný příznak kvality. |
+| `countries.CZ.rozpocet` | Původní rozpočtové položky Česka za jednotlivé roky, rozlišené podle zdrojové sady a měny. Z listu čte také rozpočtová kniha. |
+| `indicators.platby-domacnosti` | Stejný ukazatel napříč zeměmi. Pod `years → 2023 → CZ` je totožné pozorování jako v českém listu. Odsud čerpají žebříčky, mapy i časové řady. |
+| `budgetYears.2024` | Úplný rozpočtový průřez všech států za jeden rok pro meziroční grafy a celkové tabulky. |
+
+Každý datový soubor má v názvu otisk obsahu. Po opravě údaje import nejdřív zapíše změněné listy a pak přepne index na nové vydání. Současné a předchozí vydání zůstávají čitelná. Novou řadu ze zavedené sady stačí doplnit do společného katalogu a případně jejího mapování ve zdroji. Import sám určí, do kterých států a srovnání řada patří.
+
+Pro sestavení listů z existujícího úplného exportu spusť v kořeni repozitáře `python statistiky/uloziste.py`. Příkaz `python statistiky/uloziste.py --check` jen ověří soubory. Pravidelný import spouští sestavení automaticky. Vlastní výstupní adresář se zadává pomocí `--data-dir` u importu nebo `--directory` u samostatného sestavení.
+
+Při zkušebním rozdělení současných dat obsahovalo české zdraví všech osm zdravotních řad za roky 2015–2024 v jediném souboru o 2 118 bajtech. Pro mapu naděje dožití za celou populaci měl srovnávací soubor s historií všech 56 zemí 11 384 bajtů. Sestavení mapy ze zdravotních profilů vyžadovalo 56 souborů o celkové velikosti 115 438 bajtů. Jde o kompaktní JSON před kompresí, bez katalogu a mapové geometrie. Hodnoty i příznaky se při obou způsobech načtení shodovaly.
+
+### Přidávání a aktualizace
+
+U zavedeného zdroje a způsobu měření obvykle stačí přidat definici ukazatele a mapování jeho kódů. Nové členění se popíše číselníkem, nový způsob získání dat importérem. Mapy, časové řady, tabulky i počty zemí s dostupnými údaji budou číst stejnou definici a stejné hodnoty.
+
+Import vyhodnotí změny po zdrojových sadách včetně oprav starších období. Přepočítá dotčené odvozené ukazatele a připraví změněné veřejné soubory. Při výpadku zdroje může vydání odkázat na jeho poslední ověřenou sadu s uvedeným datem. Potvrzené stažení hodnoty vydavatelem se promítne i do grafů. Nové soubory se zveřejní pod adresami s otiskem obsahu a odkaz na vydání se přepne po kontrole jejich úplnosti. Předchozí balíky zůstanou dostupné po dobu platnosti odkazů v mezipaměti.
+
+### Ověření a pořadí přechodu
+
+Dne 2. 12. 2026 prošlo pokusným uložením do SQLite a zpětným načtením všech 18 314 hodnot současných 31 ukazatelů včetně příznaků. Tři varianty naděje dožití přitom použily společné ID ukazatele a členění podle pohlaví. Samostatná zkouška s umělými údaji pro 200 zemí, 1 000 ukazatelů a 50 let uložila 10 milionů hodnot do souboru o 254 746 624 bajtech. Model měl dvě tabulky pro řady a pozorování, jedno vydání, roční frekvenci a žádné další členění. Velikost nezahrnuje archiv vstupů, historii revizí ani soubory pro web.
+
+První vydání obsahuje 56 států, 280 listů států a témat, 31 mezinárodních řad a 12 ročních rozpočtových průřezů. Kontrola skládá všechny hodnoty včetně příznaků zpět do původního uspořádání. Test revizí pokrývá také opravenou nulu a stažení dříve publikované hodnoty. Prohlížečové testy kontrolují společný rok karet, přenos potřebných souborů, grafy, měny, CSV i medián EU27.

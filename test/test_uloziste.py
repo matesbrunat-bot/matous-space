@@ -1,0 +1,87 @@
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'statistiky'))
+from uloziste import DATA_DIR, SNAPSHOT, build_files, publish, references
+
+
+class CountryStorageTest(unittest.TestCase):
+    def test_published_profiles_and_comparisons_reconstruct_the_snapshot(self):
+        source = json.loads(SNAPSHOT.read_bytes())
+        index = json.loads((DATA_DIR / 'index.json').read_bytes())
+
+        def read(name):
+            body = (DATA_DIR / name).read_bytes()
+            self.assertEqual(name.split('.')[-2], hashlib.sha256(body).hexdigest()[:24])
+            return json.loads(body)
+
+        budgets = source.pop('data')
+        indicators = source.pop('indicatorData')
+        self.assertEqual(read(index['catalog']), source)
+        expected = {(year, geo, code): cell for year, states in indicators.items()
+                    for geo, cells in states.items() for code, cell in cells.items()}
+        observed = {}
+        self.assertEqual(set(index['countries']), {c['code'] for c in source['countries']})
+        topic_for = {r['code']: r['topic'] for r in source['indicators']['items']}
+        for geo, topics in index['countries'].items():
+            for topic, name in topics.items():
+                sheet = read(name)
+                self.assertEqual((sheet['country'], sheet['topic']), (geo, topic))
+                if topic == 'rozpocet':
+                    self.assertEqual(sheet['years'], {y: states[geo] for y, states in budgets.items() if geo in states})
+                    continue
+                for year, cells in sheet['years'].items():
+                    for code, cell in cells.items():
+                        self.assertEqual(topic_for[code], topic)
+                        observed[year, geo, code] = cell
+        self.assertEqual(observed, expected)
+        compared = {}
+        for code, name in index['indicators'].items():
+            shared = read(name)
+            self.assertEqual(shared['indicator'], code)
+            for year, cells in shared['years'].items():
+                compared.update({(year, geo, code): cell for geo, cell in cells.items()})
+        self.assertEqual(compared, expected)
+        self.assertEqual({y: read(name)['countries'] for y, name in index['budgetYears'].items()}, budgets)
+
+    def test_revision_and_withdrawal_keep_one_previous_release(self):
+        meta = {'countries':[{'code':'CZ'}, {'code':'IN'}], 'years':['2023'],
+                'indicators':{'topics':{'zdravi':'Zdraví'}, 'items':[{'code':'podil', 'topic':'zdravi'}]}}
+        budgets = {'2023':{'CZ':{}, 'IN':{}}}
+        values = {'2023':{'CZ':{'podil':[0, 'p']}, 'IN':{'podil':[42]}}}
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+
+            def release():
+                index, assets = build_files(meta, budgets, values)
+                publish(root, index, assets)
+                return index
+
+            first = release()
+            unchanged = first['countries']['IN']['zdravi']
+            self.assertEqual(release(), first)
+            self.assertFalse((root / 'predchozi.json').exists())
+            values['2023']['CZ']['podil'] = [0, 'r']
+            second = release()
+            self.assertEqual(json.loads((root / 'predchozi.json').read_bytes()), first)
+            self.assertEqual(second['countries']['IN']['zdravi'], unchanged)
+            self.assertNotEqual(first['indicators']['podil'], second['indicators']['podil'])
+            self.assertTrue(all((root / name).exists() for name in references(first)))
+            values['2023']['CZ'].clear()
+            third = release()
+            self.assertNotIn('zdravi', third['countries']['CZ'])
+            self.assertNotIn('CZ', json.loads((root / third['indicators']['podil']).read_bytes())['years']['2023'])
+            self.assertTrue(all((root / name).exists() for name in references(second)))
+            self.assertFalse((root / first['countries']['CZ']['zdravi']).exists())
+            values['2023']['CZ']['unknown'] = [1]
+            with self.assertRaises(KeyError):
+                release()
+            self.assertEqual(json.loads((root / 'index.json').read_bytes()), third)
+
+
+if __name__ == '__main__':
+    unittest.main()

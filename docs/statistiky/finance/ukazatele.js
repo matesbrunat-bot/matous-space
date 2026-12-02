@@ -1,5 +1,13 @@
 'use strict';
 
+const observationFlags = {p:'předběžný údaj', e:'odhad', b:'zlom v řadě', m:'údaj nedostupný', c:'důvěrný údaj',
+  d:'odlišná definice', f:'prognóza', i:'viz metadata', n:'nevýznamná hodnota', r:'revidovaný údaj',
+  s:'odhad Eurostatu', u:'nízká spolehlivost', z:'nepoužije se'};
+
+function observationNote(raw) {
+  return Array.from(raw || '').filter((c) => c.trim()).map((c) => observationFlags[c] || c).join(', ');
+}
+
 const countryIndicators = {
   sections(data) {
     if (!data.indicators || !data.indicatorData) return [];
@@ -40,7 +48,7 @@ const countryIndicators = {
 
   defaultYear(db, row, country, peer) {
     const years = [...row.years].reverse();
-    const has = (year, geo) => db.indicatorData[year]?.[geo]?.[row.code] != null;
+    const has = (year, geo) => Number.isFinite(db.indicatorData[year]?.[geo]?.[row.code]?.[0]);
     const peers = peer ? [peer] : db.countries.filter((c) => c.eu);
     return years.find((y) => has(y, country.code) && peers.some((c) => has(y, c.code))) ||
       years.find((y) => has(y, country.code)) || years.find((y) => peers.some((c) => has(y, c.code))) || years[0];

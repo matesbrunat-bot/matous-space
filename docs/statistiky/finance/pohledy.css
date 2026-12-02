@@ -8,6 +8,9 @@
 [data-view="vyvoj"] .view-symbol { background: currentColor; clip-path: polygon(0 76%,32% 38%,55% 57%,90% 8%,100% 15%,57% 75%,33% 55%,8% 87%); }
 [data-view="tabulky"] .view-symbol { border: 1.4px solid currentColor; border-radius: .08rem; background: linear-gradient(currentColor 0 0) 0 33% / 100% 1px, linear-gradient(currentColor 0 0) 0 67% / 100% 1px, linear-gradient(currentColor 0 0) 36% 0 / 1px 100%; background-repeat: no-repeat; }
 .overview-link { margin-bottom: 1.35rem; }
+.cards-symbol::before, .cards-symbol::after { content: ""; position: absolute; width: .75rem; height: .58rem; border: 1.4px solid currentColor; border-radius: .1rem; }
+.cards-symbol::before { top: .05rem; left: 0; }
+.cards-symbol::after { right: 0; bottom: .02rem; background: inherit; }
 .overview-symbol { background: linear-gradient(currentColor 0 0) left top, linear-gradient(currentColor 0 0) right top, linear-gradient(currentColor 0 0) left bottom, linear-gradient(currentColor 0 0) right bottom; background-size: 41% 41%; background-repeat: no-repeat; }
 @media (max-width: 60rem) {
   .overview-link { margin-bottom: .75rem; }

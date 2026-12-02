@@ -15,9 +15,6 @@
   const share = new Intl.NumberFormat('cs-CZ', { style: 'percent', maximumFractionDigits: 2 });
   const tenths = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const narrowScale = window.matchMedia('(max-width: 40rem)');
-  const statuses = { p: 'předběžný údaj', e: 'odhad', b: 'zlom v řadě', m: 'údaj nedostupný', c: 'důvěrný údaj',
-    d: 'odlišná definice', f: 'prognóza', i: 'viz metadata', n: 'nevýznamná hodnota', r: 'revidovaný údaj',
-    s: 'odhad Eurostatu', u: 'nízká spolehlivost', z: 'nepoužije se' };
   const descriptions = {
     prijmy: 'Příjmy vládních institucí podle druhu transakce. Základem podílu jsou celkové veřejné příjmy.',
     vydaje: 'Výdaje podle druhu transakce, například mzdy, nákupy, úroky nebo investice. Základem podílu jsou celkové veřejné výdaje v hlavních účtech.',
@@ -26,6 +23,8 @@
   };
   const socialDefinition = 'Dávky a služby podle ESSPROS zahrnují i některé nestátní systémy. Základem podílu jsou všechny dávky dané oblasti ve stejné zemi a roce.';
   let db;
+  let store;
+  let requestNumber = 0;
   let exportRows = [];
   let exportName = '';
   let nextFocus;
@@ -89,9 +88,7 @@
     return share.format(value);
   }
 
-  function flag(raw) {
-    return Array.from(raw || '').filter((c) => c.trim()).map((c) => statuses[c] || c).join(', ');
-  }
+  const flag = observationNote;
 
   function link(href, label) {
     const a = node('a', label);
@@ -1247,7 +1244,7 @@
   function sourceNotes(year, country, unit) {
     reportingNotes(year, [country]);
     el('denmark').hidden = !((!country || country.code === 'DK') && ['2024', '2025'].includes(year) && db.data[year].DK?.[main]?.TR?.[unit] == null);
-    const expenses = country && db.data[year][country.code][main]?.TE;
+    const expenses = country && db.data[year][country.code]?.[main]?.TE;
     el('fixed-euro').hidden = !(country?.currency === 'EUR' && unit === 1 && expenses?.[0] != null &&
       expenses[1] != null && Math.abs(expenses[0] - expenses[1]) > 0.11);
   }
@@ -1352,20 +1349,65 @@
     }
   }
 
-  function render() {
-    const {view, params} = route();
-    const topicTable = view === 'tabulky' && params.get('tabulka') === 'ukazatele' && Boolean(db.indicators);
-    const inBook = view === 'kniha', inTables = view === 'tabulky' && !topicTable;
-    const inChart = view === 'srovnani' || view === 'vyvoj' || topicTable;
+  function budgetYear(view, params, country) {
     const [firstYear, lastYear] = trendRange(params);
     let year = db.years.includes(params.get('rok')) ? params.get('rok') : db.defaultYear;
-    const selected = db.countries.find((c) => c.code === params.get('stat'));
-    const country = selected || (inTables ? null : db.countries.find((c) => c.code === 'CZ') || db.countries[0]);
     if (country && !params.has('rok') && accounts(year, country, {id:'prijmy',source:main}).TR?.[1] == null &&
         accounts(year, country, {id:'vydaje',source:main}).TE?.[1] == null) {
       year = [...db.years].reverse().find((y) => accounts(y, country, {id:'prijmy',source:main}).TR?.[1] != null) || year;
     }
     if (view === 'vyvoj') year = year < firstYear ? firstYear : year > lastYear ? lastYear : year;
+    return year;
+  }
+
+  async function fetchView(source, {view, params, country, inChart, topicTable}) {
+    if (inChart) {
+      const [id, code] = (params.get('ukazatel') || '').split('.');
+      const topic = db.sections.find((s) => s.indicatorTopic && s.id === id) ||
+        (topicTable && db.sections.find((s) => s.id === 'dluh'));
+      if (topic) {
+        const row = indicator(topic, topic.id === id ? code : params.get(topic.id));
+        const keys = new Set([row.code]);
+        const type = !topicTable && charts.selection(topic, row, params, view === 'vyvoj').selected;
+        if (type === 'body') keys.add(scatterPair(row, params, country).yMetric.code);
+        if (type === 'skladba') charts.ageKeys.forEach((key) => keys.add(key));
+        await Promise.all([...keys].map((key) => source.indicator(key)));
+        return;
+      }
+    }
+    if (country) await source.profile(country.code, 'rozpocet');
+    if (view === 'vyvoj') await Promise.all(db.years.map((year) => source.budgetYear(year)));
+    else if (inChart || !country) await source.budgetYear(budgetYear(view, params, country));
+  }
+
+  async function render() {
+    const ticket = ++requestNumber;
+    const {view, params} = route();
+    const topicTable = view === 'tabulky' && params.get('tabulka') === 'ukazatele' && Boolean(db.indicators);
+    const inBook = view === 'kniha', inTables = view === 'tabulky' && !topicTable;
+    const inChart = view === 'srovnani' || view === 'vyvoj' || topicTable;
+    const selected = db.countries.find((c) => c.code === params.get('stat'));
+    const country = selected || (inTables ? null : db.countries.find((c) => c.code === 'CZ') || db.countries[0]);
+    const page = {view, params, topicTable, inBook, inTables, inChart, country};
+    try {
+      if (store) {
+        el('workspace').setAttribute('aria-busy','true');
+        await fetchView(store, page);
+      }
+      if (ticket !== requestNumber) return;
+      drawPage(page);
+      el('view').hidden = false;
+      el('status').hidden = el('local-file').hidden = true;
+    } catch (error) {
+      if (ticket === requestNumber) loadFailed(error);
+    } finally {
+      if (ticket === requestNumber) el('workspace').removeAttribute('aria-busy');
+    }
+  }
+
+  function drawPage({view, params, topicTable, inBook, inTables, inChart, country}) {
+    const [firstYear, lastYear] = trendRange(params);
+    const year = budgetYear(view, params, country);
     const requested = params.get('cleneni');
     const expenseRequested = ['vydaje','gfs_vydaje'].includes(requested);
     const section = db.sections.find((s) => s.id === requested && tableSection(country, s)) ||
@@ -1491,9 +1533,10 @@
     window.scrollTo(0, 0);
   }
 
-  function init(data) {
+  function init(data, dataStore = null) {
     if (data.schemaVersion !== 1 || !data.data?.[data.defaultYear]) throw new Error('Neplatný soubor dat');
     const topics = countryIndicators.sections(data);
+    store = dataStore;
     db = {...data, sections:[...data.sections, coverageSection, ...topics], sources:{...data.sources,...data.indicators?.sources}};
     document.querySelector('[data-topic-nav]').hidden = el('table-topics').hidden = !topics.length;
     db.countries.sort((a, b) => a.name.localeCompare(b.name, 'cs'));
@@ -1531,9 +1574,7 @@
       };
     }
     el('csv').onclick = el('chart-csv').onclick = () => downloadRows(exportRows,exportName);
-    el('view').hidden = false;
     render();
-    el('status').hidden = el('local-file').hidden = true;
   }
 
   showView(route().view);
@@ -1602,17 +1643,19 @@
       el('brand').href = 'https://matous.space/';
       el('home').href = 'https://matous.space/statistiky/';
       el('overview-link').href = el('home').href;
+      el('cards-link').href = 'https://matous.space/statistiky/staty/';
       el('raw').href = URL.createObjectURL(new Blob([embedded.textContent], { type:'application/json' }));
       init(JSON.parse(embedded.textContent));
       return;
     }
-    const response = await fetch('finance-eu.json', { cache: 'no-cache' });
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    init(await response.json());
+    const dataStore = await CountryDataStore.open();
+    init(dataStore.data, dataStore);
   }
 
-  el('status').hidden = false;
-  load().catch(() => {
+  function loadFailed(error) {
+    console.error(error);
+    el('view').hidden = true;
+    el('status').hidden = false;
     el('status').textContent = 'Datový soubor se nepodařilo načíst. Stránku lze znovu načíst nebo otevřít místní kopii dat.';
     el('local-file').hidden = false;
     el('file').onchange = async (e) => {
@@ -1624,5 +1667,7 @@
         el('status').textContent = 'Vybraný soubor nemá očekávaný formát dat.';
       }
     };
-  });
+  }
+  el('status').hidden = false;
+  load().catch(loadFailed);
 })();

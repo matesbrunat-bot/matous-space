@@ -1,0 +1,16 @@
+.card-controls, .country-sheet { padding: clamp(1rem, 3vw, 2rem) var(--edge); }
+.card-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem 1rem; border-bottom: 1px solid var(--line); }
+.card-controls label, .country-sheet small { display: block; color: var(--quiet); font-size: .82rem; }
+.card-controls select { display: block; width: 100%; margin-top: .3rem; padding: .5rem; border: 1px solid var(--line); color: var(--ink); background: var(--paper); font: inherit; }
+.country-sheet h2 { margin: 0 0 1rem; color: var(--cover); font: 400 clamp(2.1rem, 4vw, 3rem)/1.1 var(--serif); }
+.country-sheet table { table-layout: fixed; }
+.country-sheet th, .country-sheet td { padding: .75rem .5rem; vertical-align: top; overflow-wrap: anywhere; }
+.country-sheet th:first-child { width: 44%; }
+.country-sheet tbody th { font-weight: 500; }
+.country-sheet td strong { font-family: var(--mono); color: var(--cover); }
+.country-sheet small { margin-top: .2rem; font-weight: 400; }
+.sheet-links { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; margin-top: 1.2rem; }
+@media (max-width: 46rem) {
+  .card-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .country-sheet th, .country-sheet td { padding: .6rem .3rem; }
+}

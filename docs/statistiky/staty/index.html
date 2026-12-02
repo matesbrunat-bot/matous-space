@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103085">
+  <title>Karty států · Statistiky · matous.space</title>
+  <link rel="stylesheet" href="../finance/pohledy.css?v=karty-1">
+  <link rel="stylesheet" href="../finance/finance.css?v=grafy-1">
+  <link rel="stylesheet" href="karty.css?v=1">
+  <script defer src="../finance/pohledy.js?v=ukazatele-1"></script>
+  <script defer src="../finance/uloziste.js?v=1"></script>
+  <script defer src="../finance/ukazatele.js?v=2"></script>
+  <script defer src="karty.js?v=1"></script>
+</head>
+<body class="finance-layout">
+  <aside class="nav-rail" id="nav-rail">
+    <div class="rail-inner">
+      <div class="rail-head">
+        <div class="rail-brand"><a id="brand" href="../../">matous<span>.</span>space</a><a id="home" href="../">Statistiky</a></div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
+      </div>
+      <nav class="finance-nav" id="finance-nav" aria-label="Menu statistik">
+        <div class="view-links overview-link">
+          <a href="../"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Přehled statistik</a>
+          <a href="./" aria-current="page"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a>
+        </div>
+        <h2>Veřejné finance</h2><div class="view-links" data-finance-menu="../finance/"></div>
+        <h2>Ukazatele států</h2><div class="view-links topic-menu" data-topic-menu="../finance/"></div>
+      </nav>
+    </div>
+  </aside>
+  <main class="book">
+    <header class="book-head"><h1>Karty <em>států</em></h1></header>
+    <p class="notice" id="card-status" role="status">Načítání datových listů…</p>
+    <div id="card-controls" class="card-controls" hidden>
+      <label>Stát<select id="stat"></select></label>
+      <label>Téma<select id="tema"></select></label>
+      <label>Porovnat s<select id="porovnat"></select></label>
+      <label>Období<select id="rok"></select></label>
+    </div>
+    <section class="country-sheet" id="country-sheet" aria-labelledby="sheet-topic" hidden>
+      <h2 id="sheet-topic"></h2>
+      <table>
+        <thead><tr id="sheet-columns"></tr></thead>
+        <tbody id="sheet-rows"></tbody>
+      </table>
+      <nav class="sheet-links" id="sheet-links" aria-label="Datové listy a rozpočty"></nav>
+    </section>
+  </main>
+</body>
+</html>

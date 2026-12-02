@@ -18,10 +18,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   let geography;
   let mapSizer;
 
-  function choose(section, row, params, time, table) {
-    const nav = el('chart-types');
-    nav.hidden = table;
-    if (table) return '';
+  function selection(section, row, params, time) {
     const choices = time ? ['cara','sloupce'] : ['poradi','mapa','histogram','osa'];
     const age = ageKeys.includes(row.code);
     if (!time && row.unit) choices.push('body');
@@ -33,6 +30,14 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     if (!time && section.id === 'zdravi') standard = 'mapa';
     const key = time ? 'rada' : 'typ';
     const selected = choices.includes(params.get(key)) ? params.get(key) : standard;
+    return {selected, choices, key};
+  }
+
+  function choose(section, row, params, time, table) {
+    const nav = el('chart-types');
+    nav.hidden = table;
+    if (table) return '';
+    const {selected, choices, key} = selection(section,row,params,time);
     const focused = nav.contains(document.activeElement) && document.activeElement.closest('a')?.dataset.type;
     const buttons = choices.map((type) => {
       const a = link(href({[key]:type, ukazatel:section.id + '.' + row.code}), '');
@@ -421,5 +426,5 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     if (list && scroll) list.scrollTop = scroll;
     if (list && focused) list.querySelector('[data-geo="'+focused+'"]')?.focus({preventScroll:true});
   }
-  return {choose,render,methods,spendingParts};
+  return {choose,selection,ageKeys,render,methods,spendingParts};
 }

@@ -11,7 +11,7 @@ let browser;
 before(async () => { browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL}); });
 after(async () => { await browser?.close(); });
 
-async function open(t, fragment, width = 1280) {
+async function readerPage(t, width = 1280) {
   const page = await browser.newPage({locale:'cs-CZ', viewport:{width, height:850}});
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
@@ -25,6 +25,11 @@ async function open(t, fragment, width = 1280) {
       await route.fulfill({path:file});
     });
   }
+  return page;
+}
+
+async function open(t, fragment, width = 1280) {
+  const page = await readerPage(t, width);
   await page.goto(base + '#' + fragment);
   await page.locator('#view:visible').waitFor();
   return page;
@@ -33,6 +38,33 @@ async function open(t, fragment, width = 1280) {
 function tools(page, id) {
   return page.locator('#' + id + '-tools');
 }
+
+test('country sheets and chart drill-down use the same common observation and request only relevant data', async (t) => {
+  const page = await readerPage(t, 390);
+  const requests = [];
+  page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+  const metric = 'platby-domacnosti';
+  const shared = data.years.filter((y) => ['CZ','IN'].every((c) => Number.isFinite(data.indicatorData[y]?.[c]?.[metric]?.[0]))).at(-1);
+  await page.goto(new URL('../staty/#stat=CZ&tema=zdravi&porovnat=IN',base).href);
+  const row = page.locator('#sheet-rows tr[data-code=' + metric + ']');
+  await row.waitFor();
+  const format = new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2});
+  assert.deepEqual(await row.locator('td strong').allTextContents(), ['CZ','IN'].map((c) => format.format(data.indicatorData[shared][c][metric][0])));
+  assert.ok((await row.locator('td small').allTextContents()).includes(shared));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  const sheets = requests.filter((p) => p.includes('/data/v1/staty/'));
+  assert.equal(sheets.length, 2);
+  assert.ok(sheets.every((p) => /\/staty\/(CZ|IN)\/zdravi\./.test(p)));
+  const link = row.getByRole('link');
+  assert.ok((await link.getAttribute('href')).includes('rok=' + shared));
+  await link.click();
+  await page.locator('#view:visible').waitFor();
+  assert.equal(await page.locator('#compare-year').inputValue(), shared);
+  assert.equal(await page.locator('#compare-peer').inputValue(), 'IN');
+  assert.equal(requests.filter((p) => p.includes('/data/v1/srovnani/')).length, 1);
+  assert.ok(requests.some((p) => p.includes('/srovnani/' + metric + '.')));
+  assert.ok(!requests.some((p) => p.endsWith('/finance-eu.json')));
+});
 
 test('annual variants use shared filters and distinguish negative, missing and absolute values', async (t) => {
   const page = await open(t,'zobrazeni=srovnani&ukazatel=dluh.saldo-hdp&rok=2024&typ=poradi',390);

@@ -3,14 +3,13 @@
 import argparse
 import base64
 import json
-import os
 import re
-import tempfile
 from pathlib import Path
 
 from eurostat import COUNTRIES, EU27, FILTERS, SOCIAL, START_YEAR, countries_for, load_sources, source_url
 from mezinarodni import add_international
 from polozky import REVENUE, SPENDING, TAXES, TAX_TOTAL
+from uloziste import DATA_DIR, build_files, publish, release_lock, write_changed
 
 
 HERE = Path(__file__).resolve().parent
@@ -201,16 +200,7 @@ def save(path, metadata, data, indicators):
             blocks.append('    "' + year + '":{\n' + ',\n'.join(lines) + '\n    }')
         return '{\n' + ',\n'.join(blocks) + '\n  }'
     content = (header[:-2] + ',\n  "data":' + format_years(data) + ',\n  "indicatorData":' + format_years(indicators) + '\n}\n').encode()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists() and path.read_bytes() == content:
-        return
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
-        temp = Path(tmp.name)
-    try:
-        temp.write_bytes(content)
-        os.replace(temp, path)
-    finally:
-        temp.unlink(missing_ok=True)
+    write_changed(path, content)
 
 
 def portable_view(target, snapshot):
@@ -237,7 +227,7 @@ def portable_view(target, snapshot):
     page = re.sub(r'<link rel="stylesheet" href="grafy\.css(?:\?[^"]*)?">', lambda _: '<style>' + chart_styles + '</style>', page, count=1)
     map_data = (OUTPUT.parent / 'mapa.json').read_text(encoding='utf-8').replace('<', '\\u003c')
     page = page.replace('</head>', '<script type="application/json" id="map-snapshot">' + map_data + '</script></head>', 1)
-    for filename in ('pohledy.js', 'pojmy.js', 'tabulky.js', 'ukazatele.js', 'grafy.js', 'finance.js'):
+    for filename in ('pohledy.js', 'pojmy.js', 'tabulky.js', 'uloziste.js', 'ukazatele.js', 'grafy.js', 'finance.js'):
         script = (OUTPUT.parent / filename).read_text(encoding='utf-8')
         pattern = rf'<script src="{re.escape(filename)}(?:\?[^"]*)?" defer></script>'
         page = re.sub(pattern, lambda _: '<script>' + script + '</script>', page, count=1)
@@ -251,11 +241,19 @@ def main():
     cache.add_argument('--read-cache', type=Path, help='Read previously downloaded official source files')
     cache.add_argument('--save-cache', type=Path, help='Keep the original source files alongside a live refresh')
     parser.add_argument('--output', type=Path, default=OUTPUT)
+    parser.add_argument('--data-dir', type=Path, help='Also publish country sheets and comparison files here (automatic for the site output)')
     parser.add_argument('--portable', type=Path, help='Also export a self-contained HTML reader for offline use')
     args = parser.parse_args()
     meta, data, verified = build(load_sources(args.read_cache, args.save_cache))
     indicators = add_international(meta, data, args.read_cache, args.save_cache)
-    save(args.output, meta, data, indicators)
+    directory = args.data_dir or (DATA_DIR if args.output.resolve() == OUTPUT else None)
+    if directory is not None:
+        index, assets = build_files(meta, data, indicators)
+        with release_lock(directory):
+            save(args.output, meta, data, indicators)
+            publish(directory, index, assets)
+    else:
+        save(args.output, meta, data, indicators)
     if args.portable:
         portable_view(args.portable, args.output)
     print(f'{len(meta["countries"])} countries, {len(data)} years, {len(meta["sources"])} sources, {verified} reconciled Eurostat totals.')
