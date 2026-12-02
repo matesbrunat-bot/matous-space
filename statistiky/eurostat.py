@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 
 
 START_YEAR = 2015
-COUNTRIES = {
+EU27 = {
     'BE': 'Belgie', 'BG': 'Bulharsko', 'CZ': 'Česko', 'DK': 'Dánsko',
     'EE': 'Estonsko', 'FI': 'Finsko', 'FR': 'Francie', 'HR': 'Chorvatsko',
     'IE': 'Irsko', 'IT': 'Itálie', 'CY': 'Kypr', 'LT': 'Litva',
@@ -21,6 +21,7 @@ COUNTRIES = {
     'AT': 'Rakousko', 'RO': 'Rumunsko', 'EL': 'Řecko', 'SK': 'Slovensko',
     'SI': 'Slovinsko', 'ES': 'Španělsko', 'SE': 'Švédsko',
 }
+COUNTRIES = {**EU27, 'IS': 'Island', 'NO': 'Norsko', 'CH': 'Švýcarsko'}
 SOCIAL = {
     'spr_exp_ffa': 'Rodina a děti', 'spr_exp_fol': 'Stáří',
     'spr_exp_fdi': 'Zdravotní postižení', 'spr_exp_fsu': 'Pozůstalí',
@@ -40,9 +41,13 @@ API = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/'
 def source_url(dataset):
     params = {
         'lang': 'en', 'freq': 'A', 'sinceTimePeriod': str(START_YEAR),
-        **FILTERS[dataset], 'unit': ['MIO_EUR', 'MIO_NAC'], 'geo': list(COUNTRIES),
+        **FILTERS[dataset], 'unit': ['MIO_EUR', 'MIO_NAC'], 'geo': list(countries_for(dataset)),
     }
     return API + dataset + '?' + urlencode(params, doseq=True)
+
+
+def countries_for(dataset):
+    return EU27 if dataset == 'gov_10dd_edpt1' else COUNTRIES
 
 
 def download(dataset):

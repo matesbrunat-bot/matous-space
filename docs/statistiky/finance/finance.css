@@ -190,6 +190,7 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 .scale-track { grid-area: track; position: relative; height: 2.45rem; background: linear-gradient(90deg,var(--grid) 1px, transparent 1px) left / var(--step,20%) 100% repeat-x; border-right: 1px solid var(--grid); }
 .scale-track::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px solid var(--rule); }
 .scale-track::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--median); border-left: 1px dashed #516c91; pointer-events: none; }
+.no-median .scale-track::after { display: none; }
 .scale-fill, .scale-mark { position: absolute; z-index: 1; top: 50%; }
 .scale-fill { left: var(--from); width: var(--length); height: .45rem; transform: translateY(-50%); background: var(--blue); }
 .scale-mark { width: .87rem; height: .87rem; left: var(--point); transform: translate(-50%,-50%); border-radius: 50%; background: var(--blue); }

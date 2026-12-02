@@ -8,7 +8,8 @@ import re
 import tempfile
 from pathlib import Path
 
-from eurostat import COUNTRIES, FILTERS, SOCIAL, START_YEAR, load_sources, source_url
+from eurostat import COUNTRIES, EU27, FILTERS, SOCIAL, START_YEAR, countries_for, load_sources, source_url
+from mezinarodni import add_international
 from polozky import REVENUE, SPENDING, TAXES, TAX_TOTAL
 
 
@@ -16,7 +17,8 @@ HERE = Path(__file__).resolve().parent
 OUTPUT = HERE.parent / 'docs' / 'statistiky' / 'finance' / 'finance-eu.json'
 MAIN, TAX, COFOG, EDP = 'gov_10a_main', 'gov_10a_taxag', 'gov_10a_exp', 'gov_10dd_edpt1'
 UNITS = ('MIO_EUR', 'MIO_NAC')
-NATIONAL_CURRENCIES = {'CZ':'CZK', 'DK':'DKK', 'HU':'HUF', 'PL':'PLN', 'RO':'RON', 'SE':'SEK'}
+NATIONAL_CURRENCIES = {'CZ':'CZK', 'DK':'DKK', 'HU':'HUF', 'PL':'PLN', 'RO':'RON', 'SE':'SEK',
+                       'IS':'ISK', 'NO':'NOK', 'CH':'CHF'}
 TOTALS = {MAIN:'TE', TAX:TAX_TOTAL, COFOG:'TOTAL', EDP:'B9', **dict.fromkeys(SOCIAL, 'SPR')}
 
 
@@ -77,7 +79,7 @@ def verify_dataset(source, cube):
     for dim, value in expected.items():
         if set(cube.indices[dim]) != {value}:
             raise ValueError(f'{source}: unexpected filter {dim}')
-    if set(cube.indices['geo']) != set(COUNTRIES) or set(cube.indices['unit']) != set(UNITS):
+    if set(cube.indices['geo']) != set(countries_for(source)) or set(cube.indices['unit']) != set(UNITS):
         raise ValueError(f'{source}: unexpected countries or units')
     if not cube.indices['time'] or any(not re.fullmatch(r'\d{4}', t) or int(t) < START_YEAR for t in cube.indices['time']):
         raise ValueError(f'{source}: invalid reference period')
@@ -144,7 +146,7 @@ def build(cubes):
     for key, cube in cubes.items():
         meta = 'spr' if key in SOCIAL else 'gov_10dd' if key == EDP else key
         sources[key] = {
-            'updated':cube.updated, 'url':f'https://ec.europa.eu/eurostat/databrowser/view/{key}/default/table?lang=en',
+            'provider':'Eurostat', 'updated':cube.updated, 'url':f'https://ec.europa.eu/eurostat/databrowser/view/{key}/default/table?lang=en',
             'metadata':f'https://ec.europa.eu/eurostat/cache/metadata/en/{meta}_esms.htm',
             'query':source_url(key), 'coverage':dict.fromkeys(years, 0), 'coverageIndicator':TOTALS[key],
         }
@@ -174,11 +176,12 @@ def build(cubes):
             data[year][geo] = country
     # Default to the most recent year with functional and social detail for all members.
     # Individual cells (including deliberately withheld totals) may still be missing.
-    shared = [year for year in years if all(sources[k]['coverage'][year] == len(COUNTRIES)
-              for k in [MAIN, COFOG, *SOCIAL])]
+    shared = [year for year in years if all(amount(data[year][geo].get(k, {}), TOTALS[k]) is not None
+              for geo in EU27 for k in [MAIN, COFOG, *SOCIAL])]
     if not shared or any(not any(s['coverage'].values()) for s in sources.values()):
         raise ValueError('Missing source or no common reference year')
-    countries = [{'code':g,'name':name,'currency':NATIONAL_CURRENCIES.get(g, 'EUR')} for g,name in COUNTRIES.items()]
+    countries = [{'code':g, 'name':name, 'currency':NATIONAL_CURRENCIES.get(g, 'EUR'),
+                  'eu':g in EU27, 'balanceSource':EDP if g in EU27 else MAIN} for g,name in COUNTRIES.items()]
     meta = {
         'schemaVersion':1, 'units':['MIO_EUR','MIO_NAC'], 'observationFields':['millionEUR','millionNational','statusEUR','statusNational'],
         'countries':countries, 'years':years, 'defaultYear':shared[-1], 'sources':sources, 'sections':sections,
@@ -190,9 +193,10 @@ def save(path, metadata, data):
     # One atomic snapshot. Each country/year has its own line for legible revision diffs.
     header = json.dumps(metadata, ensure_ascii=False, indent=2, allow_nan=False)
     year_blocks = []
-    for year, countries in data.items():
-        lines = ['      ' + json.dumps(geo) + ':' + json.dumps(v, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
-                 for geo, v in countries.items()]
+    for year in sorted(data):
+        lines = ['      ' + json.dumps(c['code']) + ':' +
+                 json.dumps(data[year][c['code']], ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+                 for c in metadata['countries']]
         year_blocks.append('    "' + year + '":{\n' + ',\n'.join(lines) + '\n    }')
     content = (header[:-2] + ',\n  "data":{\n' + ',\n'.join(year_blocks) + '\n  }\n}\n').encode()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -238,16 +242,17 @@ def portable_view(target, snapshot):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     cache = parser.add_mutually_exclusive_group()
-    cache.add_argument('--read-cache', type=Path, help='Read previously downloaded Eurostat JSON-stat responses')
-    cache.add_argument('--save-cache', type=Path, help='Keep original JSON-stat responses alongside a live refresh')
+    cache.add_argument('--read-cache', type=Path, help='Read previously downloaded official source files')
+    cache.add_argument('--save-cache', type=Path, help='Keep the original source files alongside a live refresh')
     parser.add_argument('--output', type=Path, default=OUTPUT)
     parser.add_argument('--portable', type=Path, help='Also export a self-contained HTML reader for offline use')
     args = parser.parse_args()
     meta, data, verified = build(load_sources(args.read_cache, args.save_cache))
+    add_international(meta, data, args.read_cache, args.save_cache)
     save(args.output, meta, data)
     if args.portable:
         portable_view(args.portable, args.output)
-    print(f'{len(COUNTRIES)} countries, {len(data)} years, {len(meta["sources"])} sources, {verified} reconciled totals.')
+    print(f'{len(meta["countries"])} countries, {len(data)} years, {len(meta["sources"])} sources, {verified} reconciled Eurostat totals.')
     print(f'Latest common breakdown: {meta["defaultYear"]}. Data: {args.output}')
 
 
