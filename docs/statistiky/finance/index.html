@@ -5,10 +5,10 @@
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
-  <meta name="description" content="Veřejné finance 56 států v datech Eurostatu, OECD, MMF a Statistics Canada. Rozpočtová kniha, srovnání států, časové řady a datové tabulky.">
+  <meta name="description" content="Veřejné rozpočty, dluh, ekonomika, demografie a zdraví v 56 státech. Interaktivní srovnání, časové řady a tabulky s definicemi a zdroji.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
   <link rel="stylesheet" href="pohledy.css?v=prehled-1">
-  <link rel="stylesheet" href="finance.css?v=vyber-1">
+  <link rel="stylesheet" href="finance.css?v=ukazatele-1">
 </head>
 <body class="finance-layout">
   <aside class="nav-rail" id="nav-rail">
@@ -21,6 +21,7 @@
         <div class="view-links overview-link"><a id="overview-link" href="../"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Přehled statistik</a></div>
         <h2>Veřejné finance</h2>
         <div class="view-links" data-finance-menu=""></div>
+        <div data-topic-nav hidden><h2>Ukazatele států</h2><div class="view-links topic-menu" data-topic-menu=""></div></div>
       </nav>
     </div>
   </aside>
@@ -59,6 +60,8 @@
         </section>
       </article>
         <section id="comparison" class="comparison" aria-labelledby="view-title" hidden>
+          <nav id="chart-modes" class="chart-modes" aria-label="Zobrazení ukazatele"><a id="annual-mode" href="#srovnani">Jeden rok</a><a id="trend-mode" href="#vyvoj">Vývoj v čase</a><a id="indicator-table-mode" href="#tabulky" hidden>Tabulka</a></nav>
+          <p id="return-budget" class="topic-table-link" hidden><a href="#tabulky">Rozpočtové tabulky →</a></p>
           <div class="comparison-filters">
             <label>Členění <span class="pick"><select id="compare-section"></select></span></label>
             <label>Položka <span class="pick"><select id="compare-item"></select></span></label>
@@ -105,14 +108,23 @@
               <svg id="trend-plot" role="img" aria-labelledby="trend-title">
                 <title id="trend-title"></title><g id="trend-drawing"></g><g id="trend-cursor"></g>
               </svg>
-              <p class="comparison-note" id="trend-empty" hidden>Pro vybrané státy a období není dostupný srovnatelný podíl.</p>
+              <p class="comparison-note" id="trend-empty" hidden>Ve vybraném období chybějí údaje pro obě řady.</p>
             </div>
+          </figure>
+          <figure id="debt-scatter" class="debt-scatter" hidden>
+            <figcaption><div><h2>Dluh a úrokové výdaje</h2><p id="scatter-count"></p></div><label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27 · Eurostat</option><option value="svet">Všechny zdroje</option></select></span></label></figcaption>
+            <p id="scatter-scope-note" hidden>U zemí mimo EU se může lišit vykazované období i rozsah institucí pro dluh a úroky. Bod spojuje hodnoty označené stejným rokem.</p>
+            <p class="scatter-axis-title">Úroky v % veřejných příjmů</p>
+            <svg id="scatter-plot" role="group" aria-labelledby="scatter-title"><title id="scatter-title">Dluh vůči HDP a úroky vůči příjmům</title><g id="scatter-drawing"></g></svg>
+            <p class="scatter-x-title">Hrubý dluh v % HDP</p>
+            <p class="scatter-readout" id="scatter-readout"></p>
+            <details><summary>Období a rozsah srovnání</summary><p>Každý bod představuje stát se zveřejněnými údaji pro obě osy ve zvoleném roce. Výběrem bodu zobrazíš dráhu státu z předchozích let. Přerušení řady ponechává v dráze mezeru.</p><p id="scatter-method"></p></details>
           </figure>
           <div class="comparison-foot">
             <details class="comparison-ranking" id="year-ranking" open>
               <summary>Pořadí států</summary>
               <div id="rank-tools" class="list-tools"></div>
-              <div class="scroll"><table aria-label="Státy podle podílu vybrané položky">
+              <div class="scroll"><table aria-label="Pořadí států podle vybraného ukazatele">
                 <thead id="rank-head"></thead>
                 <tbody id="compare-ranking"></tbody>
               </table></div>
@@ -125,15 +137,17 @@
             </details>
             <details class="comparison-method">
               <summary>Jak číst graf</summary>
-              <p id="method-year">Každá značka představuje podíl jednoho státu. Filtry v pořadí států určují, které značky se zobrazí. Celkové pořadí vychází ze všech států s dostupným podílem. Přerušovaná svislice vyznačuje medián EU27. Kliknutím na značku vybereš druhý stát. Na klávesnici můžeš použít šipky a Enter.</p>
+              <p id="method-year">Každá značka představuje hodnotu jednoho státu. Filtry v pořadí států určují, které značky se zobrazí. Celkové pořadí vychází ze všech států s dostupnou hodnotou. Přerušovaná svislice vyznačuje medián EU27. Kliknutím na značku vybereš druhý stát. Na klávesnici můžeš použít šipky a Enter.</p>
               <p id="method-trend" hidden>Každý bod představuje jeden rok. Přesné hodnoty zobrazíš ukázáním na graf nebo výběrem roku. Kliknutím či klepnutím rok vybereš. Čára se přeruší při chybějícím údaji a u státu také při zlomu řady označeném zdrojem.</p>
-              <p>Podíl se počítá z částek v národní měně za stejné období. U rozpisů je základem celek zveřejněný ve stejné tabulce. U krytí výdajů dělíme příjmy dané země jejími výdaji. Medián EU27 zahrnuje pro každý rok současné členy EU s dostupnými údaji. Každý má stejnou váhu. Při sudém počtu je medián průměrem dvou prostředních hodnot.</p>
-              <p>Rozdíl v procentních bodech (p. b.) získáme odečtením druhého podílu od prvního. Pro rozdíl i pořadí používáme nezaokrouhlené podíly. Chybějící údaje a nulové základy se vynechávají.</p>
+              <p id="method-metric"></p>
+              <p>Medián EU27 zahrnuje pro každý rok současné členy EU s dostupnými údaji. Každý má stejnou váhu. Při sudém počtu je medián průměrem dvou prostředních hodnot. První místo má nejvyšší číselná hodnota. Pro pořadí i rozdíl používáme nezaokrouhlené hodnoty.</p>
             </details>
             <span id="compare-source"></span>
+            <div class="actions"><button id="chart-csv" type="button">Stáhnout zobrazenou tabulku (CSV)</button></div>
           </div>
         </section>
       <section id="tables" class="tables" aria-label="Datové tabulky" hidden>
+        <p id="table-topics" class="topic-table-link" hidden><a href="#zobrazeni=tabulky&amp;tabulka=ukazatele&amp;ukazatel=dluh.dluh-hdp">Tabulky dluhu, ekonomiky, demografie a zdraví →</a></p>
         <h2 id="heading"></h2>
         <p class="meta" id="population-coverage" hidden></p>
         <div id="summary-tools" class="list-tools"></div>
@@ -206,9 +220,10 @@
     </div>
   </template>
   <!-- OFFLINE_DATA -->
-  <script src="pohledy.js?v=prehled-1" defer></script>
+  <script src="pohledy.js?v=ukazatele-1" defer></script>
   <script src="pojmy.js?v=asie-1" defer></script>
   <script src="tabulky.js?v=1" defer></script>
-  <script src="finance.js?v=vyber-1" defer></script>
+  <script src="ukazatele.js?v=1" defer></script>
+  <script src="finance.js?v=ukazatele-1" defer></script>
 </body>
 </html>

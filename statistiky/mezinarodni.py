@@ -18,6 +18,7 @@ from mmf import COUNTRIES as IMF_COUNTRIES, add_imf
 from pokryti import add_population
 from polozky import REVENUE, SPENDING, TAXES, TAX_TOTAL
 from weo import COUNTRIES as WEO_COUNTRIES, add_weo
+from ukazatele import add_indicators
 
 
 COUNTRIES = {
@@ -175,7 +176,7 @@ def add_international(meta, data, read_from=None, save_to=None):
     add_imf(meta, data, read, rates, observation)
     add_weo(meta, data, read, rates, observation)
     meta['years'] = sorted(data)
-    add_population(meta, data, read)
+    population_rows = add_population(meta, data, read)
     for year, records in data.items():
         for c in countries:
             records.setdefault(c['code'], {})
@@ -201,3 +202,5 @@ def add_international(meta, data, read_from=None, save_to=None):
             complete = True
         if not complete:
             raise ValueError(f'{geo}: no complete general-government accounts')
+    reporters = {iso:entry[0] for iso,entry in INTERNATIONAL.items()}
+    return add_indicators(meta, data, read, {**reporters, 'ISL':'IS', 'NOR':'NO', 'CHE':'CH'}, population_rows)

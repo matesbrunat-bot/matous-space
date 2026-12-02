@@ -189,16 +189,18 @@ def build(cubes):
     return meta, data, verified
 
 
-def save(path, metadata, data):
+def save(path, metadata, data, indicators):
     # One atomic snapshot. Each country/year has its own line for legible revision diffs.
     header = json.dumps(metadata, ensure_ascii=False, indent=2, allow_nan=False)
-    year_blocks = []
-    for year in sorted(data):
-        lines = ['      ' + json.dumps(c['code']) + ':' +
-                 json.dumps(data[year][c['code']], ensure_ascii=False, separators=(',', ':'), allow_nan=False)
-                 for c in metadata['countries']]
-        year_blocks.append('    "' + year + '":{\n' + ',\n'.join(lines) + '\n    }')
-    content = (header[:-2] + ',\n  "data":{\n' + ',\n'.join(year_blocks) + '\n  }\n}\n').encode()
+    def format_years(records):
+        blocks = []
+        for year in sorted(records):
+            lines = ['      ' + json.dumps(c['code']) + ':' +
+                     json.dumps(records[year][c['code']], ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+                     for c in metadata['countries'] if c['code'] in records[year]]
+            blocks.append('    "' + year + '":{\n' + ',\n'.join(lines) + '\n    }')
+        return '{\n' + ',\n'.join(blocks) + '\n  }'
+    content = (header[:-2] + ',\n  "data":' + format_years(data) + ',\n  "indicatorData":' + format_years(indicators) + '\n}\n').encode()
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and path.read_bytes() == content:
         return
@@ -231,7 +233,7 @@ def portable_view(target, snapshot):
     menu_styles = (OUTPUT.parent / 'pohledy.css').read_text(encoding='utf-8')
     page = re.sub(r'<link rel="stylesheet" href="pohledy\.css(?:\?[^"]*)?">',
                   lambda _: '<style>' + menu_styles + '</style>', page, count=1)
-    for filename in ('pohledy.js', 'pojmy.js', 'tabulky.js', 'finance.js'):
+    for filename in ('pohledy.js', 'pojmy.js', 'tabulky.js', 'ukazatele.js', 'finance.js'):
         script = (OUTPUT.parent / filename).read_text(encoding='utf-8')
         pattern = rf'<script src="{re.escape(filename)}(?:\?[^"]*)?" defer></script>'
         page = re.sub(pattern, lambda _: '<script>' + script + '</script>', page, count=1)
@@ -248,11 +250,12 @@ def main():
     parser.add_argument('--portable', type=Path, help='Also export a self-contained HTML reader for offline use')
     args = parser.parse_args()
     meta, data, verified = build(load_sources(args.read_cache, args.save_cache))
-    add_international(meta, data, args.read_cache, args.save_cache)
-    save(args.output, meta, data)
+    indicators = add_international(meta, data, args.read_cache, args.save_cache)
+    save(args.output, meta, data, indicators)
     if args.portable:
         portable_view(args.portable, args.output)
     print(f'{len(meta["countries"])} countries, {len(data)} years, {len(meta["sources"])} sources, {verified} reconciled Eurostat totals.')
+    print(f'{len(meta["indicators"]["items"])} indicators, {sum(len(c) for y in indicators.values() for c in y.values())} country-year observations.')
     print(f'Latest common breakdown: {meta["defaultYear"]}. Data: {args.output}')
 
 

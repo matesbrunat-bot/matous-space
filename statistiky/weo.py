@@ -30,10 +30,13 @@ def actual_limit(text, iso):
     if re.fullmatch(r'\d{4}', text):
         return int(text)
     match = re.fullmatch(r'FY\s*(\d{4})/(\d{2}|\d{4})', text)
-    if match and iso in FISCAL:
+    # Thailand labels October–September by its ending year. South Africa
+    # calendarises its April–March accounts; the last complete calendar year is the starting year.
+    offsets = {**{k:v[1] for k,v in FISCAL.items()}, 'THA':1, 'ZAF':0}
+    if match and iso in offsets:
         start = int(match[1])
         if match[2] in (str(start + 1), str(start + 1)[-2:]):
-            return start + FISCAL[iso][1]
+            return start + offsets[iso]
     raise ValueError(f'{iso}: unrecognised WEO actual-data cutoff {text!r}')
 
 

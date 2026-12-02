@@ -8,6 +8,23 @@ const financeViews = new Map([
   ['tabulky', ['Datové', 'tabulky']]
 ]);
 
+const statisticTopics = [
+  ['dluh','dluh-hdp','Dluh a veřejné finance'],
+  ['ekonomika','hdp-obyvatele','Ekonomika'],
+  ['demografie','seniori','Demografie'],
+  ['zdravi','doziti','Zdraví']
+];
+
+for (const menu of document.querySelectorAll('[data-topic-menu]')) {
+  for (const [topic, metric, name] of statisticTopics) {
+    const link = document.createElement('a');
+    link.href = menu.dataset.topicMenu + '#zobrazeni=srovnani&ukazatel=' + topic + '.' + metric;
+    link.dataset.topic = topic;
+    link.textContent = name;
+    menu.append(link);
+  }
+}
+
 for (const menu of document.querySelectorAll('[data-finance-menu]')) {
   for (const [view, words] of financeViews) {
     const link = document.createElement('a');

@@ -35,6 +35,14 @@ Krytí veřejných výdajů příjmy vyjadřuje poměr celkových příjmů k ce
 
 Veřejný web kontroluje všechny zdroje v 11.37 a 23.37 pražského času. Úloha načítá i starší roky, takže zachytí revize již publikovaných údajů. Při chybě stahování nebo nesouladu součtů zůstane dostupné předchozí vydání. Každý měsíc a při změně dat uloží úloha kontrolní součet JSON. Po nasazení porovná obsah na doméně s ověřeným souborem. Běh lze spustit ručně v GitHub Actions. [Historie aktualizací](https://github.com/matesbrunat-bot/matous-space/actions/workflows/eurostat.yml) · [Kontrolní součet veřejných dat](https://matous.space/statistiky/finance/overeni.sha256)
 
+### Ukazatele států
+
+Katalog v `ukazatele_katalog.py` určuje názvy, jednotky a definice pro dluh a veřejné finance, ekonomiku, demografii a zdraví. `ukazatele.py` ukládá řady od roku 2015 do stejného ověřeného souboru jako rozpočty. `indicators.items` nese zdrojový kód a dostupné roky. `indicatorData[rok][stát][ukazatel]` obsahuje hodnotu v uvedené jednotce a případnou značku kvality. Chybějící pozorování se vynechává. Nula je platná hodnota.
+
+Dluh a saldo členů EU přebíráme v procentech HDP přímo z EDP. Příjmy a výdaje vůči HDP pocházejí z národních účtů. U ostatních zemí se používají čtyři řady MMF WEO s jejich vlastními fiskálními obdobími a historickými uzávěrkami. Úroky v procentech příjmů počítáme ze dvou položek ve stejné národní měně. U GFS musí souhlasit také hotovostní či akruální báze. V bodovém grafu zahrnuje výchozí evropský výběr členy EU se zveřejněnými hodnotami na obou osách. Volba všech zdrojů páruje pozorování podle označení roku. Mimo EU se může lišit sektorové vymezení a účetní období mezi osami. [Eurostat EDP](https://ec.europa.eu/eurostat/cache/metadata/en/gov_10dd_esms.htm) · [MMF WEO](https://data.imf.org/Datasets/WEO/Frequently-Asked-Questions)
+
+Ekonomické, demografické a zdravotní řady čteme z World Development Indicators za dokončené kalendářní roky. Paginaci, identifikátory a územní pokrytí kontrolujeme před zveřejněním. U každé položky odkazujeme na její definici u Světové banky. Celkové HDP převádíme z USD na miliardy USD a počet obyvatel na miliony. Národní odhady a modelované řady mohou být později revidovány. [Rozhraní indikátorů Světové banky](https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures)
+
 Import vyžaduje Python 3.10 nebo novější. Spouští se z kořenového adresáře repozitáře.
 
 ```sh

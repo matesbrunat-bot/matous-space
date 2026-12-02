@@ -1,0 +1,177 @@
+"""Observed country indicators for the same atomic snapshot as the budget book."""
+
+import csv
+import io
+import json
+import math
+import re
+from datetime import datetime, timezone
+from urllib.parse import urlencode
+
+from eurostat import API, START_YEAR, Cube
+from ukazatele_katalog import CATALOG, TOPICS
+from weo import FAQ, SCOPE_NAMES, URL as WEO_SITE, actual_limit
+
+
+EDP = {'GD':'dluh-hdp', 'B9':'saldo-hdp'}
+ACCOUNTS = {'TR':'prijmy-hdp', 'TE':'vydaje-hdp'}
+WEO = {row[3]:row[0] for row in CATALOG['dluh'][:4]}
+WEO_SCOPE = {**SCOPE_NAMES, 'Nonfinancial Public Corporation':'nefinanční veřejné podniky',
+             'Nonmonetary Financial Public Corporations':'nemonetární veřejné finanční společnosti',
+             'Monetary Public Corporations, incl. central bank':'měnové veřejné společnosti včetně centrální banky'}
+MONTHS = {'January/December':'calendar', 'April/March':'april', 'July/June':'july', 'October/September':'october'}
+DIVISORS = {'hdp':1e9, 'obyvatele':1e6}
+
+
+def put(series, year, geo, code, value, flags=''):
+    cells = series.setdefault(year, {}).setdefault(geo, {})
+    if code in cells or not math.isfinite(value):
+        raise ValueError(f'Invalid or duplicate indicator {geo}/{year}/{code}')
+    cells[code] = [value, flags] if flags else [value]
+
+
+def eurostat_indicators(series, sources, eu, read):
+    for dataset, keys, metadata in [('gov_10dd_edpt1', EDP, 'gov_10dd'), ('gov_10a_main', ACCOUNTS, 'gov_10a_main')]:
+        params = {'freq':'A', 'sector':'S13', 'unit':'PC_GDP', 'na_item':list(keys), 'geo':sorted(eu), 'sinceTimePeriod':START_YEAR}
+        query = API + dataset + '?' + urlencode(params, doseq=True)
+        cube = Cube(json.loads(read('ukazatele-' + dataset + '.json', query)))
+        for dim, values in [('geo',eu), ('na_item',keys), ('freq',['A']), ('unit',['PC_GDP']), ('sector',['S13'])]:
+            if set(cube.indices[dim]) != set(values):
+                raise ValueError(f'{dataset}: unexpected indicator dimension {dim}')
+        sources[dataset + '_GDP'] = {'provider':'Eurostat', 'shortName':'EDP' if keys == EDP else 'Národní účty',
+            'url':f'https://ec.europa.eu/eurostat/databrowser/view/{dataset}/default/table?lang=en',
+            'metadata':f'https://ec.europa.eu/eurostat/cache/metadata/en/{metadata}_esms.htm', 'query':query, 'updated':cube.updated}
+        for year in cube.indices['time']:
+            if not re.fullmatch(r'\d{4}', year) or int(year) < START_YEAR:
+                raise ValueError(f'{dataset}: unexpected reference period {year}')
+            for geo in eu:
+                for item, code in keys.items():
+                    value, flags = cube.observation(time=year, geo=geo, na_item=item)
+                    if value is not None and 'f' not in flags:
+                        put(series, year, geo, code, value, flags)
+
+
+def weo_indicators(series, sources, reporters, read):
+    query = ('https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO,/' + '+'.join(sorted(reporters)) + '.'
+             + '+'.join(WEO) + '.A?startPeriod=' + str(START_YEAR))
+    data = read('ukazatele-WEO.csv', query, accept='application/vnd.sdmx.data+csv;version=2.0.0')
+    descriptions, releases = {}, set()
+    for row in csv.DictReader(io.StringIO(data.decode('utf-8-sig'))):
+        if not row['OBS_VALUE']:
+            continue
+        iso, key, year = row['COUNTRY'], row['INDICATOR'], row['TIME_PERIOD']
+        if (iso not in reporters or key not in WEO or row['SECTOR'] != 'S13' or row['UNIT'] != 'PT'
+                or row['FREQUENCY'] != 'A' or not re.fullmatch(r'\d{4}', year) or int(year) < START_YEAR):
+            raise ValueError(f'Unexpected WEO fiscal indicator {iso}/{key}/{year}')
+        cutoff = actual_limit(row['LATEST_ACTUAL_ANNUAL_DATA'].strip(), iso)
+        if cutoff is None or int(year) > cutoff:
+            continue
+        geo, code = reporters[iso], WEO[key]
+        period = MONTHS[row['START_END_MONTHS_OF_REPORTING_YEAR']]
+        if period != {'IND':'april', 'PAK':'july', 'THA':'october'}.get(iso, 'calendar'):
+            raise ValueError(f'Review reporting year for {iso}: {period}')
+        scope = ', '.join(WEO_SCOPE.get(s.strip(), s.strip()) for s in row['FISCAL_SECTOR_GENERAL_GOVERNMENT_COMPOSITION'].split(';'))
+        if iso == 'ZAF' and code == 'dluh-hdp':
+            scope = 'pouze ústřední vláda podle metodické poznámky MMF'
+        if iso == 'THA' and code == 'dluh-hdp':
+            scope = 'ústřední vláda, dluh nefinančních veřejných podniků a zaručený dluh finančních veřejných podniků'
+        detail = {'period':period, 'scope':scope, 'lastHistorical':cutoff}
+        entries = descriptions.setdefault(geo, {})
+        if entries.setdefault(code, detail) != detail:
+            raise ValueError(f'Inconsistent WEO metadata for {geo}/{code}')
+        estimated = iso in ('IND', 'PHL') or row['HISTORICAL_DATA_SOURCE'].strip() == 'IMF Staff Estimates'
+        put(series, year, geo, code, float(row['OBS_VALUE']), 'e' if estimated else '')
+        releases.add(row['PUBLICATION_DATE'][:10])
+    if set(descriptions) != set(reporters.values()) or len(releases) != 1:
+        raise ValueError('Missing WEO reporters or inconsistent release')
+    sources['WEO_GDP'] = {'provider':'MMF', 'shortName':'World Economic Outlook', 'url':WEO_SITE,
+                          'metadata':FAQ, 'query':query, 'updated':releases.pop()}
+    return descriptions
+
+
+def wdi_indicators(series, sources, countries, population_rows, read):
+    # WDI includes demographic and ILO estimates. Use completed calendar years.
+    last = datetime.now(timezone.utc).year - 1
+    names = {('GR' if c['code'] == 'EL' else c['code']):c['code'] for c in countries}
+    for topic in ('ekonomika','demografie','zdravi'):
+        metrics = {row[3]:row[0] for row in CATALOG[topic]}
+        requested = [key for key in metrics if key != 'SP.POP.TOTL']
+        query = ('https://api.worldbank.org/v2/country/' + ';'.join(sorted(names)) + '/indicator/' + ';'.join(requested) +
+                 '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json','per_page':18000}))
+        rows = []
+        number = 1
+        while True:
+            page, batch = json.loads(read(f'ukazatele-WDI-{topic}-{number}.json', query + '&page=' + str(number)))
+            if int(page['page']) != number or not isinstance(batch, list):
+                raise ValueError(f'Unexpected WDI page for {topic}')
+            rows.extend(batch)
+            if number >= int(page['pages']):
+                break
+            number += 1
+        if len(rows) != int(page['total']) or {r['indicator']['id'] for r in rows} != set(requested) or {r['country']['id'] for r in rows} != set(names):
+            raise ValueError(f'Incomplete WDI response for {topic}')
+        if 'SP.POP.TOTL' in metrics:
+            rows.extend(r for r in population_rows if r['country']['id'] in names and START_YEAR <= int(r['date']) <= last)
+        for row in rows:
+            key, geo, year = row['indicator']['id'], row['country']['id'], row['date']
+            if key not in metrics or geo not in names or not re.fullmatch(r'\d{4}', year) or not START_YEAR <= int(year) <= last:
+                raise ValueError(f'Unexpected WDI cell {key}/{geo}/{year}')
+            if row['value'] is None or row.get('obs_status') == 'F':
+                continue
+            code = metrics[key]
+            flags = (row.get('obs_status') or '').lower()
+            if key == 'SL.UEM.TOTL.ZS':
+                flags = ''.join(sorted(set(flags + 'e')))
+            put(series, year, names[geo], code, row['value'] / DIVISORS.get(code, 1), flags)
+        for key in metrics:
+            sources[key] = {'provider':'Světová banka','shortName':'WDI','url':'https://data.worldbank.org/indicator/' + key,
+                'updated':page.get('lastupdated'), 'query':'https://api.worldbank.org/v2/country/all/indicator/' +
+                key + '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json'}),
+                'metadata':'https://databank.worldbank.org/metadataglossary/world-development-indicators/series/' + key}
+            if key == 'NY.GDP.PCAP.PP.KD':
+                labels = {row['indicator']['value'] for row in rows if row['indicator']['id'] == key}
+                match = re.search(r'constant (\d{4}) international', next(iter(labels))) if len(labels) == 1 else None
+                if not match:
+                    raise ValueError(f'Cannot identify the WDI purchasing-power price base in {labels}')
+                sources[key]['priceBase'] = match[1]
+
+
+def interest_burden(series, meta, data):
+    for year, states in data.items():
+        for country in meta['countries']:
+            geo = country['code']
+            sources = {**meta['sourceProfiles'].get(country.get('profile'), {}), **country.get('sourceOverrides', {})}
+            receipt = states[geo].get(sources.get('prijmy','gov_10a_main'), {}).get('TR')
+            expenses = states[geo].get(sources.get('vydaje','gov_10a_main'), {})
+            if country.get('profile') == 'gfs':
+                basis = country['accountingBasis'].get(year, {})
+                if not basis.get('G24_T') or basis['G24_T'] != basis.get('TR'):
+                    continue
+                interest = expenses.get('G24_T')
+            else:
+                interest = expenses.get('D41PAY')
+            if interest and interest[1] is not None and receipt and receipt[1] is not None and receipt[1] > 0:
+                flags = ''.join(sorted({f for obs in (interest, receipt) for f in (obs[3] if len(obs) > 3 else '')}))
+                if 'f' not in flags:
+                    put(series, year, geo, 'uroky-prijmy', 100 * interest[1] / receipt[1], flags)
+
+
+def add_indicators(meta, data, read, reporters, population_rows):
+    series, sources = {}, {}
+    eu = {c['code'] for c in meta['countries'] if c['eu']}
+    if set(reporters.values()) != {c['code'] for c in meta['countries'] if not c['eu']}:
+        raise ValueError('Country mappings disagree for WEO indicators')
+    eurostat_indicators(series, sources, eu, read)
+    periods = weo_indicators(series, sources, reporters, read)
+    wdi_indicators(series, sources, meta['countries'], population_rows, read)
+    interest_burden(series, meta, data)
+    items = []
+    for topic, rows in CATALOG.items():
+        for code, name, unit, source, definition, detail in rows:
+            years = sorted(year for year, countries in series.items() if any(code in cells for cells in countries.values()))
+            if not years:
+                raise ValueError(f'No observations for {topic}/{code}')
+            items.append(dict(topic=topic, code=code, name=name, unit=unit, sourceCode=source, years=years,
+                              definition=definition.format_map(sources.get(source, {})), detail=detail))
+    meta['indicators'] = {'topics':TOPICS, 'items':items, 'sources':sources, 'weo':periods}
+    return series

@@ -156,7 +156,7 @@ def add_imf(meta, data, read, rates, observation):
                 if series in previous and previous[series] != basis:
                     flags += 'b'
                 previous[series] = basis
-                if code in ('TR', 'TE', 'TOTAL'):
+                if code in ('TR', 'TE', 'TOTAL', 'G24_T'):
                     country['accountingBasis'].setdefault(year, {})[code] = basis
             # IMF SDMX supplies observations in single currency units. SCALE is a display hint.
             value = float(row['OBS_VALUE']) / 1_000_000

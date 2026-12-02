@@ -1,4 +1,13 @@
-.overview-register, .overview-debt { padding: clamp(1.45rem, 3vw, 2.6rem) var(--edge); }
+.overview-register, .overview-debt, .overview-topics { padding: clamp(1.45rem, 3vw, 2.6rem) var(--edge); }
+.overview-topics { color: var(--ink); background: #e4efff; border-bottom: 4px double var(--line); }
+.overview-topics h2 { margin: 0 0 1.15rem; font: 400 clamp(2.35rem, 4vw, 3.65rem)/1.04 var(--serif); letter-spacing: -.035em; }
+.overview-topics h2 em { color: var(--blue); }
+.topic-index { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); }
+.topic-index a { position: relative; display: grid; align-content: start; gap: .45rem; padding: 1.15rem 2.6rem 1.25rem 1.1rem; text-decoration: none; background: #d7e8fc; }
+.topic-index a:hover, .topic-index a:focus-visible { background: #c4dcff; }
+.topic-index strong { color: var(--cover); font: 600 1.08rem/1.28 var(--sans,system-ui); }
+.topic-index span { color: var(--quiet); font-size: .9rem; }
+.topic-index a::after { content: '→'; position: absolute; right: 1rem; top: 1rem; color: var(--blue); }
 .overview-register { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.25rem 2rem; background: var(--paper); border-bottom: 4px double #6d8aba; }
 .overview-register h2, .overview-debt h2 { margin: 0; font: 400 clamp(2.35rem, 4vw, 3.65rem)/1.04 var(--serif); letter-spacing: -.035em; }
 .overview-register h2 { color: var(--ink); }

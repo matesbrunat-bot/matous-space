@@ -47,3 +47,4 @@ def add_population(meta, data, read):
     if not result:
         raise ValueError('No common population reference year')
     meta['populationCoverage'] = {'url':URL, 'query':query, 'years':result}
+    return rows

@@ -106,6 +106,32 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 .finance-nav .view-links a { padding-inline: .7rem; gap: .7rem; border-left: 3px solid transparent; }
 .finance-nav .view-links a:hover { background: #203d72; color: #fff; }
 .finance-nav .view-links a[aria-current] { color: #102e65; background: #d7e9ff; border-color: #709eff; font-weight: 700; }
+.finance-nav [data-finance-menu] { margin-bottom: 1.2rem; }
+.finance-nav .topic-menu a { min-height: 2.5rem; }
+.chart-modes { display: flex; flex-wrap: wrap; width: fit-content; margin: 0 0 1rem; border: 1px solid var(--line); }
+.chart-modes a { display: block; padding: .5rem .85rem; text-decoration: none; color: var(--cover); font-size: .9rem; }
+.chart-modes a[aria-current] { background: var(--cover); color: #fff; font-weight: 650; }
+.topic-table-link { margin: 0 0 1rem; color: var(--cover); }
+.table-mode .comparison-filters label:nth-child(n+3) { display: none; }
+.table-mode .comparison-filters { grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
+.debt-scatter { margin: 1rem 0 0; padding: 1rem clamp(.75rem,2vw,1.5rem); background: #d7e7fa; border-inline-start: 3px solid var(--blue); }
+.debt-scatter figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .55rem 1rem; }
+.debt-scatter h2 { margin: 0; font: 500 clamp(1.45rem,2.4vw,2rem)/1.15 var(--serif); color: var(--cover); }
+.debt-scatter p, .debt-scatter details { margin: .4rem 0; color: var(--quiet); font-size: .85rem; }
+.debt-scatter label { display: grid; gap: .2rem; align-self: start; font-size: .85rem; }
+.debt-scatter select { color: var(--ink); background: #edf5ff; border: 1px solid var(--line); }
+.debt-scatter svg { display: block; width: 100%; }
+.debt-scatter svg text { fill: var(--quiet); font: 12px var(--mono); }
+.debt-scatter .scatter-axis-title, .debt-scatter .scatter-x-title { color: var(--ink); font: .81rem/1.3 var(--mono); }
+.scatter-axis-title { padding-top: .75rem; }
+.scatter-x-title { text-align: right; }
+.debt-scatter .scatter-readout { padding: .65rem 0; color: var(--cover); font-weight: 600; border-top: 1px solid var(--line); }
+.scatter-mark { fill: #5077ab; stroke: #f0f7ff; stroke-width: 1.2; }
+.scatter-hit { fill: transparent; }
+.scatter-current .scatter-mark { fill: var(--blue); stroke-width: 2; }
+.debt-scatter a:hover .scatter-mark, .debt-scatter a:focus-visible .scatter-mark { stroke: #182b59; stroke-width: 2.6; }
+.scatter-trail { fill: none; stroke: var(--blue); stroke-width: 1.9; stroke-linejoin: round; }
+.scatter-history { fill: #fff; stroke: var(--blue); }
 .menu-toggle { display: none; }
 .book { min-width: 0; display: flex; flex-direction: column; overflow-wrap: break-word; background: var(--paper); }
 .book:is([data-page="srovnani"],[data-page="vyvoj"]) { background: #e4efff; }
@@ -191,6 +217,10 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 .scale-label { grid-area: label; font-size: .95rem; }
 .primary-row .scale-label, .primary-row .scale-value { font-weight: 650; color: var(--blue); }
 .scale-value { grid-area: value; font-size: .94rem; text-align: right; white-space: nowrap; }
+.has-indicator .scale-value, .has-indicator .trend-stat strong { white-space: normal; }
+@media (min-width:40.01rem) {
+  .has-indicator .scale-row { grid-template-columns: minmax(7rem,11rem) minmax(0,1fr) minmax(7rem,12rem); }
+}
 .scale-track { grid-area: track; position: relative; height: 2.45rem; background: linear-gradient(90deg,var(--grid) 1px, transparent 1px) left / var(--step,20%) 100% repeat-x; border-right: 1px solid var(--grid); }
 .scale-track::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px solid var(--rule); }
 .scale-track::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--median); border-left: 1px dashed #516c91; pointer-events: none; }
@@ -247,6 +277,7 @@ a.country-tick.tip-end::after { left: auto; right: 0; transform: none; }
 .trend-table tr[aria-current] { background: #c9dfff; }
 .comparison-foot { display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: .65rem 1.2rem; padding-top: .75rem; font-size: .85rem; color: var(--cover); }
 .comparison-foot details[open] { grid-column: 1/-1; }
+.comparison-foot .actions { grid-column: 1/-1; margin: .35rem 0; }
 .comparison-foot details p { margin: .6rem 0; color: var(--quiet); max-width: 80ch; }
 .comparison-foot summary, .comparison-foot > a { text-decoration: underline dotted; text-underline-offset: .22em; }
 .comparison-foot > a { justify-self: end; }

@@ -34,11 +34,93 @@ function tools(page, id) {
   return page.locator('#' + id + '-tools');
 }
 
-async function csv(page) {
-  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#csv').click()]);
+async function csv(page, id = 'csv') {
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#' + id).click()]);
   const text = await fs.readFile(await file.path(), 'utf8');
   return text.trim().split('\r\n').slice(1).map((line) => line.split(';'));
 }
+
+test('all country indicators keep their own scale, unit, period, EU median and source in both views', async (t) => {
+  const page = await open(t, 'srovnani');
+  const fmt = new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2});
+  const clean = (s) => s.replace(/\s/g,' ');
+  const members = data.countries.filter((c) => c.eu);
+  for (const item of data.indicators.items) {
+    const key = item.topic + '.' + item.code;
+    await page.evaluate((k) => { location.hash = 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=' + k; }, key);
+    await page.waitForFunction((code) => document.querySelector('#compare-item').value === code &&
+      !document.querySelector('#year-ranking').hidden, item.code);
+    const year = await page.locator('#compare-year').inputValue();
+    assert.equal(year,'2024');
+    const value = (geo) => data.indicatorData[year]?.[geo]?.[item.code]?.[0];
+    const values = members.map((c) => value(c.code)).filter(Number.isFinite).sort((a,b) => a-b);
+    const median = (values[Math.floor(values.length/2)] + values[Math.floor((values.length-1)/2)]) / 2;
+    const unit = item.unit.startsWith('%') ? '%' : item.unit;
+    assert.equal(clean(await page.locator('#compare-primary-value').textContent()),clean(fmt.format(value('CZ'))+' '+unit),key);
+    assert.equal(clean(await page.locator('#compare-peer-value').textContent()),clean(fmt.format(median)+' '+unit),key);
+    assert.equal(await page.locator('#compare-unit').textContent(),'Jednotka · ' + item.unit);
+    await page.locator('#compare-metric button').click();
+    assert.equal(await page.locator('#term-detail').textContent(),item.detail);
+    assert.match(await page.locator('#term-guide').getAttribute('href'),/^https:\/\//);
+    await page.keyboard.press('Escape');
+    await page.locator('#trend-mode').click();
+    await page.locator('#trend-panel:visible').waitFor();
+    assert.equal(await page.locator('#trend-columns th').last().textContent(),'Rozdíl (' + (unit === '%' ? 'p. b.' : unit) + ')');
+    assert.deepEqual(await page.locator('#trend-from option').evaluateAll((opts) => [opts[0].value,opts.at(-1).value]),
+      [item.years[0],item.years.at(-1)]);
+    assert.equal(clean(await page.locator('#trend-primary-value').textContent()),clean(fmt.format(value('CZ'))+' '+unit));
+  }
+});
+
+test('debt pairs, country trails and fiscal periods reflect the underlying observations', async (t) => {
+  const page = await open(t, 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=dluh.dluh-hdp',390);
+  const hasPair = (record) => record?.['dluh-hdp'] && record?.['uroky-prijmy'];
+  const points = data.countries.filter((c) => c.eu && hasPair(data.indicatorData['2024'][c.code]));
+  assert.equal(await page.locator('#scatter-plot a').count(),points.length);
+  await page.locator('#scatter-DE').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#compare-country').value === 'DE');
+  assert.match(await page.locator('#scatter-readout').textContent(),/Německo.*2024/);
+  assert.equal(await page.locator('.scatter-history').count(),Object.entries(data.indicatorData)
+    .filter(([y,c]) => y <= '2024' && hasPair(c.DE)).length);
+  await page.locator('#scatter-scope').selectOption('svet');
+  await page.locator('#scatter-US').waitFor();
+  await page.locator('#compare-country').selectOption('IN');
+  await page.locator('#compare-metric button').click();
+  assert.match(await page.locator('#term-values').textContent(),/duben 2024 – březen 2025/);
+  assert.match(await page.locator('#term-values').textContent(),/regionální vlády/);
+  await page.keyboard.press('Escape');
+  await page.locator('#compare-item').selectOption('uroky-prijmy');
+  await page.waitForFunction(() => document.querySelector('#compare-metric button').dataset.termCode === 'uroky-prijmy');
+  assert.equal(await page.locator('#compare-primary-value').textContent(),'—');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+});
+
+test('nonpercentage indicators export selected countries and time series with the correct units and missing values', async (t) => {
+  const page = await open(t, 'zobrazeni=srovnani&stat=IN&rok=2024&ukazatel=zdravi.doziti',320);
+  await page.locator('#indicator-table-mode').click();
+  await page.locator('.comparison.table-mode:visible').waitFor();
+  assert.ok(await page.locator('#compare-scale').isHidden());
+  assert.equal(await page.locator('#compare-section option').count(),Object.keys(data.indicators.topics).length);
+  await tools(page,'rank').getByLabel('Hledat stát').fill('indie');
+  const [record] = await csv(page,'chart-csv');
+  assert.equal(JSON.parse(record[1]),'IN');
+  assert.equal(JSON.parse(record[6]),'let');
+  assert.equal(Number(record[5].replace(',','.')),Number(data.indicatorData['2024'].IN.doziti[0].toFixed(8)));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.locator('#trend-mode').click();
+  await page.locator('#trend-panel:visible').waitFor();
+  assert.ok(await page.locator('#gfs-note').isHidden());
+  const times = await csv(page,'chart-csv');
+  assert.ok(times.every((r) => JSON.parse(r[6]) === 'let'));
+  assert.equal(JSON.parse(times.at(-1)[0]),data.indicators.items.find((i) => i.code === 'doziti').years.at(-1));
+  await page.locator('#indicator-table-mode').click();
+  await page.locator('#return-budget a').click();
+  await page.locator('#tables:visible').waitFor();
+  await page.locator('#table-topics a').click();
+  await page.locator('.comparison.table-mode:visible').waitFor();
+  assert.equal(await page.locator('#compare-item').inputValue(),'dluh-hdp');
+});
 
 test('ranking filters its marks while keeping full-catalogue ranks and the EU median', async (t) => {
   const page = await open(t, 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=kryti.TR');
