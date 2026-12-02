@@ -8,7 +8,8 @@
   <meta name="description" content="Veřejné rozpočty, dluh, ekonomika, demografie a zdraví v 56 státech. Interaktivní srovnání, časové řady a tabulky s definicemi a zdroji.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
   <link rel="stylesheet" href="pohledy.css?v=prehled-1">
-  <link rel="stylesheet" href="finance.css?v=ukazatele-1">
+  <link rel="stylesheet" href="finance.css?v=grafy-1">
+  <link rel="stylesheet" href="grafy.css?v=1">
 </head>
 <body class="finance-layout">
   <aside class="nav-rail" id="nav-rail">
@@ -58,6 +59,7 @@
             <div class="gauge-labels mono" id="gauge-labels" aria-hidden="true"><span id="gauge-min"></span><span>100</span><span id="gauge-max"></span></div>
           </div>
         </section>
+        <a id="book-chart" class="book-chart-link" href="#zobrazeni=srovnani&amp;ukazatel=ucel.GF07&amp;typ=prstenec" hidden>Složení výdajů podle účelu →</a>
       </article>
         <section id="comparison" class="comparison" aria-labelledby="view-title" hidden>
           <nav id="chart-modes" class="chart-modes" aria-label="Zobrazení ukazatele"><a id="annual-mode" href="#srovnani">Jeden rok</a><a id="trend-mode" href="#vyvoj">Vývoj v čase</a><a id="indicator-table-mode" href="#tabulky" hidden>Tabulka</a></nav>
@@ -79,7 +81,8 @@
                 <label>Do <span class="pick"><select id="trend-to" aria-label="Koncový rok"></select></span></label>
               </div>
             </figcaption>
-            <div class="comparison-edition year-edition" id="year-edition"><label>Rok <span class="pick"><select id="compare-year" aria-label="Rok srovnání"></select></span></label><span class="mono" id="compare-coverage"></span></div>
+            <nav id="chart-types" class="chart-types" aria-label="Typ grafu" hidden></nav>
+            <div class="comparison-edition year-edition" id="year-edition"><label>Rok <span class="pick"><select id="compare-year" aria-label="Rok srovnání"></select></span></label><span class="mono" id="compare-coverage"></span><button class="chart-filter-link" id="filter-chart" type="button">Filtrovat státy ↓</button></div>
             <div class="comparison-scale" id="compare-scale">
               <div class="scale-row primary-row">
                 <span class="scale-label" id="compare-primary-name"></span>
@@ -98,6 +101,7 @@
               <div class="scale-row axis-row" aria-hidden="true"><div class="scale-axis mono" id="compare-axis"></div></div>
             </div>
             <p class="comparison-note" id="compare-note" hidden></p>
+            <div class="visual-panel" id="annual-visual" hidden></div>
             <div id="trend-panel" hidden>
               <div class="trend-readout">
                 <label class="trend-year">Rok <span class="pick"><select id="trend-year" aria-label="Rok odečtu v grafu"></select></span></label>
@@ -112,13 +116,14 @@
             </div>
           </figure>
           <figure id="debt-scatter" class="debt-scatter" hidden>
-            <figcaption><div><h2>Dluh a úrokové výdaje</h2><p id="scatter-count"></p></div><label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27 · Eurostat</option><option value="svet">Všechny zdroje</option></select></span></label></figcaption>
+            <figcaption><div><h2 id="scatter-heading">Dluh a úrokové výdaje</h2><p id="scatter-count"></p></div><div class="scatter-controls"><label>Ukazatel na svislé ose <span class="pick"><select id="scatter-item"></select></span></label><label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27</option><option value="svet">Všechny zdroje</option></select></span></label></div></figcaption>
             <p id="scatter-scope-note" hidden>U zemí mimo EU se může lišit vykazované období i rozsah institucí pro dluh a úroky. Bod spojuje hodnoty označené stejným rokem.</p>
-            <p class="scatter-axis-title">Úroky v % veřejných příjmů</p>
+            <p class="scatter-axis-title" id="scatter-y-name">Úroky v % veřejných příjmů</p>
             <svg id="scatter-plot" role="group" aria-labelledby="scatter-title"><title id="scatter-title">Dluh vůči HDP a úroky vůči příjmům</title><g id="scatter-drawing"></g></svg>
-            <p class="scatter-x-title">Hrubý dluh v % HDP</p>
+            <p class="scatter-x-title" id="scatter-x-name">Hrubý dluh v % HDP</p>
             <p class="scatter-readout" id="scatter-readout"></p>
-            <details><summary>Období a rozsah srovnání</summary><p>Každý bod představuje stát se zveřejněnými údaji pro obě osy ve zvoleném roce. Výběrem bodu zobrazíš dráhu státu z předchozích let. Přerušení řady ponechává v dráze mezeru.</p><p id="scatter-method"></p></details>
+            <details class="scatter-values"><summary>Hodnoty obou os</summary><div class="scroll"><table aria-label="Dvojice hodnot ve zvoleném roce"><thead id="scatter-columns"></thead><tbody id="scatter-rows"></tbody></table></div><button id="scatter-csv" class="visual-download" type="button">CSV grafu</button></details>
+            <details><summary>Období a zdroje obou os</summary><p>Každý bod představuje stát se zveřejněnými údaji pro obě osy ve zvoleném roce. Výběrem bodu zobrazíš dráhu státu z předchozích let. Přerušení řady ponechává v dráze mezeru.</p><p id="scatter-method"></p><p id="scatter-sources"></p></details>
           </figure>
           <div class="comparison-foot">
             <details class="comparison-ranking" id="year-ranking" open>
@@ -224,6 +229,7 @@
   <script src="pojmy.js?v=asie-1" defer></script>
   <script src="tabulky.js?v=1" defer></script>
   <script src="ukazatele.js?v=1" defer></script>
-  <script src="finance.js?v=ukazatele-1" defer></script>
+  <script src="grafy.js?v=1" defer></script>
+  <script src="finance.js?v=grafy-1" defer></script>
 </body>
 </html>

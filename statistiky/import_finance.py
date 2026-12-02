@@ -233,7 +233,11 @@ def portable_view(target, snapshot):
     menu_styles = (OUTPUT.parent / 'pohledy.css').read_text(encoding='utf-8')
     page = re.sub(r'<link rel="stylesheet" href="pohledy\.css(?:\?[^"]*)?">',
                   lambda _: '<style>' + menu_styles + '</style>', page, count=1)
-    for filename in ('pohledy.js', 'pojmy.js', 'tabulky.js', 'ukazatele.js', 'finance.js'):
+    chart_styles = (OUTPUT.parent / 'grafy.css').read_text(encoding='utf-8')
+    page = re.sub(r'<link rel="stylesheet" href="grafy\.css(?:\?[^"]*)?">', lambda _: '<style>' + chart_styles + '</style>', page, count=1)
+    map_data = (OUTPUT.parent / 'mapa.json').read_text(encoding='utf-8').replace('<', '\\u003c')
+    page = page.replace('</head>', '<script type="application/json" id="map-snapshot">' + map_data + '</script></head>', 1)
+    for filename in ('pohledy.js', 'pojmy.js', 'tabulky.js', 'ukazatele.js', 'grafy.js', 'finance.js'):
         script = (OUTPUT.parent / filename).read_text(encoding='utf-8')
         pattern = rf'<script src="{re.escape(filename)}(?:\?[^"]*)?" defer></script>'
         page = re.sub(pattern, lambda _: '<script>' + script + '</script>', page, count=1)

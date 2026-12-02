@@ -34,6 +34,86 @@ function tools(page, id) {
   return page.locator('#' + id + '-tools');
 }
 
+test('annual variants use shared filters and distinguish negative, missing and absolute values', async (t) => {
+  const page = await open(t,'zobrazeni=srovnani&ukazatel=dluh.saldo-hdp&rok=2024&typ=poradi',390);
+  const states = data.indicatorData['2024'];
+  const available = data.countries.filter((c) => states[c.code]?.['saldo-hdp']);
+  const bars = page.locator('.visual-bar');
+  assert.equal(await bars.count(),available.length);
+  assert.ok(await bars.locator('.is-negative').count() > 0);
+  await tools(page,'rank').getByLabel('Skupina států').selectOption('eu');
+  await page.waitForFunction(() => document.querySelectorAll('.visual-bar').length <= 27);
+  await page.locator('#chart-types [data-type=histogram]').click();
+  await page.locator('.hist-bin').first().waitFor();
+  const counts = await page.locator('.hist-bin').evaluateAll((bs) => bs.map((b) => Number(b.dataset.count)));
+  assert.equal(counts.reduce((sum,n) => sum+n,0),available.filter((c) => c.eu).length);
+  const i = counts.findIndex((n) => n > 0);
+  await page.locator('.hist-bin').nth(i).click();
+  assert.equal(await page.locator('.hist-members a').count(),counts[i]);
+  await page.locator('#chart-types [data-type=mapa]').click();
+  await page.locator('.map-sheet a[data-geo=CZ]').waitFor();
+  assert.equal(await page.locator('.map-sheet a[data-geo]').count(),27);
+  await page.locator('#compare-item').selectOption('prijmy-hdp');
+  await page.waitForFunction(() => document.querySelector('#compare-metric [data-term-code=prijmy-hdp]') && document.querySelector('.map-sheet svg'));
+  const missing = data.countries.filter((c) => c.eu && states[c.code]?.['prijmy-hdp'] == null);
+  assert.equal(await page.locator('.map-sheet [data-geo] path[fill="url(#map-missing)"]').count(),missing.length);
+  await page.locator('.map-controls a').last().click();
+  await page.locator('.map-sheet a[data-geo=EL][href*="vyrez=evropa"]').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#compare-peer').value === 'EL');
+  assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('vyrez'),'evropa');
+  await page.goto(base+'#zobrazeni=srovnani&rok=2024&ukazatel=demografie.obyvatele&typ=mapa');
+  await page.locator('.map-bubble').first().waitFor();
+  const radii = await page.locator('.map-bubble').evaluateAll((cs) => Object.fromEntries(cs.map((c) =>
+    [new URLSearchParams(c.parentNode.getAttribute('href').slice(1)).get('porovnat'),c.r.baseVal.value])));
+  assert.ok(Math.abs((radii.IN/radii.DE)**2 - states.IN.obyvatele[0]/states.DE.obyvatele[0]) < .0001);
+  await page.goto(base+'#zobrazeni=srovnani&rok=2026&ukazatel=dluh.dluh-hdp&typ=histogram');
+  await page.locator('.hist-bin').first().waitFor();
+  const count2026 = Object.values(data.indicatorData['2026']).filter((r) => r['dluh-hdp']).length;
+  assert.equal(await page.locator('.hist-bin').evaluateAll((bs) => bs.reduce((sum,b) => sum+Number(b.dataset.count),0)),count2026);
+});
+
+test('scatter chooses a jointly reported year and grouped columns keep individual observations', async (t) => {
+  const page = await open(t,'zobrazeni=srovnani&stat=CZ&porovnat=IN&ukazatel=ekonomika.hdp-obyvatele&typ=body',320);
+  const year = Object.keys(data.indicatorData).sort().reverse().find((y) => ['CZ','IN'].every((c) =>
+    data.indicatorData[y][c]?.doziti && data.indicatorData[y][c]?.['hdp-obyvatele']));
+  assert.equal(await page.locator('#compare-year').inputValue(),year);
+  await page.locator('.scatter-values summary').click();
+  const pairs = await csv(page,'scatter-csv');
+  assert.equal(pairs.length,Object.values(data.indicatorData[year]).filter((r) => r.doziti && r['hdp-obyvatele']).length);
+  const india = pairs.find((r) => JSON.parse(r[1]) === 'Indie');
+  assert.ok(Math.abs(Number(india[3].replace(',','.'))-data.indicatorData[year].IN.doziti[0]) < 1e-8);
+  await page.locator('#scatter-item').selectOption('plodnost');
+  await page.locator('#scatter-y-name [data-term-code=plodnost]').click();
+  assert.match(await page.locator('#term-title').textContent(),/plodnost/i);
+  await page.keyboard.press('Escape');
+  await page.goto(base+'#zobrazeni=vyvoj&stat=CZ&porovnat=IN&od=2019&do=2021&ukazatel=ekonomika.rust-hdp&rada=sloupce');
+  const series = page.locator('#trend-drawing rect.year-bar');
+  await series.first().waitFor();
+  assert.equal(await series.count(),6);
+  const value = async (year,key) => series.and(page.locator('.'+key+'[data-year="'+year+'"]')).getAttribute('y');
+  assert.ok(Number(await value('2020','primary')) > Number(await value('2021','primary')));
+  await page.locator('#trend-year').selectOption('2020');
+  assert.match(await page.locator('#trend-primary-value').textContent(),/^[-−]/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));
+});
+
+test('population and COFOG compositions preserve their totals and expose the underlying values', async (t) => {
+  const page = await open(t,'zobrazeni=srovnani&rok=2024&stat=CZ&ukazatel=demografie.seniori&typ=skladba');
+  const groups = await page.locator('.age-row[data-geo=CZ] .age-track span').evaluateAll((nodes) => nodes.map((n) => parseFloat(n.style.width)));
+  for (const [i,key] of ['deti','vek-15-64','seniori'].entries()) assert.ok(Math.abs(groups[i]-data.indicatorData['2024'].CZ[key][0]) < .0001);
+  await page.goto(base+'#zobrazeni=srovnani&rok=2024&stat=CZ&ukazatel=ucel.GF07&typ=prstenec');
+  await page.locator('.ring-keys button').first().waitFor();
+  assert.equal(await page.locator('.ring-layout circle').count(),5);
+  await page.locator('.ring-keys button').last().click();
+  assert.equal(await page.locator('.ring-code').textContent(),await page.locator('.ring-keys button:last-child strong').textContent());
+  await page.locator('#annual-visual details summary').click();
+  assert.equal(await page.locator('.ring-detail a').count(),10);
+  await page.locator('#compare-country').selectOption('IN');
+  await page.locator('#annual-visual p').filter({hasText:'chybí'}).waitFor();
+  assert.equal(await page.locator('.ring-layout').count(),0);
+});
+
 async function csv(page, id = 'csv') {
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#' + id).click()]);
   const text = await fs.readFile(await file.path(), 'utf8');

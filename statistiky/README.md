@@ -51,6 +51,12 @@ python statistiky/import_finance.py
 
 Skript načte 12 finančních a sociálních sad Eurostatu, pět toků OECD, čtyři sady MMF, kanadskou tabulku, roční směnné kurzy a populační řadu Světové banky. Kontroluje rozměry, jednotky, vykazující země, příznaky a úplné součty. Pak v jediném kroku nahradí předchozí JSON. Nové roky získá přímo z odpovědí. Volba `--save-cache ADRESÁŘ` uloží původní odpovědi a `--read-cache ADRESÁŘ` umožní stejný výstup sestavit bez sítě. Volba `--portable finance-statu-eu.html` vytvoří přenositelný prohlížeč s vloženými daty.
 
+## Varianty grafů
+
+V ročním srovnání volí parametr `typ` žebříček (`poradi`), mapu (`mapa`), histogram (`histogram`), srovnávací osu (`osa`) nebo u ukazatelů států bodový graf (`body`). Výběr státu, jednotka a filtry používají stejné pozorování jako tabulka. Mapa kreslí u počtu obyvatel a celkového HDP kruhy s plochou úměrnou hodnotě. Ostatní ukazatele používají barevnou stupnici. Šrafy označují chybějící údaje. Geometrie vychází z Natural Earth 1:50m v projekci Equal Earth. Sestavuje se jednorázově skriptem `mapa/priprav_mapu.py` a načítá se při otevření mapy. [Mapový podklad](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/)
+
+V bodovém grafu určuje `osa-y` druhý ukazatel. Bez zadaného roku se vybírá poslední společné období s dvojicí hodnot. Prstenec (`prstenec`) vyžaduje všech deset skupin COFOG a součet v toleranci 0,1 % vykázaného celku. Věková skladba (`skladba`) vyžaduje všechny tři podíly WDI od 0 do 14 let, od 15 do 64 let a od 65 let výše se součtem 100 % v toleranci 0,1 procentního bodu. Časové řady mají spojnice (`rada=cara`) a seskupené sloupce se společnou nulovou základnou (`rada=sloupce`). Přenosný prohlížeč obsahuje všechny varianty včetně mapového podkladu.
+
 ## Struktura JSON
 
 - `sources` obsahuje vydavatele, odkazy na metodiku, přesné dotazy a počty států s vykázaným celkem v národní měně za každý rok. `sourceProfiles` přiřazuje členění k tabulkám OECD nebo MMF. `sourceOverrides` zachycuje odlišnou zdrojovou tabulku země a `balanceSource` určuje původ jejího salda. U GFS obsahuje `accountingBasis` zveřejněnou bázi po ukazatelích a letech.

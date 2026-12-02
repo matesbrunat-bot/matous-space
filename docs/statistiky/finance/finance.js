@@ -255,6 +255,7 @@
   const axisValue = (value, row) => scaleNumber.format(value) + (percentUnit(row) ? ' %' : '');
   const smallDifference = new Intl.NumberFormat('cs-CZ', { maximumSignificantDigits: 2 });
   const scaleNumber = new Intl.NumberFormat('cs-CZ', { maximumSignificantDigits: 5 });
+  const charts = createFinanceCharts({el,node,styled,svgNode,link,href,chartValue,chartPercent,number,tickStep,download:downloadRows});
 
   function indicator(section, code) {
     return section.rows.find((row) => row.parent && row.code === code) ||
@@ -465,6 +466,10 @@
     const {x, y, top, bottom} = trend.layout;
     const at = x(point.year);
     const marks = [svgNode('line', {class:'trend-guide', x1:at, x2:at, y1:top, y2:bottom})];
+    if (trend.columns) {
+      el('trend-cursor').replaceChildren(...marks);
+      return;
+    }
     if (point.reference.value != null) marks.push(diamond(at, y(point.reference.value), 6.5));
     if (point.primary.value != null) {
       const cy = y(point.primary.value);
@@ -478,7 +483,8 @@
     if (!trend || plot.hasAttribute('hidden') || !plot.clientWidth) return;
     const {points, values} = trend;
     const width = plot.clientWidth, height = plot.clientHeight;
-    const min = Math.min(...values), max = Math.max(...values);
+    const min = trend.columns ? Math.min(0,...values) : Math.min(...values);
+    const max = trend.columns ? Math.max(0,...values) : Math.max(...values);
     const padding = Math.max((max - min) * .06, Math.max(Math.abs(min), Math.abs(max)) * .003) || .05;
     const lo = min >= 0 ? Math.max(0, min - padding) : min - padding;
     const hi = max <= 0 && min < 0 ? Math.min(0, max + padding) : max + padding;
@@ -489,7 +495,9 @@
     const left = Math.max(43, ...ticks.map((i) => tickText(i).length * 7.4 + 12));
     const right = width - 18, top = 14, bottom = height - 31;
     const firstYear = Number(points[0].year), span = Number(points.at(-1).year) - firstYear;
-    const x = (year) => span ? left + (year - firstYear) / span * (right - left) : (left + right) / 2;
+    const slot = (right-left)/(span+1), barWidth = Math.min(26,slot*.34);
+    const x = (year) => trend.columns ? left+(year-firstYear+.5)*slot :
+      span ? left + (year - firstYear) / span * (right - left) : (left + right) / 2;
     const y = (value) => bottom - (value / step - firstTick) / (lastTick - firstTick) * (bottom - top);
     trend.layout = {x, y, left, right, top, bottom};
     plot.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
@@ -513,11 +521,20 @@
         const {value, breakBefore} = point[key];
         if (value == null) continue;
         const cx = x(point.year), cy = y(value), year = Number(point.year);
+        if (trend.columns) {
+          const zero = y(0);
+          const bar = svgNode('rect',{class:'year-bar ' + key, 'data-year':point.year,
+            x:cx + (isPrimary ? -barWidth-1 : 1), y:Math.min(cy,zero), width:barWidth, height:Math.max(1,Math.abs(zero-cy))});
+          bar.append(svgNode('title',{},[isPrimary ? trend.country.name : trend.peerName,point.year,chartValue(value,trend.row),point[key].note].filter(Boolean).join(' · ')));
+          dots.push(bar);
+          continue;
+        }
         path.push((previousYear === year - 1 && !breakBefore ? 'L' : 'M') + cx + ' ' + cy);
         dots.push(isPrimary ? svgNode('circle', {class:'trend-dot', cx, cy, r:3.3}) : diamond(cx, cy, 4.2));
         previousYear = year;
       }
-      drawing.append(svgNode('path', {class:isPrimary ? 'trend-line' : 'trend-line peer', d:path.join(' ')}), ...dots);
+      if (!trend.columns) drawing.append(svgNode('path', {class:isPrimary ? 'trend-line' : 'trend-line peer', d:path.join(' ')}));
+      drawing.append(...dots);
     }
     el('trend-drawing').replaceChildren(drawing);
     inspectYear(trend.active);
@@ -529,7 +546,7 @@
     return from <= to ? [from, to] : [to, from];
   }
 
-  function renderTrend(year, country, peer, section, row, params) {
+  function renderTrend(year, country, peer, section, row, params, type) {
     const years = row.unit ? countryIndicators.years(row) : db.years;
     const [start, end] = trendRange(params, years);
     const period = years.filter((y) => y >= start && y <= end);
@@ -544,7 +561,8 @@
     const values = points.flatMap((p) => [p.primary.value, p.reference.value]).filter((v) => v != null);
     const selected = points.find((p) => p.year >= year) || points.at(-1);
     const peerName = peer?.name || medianName;
-    trend = {points, values, active:selected, selected, country, peer, peerName, row, section, years, isMedian:!peer};
+    trend = {points, values, active:selected, selected, country, peer, peerName, row, section, years, isMedian:!peer, columns:type === 'sloupce'};
+    el('trend-panel').classList.toggle('has-columns',trend.columns);
     el('trend-primary-name').textContent = country.name;
     el('trend-gap-label').replaceChildren(termButton('Rozdíl', 'graf', 'ROZDIL'));
     el('trend-title').textContent = [indicatorName(section, row), country.name, peerName, start === end ? start : start + '–' + end].join(' · ');
@@ -580,43 +598,101 @@
     drawTrend();
   }
 
-  function renderScatter(year, country, visible) {
-    const scope = route().params.get('body') || (country.eu ? 'eu' : 'svet');
-    const worldwide = scope === 'svet';
+  function scatterPair(row, params, country) {
+    const catalog = db.indicators.items;
+    const defaults = {dluh:'dluh-hdp', ekonomika:'doziti', demografie:'plodnost', zdravi:'hdp-obyvatele'};
+    const preferred = row.code === 'dluh-hdp' ? 'uroky-prijmy' : defaults[row.topic];
+    const other = (code) => catalog.find((item) => item.code === code && item.code !== row.code);
+    const yMetric = other(params.get('osa-y')) || other(preferred) || other('doziti');
+    const debtPair = [row.code,yMetric.code].sort().join('/') === 'dluh-hdp/uroky-prijmy';
+    const scope = params.get('body') || (debtPair && country.eu ? 'eu' : 'svet');
+    return {xMetric:row,yMetric,debtPair,worldwide:scope === 'svet'};
+  }
+
+  function pairedYear(axes, country, peer, fallback) {
+    const {xMetric,yMetric,worldwide} = axes;
+    const years = [...xMetric.years].reverse().filter((y) => yMetric.years.includes(y));
+    const members = db.countries.filter((c) => worldwide || c.eu);
+    const has = (y,c) => {
+      const cells = db.indicatorData[y]?.[c.code];
+      return cells?.[xMetric.code] && cells?.[yMetric.code];
+    };
+    return years.find((y) => members.includes(country) && has(y,country) && (!peer || has(y,peer))) ||
+      years.find((y) => members.includes(country) && has(y,country)) || years.find((y) => members.some((c) => has(y,c))) || fallback;
+  }
+
+  function renderScatter(year, country, visible, axes) {
+    const {xMetric,yMetric,debtPair,worldwide} = axes;
+    const catalog = db.indicators.items, hasBudget = [xMetric,yMetric].some((item) => item.topic === 'dluh');
+    const field = el('scatter-item');
+    field.replaceChildren();
+    for (const [topic,name] of Object.entries(db.indicators.topics)) {
+      const group = node('optgroup');
+      group.label = name;
+      group.append(...catalog.filter((m) => m.topic === topic && m.code !== xMetric.code).map((m) => option(m.code,m.name)));
+      field.append(group);
+    }
+    field.value = yMetric.code;
+    field.onchange = () => { location.hash = href({typ:'body','osa-y':field.value}); };
     const selector = el('scatter-scope');
     selector.value = worldwide ? 'svet' : 'eu';
     selector.onchange = () => { location.hash = href({body:selector.value}); };
-    el('scatter-scope-note').hidden = !worldwide;
-    el('scatter-method').textContent = worldwide ?
-      'Pro země EU pocházejí obě osy z Eurostatu. Pro ostatní země je zdrojem dluhu MMF WEO. Úroky a příjmy mají vždy stejnou účetní bázi v příslušném výkazu dané země. Podrobnosti o institucích a fiskálním roce najdeš v definici každého ukazatele.' :
-      'Dluh odpovídá maastrichtské definici. Úroky D.41 a celkové příjmy TR pocházejí z národních účtů Eurostatu za tentýž sektor vládních institucí a kalendářní rok.';
+    el('scatter-scope-note').hidden = !worldwide || !hasBudget;
+    el('scatter-scope-note').textContent = 'U veřejných financí mimo EU se může lišit vykazované období i rozsah institucí. Bod spojuje hodnoty označené stejným rokem.';
+    el('scatter-heading').textContent = debtPair ? 'Dluh a úrokové výdaje' : 'Vztah dvou ukazatelů';
+    el('scatter-title').textContent = xMetric.name + ' × ' + yMetric.name;
+    for (const [id,metric] of [['scatter-x-name',xMetric],['scatter-y-name',yMetric]]) {
+      el(id).replaceChildren(termButton(metric.name,metric.topic,metric.code),' · '+metric.unit);
+    }
+    el('scatter-method').textContent = xMetric.definition + ' ' + yMetric.definition;
     function pair(geo, period) {
       const cells = db.indicatorData[period]?.[geo];
-      const debt = cells?.['dluh-hdp'], interest = cells?.['uroky-prijmy'];
-      return debt && interest ? {year:period, x:debt[0], y:interest[0], breakBefore:[debt,interest].some((c) => c[1]?.includes('b'))} : null;
+      const a = cells?.[xMetric.code], b = cells?.[yMetric.code];
+      return a && b ? {year:period, x:a[0], y:b[0], breakBefore:[a,b].some((c) => c[1]?.includes('b'))} : null;
     }
     const members = db.countries.filter((c) => (worldwide || c.eu) && visible.has(c.code));
     const points = members.map((c) => ({country:c, point:pair(c.code, year)})).filter((p) => p.point);
     const trail = members.includes(country) ? Object.keys(db.indicatorData).sort().filter((y) => y <= year).map((y) => pair(country.code,y)).filter(Boolean) : [];
     const active = points.find((p) => p.country === country);
-    const describe = (c, p) => c.name + ' · ' + p.year + ' · dluh ' + chartPercent(p.x) + ' HDP · úroky ' + chartPercent(p.y) + ' příjmů';
+    const describe = (c, p) => [c.name,p.year,xMetric.name+' '+chartValue(p.x,xMetric),yMetric.name+' '+chartValue(p.y,yMetric)].join(' · ');
     const defaultText = active ? describe(country, active.point) :
       country.name + ' · ' + year + ' · bez bodu ve zvoleném výběru';
     const readout = el('scatter-readout');
     readout.textContent = defaultText;
     el('scatter-count').textContent = year + ' · státy s oběma údaji ve výběru ' + points.length + ' / ' + members.length +
       (trail.length > 1 ? ' · ' + country.name + ' ' + trail[0].year + '–' + trail.at(-1).year : '');
+    const captions = ['Stát',xMetric.name+' ('+xMetric.unit+')',yMetric.name+' ('+yMetric.unit+')'];
+    header('scatter-columns',captions);
+    const table = el('scatter-rows');
+    table.replaceChildren();
+    for (const {country:c,point} of points) {
+      const tr = node('tr');
+      tr.append(node('th',c.name),node('td',chartValue(point.x,xMetric)),node('td',chartValue(point.y,yMetric)));
+      table.append(tr);
+    }
+    el('scatter-csv').disabled = !points.length;
+    el('scatter-csv').onclick = () => downloadRows([['Rok',...captions],...points.map((p) => [year,p.country.name,p.point.x,p.point.y])],
+      'body-'+xMetric.code+'-'+yMetric.code+'-'+year);
+    const credits = el('scatter-sources');
+    credits.replaceChildren();
+    for (const [label,metric] of [['Vodorovná osa',xMetric],['Svislá osa',yMetric]]) {
+      const axisSection = db.sections.find((s) => s.id === metric.topic), sources = node('span');
+      sourceLinks(sources,points.map((p) => p.country).concat(trail.length ? [country] : []).flatMap((c) => sourcesFor(c,axisSection,metric.code)));
+      credits.append(label+' · ',sources,node('br'));
+    }
     const plot = el('scatter-plot'), drawing = el('scatter-drawing');
     drawing.replaceChildren();
     const values = [...points.map((p) => p.point), ...trail];
     plot.toggleAttribute('hidden', !values.length);
     if (!values.length) return;
-    const width = narrowScale.matches ? 360 : 800, height = narrowScale.matches ? 216 : 285;
-    const left = 40, right = width - 18, top = 14, bottom = height - 27;
+    const width = Math.max(200,plot.clientWidth), height = narrowScale.matches ? 220 : Math.min(340,width*.42);
+    const yWidth = Math.max(...values.map((p) => scaleNumber.format(Math.trunc(p.y)).length));
+    const left = Math.max(34,Math.min(83,yWidth*7.5+16)), right = width-29, top = 14, bottom = height-27;
     plot.setAttribute('viewBox','0 0 ' + width + ' ' + height);
     function axis(key, length, start, horizontal) {
-      const min = Math.min(0,...values.map((p) => p[key])), max = Math.max(0,...values.map((p) => p[key]));
-      const step = tickStep((max - min || 1) / (narrowScale.matches ? 4 : 6));
+      const min = Math.min(...values.map((p) => p[key])), max = Math.max(...values.map((p) => p[key]));
+      const count = horizontal ? Math.max(2,Math.min(6,Math.floor((right-left)/72))) : 5;
+      const step = tickStep((max-min || Math.abs(min)*.1 || 1) / count);
       const low = Math.floor(min / step), high = Math.max(low + 1, Math.ceil(max / step));
       const coordinate = (value) => start + (value / step - low) / (high - low) * length;
       for (let i = low; i <= high; i++) {
@@ -696,6 +772,10 @@
     selector.value = peer?.code || '';
     const years = row.unit ? countryIndicators.years(row) : db.years;
     if (row.unit) year = years.includes(params.get('rok')) ? params.get('rok') : countryIndicators.defaultYear(db, row, country, peer);
+    const type = charts.choose(section,row,params,timeSeries,tableMode);
+    el('filter-chart').hidden = tableMode || type === 'prstenec';
+    const axes = type === 'body' && scatterPair(row,params,country);
+    if (axes && !years.includes(params.get('rok'))) year = pairedYear(axes,country,peer,year);
     selectYears('compare-year', [...years].reverse());
     for (const id of ['trend-from','trend-to']) selectYears(id, years);
     el('comparison').classList.toggle('has-indicator', Boolean(row.unit));
@@ -727,9 +807,13 @@
       section.source.startsWith('spr_') ? 'ESSPROS' : 'Veřejné finance';
     const [start, end] = timeSeries ? trendRange(params, years) : [year, year];
     el('edition').textContent = standard + ' · ' + (start === end ? start : start + '–' + end);
-    el('debt-scatter').hidden = tableMode || timeSeries || !['dluh-hdp','uroky-prijmy'].includes(row.code);
+    el('debt-scatter').hidden = type !== 'body';
+    el('compare-scale').classList.toggle('compact-readout',type !== 'osa');
+    el('annual-visual').hidden = true;
+    if (timeSeries) el('method-trend').textContent = charts.methods[type];
+    else if (!tableMode) el('method-year').textContent = charts.methods[type];
     if (timeSeries) {
-      renderTrend(year, country, peer, section, row, params);
+      renderTrend(year, country, peer, section, row, params,type);
       return;
     }
     trend = null;
@@ -754,9 +838,10 @@
     }
     el('compare-scale').hidden = tableMode || n === 0;
     const visible = ranking(rows, country.code, peer?.code, params, year, section, row);
+    charts.render(type,{db,params,year,section,item:row,primary,peer,rows,available,visible,accounts});
     el('distribution-label').textContent = rankList.filtered ? 'Státy ve výběru' : 'Všechny státy';
-    if (!el('debt-scatter').hidden) renderScatter(year, country, visible);
-    if (n && !tableMode) drawScale(available, primary, reference.value, peer?.code, median, visible, row);
+    if (axes) renderScatter(year, country, visible,axes);
+    if (n && type === 'osa') drawScale(available, primary, reference.value, peer?.code, median, visible, row);
     else {
       el('compare-distribution').replaceChildren();
       el('compare-axis').replaceChildren();
@@ -1051,6 +1136,10 @@
 
   function bookView(year, country, params) {
     const currency = country.currency === 'CZK' ? 'Kč' : country.currency;
+    const purposeSection = db.sections.find((s) => s.id === 'ucel');
+    const chart = el('book-chart');
+    chart.hidden = !purposeSection || !charts.spendingParts(purposeSection,accounts(year,country,purposeSection));
+    if (!chart.hidden) chart.href = href({zobrazeni:'srovnani',typ:'prstenec',ukazatel:'ucel.GF07',stat:country.code,rok:year});
     const side = params.get('strana') === 'TE' ? 'TE' : 'TR';
     el('ledger').dataset.side = side;
     for (const [id, root] of [['prijmy','TR'], ['vydaje','TE']]) {
@@ -1360,16 +1449,16 @@
     }
   }
 
-  function exportCSV() {
+  function downloadRows(rows, name) {
     const csvCell = (v) => {
       if (v == null) return '';
       if (typeof v === 'number') return String(Math.round(v * 1e8) / 1e8).replace('.', ',');
       return '"' + String(v).replaceAll('"', '""') + '"';
     };
-    const text = '\uFEFF' + exportRows.map((row) => row.map(csvCell).join(';')).join('\r\n') + '\r\n';
+    const text = '\uFEFF' + rows.map((row) => row.map(csvCell).join(';')).join('\r\n') + '\r\n';
     const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
     const a = link(url, '');
-    a.download = exportName + '.csv';
+    a.download = name + '.csv';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -1441,7 +1530,7 @@
           do:to === trend.years.at(-1) ? null : to, rok });
       };
     }
-    el('csv').onclick = el('chart-csv').onclick = exportCSV;
+    el('csv').onclick = el('chart-csv').onclick = () => downloadRows(exportRows,exportName);
     el('view').hidden = false;
     render();
     el('status').hidden = el('local-file').hidden = true;
@@ -1460,6 +1549,10 @@
     if (!entry || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (entry.dataset.view === activeView) focusTitle();
   });
+  el('filter-chart').onclick = () => {
+    el('year-ranking').open = true;
+    rankList.fields.hledat.focus();
+  };
   el('view').addEventListener('click', (event) => {
     const trigger = event.target.closest('button[data-term-code]');
     if (trigger) openDefinition(trigger);
