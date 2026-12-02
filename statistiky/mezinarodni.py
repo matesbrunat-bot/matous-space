@@ -1,4 +1,4 @@
-"""Annual general-government accounts for the seven additional OECD reporters."""
+"""Annual general-government accounts outside Eurostat's coverage."""
 
 import csv
 import gzip
@@ -14,6 +14,7 @@ from urllib.request import Request, urlopen
 
 from eurostat import API, START_YEAR, Cube
 from kanada import CANADA_SOURCE, add_canada
+from mmf import COUNTRIES as IMF_COUNTRIES, add_imf
 from polozky import REVENUE, SPENDING, TAXES, TAX_TOTAL
 
 
@@ -22,7 +23,11 @@ COUNTRIES = {
     'JPN': ('JP', 'Japonsko', 'JPY'), 'CAN': ('CA', 'Kanada', 'CAD'),
     'AUS': ('AU', 'Austrálie', 'AUD'), 'KOR': ('KR', 'Jižní Korea', 'KRW'),
     'MEX': ('MX', 'Mexiko', 'MXN'),
+    'NZL': ('NZ', 'Nový Zéland', 'NZD'), 'ISR': ('IL', 'Izrael', 'ILS'),
+    'CHL': ('CL', 'Chile', 'CLP'), 'COL': ('CO', 'Kolumbie', 'COP'),
+    'CRI': ('CR', 'Kostarika', 'CRC'),
 }
+INTERNATIONAL = {**COUNTRIES, **IMF_COUNTRIES}
 OECD_SITE = 'https://www.oecd.org/en/data/datasets/government-finances-and-public-sector-debt.html'
 OECD_API = 'https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NASEC10@'
 FLOWS = {
@@ -32,15 +37,15 @@ FLOWS = {
 }
 RATES_URL = API + 'ert_bil_eur_a?' + urlencode({
     'freq':'A', 'statinfo':'AVG', 'sinceTimePeriod':START_YEAR,
-    'currency':[c[2] for c in COUNTRIES.values()],
+    'currency':[c[2] for c in INTERNATIONAL.values()],
 }, doseq=True)
 
 
-def source_bytes(name, url, read_from=None, save_to=None):
+def source_bytes(name, url, read_from=None, save_to=None, *, accept='*/*'):
     if read_from:
         return (Path(read_from) / name).read_bytes()
     request = Request(url, headers={'User-Agent':'Mozilla/5.0 (compatible; MatousSpace/1.0; +https://matous.space/)',
-                                    'Accept':'*/*', 'Accept-Encoding':'gzip'})
+                                    'Accept':accept, 'Accept-Encoding':'gzip'})
     for attempt in range(4):
         wait = 2 ** (attempt + 1)
         try:
@@ -105,11 +110,11 @@ def observation(value, currency, year, rates, flags=''):
 
 
 def add_international(meta, data, read_from=None, save_to=None):
-    def read(name, url):
-        return source_bytes(name, url, read_from, save_to)
+    def read(name, url, *, accept='*/*'):
+        return source_bytes(name, url, read_from, save_to, accept=accept)
 
     rates = Cube(json.loads(read('ert_bil_eur_a.json', RATES_URL)))
-    if (set(rates.indices['currency']) != {c[2] for c in COUNTRIES.values()}
+    if (set(rates.indices['currency']) != {c[2] for c in INTERNATIONAL.values()}
             or set(rates.indices['statinfo']) != {'AVG'} or set(rates.indices['unit']) != {'NAC'}):
         raise ValueError('Unexpected exchange-rate series')
     countries = meta['countries']
@@ -154,19 +159,23 @@ def add_international(meta, data, read_from=None, save_to=None):
                 seen.add(geo)
             else:
                 cells[code] = [None, None, flags, flags]
-        # Functional spending is published for a subset of the seven; newer reporters can join automatically.
-        required = {'US','GB','JP','KR','AU'} if section == 'ucel' else {c[0] for c in COUNTRIES.values()}
+        required = {c[0] for c in COUNTRIES.values()}
+        if section == 'ucel':
+            required -= {'MX','CA','NZ'}
+        elif section == 'dane':
+            required -= {'CL'}
         if not required <= seen:
             raise ValueError(f'{flow}: missing reporters {required - seen}')
         meta['sources'][flow] = {'provider':'OECD', 'url':'https://data-explorer.oecd.org/vis?' + urlencode({
             'df[ag]':'OECD.SDD.NAD','df[ds]':'dsDisseminateFinalDMZ','df[id]':'DSD_NASEC10@' + flow}),
             'metadata':OECD_SITE, 'query':query, 'coverageIndicator':root}
     add_canada(meta, data, read('10100005-eng.zip', CANADA_SOURCE), rates, observation)
+    add_imf(meta, data, read, rates, observation)
     meta['years'] = sorted(data)
     for year, records in data.items():
         for c in countries:
             records.setdefault(c['code'], {})
-        for geo, _, _ in COUNTRIES.values():
+        for geo, _, _ in INTERNATIONAL.values():
             record = records[geo]
             for source, cells in record.items():
                 record[source] = dict(sorted(cells.items()))

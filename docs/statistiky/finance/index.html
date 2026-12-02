@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
-  <meta name="description" content="Veřejné finance 37 států v datech Eurostatu, OECD a Statistics Canada. Rozpočtová kniha, srovnání států, časové řady a datové tabulky.">
+  <meta name="description" content="Veřejné finance 47 států v datech Eurostatu, OECD, MMF a Statistics Canada. Rozpočtová kniha, srovnání států, časové řady a datové tabulky.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
   <link rel="stylesheet" href="pohledy.css?v=prehled-1">
   <link rel="stylesheet" href="finance.css?v=37-zemi-1">
@@ -134,8 +134,8 @@
       <section id="tables" class="tables" aria-label="Datové tabulky" hidden>
         <h2 id="heading"></h2>
         <div class="scroll"><table aria-labelledby="heading"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table></div>
-        <p class="meta">Příjmy a výdaje pocházejí z národních účtů. U členů EU je uvedeno saldo podle oznámení EDP, u ostatních zemí saldo národních účtů B.9. Kladná hodnota znamená přebytek. Pomlčka označuje chybějící údaj.</p>
-        <p class="meta" id="fx-note" hidden>Částky OECD a Statistics Canada v eurech jsou přepočteny průměrným kurzem příslušného kalendářního roku. <a href="https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en">Roční kurzy Eurostatu</a></p>
+        <p class="meta">Saldo členů EU pochází z oznámení EDP. Ostatní země mají saldo z národních účtů nebo z výkazu vládních operací MMF podle GFSM 2014. Kladná hodnota znamená přebytek. Pomlčka označuje chybějící údaj.</p>
+        <p class="meta" id="fx-note" hidden>Částky OECD, MMF a Statistics Canada v eurech jsou přepočteny průměrným kurzem příslušného kalendářního roku. <a href="https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en">Roční kurzy Eurostatu</a></p>
         <section id="detail" hidden>
           <div class="table-controls">
             <label>Členění <span class="pick"><select id="section"></select></span></label>
@@ -154,6 +154,7 @@
       </section>
       <p class="notice" id="denmark" hidden>Eurostat pro Dánsko pozastavil zveřejnění celkových příjmů v hlavních účtech kvůli revizi daní. <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_main_esms.htm">Poznámka Eurostatu k Dánsku</a></p>
       <p class="notice" id="fixed-euro" hidden>Před přijetím eura přepočítává Eurostat řadu v národní měně pevným konverzním kurzem. Pro mezinárodní srovnání lze v datových tabulkách zvolit měnu „Euro“.</p>
+      <p class="notice" id="gfs-note" hidden></p>
       <footer class="book-foot" id="book-foot">
         <details><summary>Definice a jednotky</summary>
           <p>Účty zahrnují celý sektor vládních institucí včetně obcí a fondů sociálního zabezpečení. Částky jsou v běžných cenách daného roku. V knize jsou v národní měně, v tabulkách lze zvolit také eura.</p>
@@ -182,7 +183,7 @@
   </dialog>
   <!-- OFFLINE_DATA -->
   <script src="pohledy.js?v=prehled-1" defer></script>
-  <script src="pojmy.js?v=37-zemi-1" defer></script>
-  <script src="finance.js?v=prehled-1" defer></script>
+  <script src="pojmy.js?v=47-zemi-1" defer></script>
+  <script src="finance.js?v=47-zemi-1" defer></script>
 </body>
 </html>
