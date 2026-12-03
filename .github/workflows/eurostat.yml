@@ -2,7 +2,7 @@ name: Aktualizace tabulek Eurostatu
 
 on:
   schedule:
-    - cron: '37 11,23 * * *'
+    - cron: '37 11 * * *'
       timezone: Europe/Prague
   workflow_dispatch:
   push:

@@ -43,7 +43,9 @@ Krytí veřejných výdajů příjmy vyjadřuje poměr celkových příjmů k ce
 
 ## Obnova dat
 
-Veřejný web kontroluje všechny zdroje v 11.37 a 23.37 pražského času. Úloha načítá i starší roky, takže zachytí revize již publikovaných údajů. Při chybě stahování nebo nesouladu součtů zůstane dostupné předchozí vydání. Každý měsíc a při změně dat uloží úloha kontrolní součet JSON. Po nasazení porovná obsah na doméně s ověřeným souborem. Běh lze spustit ručně v GitHub Actions. [Historie aktualizací](https://github.com/matesbrunat-bot/matous-space/actions/workflows/eurostat.yml) · [Kontrolní součet veřejných dat](https://matous.space/statistiky/finance/overeni.sha256)
+Pravidelná kontrola všech zdrojů je naplánovaná jednou denně v 11.37 pražského času. Úloha načítá i starší roky, takže zachytí revize již publikovaných údajů. Při chybě stahování nebo nesouladu součtů zůstane dostupné předchozí vydání. Každý měsíc a při změně dat uloží úloha kontrolní součet JSON. Po nasazení porovná obsah na doméně s ověřeným souborem. Běh lze spustit ručně v GitHub Actions. [Historie aktualizací](https://github.com/matesbrunat-bot/matous-space/actions/workflows/eurostat.yml) · [Kontrolní součet veřejných dat](https://matous.space/statistiky/finance/overeni.sha256)
+
+Import čte 24 různých datových sad či tabulek od pěti vydavatelů. Z 22 rozpočtových sad připadá 12 na Eurostat, pět na OECD, čtyři na MMF a jedna na Statistics Canada. Navíc se načítá kurzová tabulka Eurostatu a databáze World Development Indicators Světové banky, ze které přebíráme 26 řad. Nový rok může jako první doplnit kterýkoli ukazatel. Rozpočtové částky za takový rok zůstávají prázdné, dokud je zdroj nezveřejní.
 
 ### Ukazatele států
 

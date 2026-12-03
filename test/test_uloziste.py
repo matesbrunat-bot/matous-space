@@ -6,11 +6,29 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'statistiky'))
+from mezinarodni import finalize_reporting_periods
 from uloziste import DATA_DIR, SNAPSHOT, build_files, publish, references
 from weo import actual_limit, reporting_period
 
 
 class CountryStorageTest(unittest.TestCase):
+    def test_indicator_can_open_a_year_before_any_budget(self):
+        meta = {'countries':[{'code':'BR'}, {'code':'CZ'}], 'years':['2024'], 'defaultYear':'2024',
+                'sources':{'accounts':{'coverageIndicator':'TR'}},
+                'indicators':{'topics':{'dluh':'Dluh'}, 'items':[{'code':'dluh-hdp', 'topic':'dluh'}]}}
+        budgets = {'2024':{'BR':{}, 'CZ':{'accounts':{'TR':[0,0]}}}}
+        observations = {'2025':{'BR':{'dluh-hdp':[72, 'p']}}}
+        finalize_reporting_periods(meta, budgets, observations)
+        index, files = build_files(meta, budgets, observations)
+        self.assertEqual(meta['years'], ['2024','2025'])
+        self.assertEqual(meta['defaultYear'], '2024')
+        self.assertEqual(meta['sources']['accounts']['coverage'], {'2024':1, '2025':0})
+        self.assertEqual(json.loads(files[index['budgetYears']['2025']])['countries'], {'BR':{}, 'CZ':{}})
+        country = json.loads(files[index['countries']['BR']['dluh']])
+        comparison = json.loads(files[index['indicators']['dluh-hdp']])
+        self.assertEqual(country['years']['2025']['dluh-hdp'], [72, 'p'])
+        self.assertEqual(comparison['years']['2025'], {'BR':[72, 'p']})
+
     def test_world_fiscal_labels_and_historical_cutoffs(self):
         for geo, months, label, cutoff in [
                 ('BGD', 'July/June', 'july', 2025), ('BWA', 'April/March', 'april', 2024),

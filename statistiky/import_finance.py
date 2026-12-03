@@ -256,7 +256,7 @@ def main():
         save(args.output, meta, data, indicators)
     if args.portable:
         portable_view(args.portable, args.output)
-    print(f'{len(meta["countries"])} countries, {len(data)} years, {len(meta["sources"])} sources, {verified} reconciled Eurostat totals.')
+    print(f'{len(meta["countries"])} countries, {len(data)} years, {len(meta["sources"])} budget datasets, {verified} reconciled Eurostat totals.')
     print(f'{len(meta["indicators"]["items"])} indicators, {sum(len(c) for y in indicators.values() for c in y.values())} country-year observations.')
     print(f'Latest common breakdown: {meta["defaultYear"]}. Data: {args.output}')
 

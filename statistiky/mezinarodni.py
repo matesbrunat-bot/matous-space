@@ -110,6 +110,17 @@ def observation(value, currency, year, rates, flags=''):
     return result
 
 
+def finalize_reporting_periods(meta, data, indicators):
+    # An indicator may be the first source to report a new year.
+    for year in sorted(indicators.keys() - data.keys()):
+        data[year] = {c['code']: {} for c in meta['countries']}
+    meta['years'] = sorted(data)
+    for source, info in meta['sources'].items():
+        key = info['coverageIndicator']
+        info['coverage'] = {year:sum((record.get(source, {}).get(key) or [None, None])[1] is not None
+                                    for record in data[year].values()) for year in meta['years']}
+
+
 def add_international(meta, data, read_from=None, save_to=None):
     def read(name, url, *, accept='*/*'):
         return source_bytes(name, url, read_from, save_to, accept=accept)
@@ -174,7 +185,6 @@ def add_international(meta, data, read_from=None, save_to=None):
     add_canada(meta, data, read('10100005-eng.zip', CANADA_SOURCE), rates, observation)
     add_imf(meta, data, read, rates, observation)
     add_weo(meta, data, read, rates, observation)
-    meta['years'] = sorted(data)
     population_rows = add_population(meta, data, read)
     for year, records in data.items():
         for c in countries:
@@ -183,10 +193,6 @@ def add_international(meta, data, read_from=None, save_to=None):
             record = records[geo]
             for source, cells in record.items():
                 record[source] = dict(sorted(cells.items()))
-    for source, info in meta['sources'].items():
-        key = info['coverageIndicator']
-        info['coverage'] = {year:sum((record.get(source, {}).get(key) or [None, None])[1] is not None
-                                    for record in data[year].values()) for year in meta['years']}
     for geo, _, _ in COUNTRIES.values():
         complete = False
         for year, records in data.items():
@@ -202,4 +208,6 @@ def add_international(meta, data, read_from=None, save_to=None):
         if not complete:
             raise ValueError(f'{geo}: no complete general-government accounts')
     reporters = {iso:entry[0] for iso,entry in INTERNATIONAL.items()}
-    return add_indicators(meta, data, read, {**reporters, 'ISL':'IS', 'NOR':'NO', 'CHE':'CH'}, population_rows)
+    indicators = add_indicators(meta, data, read, {**reporters, 'ISL':'IS', 'NOR':'NO', 'CHE':'CH'}, population_rows)
+    finalize_reporting_periods(meta, data, indicators)
+    return indicators
