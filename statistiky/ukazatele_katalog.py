@@ -1,6 +1,25 @@
 """Czech definitions and source codes for the country indicator catalogue."""
 
-TOPICS = {'dluh':'Dluh a veřejné finance', 'ekonomika':'Ekonomika', 'demografie':'Demografie', 'zdravi':'Zdraví'}
+TOPICS = {'dluh':'Dluh a veřejné finance', 'ekonomika':'Ekonomika', 'demografie':'Demografie', 'zdravi':'Zdraví',
+          'podminky':'Životní podmínky', 'prace':'Trh práce', 'vek':'Věková pyramida'}
+
+AGE_BANDS = range(0, 101, 5)
+
+
+def age_code(age, sex):
+    return f'vek-{sex}-{age}'
+
+
+def age_metrics():
+    rows = []
+    for age in AGE_BANDS:
+        band = f'{age}–{age + 4} let' if age < 100 else '100 a více let'
+        for sex, label in [('muzi', 'Muži'), ('zeny', 'Ženy')]:
+            rows.append((age_code(age, sex), f'{label} · {band}', 'osob', 'WPP_AGE5',
+                         f'Odhad počtu obyvatel k 1. červenci ve skupině {label.lower()} ve věku {band}.',
+                         'OSN skládá odhad ze sčítání, registrů a demografických modelů. Věk je v dokončených letech. '
+                         'Zveřejňujeme historické odhady. Zdrojové tisíce osob přepočítáváme na osoby.'))
+    return rows
 
 # Code, name, display unit, source series, short definition, reading notes.
 CATALOG = {
@@ -105,4 +124,36 @@ CATALOG = {
          'Podíl dětí ve věku 12–23 měsíců, které obdržely tři dávky očkování DTP.',
          'Řada vychází z odhadů proočkovanosti WHO a UNICEF a vztahuje se k příslušné dětské populaci.'),
     ],
+    'podminky': [
+        ('elektrina', 'Přístup k elektřině', '% obyvatel', 'EG.ELC.ACCS.ZS',
+         'Podíl obyvatel, kteří mají přístup k elektřině.',
+         'Světová banka spojuje šetření domácností, národní statistiky a další zdroje. Délku dodávek ani počet výpadků tento ukazatel neměří.'),
+        ('pitna-voda', 'Alespoň základní služba pitné vody', '% obyvatel', 'SH.H2O.BASW.ZS',
+         'Podíl obyvatel používajících zlepšený zdroj pitné vody s cestou pro vodu do 30 minut včetně čekání a návratu.',
+         'WHO a UNICEF zahrnují například vodovod nebo chráněnou studnu. Do součtu patří také bezpečně spravované služby. Samotné splnění základní úrovně nezaručuje dostupnost vody po celý den ani ověřenou kvalitu.'),
+        ('internet', 'Používání internetu', '% obyvatel', 'IT.NET.USER.ZS',
+         'Podíl lidí, kteří v posledních třech měsících použili internet.',
+         'Mezinárodní telekomunikační unie započítává použití z libovolného místa a zařízení. Každý člověk se počítá jednou bez ohledu na počet připojení.'),
+    ],
+    'prace': [
+        ('zamestnanost', 'Míra zaměstnanosti lidí od 15 let', '% osob 15+', 'EMP_DWAP_SEX_AGE_RT',
+         'Kolik ze sta obyvatel ve věku 15 a více let je zaměstnaných.',
+         'ILOSTAT čerpá z národních výběrových šetření pracovních sil. Jmenovatel zahrnuje i studující, důchodce a další ekonomicky neaktivní lidi.'),
+        ('zamestnanost-zen', 'Míra zaměstnanosti žen od 15 let', '% žen 15+', 'EMP_DWAP_SEX_AGE_RT',
+         'Podíl zaměstnaných mezi všemi ženami ve věku 15 a více let.',
+         'Jmenovatelem jsou všechny ženy v této věkové skupině. Národní šetření zahrnují zaměstnankyně i samostatně výdělečně činné.'),
+        ('zamestnanost-muzu', 'Míra zaměstnanosti mužů od 15 let', '% mužů 15+', 'EMP_DWAP_SEX_AGE_RT',
+         'Podíl zaměstnaných mezi všemi muži ve věku 15 a více let.',
+         'Jmenovatelem jsou všichni muži v této věkové skupině. Národní šetření zahrnují zaměstnance i samostatně výdělečně činné.'),
+        ('zamestnanost-mladych', 'Míra zaměstnanosti mladých', '% osob 15–24 let', 'EMP_DWAP_SEX_AGE_RT',
+         'Podíl zaměstnaných mezi všemi lidmi ve věku 15 až 24 let.',
+         'Ve jmenovateli jsou i lidé, kteří se připravují na povolání. Studující se zaměstnáním se počítá také do čitatele.'),
+        ('nezamestnanost-mladych', 'Míra nezaměstnanosti mladých', '% pracovní síly 15–24 let', 'SDG_0852_SEX_AGE_RT',
+         'Podíl nezaměstnaných mezi ekonomicky aktivními lidmi ve věku 15 až 24 let.',
+         'Pracovní sílu tvoří zaměstnaní a nezaměstnaní. Nezaměstnaný je bez práce, hledá ji a může nastoupit. Mladý člověk, který jen studuje a práci nehledá, ve jmenovateli chybí.'),
+        ('neet', 'Mladí mimo práci, vzdělávání a odbornou přípravu', '% osob 15–24 let', 'SDG_0861_SEX_RT',
+         'Podíl lidí ve věku 15 až 24 let, kteří nemají zaměstnání a současně se nevzdělávají ani neúčastní odborné přípravy.',
+         'Ukazatel NEET zahrnuje také lidi, kteří práci nehledají. Jmenovatelem je celá věková skupina 15 až 24 let.'),
+    ],
+    'vek': age_metrics(),
 }

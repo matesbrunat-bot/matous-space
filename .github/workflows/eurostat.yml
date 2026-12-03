@@ -37,7 +37,7 @@ jobs:
         run: |
           python3 statistiky/import_finance.py
           python3 statistiky/uloziste.py --check
-          python3 -m unittest discover -s test -p 'test_uloziste.py'
+          python3 -m unittest discover -s test -p 'test_*.py'
 
       - name: Uložit ověřená data a měsíční kontrolní součet
         shell: bash
@@ -66,9 +66,12 @@ jobs:
           catalog=$(jq -r '.catalog' "$index")
           country=$(jq -r '.countries.CZ.rozpocet' "$index")
           indicator=$(jq -r '.indicators.doziti' "$index")
+          labour=$(jq -r '.indicators["nezamestnanost-mladych"]' "$index")
+          water=$(jq -r '.indicators["pitna-voda"]' "$index")
+          pyramid=$(jq -r '.countries.TG.vek' "$index")
           live_matches() {
             local check="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$1"
-            for file in finance/overeni.sha256 finance/finance-eu.json data/v1/index.json "data/v1/$catalog" "data/v1/$country" "data/v1/$indicator"; do
+            for file in finance/overeni.sha256 finance/finance-eu.json data/v1/index.json "data/v1/$catalog" "data/v1/$country" "data/v1/$indicator" "data/v1/$labour" "data/v1/$water" "data/v1/$pyramid"; do
               curl --fail --silent --show-error --location --max-time 30 --retry 1 \
                 "$PUBLIC_URL/$file?overeni=$check" --output "$RUNNER_TEMP/statistiky-overeni" || return 1
               cmp -s "$DATA_DIR/$file" "$RUNNER_TEMP/statistiky-overeni" || return 1

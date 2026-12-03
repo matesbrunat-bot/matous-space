@@ -2,13 +2,14 @@
 
 function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue, chartPercent, number, tickStep, download}) {
   const labels = {poradi:'Žebříček', mapa:'Mapa', histogram:'Histogram', osa:'Srovnávací osa', body:'Bodový graf',
-    skladba:'Věková skladba', prstenec:'Složení výdajů', cara:'Čáry', sloupce:'Sloupce'};
+    skladba:'Věková skladba', pyramida:'Věková pyramida', prstenec:'Složení výdajů', cara:'Čáry', sloupce:'Sloupce'};
   const icons = {
     poradi:'M3 4h15 M3 9h11 M3 14h6', mapa:'M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M7 2v12 M13 5v12',
     histogram:'M2 16h18 M4 15v-5h4v5 M8 15V4h4v11 M12 15V7h4v8', osa:'M2 10h18 M5 7v6 M9 5v10 M16 6v8',
     body:'M4 13h.1 M7 9h.1 M12 12h.1 M13 6h.1 M18 3h.1', skladba:'M2 4h18v4H2z M7 4v4 M14 4v4 M2 11h18v4H2z M10 11v4 M16 11v4',
     prstenec:'M10 2a7.5 7.5 0 1 0 .1 0 M10 6a3.5 3.5 0 1 0 .1 0 M10 2v4 M14 10h3.5',
-    cara:'M2 14l5-6 5 3 7-8', sloupce:'M3 16V9h3v7 M9 16V3h3v13 M15 16V6h3v10'
+    cara:'M2 14l5-6 5 3 7-8', sloupce:'M3 16V9h3v7 M9 16V3h3v13 M15 16V6h3v10',
+    pyramida:'M8 3h6 M6 7h10 M4 11h14 M2 15h18 M11 2v14'
   };
   const ageKeys = ['deti','vek-15-64','seniori'];
   const ageLabels = ['0–14 let','15–64 let','65 a více let'];
@@ -23,11 +24,13 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     const age = ageKeys.includes(row.code);
     if (!time && row.unit) choices.push('body');
     if (!time && age) choices.unshift('skladba');
+    if (!time && section.id === 'vek') choices.unshift('pyramida');
     if (!time && section.id === 'ucel') choices.unshift('prstenec');
     let standard = time ? 'cara' : !row.unit ? 'osa' : 'poradi';
     if (!time && ['dluh-hdp','uroky-prijmy'].includes(row.code)) standard = 'body';
     if (!time && age) standard = 'skladba';
     if (!time && section.id === 'zdravi') standard = 'mapa';
+    if (!time && section.id === 'vek') standard = 'pyramida';
     const key = time ? 'rada' : 'typ';
     const selected = choices.includes(params.get(key)) ? params.get(key) : standard;
     return {selected, choices, key};
@@ -287,7 +290,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   }
 
   async function map(panel, ctx) {
-    const proportional = ['hdp','obyvatele'].includes(ctx.item.code), zoom = ctx.params.get('vyrez') === 'evropa';
+    const proportional = ['hdp','obyvatele'].includes(ctx.item.code) || ctx.item.topic === 'vek', zoom = ctx.params.get('vyrez') === 'evropa';
     heading(panel,proportional ? 'Mapa proporcionálních kruhů' : 'Mapa hodnot',ctx.item.unit || '%');
     const controls = styled('nav','map-controls');
     controls.setAttribute('aria-label','Výřez mapy');
@@ -402,16 +405,17 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
 
   const methods = {
     poradi:'Pruh začíná na nule. Záporné hodnoty směřují doleva. Pořadí i výběr států odpovídají tabulce. Kliknutím na stát ho vybereš ke srovnání.',
-    mapa:'Barva odpovídá hodnotě na stupnici. U celkového HDP a počtu obyvatel je hodnotě úměrná plocha kruhu. Výběrem země získáš přesnou hodnotu. Filtry států platí i pro mapu.',
+    mapa:'Barva odpovídá hodnotě na stupnici. U celkového HDP a absolutních počtů obyvatel je hodnotě úměrná plocha kruhu. Výběrem země získáš přesnou hodnotu. Filtry států platí i pro mapu.',
     histogram:'Výška sloupce udává počet států ve stejně širokém intervalu. Kliknutím na interval zobrazíš jeho státy a jejich přesné hodnoty.',
     skladba:'Každý řádek představuje všechny obyvatele jednoho státu. Šířka části vyjadřuje podíl věkové skupiny. Řádek vyžaduje údaje za všechny tři skupiny.',
+    pyramida:'Délka pruhu udává podíl skupiny na obyvatelstvu vlastní země. Obě země mají stejnou stupnici. Výběrem věku zobrazíš podíl i počet osob.',
     prstenec:'Čtyři největší účely výdajů mají vlastní výseč. Zbývajících šest je sečteno. Rozpis obsahuje podíly i částky za všech deset účelů.',
     body:'Každý bod spojuje dvě zveřejněné hodnoty jednoho státu. Volba druhého ukazatele mění svislou osu. Výběrem bodu zobrazíš dráhu státu v čase.',
     sloupce:'Dvojice sloupců patří jednomu roku a má společnou nulovou základnu. Chybějící hodnotu poznáš podle pomlčky v odečtu roku.',
     cara:el('method-trend').textContent, osa:el('method-year').textContent
   };
   function render(type,ctx) {
-    const panel = el('annual-visual'), draw = {poradi:bars,histogram,mapa:map,skladba:ageComposition,prstenec:ring}[type];
+    const panel = el('annual-visual'), draw = {poradi:bars,histogram,mapa:map,skladba:ageComposition,pyramida,prstenec:ring}[type];
     const previous = panel.querySelector('.visual-list');
     const scroll = panel.dataset.type === type ? previous?.scrollTop : 0;
     const focused = panel.contains(document.activeElement) && document.activeElement?.dataset.geo;
@@ -428,6 +432,10 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     const list = panel.querySelector('.visual-list');
     if (list && scroll) list.scrollTop = scroll;
     if (list && focused) list.querySelector('[data-geo="'+focused+'"]')?.focus({preventScroll:true});
+  }
+  function pyramida(panel, ctx) {
+    renderPopulationPyramids(panel, [ctx.primary.country, ctx.peer].filter(Boolean), ctx.db.indicatorData[ctx.year],
+      ctx.year, ctx.db.indicators.sources.WPP_AGE5, Number(ctx.item.code.split('-').at(-1)));
   }
   return {choose,selection,ageKeys,render,methods,spendingParts};
 }

@@ -8,7 +8,7 @@ K původním 56 státům přibylo 100 členů OSN s územím na pevnině. Původ
 
 Ekonomické, demografické a zdravotní řady přebírá import ze světových tabulek WDI po stránkách. Ověřuje jejich úplnost i vydání a vybírá jednotlivé země. U veřejných financí se pro nové státy čtou skutečně vykázané historické roky podle uzávěrky každého ukazatele MMF. Rozpočtová kniha uvádí rozsah institucí a měnu výkazu. Například Libérie, Panama a Somálsko vykazují ve WEO částky v USD. U fiskálních roků zobrazuje karta období podle zdrojové metodiky. V případě rozdílného období jmenovatele se z částky a HDP podíl nepočítá. [World Development Indicators](https://data.worldbank.org/products/wdi) · [Metodika WEO](https://data.imf.org/Datasets/WEO/Frequently-Asked-Questions)
 
-Ve vydání z 2. prosince 2026 mají všechna tři témata ekonomika, demografie a zdraví údaje pro 156 zemí. Historické rozpočtové částky jsou dostupné pro 153 zemí. Celkem je zveřejněno 774 tematických listů a 48 560 hodnot ukazatelů. Monako, Severní Korea a Sýrie mají karty s údaji WDI a v tomto vydání postrádají historické rozpočtové souhrny WEO. Venezuela má pro sledované období jen neúplné rozpočtové údaje. Import se při každé aktualizaci ptá také na tyto čtyři země.
+Ve vydání z 3. prosince 2026 pokrývají ekonomika, demografie, zdraví, životní podmínky a věkové pyramidy všech 156 zemí. Alespoň jeden údaj z vybraných šetření trhu práce má 118 zemí. Historické rozpočtové částky jsou dostupné pro 153 zemí. Celkem je zveřejněno 1 204 tematických listů a 117 194 hodnot v 82 řadách ukazatelů. Monako, Severní Korea a Sýrie mají tematické karty a v tomto vydání postrádají historické rozpočtové souhrny WEO. Venezuela má pro sledované období jen neúplné rozpočtové údaje. Import se při každé aktualizaci ptá také na tyto čtyři země.
 
 U Rwandy uvádí WEO fiskální uzávěrku dvojicí let, v metadatech řady však chybí přiřazení k jedinému kalendářnímu roku. Karta uvádí původní označení období MMF. Do historie přebíráme hodnoty nejvýše za první rok uvedené dvojice.
 
@@ -45,15 +45,25 @@ Krytí veřejných výdajů příjmy vyjadřuje poměr celkových příjmů k ce
 
 Pravidelná kontrola všech zdrojů je naplánovaná jednou denně v 11.37 pražského času. Úloha načítá i starší roky, takže zachytí revize již publikovaných údajů. Při chybě stahování nebo nesouladu součtů zůstane dostupné předchozí vydání. Každý měsíc a při změně dat uloží úloha kontrolní součet JSON. Po nasazení porovná obsah na doméně s ověřeným souborem. Běh lze spustit ručně v GitHub Actions. [Historie aktualizací](https://github.com/matesbrunat-bot/matous-space/actions/workflows/eurostat.yml) · [Kontrolní součet veřejných dat](https://matous.space/statistiky/finance/overeni.sha256)
 
-Import čte 24 různých datových sad či tabulek od pěti vydavatelů. Z 22 rozpočtových sad připadá 12 na Eurostat, pět na OECD, čtyři na MMF a jedna na Statistics Canada. Navíc se načítá kurzová tabulka Eurostatu a databáze World Development Indicators Světové banky, ze které přebíráme 26 řad. Nový rok může jako první doplnit kterýkoli ukazatel. Rozpočtové částky za takový rok zůstávají prázdné, dokud je zdroj nezveřejní.
+Import čte 28 různých datových sad či tabulek od sedmi vydavatelů. Z 22 rozpočtových sad připadá 12 na Eurostat, pět na OECD, čtyři na MMF a jedna na Statistics Canada. Dále se načítá kurzová tabulka Eurostatu, databáze World Development Indicators Světové banky s 29 řadami, tři roční tabulky ILOSTAT a jedna tabulka World Population Prospects OSN. Opravy stejné tabulky se započítávají jednou. Nový rok může jako první doplnit kterýkoli ukazatel. Rozpočtové částky za takový rok zůstávají prázdné, dokud je zdroj nezveřejní.
 
 ### Ukazatele států
 
-Katalog v `ukazatele_katalog.py` určuje názvy, jednotky a definice pro dluh a veřejné finance, ekonomiku, demografii a zdraví. `ukazatele.py` ukládá řady od roku 2015 do stejného ověřeného souboru jako rozpočty. `indicators.items` nese zdrojový kód a dostupné roky. `indicatorData[rok][stát][ukazatel]` obsahuje hodnotu v uvedené jednotce a případnou značku kvality. Chybějící pozorování se vynechává. Nula je platná hodnota.
+Katalog v `ukazatele_katalog.py` určuje názvy, jednotky a definice ukazatelů pro všechna témata. `ukazatele.py` ukládá řady od roku 2015 do stejného ověřeného souboru jako rozpočty. `indicators.items` nese zdrojový kód a dostupné roky. `indicatorData[rok][stát][ukazatel]` obsahuje hodnotu v uvedené jednotce a případnou značku kvality. Chybějící pozorování se vynechává. Nula je platná hodnota.
 
 Dluh a saldo členů EU přebíráme v procentech HDP přímo z EDP. Příjmy a výdaje vůči HDP pocházejí z národních účtů. U ostatních zemí se používají čtyři řady MMF WEO s jejich vlastními fiskálními obdobími a historickými uzávěrkami. Úroky v procentech příjmů počítáme ze dvou položek ve stejné národní měně. U GFS musí souhlasit také hotovostní či akruální báze. V bodovém grafu zahrnuje výchozí evropský výběr členy EU se zveřejněnými hodnotami na obou osách. Volba všech zdrojů páruje pozorování podle označení roku. Mimo EU se může lišit sektorové vymezení a účetní období mezi osami. [Eurostat EDP](https://ec.europa.eu/eurostat/cache/metadata/en/gov_10dd_esms.htm) · [MMF WEO](https://data.imf.org/Datasets/WEO/Frequently-Asked-Questions)
 
 Ekonomické, demografické a zdravotní řady čteme z World Development Indicators za dokončené kalendářní roky. Paginaci, identifikátory a územní pokrytí kontrolujeme před zveřejněním. U každé položky odkazujeme na její definici u Světové banky. Celkové HDP převádíme z USD na miliardy USD a počet obyvatel na miliony. Národní odhady a modelované řady mohou být později revidovány. [Rozhraní indikátorů Světové banky](https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures)
+
+### Životní podmínky, práce a věkové pyramidy
+
+| Téma | Obsah | Výběr dat a obnova |
+|---|---|---|
+| Životní podmínky | Přístup k elektřině, používání alespoň základní služby pitné vody a používání internetu v procentech obyvatel. | Oficiální exporty WDI za dokončené roky. Každý soubor obsahuje kód řady, jednotku a datum vydání. [Elektřina](https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS) · [Pitná voda](https://data.worldbank.org/indicator/SH.H2O.BASW.ZS) · [Internet](https://data.worldbank.org/indicator/IT.NET.USER.ZS) |
+| Trh práce | Zaměstnanost lidí od 15 let celkem, žen a mužů. Ve věku 15–24 let také zaměstnanost, nezaměstnanost a podíl mladých mimo práci a vzdělávání (NEET). | Roční národní výběrová šetření pracovních sil. Import vybírá zdroj typu `BA`, přesné věkové skupiny a dokončené roky. Vynechává pozorování s dodatečnou poznámkou ke členění nebo definici ukazatele. Zachovává označený zlom řady a nízkou spolehlivost. Počet stažených záznamů porovnává s katalogem vydavatele. [Šetření pracovních sil](https://ilostat.ilo.org/databases/lfs/description/) · [Katalog ILOSTAT](https://ilostat.ilo.org/data/bulk/) |
+| Věková pyramida | Historický odhad počtu mužů a žen k 1. červenci ve 21 věkových skupinách od 0–4 do 100+ let. | Import hledá aktuální vydání v katalogu OSN. První rok projekcí přečte z popisu scénářů pro stejnou tabulku. Ověří všechny věkové skupiny, součty obou pohlaví a použije samostatné opravy odpovídající vydání. WPP 2024 má historické odhady do roku 2023 včetně. Lednová oprava z roku 2026 mění údaje pro Togo. [World Population Prospects](https://population.un.org/wpp/) · [Katalog vydání a oprav](https://population.un.org/wpp/assets/downloads.json) |
+
+Na kartě i ve srovnání vybírá návštěvník společný rok. Při porovnání pyramid se šířka pruhu počítá jako podíl věkové skupiny jednoho pohlaví na všech obyvatelích dané země. Obě země používají společnou stupnici. Výběrem věku lze odečíst přesné počty osob a podíly. [Pyramidy Česka a Indie](https://matous.space/statistiky/staty/#stat=CZ&tema=vek&porovnat=IN)
 
 Import vyžaduje Python 3.10 nebo novější. Spouští se z kořenového adresáře repozitáře.
 
@@ -61,7 +71,7 @@ Import vyžaduje Python 3.10 nebo novější. Spouští se z kořenového adres�
 python statistiky/import_finance.py
 ```
 
-Skript načte 12 finančních a sociálních sad Eurostatu, pět toků OECD, čtyři sady MMF, kanadskou tabulku, roční směnné kurzy a populační řadu Světové banky. Kontroluje rozměry, jednotky, vykazující země, příznaky a úplné součty. Z ověřených hodnot sestaví úplný export, datové listy států a srovnávací řady. Nové roky získá přímo z odpovědí. Volba `--save-cache ADRESÁŘ` uloží původní odpovědi a `--read-cache ADRESÁŘ` umožní stejný výstup sestavit bez sítě. Volba `--portable finance-statu-eu.html` vytvoří přenositelný prohlížeč s vloženými daty.
+Skript načte výše uvedené zdroje, zkontroluje rozměry, jednotky, vykazující země, příznaky a úplné součty. Z ověřených hodnot sestaví úplný export, datové listy států a srovnávací řady. Nové roky získá přímo z odpovědí. Volba `--save-cache ADRESÁŘ` uloží původní odpovědi a `--read-cache ADRESÁŘ` umožní stejný výstup sestavit bez sítě. Volba `--portable finance-statu-eu.html` vytvoří přenositelný prohlížeč s vloženými daty.
 
 ## Varianty grafů
 

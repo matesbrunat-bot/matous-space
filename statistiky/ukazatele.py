@@ -11,6 +11,8 @@ from urllib.parse import urlencode
 from eurostat import API, START_YEAR, Cube
 from ukazatele_katalog import CATALOG, TOPICS
 from weo import FAQ, NO_HISTORY, URL as WEO_SITE, actual_limit, government_scope, reporting_period
+from wpp import population_pyramids
+from zivotni_podminky import country_codes, labour_surveys, living_conditions
 
 
 EDP = {'GD':'dluh-hdp', 'B9':'saldo-hdp'}
@@ -168,6 +170,13 @@ def add_indicators(meta, data, read, reporters, population_rows):
     eurostat_indicators(series, sources, eu, read)
     periods = weo_indicators(series, sources, reporters, read)
     wdi_indicators(series, sources, meta['countries'], population_rows, read)
+    countries = country_codes(meta['countries'], population_rows)
+    last_year = datetime.now(timezone.utc).year - 1
+    for observations in (living_conditions(sources, countries, read, last_year),
+                         labour_surveys(sources, countries, read, last_year),
+                         population_pyramids(sources, countries, read)):
+        for cell in observations:
+            put(series, *cell)
     interest_burden(series, meta, data)
     items = []
     for topic, rows in CATALOG.items():

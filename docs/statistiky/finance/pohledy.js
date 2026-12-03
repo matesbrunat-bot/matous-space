@@ -12,7 +12,10 @@ const statisticTopics = [
   ['dluh','dluh-hdp','Dluh a veřejné finance'],
   ['ekonomika','hdp-obyvatele','Ekonomika'],
   ['demografie','seniori','Demografie'],
-  ['zdravi','doziti','Zdraví']
+  ['zdravi','doziti','Zdraví'],
+  ['podminky','pitna-voda','Životní podmínky'],
+  ['prace','zamestnanost','Trh práce'],
+  ['vek','vek-muzi-25','Věková pyramida']
 ];
 
 for (const menu of document.querySelectorAll('[data-topic-menu]')) {

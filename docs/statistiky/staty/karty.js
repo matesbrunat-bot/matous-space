@@ -80,6 +80,12 @@
       if (ticket !== generation) return;
       const rows = store.data.indicators.items.filter((metric) => metric.topic === topic);
       el('sheet-topic').textContent = store.data.indicators.topics[topic] || 'Ukazatele';
+      const pyramid = el('card-pyramid');
+      pyramid.hidden = topic !== 'vek';
+      if (!pyramid.hidden) {
+        const period = year || [...store.data.years].reverse().find((y) => sheets.every((sheet) => sheet.years[y]));
+        renderPopulationPyramids(pyramid, countries, store.data.indicatorData[period], period, store.data.indicators.sources.WPP_AGE5);
+      }
       el('sheet-columns').replaceChildren(...['Ukazatel', ...countries.map((c) => c.name)].map((s) => {
         const th = node('th', s); th.scope = 'col'; return th;
       }));

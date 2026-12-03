@@ -61,6 +61,24 @@ button:disabled { opacity: .4; cursor: default; }
 .term-trigger { max-width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-align: inherit; text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 .term-trigger:hover { text-decoration-style: solid; }
 .term-mark { display: inline-grid; place-items: center; vertical-align: .13em; width: 1.15em; height: 1.15em; margin-inline-start: .4em; border: 1px solid currentColor; border-radius: 50%; font: 600 .68em/1 Georgia,serif; }
+.pyramid-caption { margin: .35rem 0 1rem; color: var(--quiet); font-size: .86rem; }
+.pyramids { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr)); gap: 1rem 2rem; }
+.pyramid { min-width: 0; margin: 0; }
+.pyramid figcaption { color: var(--cover); font: 500 1.12rem/1.5 var(--sans, system-ui); }
+.pyramid-axis, .pyramid-ticks, .pyramid-band { display: grid; grid-template-columns: 1fr 3.4rem 1fr; align-items: center; text-align: center; }
+.pyramid-axis, .pyramid-ticks { padding: .3rem 0; color: var(--quiet); font: .76rem/1.4 var(--mono); }
+.pyramid-ticks > :first-child { text-align: left; }
+.pyramid-ticks > :last-child { text-align: right; }
+.pyramid-band { width: 100%; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer; font: .72rem/1.55 var(--mono); }
+.pyramid-band[aria-pressed="true"] { background: #d3e5ff; }
+.pyramid-band:focus-visible { outline: 2px solid #1854aa; outline-offset: -1px; }
+.pyramid-band i { display: block; height: .66rem; }
+.pyramid-male { border-right: 1px solid #85a8d1; }
+.pyramid-female { border-left: 1px solid #85a8d1; }
+.pyramid-male i { margin-left: auto; background: #224e9b; }
+.pyramid-female i { background: #338399; }
+.pyramid-readout { display: block; min-height: 3em; padding: .45rem .35rem; border-top: 1px solid var(--line); font: .8rem/1.5 var(--mono); }
+#card-pyramid { margin: 0 0 1.8rem; }
 .term-value { text-decoration-color: #6484ac; }
 .term-value .term-mark { display: none; }
 .leaf-definition { margin: .25rem 0 1rem; padding-left: .85rem; border-inline-start: 2px solid #6c93c5; }

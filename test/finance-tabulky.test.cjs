@@ -66,6 +66,44 @@ test('country sheets and chart drill-down use the same common observation and re
   assert.ok(!requests.some((p) => p.endsWith('/finance-eu.json')));
 });
 
+test('population pyramids compare the same year and scale on cards and graphs', async (t) => {
+  const page = await readerPage(t, 390);
+  const fmt = new Intl.NumberFormat('cs-CZ');
+  const age = 25;
+  const year = data.indicators.sources.WPP_AGE5.lastHistorical.toString();
+  const params = 'stat=CZ&porovnat=IN&rok=' + year;
+  const card = new URL('../staty/#tema=vek&' + params,base);
+  const requests = [];
+  page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+  const shares = [];
+  for (const url of [card.href, base + '#zobrazeni=srovnani&ukazatel=vek.vek-muzi-25&typ=pyramida&' + params]) {
+    await page.goto(url);
+    await page.locator('.pyramid[data-geo=IN] .pyramid-band').first().waitFor();
+    assert.deepEqual(await page.locator('.pyramid figcaption').allTextContents(), ['Česko · ' + year,'Indie · ' + year]);
+    const ticks = await page.locator('.pyramid-ticks').allTextContents();
+    assert.equal(ticks[0], ticks[1]);
+    for (const geo of ['CZ','IN']) {
+      const figure = page.locator('.pyramid[data-geo=' + geo + ']');
+      assert.equal(await figure.locator('.pyramid-band').count(),21);
+      const row = figure.locator('[data-age="' + age + '"]');
+      await row.click();
+      const value = data.indicatorData[year][geo]['vek-muzi-' + age][0];
+      assert.ok((await figure.locator('output').textContent()).includes('muži ' + fmt.format(value)));
+      const counts = Object.entries(data.indicatorData[year][geo]).filter(([code]) => code.startsWith('vek-muzi-') || code.startsWith('vek-zeny-'));
+      const total = counts.reduce((sum,[,cell]) => sum + cell[0],0);
+      shares.push(await row.locator('.pyramid-male i').evaluate((i) => parseFloat(i.style.width)) / (value / total));
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  }
+  assert.ok(Math.max(...shares) - Math.min(...shares) < .02);
+  assert.ok(requests.filter((p) => p.includes('/data/v1/srovnani/')).every((p) => p.includes('/vek-muzi-25.')));
+  await page.goto(card.href.replace('rok=' + year, 'rok=' + data.years.at(-1)));
+  if (Number(data.years.at(-1)) > Number(year)) {
+    await page.locator('.pyramid[data-geo=CZ] p').filter({hasText:'chybí'}).waitFor();
+    assert.equal(await page.locator('.pyramid-band').count(),0);
+  }
+});
+
 test('world profiles show reported coverage and open the available budget year', async (t) => {
   const page = await readerPage(t);
   const url = new URL('../staty/#stat=BR&porovnat=NG&tema=demografie&rok=2024',base);
@@ -186,11 +224,12 @@ test('all country indicators keep their own scale, unit, period, EU median and s
   const members = data.countries.filter((c) => c.eu);
   for (const item of data.indicators.items) {
     const key = item.topic + '.' + item.code;
-    await page.evaluate((k) => { location.hash = 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=' + k; }, key);
+    const requestedYear = item.years.includes('2024') ? '2024' : item.years.at(-1);
+    await page.evaluate(([k,y]) => { location.hash = 'zobrazeni=srovnani&stat=CZ&rok=' + y + '&ukazatel=' + k; }, [key,requestedYear]);
     await page.waitForFunction((code) => document.querySelector('#compare-item').value === code &&
       !document.querySelector('#year-ranking').hidden, item.code);
     const year = await page.locator('#compare-year').inputValue();
-    assert.equal(year,'2024');
+    assert.equal(year,requestedYear);
     const value = (geo) => data.indicatorData[year]?.[geo]?.[item.code]?.[0];
     const values = members.map((c) => value(c.code)).filter(Number.isFinite).sort((a,b) => a-b);
     const median = (values[Math.floor(values.length/2)] + values[Math.floor((values.length-1)/2)]) / 2;

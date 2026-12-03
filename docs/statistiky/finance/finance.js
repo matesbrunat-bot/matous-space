@@ -600,7 +600,8 @@
 
   function scatterPair(row, params, country) {
     const catalog = db.indicators.items;
-    const defaults = {dluh:'dluh-hdp', ekonomika:'doziti', demografie:'plodnost', zdravi:'hdp-obyvatele'};
+    const defaults = {dluh:'dluh-hdp', ekonomika:'doziti', demografie:'plodnost', zdravi:'hdp-obyvatele',
+      podminky:'hdp-obyvatele', prace:'hdp-obyvatele', vek:'obyvatele'};
     const preferred = row.code === 'dluh-hdp' ? 'uroky-prijmy' : defaults[row.topic];
     const other = (code) => catalog.find((item) => item.code === code && item.code !== row.code);
     const yMetric = other(params.get('osa-y')) || other(preferred) || other('doziti');
@@ -773,7 +774,7 @@
     const years = row.unit ? countryIndicators.years(row) : db.years;
     if (row.unit) year = years.includes(params.get('rok')) ? params.get('rok') : countryIndicators.defaultYear(db, row, country, peer);
     const type = charts.choose(section,row,params,timeSeries,tableMode);
-    el('filter-chart').hidden = tableMode || type === 'prstenec';
+    el('filter-chart').hidden = tableMode || ['prstenec','pyramida'].includes(type);
     const axes = type === 'body' && scatterPair(row,params,country);
     if (axes && !years.includes(params.get('rok'))) year = pairedYear(axes,country,peer,year);
     selectYears('compare-year', [...years].reverse());
@@ -1375,7 +1376,12 @@
         const type = !topicTable && charts.selection(topic, row, params, view === 'vyvoj').selected;
         if (type === 'body') keys.add(scatterPair(row, params, country).yMetric.code);
         if (type === 'skladba') charts.ageKeys.forEach((key) => keys.add(key));
-        await Promise.all([...keys].map((key) => source.indicator(key)));
+        const files = [...keys].map((key) => source.indicator(key));
+        if (type === 'pyramida') {
+          const peer = db.countries.find((c) => c.code === params.get('porovnat') && c.code !== country.code);
+          for (const c of [country, peer].filter(Boolean)) files.push(source.profile(c.code, topic.id));
+        }
+        await Promise.all(files);
         return;
       }
     }
@@ -1447,7 +1453,7 @@
       const category = db.sections.find((s) => s.indicatorTopic && s.id === entry.dataset.topic);
       if (!category) continue;
       entry.href = href({zobrazeni:view === 'vyvoj' || topicTable ? view : 'srovnani', ukazatel:chartKey(category), rok:null, od:null, do:null,
-        'poradi-od':null,'poradi-do':null});
+        typ:category.id === 'vek' ? 'pyramida' : params.get('typ'), 'poradi-od':null,'poradi-do':null});
       if (activeTopic === category.id) entry.setAttribute('aria-current','page');
       else entry.removeAttribute('aria-current');
     }
