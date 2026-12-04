@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Matoušovo portfolio fyzikálního modelování a simulací metodou konečných prvků.">
+    <meta name="description" content="Matoušovo portfolio fyzikálního modelování a simulací metodou konečných prvků. Validace, učení, průmysl a zábava.">
     <meta name="theme-color" content="#fafbf8">
     <title>Portfolio · matous.space</title>
     <link rel="stylesheet" href="../assets/sekce.css">
-    <link rel="stylesheet" href="stehenni-tepna/studie.css">
+    <link rel="stylesheet" href="portfolio.css">
   </head>
-  <body class="laboratory">
+  <body class="laboratory portfolio-page">
     <div class="shell">
       <header class="section-bar">
         <a class="brand" href="../" aria-label="matous.space – rozcestník">matous<span>.</span>space</a>
@@ -17,22 +17,71 @@
           <a href="../vesmir/">Vesmír</a><a href="./" aria-current="page">Portfolio</a><a href="../statistiky/">Statistiky</a>
         </nav>
       </header>
-      <main class="lab-layout">
-        <header class="lab-intro">
+      <main>
+        <header class="folio-intro">
           <h1>Portfolio</h1>
-          <p>Fyzikální modelování a simulace metodou konečných prvků.</p>
-          <a class="study-entry" href="stehenni-tepna/index.html">
-            <img src="stehenni-tepna/proud.webp" width="80" height="64" alt="">
-            <span><strong>Pulz ve zúžené tepně</strong><small>Simulace a optické měření</small></span>
-          </a>
+          <p>Fyzikální modelování a simulace metodou konečných prvků. Studie jsou rozdělené podle toho, na jakou otázku odpovídají.</p>
+          <nav class="folio-index" aria-label="Témata portfolia">
+            <a href="#validace">Validace <span>1</span></a>
+            <a href="#uceni">Učení <span>1</span></a>
+            <a href="#prumysl">Průmysl <span>0</span></a>
+            <a href="#zabava">Zábava <span>0</span></a>
+          </nav>
         </header>
-        <figure class="lab-sheet">
-          <img src="../assets/proudnice-svetle.webp" width="1600" height="1000" alt="Proudnice obtékají kruhový průřez válce a po jeho stranách se přibližují k sobě.">
-          <figcaption>
-            <h2>Proudění kolem válce</h2>
-            <p>Analytické proudnice v ideální tekutině. <i>R</i> označuje poloměr válce.</p>
-          </figcaption>
-        </figure>
+
+        <section id="validace" class="folio-section" aria-labelledby="validace-nadpis">
+          <div class="folio-heading">
+            <h2 id="validace-nadpis">Validace</h2>
+            <p>Vlastní model postavený podle publikovaného pokusu. Předpověď ukládáme předem a porovnáváme ji s nezávislým měřením.</p>
+          </div>
+          <div class="folio-grid">
+            <a class="study-card" href="stehenni-tepna/">
+              <img src="stehenni-tepna/proud.webp" width="1248" height="736" alt="Proudnice ve zúžené tepně s rychlým proudem za hrdlem.">
+              <span class="card-body">
+                <span class="card-field">Biomechanika</span>
+                <strong>Pulz ve zúžené tepně</strong>
+                <span class="card-question">Jak rychlý proud vznikne za zúžením stehenní tepny?</span>
+                <span class="card-key"><b>3,32</b> vs <b>3,43</b> m/s · odchylka 3,4&nbsp;%</span>
+                <span class="card-meta">Simulace a optické měření · prosinec 2026</span>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <section id="uceni" class="folio-section" aria-labelledby="uceni-nadpis">
+          <div class="folio-heading">
+            <h2 id="uceni-nadpis">Učení</h2>
+            <p>Výukové případy, které lze ověřit teorií nebo analytickým řešením. Ukazují princip jevu.</p>
+          </div>
+          <div class="folio-grid">
+            <figure class="study-card">
+              <img src="../assets/proudnice-svetle.webp" width="1600" height="1000" loading="lazy" alt="Proudnice obtékají kruhový průřez válce a po jeho stranách se přibližují k sobě.">
+              <figcaption class="card-body">
+                <span class="card-field">Tekutiny</span>
+                <strong>Proudění kolem válce</strong>
+                <span class="card-question">Jak ideální tekutina obtéká válec o poloměru <i>R</i>?</span>
+                <span class="card-key">Analytické řešení ideální tekutiny</span>
+                <span class="card-meta">Proudnice · listopad 2026</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="prumysl" class="folio-section is-empty" aria-labelledby="prumysl-nadpis">
+          <div class="folio-heading">
+            <h2 id="prumysl-nadpis">Průmysl</h2>
+            <p>Jevy z technické praxe. Výsledkem je inženýrská veličina, například přestup tepla nebo tlak na stěnu.</p>
+          </div>
+          <p class="folio-soon">Připravujeme: kývající se nádrž a náraz vlny na stěnu.</p>
+        </section>
+
+        <section id="zabava" class="folio-section is-empty" aria-labelledby="zabava-nadpis">
+          <div class="folio-heading">
+            <h2 id="zabava-nadpis">Zábava</h2>
+            <p>Pokusy, u kterých je hlavní obraz nebo video. Simulaci stavíme vedle záběru.</p>
+          </div>
+          <p class="folio-soon">Připravujeme: Chladniho obrazce a odskok vodní kapky.</p>
+        </section>
       </main>
     </div>
   </body>

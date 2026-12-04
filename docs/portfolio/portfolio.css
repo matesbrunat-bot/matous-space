@@ -1,0 +1,44 @@
+.folio-intro { padding-top: clamp(2.2rem, 6vw, 6rem); max-width: 60rem; }
+.folio-intro h1 { font: 400 clamp(4.2rem, 9vw, 9rem)/.95 var(--serif); letter-spacing: -.035em; }
+.folio-intro p { max-width: 46ch; margin-top: 1.1rem; font-size: clamp(1.08rem, 1.5vw, 1.4rem); color: #495552; }
+
+.folio-index { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.7rem; }
+.folio-index a {
+  display: inline-flex; align-items: center; gap: .55rem; padding: .5rem .85rem;
+  border: 1px solid #c3d1c7; border-radius: 999px; background: #f3f6f0;
+  color: #20423a; text-decoration: none; font-size: 1rem;
+}
+.folio-index a:hover { border-color: #557a6c; }
+.folio-index span {
+  min-width: 1.45rem; padding: .05rem .4rem; border-radius: 999px; background: #dfe8e0;
+  font-size: .8rem; text-align: center; color: #3b5a50;
+}
+
+.folio-section { margin-top: clamp(3rem, 6vw, 5.5rem); padding-top: 1.4rem; border-top: 1px solid var(--rule); scroll-margin-top: 1.5rem; }
+.folio-heading { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: .4rem 2.5rem; align-items: baseline; }
+.folio-heading h2 { font: 400 clamp(2.3rem, 3.6vw, 3.4rem)/1 var(--serif); letter-spacing: -.02em; }
+.folio-heading p { max-width: 58ch; color: #52605b; }
+
+.folio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1.4rem; margin-top: 1.6rem; }
+
+.study-card {
+  display: flex; flex-direction: column; overflow: hidden; margin: 0;
+  border: 1px solid #cbd1ca; border-radius: .3rem; background: #fff;
+  color: inherit; text-decoration: none;
+}
+a.study-card:hover { border-color: #557a6c; box-shadow: 0 6px 22px #20423a1a; }
+a.study-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.study-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #102d30; border-bottom: 1px solid #e1e6df; }
+.card-body { display: flex; flex-direction: column; gap: .35rem; padding: 1rem 1.1rem 1.15rem; }
+.card-field { font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: #6a5a3d; }
+.card-body strong { font: 400 1.75rem/1.08 var(--serif); }
+.card-question { color: #4b5754; }
+.card-key { margin-top: .35rem; padding: .45rem .6rem; border-radius: .2rem; background: #f3f6f0; color: #20423a; font-size: .95rem; }
+.card-key b { font-weight: 600; }
+.card-meta { margin-top: .2rem; font-size: .82rem; color: #6b7672; }
+
+.folio-soon { margin-top: 1.2rem; color: #6b7672; font-style: italic; }
+
+@media (max-width: 47rem) {
+  .folio-heading { grid-template-columns: 1fr; }
+}
