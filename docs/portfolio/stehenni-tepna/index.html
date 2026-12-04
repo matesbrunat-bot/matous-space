@@ -39,7 +39,7 @@
           </div>
         </div>
         <figure class="field-sheet">
-          <figcaption><span>Proudnice ve středovém řezu</span><span>COMSOL · systola</span></figcaption>
+          <figcaption><span>Proudnice ve středovém řezu</span><span>Simulace · systola</span></figcaption>
           <img src="proud.webp" width="1248" height="736" fetchpriority="high" alt="Proudnice se sbíhají do hrdla a za ním vytvářejí úzký rychlý proud. Sonda leží v jeho ose před větvením cévy.">
           <div class="field-scale">
             <span>Rychlost v rovině</span>
@@ -61,28 +61,28 @@
             <div class="readout">
               <p class="measure-name">Maximum rychlosti v ose</p>
               <dl class="peak-pair">
-                <div><dt>Simulace COMSOL</dt><dd>3,32 <span>m/s</span></dd></div>
+                <div><dt>Simulace</dt><dd>3,32 <span>m/s</span></dd></div>
                 <div><dt>Optické měření</dt><dd>3,43 <span>m/s</span></dd></div>
               </dl>
               <p class="peak-note">Model vystihl vrchol rychlého proudu s rozdílem <strong>3,4&nbsp;%</strong> vůči experimentu.</p>
             </div>
             <figure class="wave">
               <img src="krivka-za-hrdlem.webp" width="1048" height="496" alt="Časový průběh v ose za hrdlem. Optické body dosahují 3,43 m/s a křivka simulace 3,32 m/s. Obě maxima jsou zarovnána do času nula.">
-              <figcaption><span class="curve-key model-key">COMSOL</span><span class="curve-key optics-key">Optické měření</span></figcaption>
+              <figcaption><span class="curve-key model-key">Simulace</span><span class="curve-key optics-key">Optické měření</span></figcaption>
             </figure>
           </div>
           <div class="comparison panel-throat" id="data-hrdlo" role="group" aria-label="Výsledky v hrdle">
             <div class="readout">
               <p class="measure-name">Maximum rychlosti v ose</p>
               <dl class="peak-pair">
-                <div><dt>Simulace COMSOL</dt><dd>3,31 <span>m/s</span></dd></div>
+                <div><dt>Simulace</dt><dd>3,31 <span>m/s</span></dd></div>
                 <div><dt>Optické měření</dt><dd>3,47 <span>m/s</span></dd></div>
               </dl>
               <p class="peak-note">Předpověď jsme uložili před odečtením optické křivky v hrdle. Vrcholy se liší o <strong>4,6&nbsp;%</strong>.</p>
             </div>
             <figure class="wave">
               <img src="krivka-hrdlo.webp" width="1048" height="496" loading="lazy" alt="Časový průběh v hrdle. Modelové maximum 3,31 m/s leží blízko optického maxima 3,47 m/s.">
-              <figcaption><span class="curve-key model-key">COMSOL</span><span class="curve-key optics-key">Optické měření</span></figcaption>
+              <figcaption><span class="curve-key model-key">Simulace</span><span class="curve-key optics-key">Optické měření</span></figcaption>
             </figure>
           </div>
         </fieldset>
@@ -96,7 +96,7 @@
           <a class="quiet-link" href="pulz.mp4" download="pulz-ve-zuzene-tepne.mp4">Stáhnout porovnání v MP4</a>
         </div>
         <figure class="film-figure">
-          <video controls playsinline preload="none" poster="snimek.webp" width="784" height="768" aria-label="Zpomalený pulz v optickém experimentu a ve výpočtu COMSOL" aria-describedby="popis-videa">
+          <video controls playsinline preload="none" poster="snimek.webp" width="784" height="768" aria-label="Zpomalený pulz v optickém experimentu a v simulaci" aria-describedby="popis-videa">
             <source src="pulz.mp4" type="video/mp4">
             <a href="pulz.mp4">Otevřít video ve formátu MP4</a>
           </video>
@@ -112,7 +112,7 @@
       <section aria-labelledby="postup-nadpis" class="method-section">
         <h2 id="postup-nadpis">Jak jsme model postavili</h2>
         <div>
-          <p>Podle rozměrů odvozených z CT jsme v COMSOLu rekonstruovali zúžení i větvení stehenní tepny. Průtok jsme nastavili podle čerpadla fyzického experimentu a spočítali dva pulzy. Ve druhém jsme odečetli rychlost ve stejných místech jako autoři optického měření.</p>
+          <p>Podle rozměrů odvozených z CT jsme v simulaci metodou konečných prvků rekonstruovali zúžení i větvení stehenní tepny. Průtok jsme nastavili podle čerpadla fyzického experimentu a spočítali dva pulzy. Ve druhém jsme odečetli rychlost ve stejných místech jako autoři optického měření.</p>
           <a class="quiet-link" href="vysledkova-karta.jpg" download="pulz-ve-zuzene-tepne.jpg">Stáhnout výsledkovou kartu</a>
         </div>
       </section>
