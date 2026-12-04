@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Pulz ve zúžené tepně · matous.space</title>
+  <meta name="description" content="Trojrozměrná simulace zúžené stehenní tepny a optické měření ve fyzické replice. Osm milimetrů za hrdlem vyšlo v ose 3,32 m/s proti naměřeným 3,43 m/s.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Pulz ve zúžené tepně">
+  <meta property="og:description" content="Rychlostní špička v ose 8 mm za hrdlem. Simulace 3,32 m/s, optické měření 3,43 m/s.">
+  <meta property="og:image" content="https://matous.space/portfolio/stehenni-tepna/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pulz ve zúžené tepně. Systolické maximum v ose za zúžením podle simulace a optického měření.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/sekce.css">
+  <link rel="stylesheet" href="studie.css">
+</head>
+<body class="laboratory artery-study">
+  <a class="skip" href="#obsah">Přejít na obsah</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="brand" href="../../index.html" aria-label="matous.space – rozcestník">matous<span>.</span>space</a>
+      <nav aria-label="Sekce webu">
+        <a href="../../vesmir/index.html">Vesmír</a><a href="../index.html" aria-current="location">Portfolio</a><a href="../../statistiky/index.html">Statistiky</a>
+      </nav>
+    </header>
+    <main id="obsah">
+      <header class="study-hero">
+        <div class="hero-copy">
+          <p class="trail"><a href="../index.html">Portfolio</a><span aria-hidden="true">/</span>Biomechanika</p>
+          <h1>Pulz ve <em>zúžené tepně</em></h1>
+          <p class="hero-lead">Po průchodu zúžením se kapalina soustředí do úzkého rychlého proudu. Osm milimetrů za hrdlem jsme v jeho ose předpověděli vrchol rychlosti s odchylkou pouhých <strong>3,4&nbsp;%</strong> od optického měření.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#pulz">Porovnat s videem</a>
+            <a class="quiet-link" href="#rychlost">Výsledky v číslech</a>
+          </div>
+        </div>
+        <figure class="field-sheet">
+          <figcaption><span>Proudnice ve středovém řezu</span><span>COMSOL · systola</span></figcaption>
+          <img src="proud.webp" width="1248" height="736" fetchpriority="high" alt="Proudnice se sbíhají do hrdla a za ním vytvářejí úzký rychlý proud. Sonda leží v jeho ose před větvením cévy.">
+          <div class="field-scale">
+            <span>Rychlost v rovině</span>
+            <span class="scale-range"><span>0</span><i aria-hidden="true"></i><span>3,5 m/s</span></span>
+          </div>
+        </figure>
+      </header>
+
+      <section id="rychlost" aria-labelledby="rychlost-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="rychlost-nadpis">Rychlost v ose cévy</h2>
+          <p>Špičku pulzu jsme porovnali ve dvou místech. Čas nula označuje okamžik nejvyšší rychlosti v každém záznamu.</p>
+        </div>
+        <fieldset class="probe-selector">
+          <legend class="sr-only">Poloha měřicí sondy</legend>
+          <input type="radio" name="sonda" id="za-hrdlem" aria-controls="data-za" checked><label for="za-hrdlem">8 mm za hrdlem</label>
+          <input type="radio" name="sonda" id="v-hrdle" aria-controls="data-hrdlo"><label for="v-hrdle">V hrdle</label>
+          <div class="comparison panel-post" id="data-za" role="group" aria-label="Výsledky osm milimetrů za hrdlem">
+            <div class="readout">
+              <p class="measure-name">Maximum rychlosti v ose</p>
+              <dl class="peak-pair">
+                <div><dt>Simulace COMSOL</dt><dd>3,32 <span>m/s</span></dd></div>
+                <div><dt>Optické měření</dt><dd>3,43 <span>m/s</span></dd></div>
+              </dl>
+              <p class="peak-note">Model vystihl vrchol rychlého proudu s rozdílem <strong>3,4&nbsp;%</strong> vůči experimentu.</p>
+            </div>
+            <figure class="wave">
+              <img src="krivka-za-hrdlem.webp" width="1048" height="496" alt="Časový průběh v ose za hrdlem. Optické body dosahují 3,43 m/s a křivka simulace 3,32 m/s. Obě maxima jsou zarovnána do času nula.">
+              <figcaption><span class="curve-key model-key">COMSOL</span><span class="curve-key optics-key">Optické měření</span></figcaption>
+            </figure>
+          </div>
+          <div class="comparison panel-throat" id="data-hrdlo" role="group" aria-label="Výsledky v hrdle">
+            <div class="readout">
+              <p class="measure-name">Maximum rychlosti v ose</p>
+              <dl class="peak-pair">
+                <div><dt>Simulace COMSOL</dt><dd>3,31 <span>m/s</span></dd></div>
+                <div><dt>Optické měření</dt><dd>3,47 <span>m/s</span></dd></div>
+              </dl>
+              <p class="peak-note">Předpověď jsme uložili před odečtením optické křivky v hrdle. Vrcholy se liší o <strong>4,6&nbsp;%</strong>.</p>
+            </div>
+            <figure class="wave">
+              <img src="krivka-hrdlo.webp" width="1048" height="496" loading="lazy" alt="Časový průběh v hrdle. Modelové maximum 3,31 m/s leží blízko optického maxima 3,47 m/s.">
+              <figcaption><span class="curve-key model-key">COMSOL</span><span class="curve-key optics-key">Optické měření</span></figcaption>
+            </figure>
+          </div>
+        </fieldset>
+      </section>
+
+      <section id="pulz" aria-labelledby="pulz-nadpis" class="film-section">
+        <div class="film-copy">
+          <h2 id="pulz-nadpis">Jeden pulz ve dvou obrazech</h2>
+          <p>Vlevo optika sleduje částice v průhledné replice cévy. Vpravo proudí kapalina naším modelem. Sledujte světlé jádro proudu, jak se při systole protáhne z hrdla k měřicí sondě.</p>
+          <p class="film-timing">1 s experimentu · 10 s přehrávání</p>
+          <a class="quiet-link" href="pulz.mp4" download="pulz-ve-zuzene-tepne.mp4">Stáhnout porovnání v MP4</a>
+        </div>
+        <figure class="film-figure">
+          <video controls playsinline preload="none" poster="snimek.webp" width="784" height="768" aria-label="Zpomalený pulz v optickém experimentu a ve výpočtu COMSOL" aria-describedby="popis-videa">
+            <source src="pulz.mp4" type="video/mp4">
+            <a href="pulz.mp4">Otevřít video ve formátu MP4</a>
+          </video>
+          <div class="frame-tools" role="group" aria-label="Procházení videa po snímcích" hidden>
+            <button type="button" data-step="-1" aria-label="Předchozí snímek">← Předchozí</button>
+            <output aria-live="off">Náhled systoly</output>
+            <button type="button" data-step="1" aria-label="Další snímek">Další →</button>
+          </div>
+          <figcaption id="popis-videa">Čára prochází sondou 8 mm za hrdlem. Oba záznamy jsme zarovnali podle maxima v ose. V systole je na straně modelu 256 šipek. Jejich rozteč a měřítko délky jsme převzali z optického videa.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="postup-nadpis" class="method-section">
+        <h2 id="postup-nadpis">Jak jsme model postavili</h2>
+        <div>
+          <p>Podle rozměrů odvozených z CT jsme v COMSOLu rekonstruovali zúžení i větvení stehenní tepny. Průtok jsme nastavili podle čerpadla fyzického experimentu a spočítali dva pulzy. Ve druhém jsme odečetli rychlost ve stejných místech jako autoři optického měření.</p>
+          <a class="quiet-link" href="vysledkova-karta.jpg" download="pulz-ve-zuzene-tepne.jpg">Stáhnout výsledkovou kartu</a>
+        </div>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>Optické měření publikovali Lennart van de Velde, Majorie van Helvert a kolektiv v&nbsp;<cite>Journal of Medical Imaging</cite> (2024). Použili jsme výřez videa&nbsp;2 a odečty z obr.&nbsp;3. Výpočet a zpracování pro portfolio vznikly na matous.space.</p>
+      <nav aria-label="Zdroje experimentu">
+        <a href="https://doi.org/10.1117/1.JMI.11.3.037001">Původní studie</a>
+        <a href="https://doi.org/10.1117/1.JMI.11.3.037001.s2">Video autorů</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/">Licence CC BY 4.0</a>
+      </nav>
+    </footer>
+  </div>
+  <script>
+    {
+      const video = document.querySelector(".film-figure video");
+      const controls = document.querySelector(".frame-tools");
+      const counter = controls.querySelector("output");
+      const buttons = controls.querySelectorAll("button");
+      const fps = 10;
+      const frameCount = 100;
+      const posterFrame = 20;
+      let showingPoster = true;
+      let requestedFrame = null;
+
+      function currentFrame() {
+        if (requestedFrame !== null) return requestedFrame;
+        if (showingPoster) return posterFrame;
+        return Math.min(frameCount - 1, Math.floor(video.currentTime * fps + 0.00001));
+      }
+
+      function updateCounter() {
+        const frame = currentFrame();
+        counter.value = showingPoster && requestedFrame === null
+          ? "Náhled systoly" : "Snímek " + (frame + 1) + " / " + frameCount;
+        buttons[0].disabled = frame === 0;
+        buttons[1].disabled = frame === frameCount - 1;
+      }
+
+      function seekToRequest() {
+        if (requestedFrame !== null) video.currentTime = (requestedFrame + 0.5) / fps;
+      }
+
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          requestedFrame = Math.max(0, Math.min(frameCount - 1, currentFrame() + Number(button.dataset.step)));
+          video.pause();
+          updateCounter();
+          if (video.readyState >= video.HAVE_METADATA) seekToRequest();
+          else if (video.networkState !== video.NETWORK_LOADING) video.load();
+        });
+      }
+      video.addEventListener("loadedmetadata", seekToRequest);
+      video.addEventListener("seeked", () => { showingPoster = false; requestedFrame = null; updateCounter(); });
+      video.addEventListener("playing", () => { showingPoster = false; updateCounter(); });
+      video.addEventListener("timeupdate", updateCounter);
+      video.addEventListener("error", () => { controls.hidden = true; });
+      controls.hidden = false;
+    }
+  </script>
+</body>
+</html>
