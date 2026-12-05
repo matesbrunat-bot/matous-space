@@ -1,0 +1,75 @@
+// Rozbalovací rozcestník pod logem matous.space. Bez JavaScriptu logo vede na úvodní stránku.
+(() => {
+  const SEKCE = [
+    ["vesmir", "astronomie", "vesmir/"],
+    ["portfolio", "portfolio", "portfolio/"],
+    ["statistiky", "statistiky", "statistiky/"],
+  ];
+
+  document.querySelectorAll(".site-logo").forEach((logo, index) => {
+    const root = new URL(logo.getAttribute("href"), document.baseURI);
+    const current = logo.dataset.sekce;
+    const menu = document.createElement("nav");
+    menu.className = "site-menu";
+    menu.id = `site-menu-${index}`;
+    menu.dataset.sekce = current;
+    menu.setAttribute("aria-label", "Rozcestník matous.space");
+    menu.hidden = true;
+
+    const home = document.createElement("a");
+    home.className = "site-menu-domov";
+    home.href = root.href;
+    home.innerHTML = "matous<span>.</span>space";
+    const list = document.createElement("div");
+    list.className = "site-menu-sekce";
+    for (const [key, label, path] of SEKCE) {
+      const link = document.createElement("a");
+      link.href = new URL(path, root).href;
+      link.textContent = label;
+      if (key === current) link.setAttribute("aria-current", "true");
+      list.append(link);
+    }
+    menu.append(home, list);
+    document.body.append(menu);
+
+    logo.setAttribute("role", "button");
+    logo.setAttribute("aria-haspopup", "true");
+    logo.setAttribute("aria-expanded", "false");
+    logo.setAttribute("aria-controls", menu.id);
+
+    const place = () => {
+      const box = logo.getBoundingClientRect();
+      const width = menu.offsetWidth;
+      const left = Math.min(Math.max(8, box.left), window.innerWidth - width - 8);
+      menu.style.left = `${Math.max(8, left)}px`;
+      menu.style.top = `${box.bottom + 8}px`;
+    };
+    const close = (focus) => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      logo.setAttribute("aria-expanded", "false");
+      if (focus) logo.focus();
+    };
+    const open = () => {
+      menu.hidden = false;
+      logo.setAttribute("aria-expanded", "true");
+      place();
+    };
+
+    logo.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (menu.hidden) open(); else close(false);
+    });
+    logo.addEventListener("keydown", (event) => {
+      if (event.key === " ") { event.preventDefault(); logo.click(); }
+    });
+    document.addEventListener("click", (event) => {
+      if (!menu.contains(event.target) && !logo.contains(event.target)) close(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") close(true);
+    });
+    window.addEventListener("resize", () => { if (!menu.hidden) place(); });
+    window.addEventListener("scroll", () => { if (!menu.hidden) place(); }, { passive: true, capture: true });
+  });
+})();

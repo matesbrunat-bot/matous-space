@@ -103,7 +103,11 @@ test("all three sections open directly and the atlas keeps its image addresses",
   const page = await openAtlas(t);
   const firstPhoto = page.locator(".object-card img").first();
   assert.ok(new URL(await firstPhoto.evaluate(image => image.src)).pathname.startsWith("/photos/"));
-  await page.getByRole("link", { name: /zpět na rozcestník/ }).click();
+  await page.getByRole("button", { name: /rozcestník/ }).click();
+  const siteMenu = page.getByRole("navigation", { name: "Rozcestník matous.space" });
+  assert.deepEqual(await siteMenu.getByRole("link").evaluateAll(links => links.map(link => [link.textContent, new URL(link.href).pathname])),
+    [["matous.space", "/"], ["astronomie", "/vesmir/"], ["portfolio", "/portfolio/"], ["statistiky", "/statistiky/"]]);
+  await siteMenu.getByRole("link", { name: "matous.space" }).click();
   const navigation = page.getByRole("navigation", { name: "Hlavní rozcestník" });
   const gates = navigation.getByRole("link");
   assert.deepEqual(await gates.evaluateAll(links => links.map(link => new URL(link.href).pathname)),
