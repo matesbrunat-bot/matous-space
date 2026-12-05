@@ -161,3 +161,4 @@
 
 .nasa-key::before { width: 1.5rem; height: 3px; background: #7d8f99; }
 .wave--wide { margin-top: 1.25rem; }
+.tuned-key::before { width: 1.5rem; height: 0; border-top: 3px dashed #c08a2d; }

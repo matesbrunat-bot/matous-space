@@ -36,6 +36,7 @@
           <div class="hero-actions">
             <a class="primary-link" href="#teplota">Teplota proti měření</a>
             <a class="quiet-link" href="#prestup">Přestup tepla</a>
+            <a class="quiet-link" href="#oprava">Oprava a další běh naslepo</a>
           </div>
         </div>
         <figure class="field-sheet">
@@ -109,10 +110,42 @@
         </div>
       </section>
 
+      <section id="oprava" aria-labelledby="oprava-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="oprava-nadpis">Proč přestup vycházel vysoko a co ukázal další běh</h2>
+          <p>Po porovnání jsme hledali příčinu. Model počítal celou lopatku jako turbulentní, ale u náběžné hrany a na tlakové straně zůstává proudění laminární. Měřený přestup proto s rychlostí proudění roste mnohem méně než v modelu.</p>
+        </div>
+        <div class="comparison" style="display:grid">
+          <div class="readout">
+            <p class="measure-name">Běh 113 po opravě · 74 míst</p>
+            <dl class="peak-pair">
+              <div><dt>Teplota kovu</dt><dd>5,8 <span>K</span></dd></div>
+              <div><dt>Přestup tepla</dt><dd>103 <span>W/(m²·K)</span></dd></div>
+            </dl>
+            <p class="peak-note">Model s laminárně-turbulentním přechodem jsme použili na tlakové straně a u náběžné hrany a na sací straně jsme ponechali původní korekci. Průměrná chyba teploty klesla z 10,8 na 5,8&nbsp;K a přestupu ze 130 na 103&nbsp;W/(m²·K). Měření běhu 113 jsme už znali, takže jde o diagnózu, ne o nezávislé ověření.</p>
+          </div>
+        </div>
+        <div class="comparison" style="display:grid">
+          <div class="readout">
+            <p class="measure-name">Běh 157 naslepo · 75 míst · vyšší Reynoldsovo číslo</p>
+            <dl class="peak-pair">
+              <div><dt>Opravená metoda</dt><dd>7,7 <span>K</span></dd></div>
+              <div><dt>S doladěním sací strany</dt><dd>16,0 <span>K</span></dd></div>
+            </dl>
+            <p class="peak-note">Opravenou metodu jsme ověřili na běhu, jehož měření jsme předtím neotevřeli. Obě předpovědi jsme uložili s kontrolními součty dřív, než jsme měření přepsali ze zprávy NASA. Bez dalšího ladění drží teplotu kovu na 7,7&nbsp;K, přestup ale přeceňuje o 141&nbsp;W/(m²·K). Varianta se sníženým přestupem na sací straně trefí přestup lépe (107&nbsp;W/(m²·K), 34 ze 75 míst v pásmu nejistoty), kov však vychází o 15&nbsp;K chladnější. Předem stanovené kritérium, teplotu pod 8&nbsp;K a zároveň přestup pod 120&nbsp;W/(m²·K), nesplnila ani jedna varianta.</p>
+          </div>
+          <figure class="wave">
+            <img src="slepa-157.webp" width="1200" height="919" loading="lazy" alt="Běh 157. Nahoře teplota kovu, dole přestup tepla podél tlakové a sací strany. Opravená metoda sleduje teploty termočlánků, na sací straně ale přeceňuje přestup. Varianta se sníženým přestupem sedí v přestupu lépe, teplota jí však vychází nižší než měření.">
+            <figcaption><span class="curve-key model-key">Opravená metoda</span><span class="curve-key tuned-key">S doladěním sací strany</span><span class="curve-key optics-key">Měření NASA</span></figcaption>
+          </figure>
+        </div>
+        <p class="peak-note">Menší chyba přestupu tedy nevede k přesnější teplotě kovu. Rozdíl může vznikat spíš v chlazení kanálků uvnitř lopatky než v proudění kolem ní. Tam budeme hledat dál.</p>
+      </section>
+
       <section aria-labelledby="postup-nadpis" class="method-section">
         <h2 id="postup-nadpis">Jak jsme postupovali</h2>
         <div>
-          <p>Tvar lopatky, ocel a podmínky v deseti chladicích kanálcích jsme převzali ze zprávy NASA. Model proudění plynu a vedení tepla v kovu jsme naladili na jiném měření, běhu 158. Předpověď pro běh 113 jsme uložili s kontrolními součty dřív, než jsme ji porovnali s termočlánky. Dalším krokem je zpřesnit přestup tepla u náběžné hrany.</p>
+          <p>Tvar lopatky, ocel a podmínky v deseti chladicích kanálcích jsme převzali ze zprávy NASA. Model proudění plynu a vedení tepla v kovu jsme naladili na jiném měření, běhu 158. Předpověď pro běh 113 jsme uložili s kontrolními součty dřív, než jsme ji porovnali s termočlánky. Po opravě modelu přechodu jsme metodu znovu ověřili naslepo na běhu 157.</p>
           <a class="quiet-link" href="vysledkova-karta.jpg" download="chlazena-lopatka-turbiny.jpg">Stáhnout výsledkovou kartu</a>
         </div>
       </section>
