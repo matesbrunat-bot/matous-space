@@ -46,7 +46,7 @@
   gap: .5rem;
   width: fit-content;
   min-height: 44px;
-  padding: .2rem .85rem .2rem 1rem;
+  padding: .2rem 1rem;
   box-sizing: border-box;
   border: 1px solid var(--logo-line);
   border-radius: 999px;
@@ -63,17 +63,6 @@
 .site-logo, .site-logo:hover { text-decoration: none !important; }
 .site-logo:focus-visible { outline: 2px solid var(--logo-dot); outline-offset: 3px; }
 .site-logo .tecka { color: var(--logo-dot); }
-.site-logo::after {
-  content: "";
-  width: .38rem;
-  height: .38rem;
-  margin: -.2rem 0 0 .1rem;
-  border: solid var(--logo-muted);
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(45deg);
-  transition: transform .15s, margin .15s;
-}
-.site-logo[aria-expanded="true"]::after { margin-top: .2rem; transform: rotate(-135deg); }
 
 .site-menu {
   position: fixed;
