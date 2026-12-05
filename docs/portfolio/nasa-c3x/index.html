@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Chlazená lopatka turbíny · matous.space</title>
+  <meta name="description" content="Model vedení tepla v chlazené turbínové lopatce NASA C3X. Teplotu kovu vrací v průměru na 1,0 až 1,2 K od 75 termočlánků.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Chlazená lopatka turbíny">
+  <meta property="og:description" content="Model vedení tepla v chlazené lopatce NASA C3X: teplota kovu na 1 K od termočlánků.">
+          <meta property="og:image" content="https://matous.space/portfolio/nasa-c3x/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Teplotní pole v oceli chlazené lopatky NASA C3X s body termočlánků.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/sekce.css">
+  <link rel="stylesheet" href="studie.css">
+  <style>.obraz{margin-top:1.4rem}.obraz img{display:block;width:100%;height:auto;border-radius:.24rem}.obraz--sken img{background:#fff;border:1px solid var(--line);padding:1rem}.obraz figcaption{color:var(--subtle);font-size:.94rem;margin-top:.8rem}</style>
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Přejít na obsah</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="brand" href="../../index.html" aria-label="matous.space – rozcestník">matous<span>.</span>space</a>
+      <nav aria-label="Sekce webu">
+        <a href="../../vesmir/index.html">Vesmír</a><a href="../index.html" aria-current="location">Portfolio</a><a href="../../statistiky/index.html">Statistiky</a>
+      </nav>
+    </header>
+    <main id="obsah">
+      <header class="study-hero">
+        <div class="hero-copy">
+          <p class="trail"><a href="../index.html#prumysl">Portfolio</a><span aria-hidden="true">/</span>Teplo</p>
+          <h1>Chlazená <em>lopatka turbíny</em></h1>
+          <p class="hero-lead">Lopatku NASA C3X obtéká plyn o teplotě kolem 800&nbsp;K a zevnitř ji chladí deset kanálků. Sestavili jsme model vedení tepla v její oceli. S přestupem tepla z plynu, který NASA odvodila z měření, vrací na dvou bězích mimo nastavení modelu teplotu kovu v průměru na <strong>1,0 a 1,2&nbsp;K</strong> od 75 termočlánků NASA.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#lopatka">Lopatka</a>
+            <a class="quiet-link" href="#model">Náš model</a>
+            <a class="quiet-link" href="#beh-113">Porovnání s měřením</a>
+            <a class="quiet-link" href="#postup">Jak jsme postupovali</a>
+          </div>
+        </div>
+      </header>
+
+      <section id="lopatka" aria-labelledby="lopatka-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="lopatka-nadpis">Lopatka C3X</h2>
+          <p>Statorová lopatka z nerezové oceli 310 s osovou hloubkou 78&nbsp;mm a výškou 76&nbsp;mm. Deset radiálních kanálků o průměru 2 až 6,3&nbsp;mm ji chladí vzduchem. Takto ji v roce 1983 zakreslila NASA.</p>
+        </div>
+        <figure class="obraz obraz--sken">
+          <img src="nasa-obr7.webp" width="1908" height="685" alt="Původní výkres průřezu lopatky C3X ze zprávy NASA se sítí konečných prvků a deseti očíslovanými chladicími kanálky.">
+          <figcaption>Průřez lopatky s deseti chladicími kanálky. Zdroj: NASA CR-168015, obr. 7.</figcaption>
+        </figure>
+      </section>
+
+      <section id="mereni" aria-labelledby="mereni-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="mereni-nadpis">Co NASA změřila</h2>
+          <p>V drážkách po obvodu lopatky je 75 termočlánků. V běhu 157 proudil plyn o teplotě 818&nbsp;K a povrch kovu měl 567 až 659&nbsp;K. Nejchladnější je tlaková strana nad kanálky, nejteplejší náběžná a odtoková hrana.</p>
+        </div>
+        <figure class="obraz">
+          <img src="mereni-157.webp" width="1200" height="490" loading="lazy" alt="Průřez lopatky s deseti kanálky a 75 body po obvodu, obarvenými podle teploty změřené NASA v běhu 157.">
+          <figcaption>Teploty změřené NASA v běhu 157, vykreslené na skutečný tvar lopatky.</figcaption>
+        </figure>
+      </section>
+
+      <section id="model" aria-labelledby="model-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="model-nadpis">Náš model</h2>
+          <p>Simulace metodou konečných prvků dopočítá teplotu v celém průřezu oceli. Body na obvodu jsou opět termočlánky NASA ve stejné barevné škále. Kde model sedí, bod splývá s okolím.</p>
+        </div>
+        <figure class="obraz">
+          <img src="pole-157.webp" width="1200" height="490" loading="lazy" alt="Teplotní pole v oceli lopatky podle modelu pro běh 157. Studené oblasti kolem kanálků, teplá odtoková hrana. Body termočlánků barevně splývají s polem.">
+          <figcaption>Teplota oceli v běhu 157 podle modelu. Body: termočlánky NASA.</figcaption>
+        </figure>
+      </section>
+
+      <section id="proudeni" aria-labelledby="proudeni-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="proudeni-nadpis">Proudění v mříži</h2>
+          <p>Lopatky stojí v řadě 118&nbsp;mm od sebe. Plyn vstupuje pomalu a mezi lopatkami se zrychlí až na rychlost zvuku. Tlak na povrchu z našeho výpočtu proudění se od 27 tlakových odběrů NASA liší v průměru o 1,6&nbsp;% vstupního tlaku.</p>
+        </div>
+        <figure class="obraz">
+          <img src="proudeni-157.webp" width="1200" height="840" loading="lazy" alt="Machovo číslo v mříži lopatek pro běh 157. Proud vstupuje zleva pomalu a nad sací stranou se zrychluje až na rychlost zvuku.">
+          <figcaption>Machovo číslo proudu v běhu 157 podle našeho výpočtu proudění.</figcaption>
+        </figure>
+      </section>
+
+      <section id="beh-113" aria-labelledby="beh-113-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="beh-113-nadpis">Běh 113</h2>
+          <p>Body jsou termočlánky NASA s nejistotou asi ±1&nbsp;K. Čára je náš model. Plyn má 781&nbsp;K, kov mezi 524 a 616&nbsp;K.</p>
+        </div>
+        <div class="comparison" style="display:grid">
+          <div class="readout">
+            <p class="measure-name">Odchylka od termočlánků · 75 míst</p>
+            <dl class="peak-pair">
+              <div><dt>Průměrná</dt><dd>1,0 <span>K</span></dd></div>
+              <div><dt>Do 3&nbsp;K</dt><dd>74 <span>ze 75</span></dd></div>
+            </dl>
+            <p class="peak-note">Model sleduje teplotu po celém obvodu, od chladných míst nad kanálky na tlakové straně po teplou odtokovou hranu. Na tlakové i sací straně je průměrná odchylka 1,0&nbsp;K.</p>
+          </div>
+          <figure class="wave">
+            <img src="teplota-113.webp" width="1200" height="540" alt="Teplota kovu podél tlakové a sací strany lopatky v běhu 113. Čára modelu prochází body termočlánků.">
+            <figcaption><span class="curve-key model-key">Náš model</span><span class="curve-key optics-key">Termočlánky NASA</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="beh-157" aria-labelledby="beh-157-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="beh-157-nadpis">Běh 157</h2>
+          <p>Rychlejší proud a teplejší plyn, 818&nbsp;K. Kov má mezi 567 a 659&nbsp;K.</p>
+        </div>
+        <div class="comparison" style="display:grid">
+          <div class="readout">
+            <p class="measure-name">Odchylka od termočlánků · 75 míst</p>
+            <dl class="peak-pair">
+              <div><dt>Průměrná</dt><dd>1,2 <span>K</span></dd></div>
+              <div><dt>Do 2&nbsp;K</dt><dd>63 <span>ze 75</span></dd></div>
+            </dl>
+            <p class="peak-note">Stejný model bez jakékoli úpravy. Průměrná odchylka je 1,2&nbsp;K na tlakové i sací straně.</p>
+          </div>
+          <figure class="wave">
+            <img src="teplota-157.webp" width="1200" height="540" loading="lazy" alt="Teplota kovu podél tlakové a sací strany lopatky v běhu 157. Čára modelu prochází body termočlánků.">
+            <figcaption><span class="curve-key model-key">Náš model</span><span class="curve-key optics-key">Termočlánky NASA</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="method-section">
+        <h2 id="postup-nadpis">Jak jsme postupovali</h2>
+        <div>
+          <p>Tvar lopatky, deset chladicích kanálků a podmínky chlazení jsme převzali ze zprávy NASA. Simulace metodou konečných prvků řeší vedení tepla v oceli. Na vnějším povrchu přebírá tepelný tok z plynu, který NASA pro každý běh odvodila z měření, uvnitř kanálků se teplo odvádí do chladicího vzduchu.</p>
+          <p>Jediný nastavovaný údaj je tepelná vodivost oceli. Určili jsme ji z běhů 158 a 159: o 15&nbsp;% nižší než podle obecného vztahu pro ocel tohoto typu, ve shodě s údajem výrobce za pokojové teploty. Běhy 113 a 157 sloužily jen ke kontrole.</p>
+          <p>Proudění kolem lopatky počítáme zvlášť, včetně přechodu mezní vrstvy do turbulence. Obrázek proudění pochází z tohoto výpočtu.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>Měření a původní výpočet publikovali L. D. Hylton a kolektiv ve zprávě <cite>NASA CR-168015</cite> (1983). Použili jsme běhy 113, 157, 158 a 159 a přestup tepla odvozený NASA z měření. Výpočet a zpracování pro portfolio vznikly na matous.space.</p>
+      <nav aria-label="Zdroje experimentu">
+        <a href="https://ntrs.nasa.gov/citations/19830020105">Zpráva NASA</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
