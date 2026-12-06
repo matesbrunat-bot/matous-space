@@ -166,7 +166,6 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 .book-head::after { content: ""; position: absolute; pointer-events: none; inset: 0 auto 0 .45rem; width: .25rem; border-inline: 1px solid rgb(203 230 255 / 32%); }
 .book-head h1 { margin: 0; color: white; font: 400 clamp(2.85rem,5.6vw,5.1rem)/.98 var(--serif); letter-spacing: -.045em; }
 .book-head h1:focus { outline: none; }
-.book-head h1 em { color: var(--ice); }
 .edition { margin: 0; color: #dfedff; font: .82rem/1.4 var(--mono); }
 .book[data-page="tabulky"] .book-head::before { background: linear-gradient(90deg, #a4cfff57 1px, transparent 1px) 0 0/1.25rem 100%, linear-gradient(#a4cfff57 1px, transparent 1px) 0 0/100% .85rem; }
 .spread { display: grid; grid-template-columns: minmax(0,1fr) .75rem minmax(0,1fr); margin-inline: .3rem; background: var(--paper); border-bottom: 4px double #799bcc; }

@@ -44,7 +44,6 @@
   font: 400 clamp(4.5rem,7.85vw,8rem)/.87 var(--serif);
   letter-spacing: -.042em; color: #233b34;
 }
-.hero-copy h1 em { display: block; font-weight: 400; color: var(--teal); letter-spacing: -.034em; }
 .hero-lead { max-width: 34ch; color: #40574f; font-size: clamp(1.11rem,1.42vw,1.34rem); line-height: 1.56; }
 .hero-lead strong { color: var(--forest); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.5rem; margin-top: clamp(1.35rem,2.1vw,2.25rem); }
