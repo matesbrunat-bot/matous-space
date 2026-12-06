@@ -6758,7 +6758,7 @@
         "query": "https://rplumber.ilo.org/data/indicator/?id=EMP_DWAP_SEX_AGE_RT_A",
         "url": "https://rshiny.ilo.org/dataexplorer4/?lang=en&id=EMP_DWAP_SEX_AGE_RT_A",
         "metadata": "https://ilostat.ilo.org/databases/lfs/description/",
-        "updated": "2026-11-29"
+        "updated": "2026-12-06"
       },
       "SDG_0852_SEX_AGE_RT": {
         "provider": "Mezinárodní organizace práce",
@@ -6766,7 +6766,7 @@
         "query": "https://rplumber.ilo.org/data/indicator/?id=SDG_0852_SEX_AGE_RT_A",
         "url": "https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_0852_SEX_AGE_RT_A",
         "metadata": "https://unstats.un.org/sdgs/metadata/files/Metadata-08-05-02.pdf",
-        "updated": "2026-11-29"
+        "updated": "2026-12-06"
       },
       "SDG_0861_SEX_RT": {
         "provider": "Mezinárodní organizace práce",
@@ -6774,7 +6774,7 @@
         "query": "https://rplumber.ilo.org/data/indicator/?id=SDG_0861_SEX_RT_A",
         "url": "https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_0861_SEX_RT_A",
         "metadata": "https://unstats.un.org/sdgs/metadata/files/Metadata-08-06-01.pdf",
-        "updated": "2026-11-29"
+        "updated": "2026-12-06"
       },
       "WPP_AGE5": {
         "provider": "OSN",
