@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Proudění zúženou trubicí · matous.space</title>
+  <meta name="description" content="Model proudění za stenózou, která zužuje trubici o 75 % plochy, porovnaný s přímou numerickou simulací Varghese a kol. (2007). Rychlost na ose se liší o méně než 0,05 %.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Proudění zúženou trubicí">
+  <meta property="og:description" content="Proud za stenózou podle mého modelu a podle přímé numerické simulace. Rychlost na ose se liší o méně než 0,05 %.">
+  <meta property="og:image" content="https://matous.space/portfolio/stenoza/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rychlý proud za zúžením trubice a zóna zpětného proudění u stěny.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/sekce.css">
+  <link rel="stylesheet" href="studie.css">
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
+  <script src="../../assets/site-menu.js?v=2" defer></script>
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Přejít na obsah</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="site-logo" href="../../index.html" data-sekce="portfolio" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
+    </header>
+    <main id="obsah">
+      <header class="study-hero">
+        <div class="hero-copy">
+          <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Tekutiny</p>
+          <h1>Proudění <em>zúženou trubicí</em></h1>
+          <p class="hero-lead">Za zúžením, které ubere 75&nbsp;% průřezu, vytryskne proud více než dvakrát rychlejší, než je největší rychlost v trubici, a u stěny se za ním točí zpětný proud. Svůj model jsem porovnal s přímou numerickou simulací Varghese a kol. Rychlost na ose se od ní liší o méně než <strong>0,05&nbsp;%</strong>.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#osa">Výsledky v číslech</a>
+            <a class="quiet-link" href="#profily">Profily rychlosti</a>
+            <a class="quiet-link" href="#postup">Jak jsem postupoval</a>
+          </div>
+        </div>
+        <figure class="field-sheet field-sheet--light">
+          <figcaption><span>Velikost rychlosti a proudnice, Re 500</span><span>Simulace · poloměr zvětšen 4×</span></figcaption>
+          <img src="proud.webp" width="1600" height="560" fetchpriority="high" alt="Trubice zleva doprava. Za úzkým hrdlem se táhne rychlý červený proud v ose, u stěny bílé čáry ohraničují oblast zpětného proudu, která končí asi v polovině obrázku.">
+          <div class="field-scale">
+            <span>Rychlost / střední rychlost U</span>
+            <span class="scale-range"><span>0</span><i class="scale-rainbow" aria-hidden="true"></i><span>4,7</span></span>
+          </div>
+        </figure>
+      </header>
+
+      <section id="osa" aria-labelledby="osa-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="osa-nadpis">Rychlost na ose</h2>
+          <p>Proud z hrdla se po proudu pozvolna zpomaluje. Čím vyšší Reynoldsovo číslo, tím dál doletí. Křivky jsou můj model, kroužky přímá simulace autorů.</p>
+        </div>
+        <div class="comparison" style="display:grid">
+          <div class="readout">
+            <p class="measure-name">Rychlost na ose od 2D před zúžením</p>
+            <dl class="peak-pair">
+              <div><dt>Odchylka od DNS</dt><dd>&lt;0,05 <span>%</span></dd></div>
+              <div><dt>Chyba sítě</dt><dd>&lt;0,6 <span>%</span></dd></div>
+            </dl>
+            <p class="peak-note">Stejná shoda platí pro Re 500, 750 i 1000. Chybu sítě jsem odhadl na třech postupně zjemňovaných sítích.</p>
+          </div>
+          <figure class="wave">
+            <img src="osa.webp" width="1400" height="760" alt="Rychlost na ose podél trubice pro tři Reynoldsova čísla. Za hrdlem vyskočí z 2 na asi 4,6 násobku střední rychlosti a pak klesá. Kroužky DNS leží na čarách simulace.">
+            <figcaption><span class="curve-key model-key">Můj model</span><span class="curve-key reference-key">Přímá numerická simulace (DNS)</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="profily" aria-labelledby="profily-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="profily-nadpis">Profily rychlosti</h2>
+          <p>Svislé čáry jsou řezy trubicí od jednoho průměru před středem zúžení po 15 průměrů za ním. Výchylka doprava ukazuje rychlost, zpětný proud u stěny se stáčí doleva.</p>
+        </div>
+        <figure class="wide-figure">
+          <img src="profily.webp" width="1300" height="1421" loading="lazy" alt="Rychlostní profily ve dvanácti řezech pro Re 500, 750 a 1000. Čáry modelu procházejí kroužky DNS ve všech řezech za zúžením.">
+          <figcaption>Čára je můj model, kroužky DNS, jeden dílek odpovídá 2,86 násobku střední rychlosti. V řezu ve středu zúžení (z&nbsp;=&nbsp;0) leží body DNS i mimo stěnu trubice: profily z databáze autorů nejsou uvnitř zúžení správně převzorkované a nezachovávají průtok, proto tyto tři řezy slouží jen pro orientaci. Za zúžením, kde se průtok zachovává, sedí model s DNS na desetiny procenta střední rychlosti.</figcaption>
+        </figure>
+      </section>
+
+      <section id="stena" aria-labelledby="stena-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="stena-nadpis">Smykové napětí na stěně</h2>
+          <p>V hrdle stěna zažije víc než desetinásobek smyku nezúžené trubice. Za ním je smyk záporný: tam se proud u stěny vrací. Kde znovu překročí nulu, proud ke stěně přilne.</p>
+        </div>
+        <div class="comparison" style="display:grid">
+          <div class="readout">
+            <p class="measure-name">Za zúžením, vztaženo ke smyku nezúžené trubice τ₀</p>
+            <dl class="peak-pair">
+              <div><dt>Odchylka smyku</dt><dd>&lt;1 <span>% τ₀</span></dd></div>
+              <div><dt>Přilnutí při Re 500</dt><dd>≈11 <span>D</span></dd></div>
+            </dl>
+            <p class="peak-note">Autoři uvádějí přilnutí proudu asi 11 průměrů za zúžením. Můj model se od hodnoty odvozené z jejich profilů liší o 0,02 průměru. Při Re 750 a 1000 proud nepřilne ani do 15 průměrů, stejně jako v DNS.</p>
+          </div>
+          <figure class="wave">
+            <img src="wss.webp" width="1400" height="762" loading="lazy" alt="Smykové napětí podél stěny pro tři Reynoldsova čísla. Za hrdlem je záporné a pro Re 500 překročí nulu kolem 11 průměrů. Body odvozené z profilů DNS leží na čarách.">
+            <figcaption><span class="curve-key model-key">Můj model</span><span class="curve-key reference-key">Odvozeno z profilů DNS</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="method-section">
+        <h2 id="postup-nadpis">Jak jsem postupoval</h2>
+        <div>
+          <p>Trubici s kosinovým zúžením délky dvou průměrů, které ubere polovinu průměru, jsem v simulaci metodou konečných prvků řešil jako osově souměrnou úlohu. Výpočetní oblast sahá deset průměrů před zúžení a šedesát za něj, protože zpětný proud při Re 1000 sahá daleko za 21 průměrů. Na vstupu je vyvinutý parabolický profil, Reynoldsovo číslo jsem zvyšoval postupně od 50 do 1000.</p>
+          <p>Výsledky jsem porovnal s volně dostupnými profily přímé numerické simulace autorů, počítané metodou spektrálních prvků. Při Re 1000 je jejich proudění daleko za zúžením už mírně nesouměrné, proto srovnávám průměr obou polovin profilu. Smykové napětí databáze neobsahuje, odvodil jsem ho z derivace profilů u stěny.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>Přímou numerickou simulaci publikovali S. S. Varghese, S. H. Frankel a P. F. Fischer v&nbsp;<cite>Journal of Fluid Mechanics</cite> 582 (2007). Použil jsem jejich databázi rychlostních profilů. Výpočet a zpracování pro portfolio jsem udělal sám.</p>
+      <nav aria-label="Zdroje">
+        <a href="https://doi.org/10.1017/S0022112007005848">Původní studie</a>
+        <a href="https://engineering.purdue.edu/CFDLAB/DNS_stenoticflow_database/main.html">Databáze DNS</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
