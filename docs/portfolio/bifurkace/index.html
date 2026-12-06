@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Větvení věnčité tepny · matous.space</title>
+  <meta name="description" content="Model proudění ve větvení levé věnčité tepny porovnaný s mapami rychlosti změřenými metodou µPIV (Doutel a kol., 2018). V 90 % bodů leží model nejvýš jedno pásmo škály od měření, výpočet autorů v 92 %.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Větvení věnčité tepny">
+  <meta property="og:description" content="Mapy rychlosti z mého modelu proti měření µPIV ve fantomu levé věnčité tepny. Shoda na úrovni výpočtu autorů.">
+  <meta property="og:image" content="https://matous.space/portfolio/bifurkace/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Větvení věnčité tepny obarvené podle smykového napětí na stěně.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/sekce.css">
+  <link rel="stylesheet" href="studie.css">
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
+  <script src="../../assets/site-menu.js?v=2" defer></script>
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Přejít na obsah</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="site-logo" href="../../index.html" data-sekce="portfolio" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
+    </header>
+    <main id="obsah">
+      <header class="study-hero">
+        <div class="hero-copy">
+          <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Biomechanika</p>
+          <h1>Větvení věnčité tepny</h1>
+          <p class="hero-lead">Kmen levé věnčité tepny se dělí na dvě větve a právě v místě větvení vznikají aterosklerotické pláty. Svůj model proudění jsem porovnal s mapami rychlosti, které Doutel a kol. změřili ve fantomu tepny metodou µPIV. V <strong>90&nbsp;%</strong> bodů leží můj model nejvýš jedno pásmo škály od měření, výpočet autorů v 92&nbsp;%.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#rovina">Proudění</a>
+            <a class="quiet-link" href="#mapy">Srovnání s měřením</a>
+            <a class="quiet-link" href="#sit">Přesnost výpočtu</a>
+            <a class="quiet-link" href="#postup">Jak jsem postupoval</a>
+          </div>
+        </div>
+        <figure class="field-sheet field-sheet--light">
+          <figcaption><span>Smykové napětí na stěně</span><span>Můj model · dělení 80/20 · Re 250</span></figcaption>
+          <img src="stena.webp" width="830" height="665" fetchpriority="high" alt="Kmen tepny se větví na dvě větve. Na vnitřní stěně přední větve těsně za hrotem větvení svítí oranžový pás vysokého smyku, zbytek stěny je modrozelený.">
+          <div class="field-scale">
+            <span>Smyk na stěně</span>
+            <span class="scale-range"><span>0</span><i class="scale-stena" aria-hidden="true"></i><span>15 Pa</span></span>
+          </div>
+        </figure>
+      </header>
+
+      <section id="rovina" aria-labelledby="rovina-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="rovina-nadpis">Proudění ve větvení</h2>
+          <p>Řez středovou rovinou. Kmen přivádí krev zdola. Když přední větev (vpravo) odebírá 80&nbsp;% průtoku, rychlý proud se přimkne k hrotu a u vnější stěny obvodové větve vznikne pomalá oblast s vírem. Při dělení podle Murrayova zákona se proud dělí rovnoměrně a pomalá oblast zmizí.</p>
+        </div>
+        <div class="pair-figure">
+          <figure><img src="rovina-80-20.webp" width="1202" height="1402" loading="lazy" alt="Mapa rychlosti ve středové rovině při dělení 80/20. Červený rychlý proud vede z kmene do pravé větve, v levé větvi u vnější stěny je modrá pomalá oblast se stočenými proudnicemi."><figcaption>Dělení 80/20</figcaption></figure>
+          <figure><img src="rovina-55-45.webp" width="1202" height="1402" loading="lazy" alt="Mapa rychlosti při dělení 55/45. Proud se dělí rovnoměrně do obou větví a pomalá oblast s vírem chybí."><figcaption>Dělení 55/45</figcaption></figure>
+        </div>
+        <div class="field-scale scale-note" style="padding:.6rem 0 0"><span>Velikost rychlosti / střední rychlost v kmeni Ū · bílé čáry jsou proudnice</span><span class="scale-range"><span>0</span><i class="scale-rainbow" aria-hidden="true"></i><span>2,2</span></span></div>
+      </section>
+
+      <section id="mapy" aria-labelledby="mapy-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="mapy-nadpis">Srovnání s měřením</h2>
+          <p>Článek uvádí rychlost jako barevnou mapu s pásmy širokými 0,28 násobku střední rychlosti Ū. Mapy jsem převedl na čísla a podél devíti čar porovnal pásmo měření s mým modelem. Stejně jsem vyhodnotil i výpočet autorů, takže je vidět, jaká shoda je u této úlohy dosažitelná.</p>
+        </div>
+        <div class="solo-readout">
+          <div class="readout">
+            <p class="measure-name">Body nejvýš jedno pásmo od měření · 3&nbsp;544 bodů</p>
+            <dl class="peak-pair">
+              <div><dt>Můj model</dt><dd>90 <span>%</span></dd></div>
+              <div><dt>Výpočet autorů</dt><dd>92 <span>%</span></dd></div>
+            </dl>
+            <p class="peak-note">Platí pro obě dělení průtoku. Můj model a výpočet autorů se navzájem shodují v 99–100&nbsp;% bodů. Dál od stěny, kde měření tolik nevyhlazuje gradient, stoupá shoda modelu s měřením na 93&nbsp;%. Model dává o 0,1–0,15&nbsp;Ū vyšší rychlosti než měření, výpočet autorů se odchyluje stejným směrem, jen méně.</p>
+          </div>
+        </div>
+        <figure class="wide-figure">
+            <img src="pasma-80-20.webp" width="2223" height="1812" loading="lazy" alt="Devět grafů rychlosti podél čar v kmeni a obou větvích při dělení 80/20. Modrá čára modelu leží v šedých pásmech měření a u oranžových schodů výpočtu autorů.">
+            <figcaption>Dělení průtoku 80/20 mezi přední a obvodovou větev. Šedě pásmo měření µPIV, oranžově střed pásma výpočtu autorů, modře můj model.</figcaption>
+          </figure>
+        <figure class="wide-figure">
+          <img src="pasma-55-45.webp" width="2223" height="1812" loading="lazy" alt="Totéž pro dělení 55/45. Model opět sleduje pásma měření i výpočet autorů.">
+          <figcaption>Dělení 55/45 podle Murrayova zákona. Model zachycuje přesun rychlého proudu k hrotu větvení i pomalou oblast u vnější stěny obvodové větve.</figcaption>
+        </figure>
+        <div class="text-band">
+          <p>V řezu na vstupu do přední větve při dělení 80/20, kde je proudění nejvýraznější, leží 98&nbsp;% bodů modelu nejvýš jedno pásmo od měření (výpočet autorů 99&nbsp;%). Model i měření tam mají u strany hrotu oblast rychlejší než 2,0&nbsp;Ū na 5 a 7&nbsp;% plochy řezu. V ostatních řezech je shoda 86–94&nbsp;% proti 91–99&nbsp;% u výpočtu autorů.</p>
+        </div>
+      </section>
+
+      <section id="sit" aria-labelledby="sit-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="sit-nadpis">Přesnost výpočtu</h2>
+          <p>Než jsem model porovnal s měřením, ověřil jsem, že rovnice řeší přesně. V přímém kmeni musí smyk na stěně odpovídat Poiseuilleovu řešení a výsledky se nesmí měnit se zjemněním sítě.</p>
+        </div>
+        <div class="solo-readout">
+          <div class="readout">
+            <p class="measure-name">Tři sítě od 0,27 do 1,23 milionu prvků</p>
+            <dl class="peak-pair">
+              <div><dt>Odchylka od Poiseuille</dt><dd>0,03 <span>%</span></dd></div>
+              <div><dt>Chyba sítě, rychlosti</dt><dd>≤3,4 <span>%</span></dd></div>
+            </dl>
+            <p class="peak-note">Chybu sítě jsem odhadl metodou GCI. Průtoky, rychlosti a tlaková ztráta mají nejistotu do 3,4&nbsp;%, plošně průměrovaný smyk 5–9&nbsp;%. Bodové maximum smyku na hrotu se zjemněním dál roste, proto pracuji s průměry přes plochu.</p>
+          </div>
+        </div>
+        <figure class="wide-figure">
+            <img src="sit-wss.webp" width="3150" height="1020" loading="lazy" alt="Smyk na stěně podél tří čar na třech sítích. Křivky se překrývají, jen na hrotu se vrchol se zjemněním zvyšuje.">
+            <figcaption>Smyk na stěně podél vnějších stěn a hrotu na třech sítích. Tečkovaně analytická hodnota v kmeni 3,54&nbsp;Pa.</figcaption>
+          </figure>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="method-section">
+        <h2 id="postup-nadpis">Jak jsem postupoval</h2>
+        <div>
+          <p>Geometrii fantomu jsem sestavil z rozměrů v článku: kmen o průměru 2,25&nbsp;mm a větve 1,85 a 1,72&nbsp;mm svírající 90°. Tvar hrotu, který článek číselně neuvádí, jsem nafitoval na obrysy z jeho obrázků s odchylkou 0,03–0,05&nbsp;mm. V simulaci metodou konečných prvků jsem řešil ustálené proudění kapaliny o viskozitě 3,08&nbsp;mPa·s při Reynoldsově čísle 250 s vyvinutým profilem na vstupu a předepsaným dělením průtoku mezi větve.</p>
+          <p>Barevné mapy z článku jsem převedl na pásma škály a umístil na geometrii modelu tak, aby se obrysy kryly s odchylkou 19–44&nbsp;µm. Pak jsem po krocích 0,01&nbsp;mm porovnal pásmo měření s pásmem modelu a body blíž než 60&nbsp;µm ke stěně vynechal, protože tam měření s hloubkou ostrosti 0,42&nbsp;mm gradient rozmazává.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>Měření a výpočet, se kterými se porovnávám, publikovali E. Doutel, J. Carneiro, J. B. L. M. Campos a J. M. Miranda v&nbsp;<cite>European Journal of Mechanics B/Fluids</cite> 67 (2018). Výpočet, převod map a zpracování pro portfolio jsem udělal sám.</p>
+      <nav aria-label="Zdroje">
+        <a href="https://doi.org/10.1016/j.euromechflu.2017.09.009">Původní studie</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
