@@ -65,11 +65,11 @@
           <img src="schema.webp" width="1760" height="472" loading="lazy" alt="Kanál dlouhý 2,2 m a vysoký 0,41 m. Zleva přitéká proud s parabolickým profilem, válec o průměru 0,1 m leží 0,15 m od vstupu a 0,15 m nad dnem. Vpravo je výtok.">
         </figure>
         <dl class="facts">
-          <div><dt>Reynoldsovo číslo</dt><dd>Re = Ū D / ν</dd></div>
-          <div><dt>Odpor a vztlak</dt><dd>c = 2F / ρŪ²D</dd></div>
-          <div><dt>Strouhalovo číslo</dt><dd>St = f D / Ū</dd></div>
+          <div><dt>Reynoldsovo číslo</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>ν</mi></mrow></mfrac></math></dd></div>
+          <div><dt>Odpor a vztlak</dt><dd><math class="vzorec"><mi>c</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>F</mi></mrow><mrow><mi>ρ</mi><msup><mover><mi>U</mi><mo>¯</mo></mover><mn>2</mn></msup><mi>D</mi></mrow></mfrac></math></dd></div>
+          <div><dt>Strouhalovo číslo</dt><dd><math class="vzorec"><mi>St</mi><mo>=</mo><mfrac><mrow><mi>f</mi><mi>D</mi></mrow><mrow><mover><mi>U</mi><mo>¯</mo></mover></mrow></mfrac></math></dd></div>
         </dl>
-        <p class="note">Ū je střední rychlost na vstupu, D průměr válce, F síla na válec po proudu (odpor) nebo napříč (vztlak), f frekvence odtrhávání vírů. Reynoldsovo číslo říká, jak silná je setrvačnost proudu proti vazkosti tekutiny.</p>
+        <p class="note">Ū je střední rychlost na vstupu, D průměr válce, F síla na válec po proudu (odpor) nebo napříč (vztlak), f frekvence odtrhávání vírů. Reynoldsovo číslo říká, jak silná je setrvačnost proudu proti vazkosti tekutiny. Všechna tři čísla jsou bezrozměrná, proto je v tabulkách uvádím bez jednotky.</p>
       </section>
 
       <section id="re20" aria-labelledby="re20-nadpis" class="result-section">
@@ -81,7 +81,7 @@
           <figcaption><span>Rychlost a proudnice, Re 20</span><span>Můj model · prvních 0,9 m kanálu</span></figcaption>
           <img src="re20.webp" width="1600" height="729" loading="lazy" alt="Proudnice se kolem válce rozestupují, nad a pod ním je proud nejrychlejší. Za válcem jsou dva malé uzavřené víry vyznačené žlutě.">
           <div class="field-scale">
-            <span>Rychlost / střední rychlost Ū · žlutě víry za válcem</span>
+            <span>Poměr rychlosti a střední rychlosti <math class="zlomek"><mfrac><mrow><mi>u</mi></mrow><mrow><mover><mi>U</mi><mo>¯</mo></mover></mrow></mfrac></math> (bezrozměrný) · žlutě víry za válcem</span>
             <span class="scale-range"><span>0</span><i class="scale-stena" aria-hidden="true"></i><span>2,6</span></span>
           </div>
         </figure>
@@ -93,7 +93,7 @@
               <tr><td>Odpor cD</td><td class="mine">5,579521</td><td>5,579535</td><td>−0,0002&nbsp;%</td></tr>
               <tr><td>Vztlak cL</td><td class="mine">0,0106188</td><td>0,0106189</td><td>−0,001&nbsp;%</td></tr>
               <tr><td>Rozdíl tlaků Δp</td><td class="mine">0,117521&nbsp;Pa</td><td>0,117520&nbsp;Pa</td><td>+0,0004&nbsp;%</td></tr>
-              <tr><td>Délka vírů La</td><td class="mine">0,0846&nbsp;m</td><td>0,0842–0,0852</td><td>v mezích</td></tr>
+              <tr><td>Délka vírů La</td><td class="mine">0,0846&nbsp;m</td><td>0,0842–0,0852&nbsp;m</td><td>v mezích</td></tr>
             </table>
             <p class="peak-note">Přesné hodnoty spočítal Nabh (1998) spektrální metodou, pro délku vírů jsou jen meze z benchmarku. Vztlak není nulový, protože válec neleží přesně uprostřed kanálu.</p>
           </div>
@@ -136,13 +136,13 @@
         </figure>
         <div class="comparison" style="display:grid">
           <div class="readout">
-            <p class="measure-name">Síť 3 (494 tisíc neznámých), krok nejvýš 1/400&nbsp;s</p>
+            <p class="measure-name">Síť 3 (494 tisíc neznámých), krok nejvýš <math class="zlomek"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>400</mn></mrow></mfrac></math>&nbsp;s</p>
             <table class="result-table">
               <tr><th>Veličina</th><th>Můj model</th><th>Meze benchmarku</th></tr>
               <tr><td>Největší odpor cD,max</td><td class="mine">3,2275</td><td>3,22–3,24</td></tr>
               <tr><td>Největší vztlak cL,max</td><td class="mine">0,9866</td><td>0,99–1,01</td></tr>
               <tr><td>Strouhalovo číslo St</td><td class="mine">0,3018</td><td>0,295–0,305</td></tr>
-              <tr><td>Rozdíl tlaků Δp</td><td class="mine">2,4854&nbsp;Pa</td><td>2,46–2,50</td></tr>
+              <tr><td>Rozdíl tlaků Δp</td><td class="mine">2,4854&nbsp;Pa</td><td>2,46–2,50&nbsp;Pa</td></tr>
             </table>
             <p class="peak-note">Největší vztlak leží těsně pod mezí, kterou autoři stanovili v roce 1996 z tehdejších výpočtů. Na všech třech sítích i se dvěma časovými kroky vychází 0,9865 až 0,9877. Referenční výpočet TU Dortmund na jejich nejjemnější síti dává 0,9859, tedy také pod touto mezí.</p>
           </div>
@@ -177,14 +177,14 @@
             <img src="rozbeh.webp" width="1344" height="1216" loading="lazy" alt="Reynoldsovo číslo, odpor a vztlak během osmi sekund. Odpor sleduje rychlost proudu, vztlak kmitá jen kolem nejvyšší rychlosti.">
           </figure>
           <div class="readout">
-            <p class="measure-name">Síť 3 (494 tisíc neznámých), krok 1/1600&nbsp;s</p>
+            <p class="measure-name">Síť 3 (494 tisíc neznámých), krok <math class="zlomek"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1600</mn></mrow></mfrac></math>&nbsp;s</p>
             <table class="result-table">
               <tr><th>Veličina</th><th>Můj model</th><th>Meze</th></tr>
               <tr><td>cD,max</td><td class="mine">2,9508</td><td>2,93–2,97</td></tr>
               <tr><td>cL,max</td><td class="mine">0,4778</td><td>0,47–0,49</td></tr>
-              <tr><td>Δp v čase 8&nbsp;s</td><td class="mine">−0,1116&nbsp;Pa</td><td>−0,115 až −0,105</td></tr>
+              <tr><td>Δp v čase 8&nbsp;s</td><td class="mine">−0,1116&nbsp;Pa</td><td>−0,115 až −0,105&nbsp;Pa</td></tr>
             </table>
-            <p class="peak-note">Tady rozhoduje časový krok. S krokem 1/800&nbsp;s vychází největší vztlak o 6&nbsp;% menší, protože krátké kmity se nestihnou rozvinout. Teprve krok 1/1600&nbsp;s, jaký doporučují autoři, dává hodnotu v mezích.</p>
+            <p class="peak-note">Tady rozhoduje časový krok. S krokem <math class="zlomek"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>800</mn></mrow></mfrac></math>&nbsp;s vychází největší vztlak o 6&nbsp;% menší, protože krátké kmity se nestihnou rozvinout. Teprve krok <math class="zlomek"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1600</mn></mrow></mfrac></math>&nbsp;s, jaký doporučují autoři, dává hodnotu v mezích.</p>
           </div>
         </div>
       </section>
@@ -204,7 +204,7 @@
       <section id="postup" aria-labelledby="postup-nadpis" class="method-section">
         <h2 id="postup-nadpis">Jak jsem postupoval</h2>
         <div>
-          <p>Kanál jsem řešil jako dvourozměrnou úlohu nestlačitelného proudění v simulaci metodou konečných prvků. Rychlost aproximují kvadratické prvky, tlak lineární, bez umělé stabilizace, která by výsledek mírně zkreslila. Na výtoku je nulové normálové napětí. Časový krok je nejvýš 1/400&nbsp;s a řídí ho odhad chyby.</p>
+          <p>Kanál jsem řešil jako dvourozměrnou úlohu nestlačitelného proudění v simulaci metodou konečných prvků. Rychlost aproximují kvadratické prvky, tlak lineární, bez umělé stabilizace, která by výsledek mírně zkreslila. Na výtoku je nulové normálové napětí. Časový krok je nejvýš <math class="zlomek"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>400</mn></mrow></mfrac></math>&nbsp;s a řídí ho odhad chyby.</p>
           <p>Kritérium úspěchu jsem zapsal před prvním výpočtem: všechny veličiny ve všech třech variantách musí na nejjemnější síti ležet v mezích benchmarku. Referenční hodnoty jsou veřejné, nejde tedy o předpověď naslepo, ale na referenci jsem nic nedolaďoval. Při Re 100 nechávám proud běžet 16&nbsp;s a hodnoty čtu až z posledních period, kdy se kmitání ustálí.</p>
         </div>
       </section>

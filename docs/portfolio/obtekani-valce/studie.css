@@ -181,6 +181,7 @@
 .facts dt { color: var(--subtle); font-size: .94rem; }
 .facts dd { margin: .2rem 0 0; font: 400 clamp(2.1rem,3.4vw,3rem)/1.05 var(--serif); color: var(--teal); white-space: nowrap; }
 .facts dd span { font: 400 1rem/1 var(--sans); color: var(--subtle); }
+.facts dd math { math-style: normal; font-size: .85em; }
 .chart-row { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,.75fr); gap: clamp(1.5rem,4vw,4rem); align-items: center; margin-top: 1.6rem; }
 .chart-row img { width: 100%; max-width: 34rem; height: auto; }
 .study-page .readout { align-self: start; }
