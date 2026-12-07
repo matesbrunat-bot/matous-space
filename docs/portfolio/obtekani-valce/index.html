@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Obtékání válce v kanálu · matous.space</title>
+  <meta name="description" content="Benchmark DFG obtékání válce v kanálu (Schäfer a Turek 1996): ustálené obtékání při Re 20, Kármánova vírová stezka při Re 100 a proud s proměnnou rychlostí. Můj model proti referenčním hodnotám.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Obtékání válce v kanálu">
+  <meta property="og:description" content="Kármánova vírová stezka za válcem a odpor, který se od přesné hodnoty liší o 0,0002 %. Výuková úloha s benchmarkem DFG.">
+  <meta property="og:image" content="https://matous.space/portfolio/obtekani-valce/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vířivost za válcem v kanálu, Kármánova vírová stezka při Re 100.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/sekce.css">
+  <link rel="stylesheet" href="studie.css">
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
+  <script src="../../assets/site-menu.js?v=2" defer></script>
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Přejít na obsah</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="site-logo" href="../../index.html" data-sekce="portfolio" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
+    </header>
+    <main id="obsah">
+      <header class="study-hero">
+        <div class="hero-copy">
+          <p class="trail"><a href="../index.html#uceni">Portfolio</a><span aria-hidden="true">/</span>Učení · Tekutiny</p>
+          <h1>Obtékání válce v kanálu</h1>
+          <p class="hero-lead">Pomalý proud obteče válec klidně a za ním zůstanou stát dva malé víry. Když proud zrychlí, víry se začnou střídavě odtrhávat a táhnou se za válcem jako řetěz. Na této klasické zkušební úloze jsem ověřil svůj model proudění. Odpor válce se od přesné hodnoty liší o <strong>0,0002&nbsp;%</strong>.</p>
+          <div class="hero-actions">
+            <a class="primary-link" href="#stezka">Vírová stezka</a>
+            <a class="quiet-link" href="#re20">Ustálené obtékání</a>
+            <a class="quiet-link" href="#odnest">Co si odnést</a>
+          </div>
+        </div>
+        <figure class="field-sheet">
+          <figcaption><span>Vířivost za válcem, Re 100, jedna perioda</span><span>Můj model · první 1,3 m kanálu</span></figcaption>
+          <img class="anim" src="perioda.webp" width="1200" height="378" fetchpriority="high" alt="Animace: válec vlevo v kanálu, za ním se střídavě odtrhávají víry. Nahoře se točí jedním směrem (rezavé), dole opačným (modrozelené) a proud je unáší doprava.">
+          <div class="field-scale">
+            <span>Vířivost: modrozeleně po směru hodinových ručiček, rezavě proti</span>
+            <span class="scale-range"><span>−60</span><i class="scale-vort" aria-hidden="true"></i><span>60&nbsp;s⁻¹</span></span>
+          </div>
+        </figure>
+      </header>
+
+      <section id="benchmark" aria-labelledby="benchmark-nadpis" class="method-section">
+        <h2 id="benchmark-nadpis">Proč zkušební úloha</h2>
+        <div>
+          <p>Výpočtu proudění nemůžu věřit jen proto, že dává hezké obrázky. Benchmark je úloha s přesně popsaným zadáním a známým výsledkem. Když ho model zopakuje, vím, že rovnice, síť i časový krok mám nastavené správně, a můžu ho použít i tam, kde výsledek předem neznám.</p>
+          <p>V roce 1995 zadali M. Schäfer a S. Turek stejnou úlohu sedmnácti výzkumným skupinám a z jejich výsledků stanovili meze, ve kterých leží přesné řešení. Pro ustálený případ se později podařilo spočítat odpor na jedenáct platných číslic. Úloha má tři varianty: ustálené obtékání (Re 20), pravidelné odtrhávání vírů (Re 100) a proud, který se rozběhne a zase zastaví.</p>
+        </div>
+      </section>
+
+      <section id="zadani" aria-labelledby="zadani-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="zadani-nadpis">Zadání</h2>
+          <p>Válec leží v kanálu o kousek níž než uprostřed, aby se víry začaly odtrhávat samy. Tekutina má hustotu 1&nbsp;kg/m³ a kinematickou viskozitu 0,001&nbsp;m²/s.</p>
+        </div>
+        <figure class="wide-figure">
+          <img src="schema.webp" width="1760" height="472" loading="lazy" alt="Kanál dlouhý 2,2 m a vysoký 0,41 m. Zleva přitéká proud s parabolickým profilem, válec o průměru 0,1 m leží 0,15 m od vstupu a 0,15 m nad dnem. Vpravo je výtok.">
+        </figure>
+        <dl class="facts">
+          <div><dt>Reynoldsovo číslo</dt><dd>Re = Ū D / ν</dd></div>
+          <div><dt>Odpor a vztlak</dt><dd>c = 2F / ρŪ²D</dd></div>
+          <div><dt>Strouhalovo číslo</dt><dd>St = f D / Ū</dd></div>
+        </dl>
+        <p class="note">Ū je střední rychlost na vstupu, D průměr válce, F síla na válec po proudu (odpor) nebo napříč (vztlak), f frekvence odtrhávání vírů. Reynoldsovo číslo říká, jak silná je setrvačnost proudu proti vazkosti tekutiny.</p>
+      </section>
+
+      <section id="re20" aria-labelledby="re20-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="re20-nadpis">Re 20: ustálené obtékání</h2>
+          <p>Při Re 20 je proud všude ustálený. Za válcem se odtrhne a vytvoří dva protiběžné víry, které stojí na místě. Délka této oblasti je jedna z měřených veličin.</p>
+        </div>
+        <figure class="field-sheet">
+          <figcaption><span>Rychlost a proudnice, Re 20</span><span>Můj model · prvních 0,9 m kanálu</span></figcaption>
+          <img src="re20.webp" width="1600" height="729" loading="lazy" alt="Proudnice se kolem válce rozestupují, nad a pod ním je proud nejrychlejší. Za válcem jsou dva malé uzavřené víry vyznačené žlutě.">
+          <div class="field-scale">
+            <span>Rychlost / střední rychlost Ū · žlutě víry za válcem</span>
+            <span class="scale-range"><span>0</span><i class="scale-stena" aria-hidden="true"></i><span>2,6</span></span>
+          </div>
+        </figure>
+        <div class="comparison" style="display:grid">
+          <div class="readout">
+            <p class="measure-name">Nejjemnější síť, 7,5 milionu neznámých</p>
+            <table class="result-table">
+              <tr><th>Veličina</th><th>Můj model</th><th>Přesné řešení</th><th>Odchylka</th></tr>
+              <tr><td>Odpor cD</td><td class="mine">5,579521</td><td>5,579535</td><td>−0,0002&nbsp;%</td></tr>
+              <tr><td>Vztlak cL</td><td class="mine">0,0106188</td><td>0,0106189</td><td>−0,001&nbsp;%</td></tr>
+              <tr><td>Rozdíl tlaků Δp</td><td class="mine">0,117521&nbsp;Pa</td><td>0,117520&nbsp;Pa</td><td>+0,0004&nbsp;%</td></tr>
+              <tr><td>Délka vírů La</td><td class="mine">0,0846&nbsp;m</td><td>0,0842–0,0852</td><td>v mezích</td></tr>
+            </table>
+            <p class="peak-note">Přesné hodnoty spočítal Nabh (1998) spektrální metodou, pro délku vírů jsou jen meze z benchmarku. Vztlak není nulový, protože válec neleží přesně uprostřed kanálu.</p>
+          </div>
+          <div class="note-box">
+            <h3>Odkud se bere odpor</h3>
+            <p>Sílu na válec tvoří tlak, který je vpředu vyšší než vzadu, a tření tekutiny o povrch. Při Re 20 připadá na tlak 65&nbsp;% odporu a na tření 35&nbsp;%. Při Re 100 je to už 78&nbsp;% tlak a 22&nbsp;% tření. Čím rychlejší proud, tím víc odpor určuje podtlak za válcem.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="sit" aria-labelledby="sit-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="sit-nadpis">Jak jemná musí být síť</h2>
+          <p>Model dělí kanál na malé trojúhelníky, u válce jsou nejmenší. Úlohu jsem spočítal na pěti sítích, každá má prvky poloviční velikosti než předchozí.</p>
+        </div>
+        <div class="chart-row">
+          <figure class="wave">
+            <img src="konvergence.webp" width="1344" height="800" loading="lazy" alt="Odchylka odporu, vztlaku a rozdílu tlaků od přesného řešení v závislosti na počtu neznámých. Všechny tři čáry klesají přímo, při každém zjemnění zhruba čtyřikrát.">
+          </figure>
+          <div class="readout">
+            <p class="measure-name">Co z grafu plyne</p>
+            <p>Při každém zmenšení prvků na polovinu klesne chyba zhruba čtyřikrát. Tak to teorie čeká a je to nejlepší důkaz, že model počítá správnou úlohu: chyba nemizí náhodou, ale předvídatelně.</p>
+            <p class="peak-note">Sílu na válec jsem počítal dvěma nezávislými způsoby: z tlaku a tření po obvodu válce a z objemového integrálu přes okolí válce. Na nejjemnější síti se shodují na šest platných číslic.</p>
+          </div>
+        </div>
+        <figure class="wide-figure">
+          <img src="sit.webp" width="1600" height="729" loading="lazy" alt="Nejhrubší síť: trojúhelníky, které se směrem k válci zmenšují, kolem válce tenké vrstvy protáhlých čtyřúhelníků.">
+          <figcaption>Nejhrubší síť (43 tisíc neznámých). Kolem válce jsou tenké vrstvy prvků, které zachytí prudkou změnu rychlosti u povrchu, za válcem je síť zjemněná kvůli vírům.</figcaption>
+        </figure>
+      </section>
+
+      <section id="stezka" aria-labelledby="stezka-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="stezka-nadpis">Re 100: Kármánova vírová stezka</h2>
+          <p>Při pětkrát rychlejším proudu už dva víry za válcem nevydrží. Jeden se odtrhne, druhý zesílí, odtrhne se také a vše se opakuje zhruba třikrát za sekundu.</p>
+        </div>
+        <figure class="field-sheet">
+          <figcaption><span>Vířivost v okamžiku největšího vztlaku</span><span>Můj model · Re 100</span></figcaption>
+          <img src="virivost.webp" width="2000" height="373" loading="lazy" alt="Za válcem se táhne řada vírů, střídavě rezavých nahoře a modrozelených dole, které se po proudu rozšiřují a slábnou.">
+        </figure>
+        <div class="comparison" style="display:grid">
+          <div class="readout">
+            <p class="measure-name">Síť 3 (494 tisíc neznámých), krok nejvýš 1/400&nbsp;s</p>
+            <table class="result-table">
+              <tr><th>Veličina</th><th>Můj model</th><th>Meze benchmarku</th></tr>
+              <tr><td>Největší odpor cD,max</td><td class="mine">3,2275</td><td>3,22–3,24</td></tr>
+              <tr><td>Největší vztlak cL,max</td><td class="mine">0,9866</td><td>0,99–1,01</td></tr>
+              <tr><td>Strouhalovo číslo St</td><td class="mine">0,3018</td><td>0,295–0,305</td></tr>
+              <tr><td>Rozdíl tlaků Δp</td><td class="mine">2,4854&nbsp;Pa</td><td>2,46–2,50</td></tr>
+            </table>
+            <p class="peak-note">Největší vztlak leží těsně pod mezí, kterou autoři stanovili v roce 1996 z tehdejších výpočtů. Na všech třech sítích i se dvěma časovými kroky vychází 0,9865 až 0,9877. Referenční výpočet TU Dortmund na jejich nejjemnější síti dává 0,9859, tedy také pod touto mezí.</p>
+          </div>
+          <figure class="wave">
+            <img src="sily.webp" width="1344" height="992" loading="lazy" alt="Vztlak a odpor během jedné periody. Vztlak kmitá od −1 do 1 jednou za periodu, odpor kolem 3,20 dvakrát za periodu.">
+            <figcaption>Pruhy ukazují meze přesného řešení podle autorů benchmarku.</figcaption>
+          </figure>
+        </div>
+        <div class="note-box">
+          <h3>Proč odpor kmitá dvakrát rychleji</h3>
+          <p>Víř odtržený nahoře táhne válec nahoru, víř odtržený dole dolů, a tak vztlak kmitá jednou za periodu. Odpor ale stoupne při odtržení každého víru, horního i dolního, proto kmitá dvakrát za periodu.</p>
+        </div>
+      </section>
+
+      <section id="vznik" aria-labelledby="vznik-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="vznik-nadpis">Jak stezka vzniká</h2>
+          <p>Na začátku teče proud kolem válce souměrně. Nepatrná nesouměrnost se ale s každým kmitem zesílí, až se kmitání ustálí na stálé výšce. Tak se chová nestabilita: malá odchylka sama roste.</p>
+        </div>
+        <figure class="wide-figure">
+          <img src="vznik.webp" width="1344" height="576" loading="lazy" alt="Vztlak v čase od rozběhu: prvních pár sekund téměř nula, pak rostoucí kmity, které se kolem desáté sekundy ustálí.">
+        </figure>
+      </section>
+
+      <section id="rozbeh" aria-labelledby="rozbeh-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="rozbeh-nadpis">Rozběh a zastavení proudu</h2>
+          <p>Ve třetí variantě se proud během osmi sekund rozběhne z klidu na Re 100 a zase zastaví. Víry se stihnou odtrhnout jen několikrát a s klesající rychlostí zase utichnou.</p>
+        </div>
+        <div class="chart-row">
+          <figure class="wave">
+            <img src="rozbeh.webp" width="1344" height="1216" loading="lazy" alt="Reynoldsovo číslo, odpor a vztlak během osmi sekund. Odpor sleduje rychlost proudu, vztlak kmitá jen kolem nejvyšší rychlosti.">
+          </figure>
+          <div class="readout">
+            <p class="measure-name">Síť 3 (494 tisíc neznámých), krok 1/1600&nbsp;s</p>
+            <table class="result-table">
+              <tr><th>Veličina</th><th>Můj model</th><th>Meze</th></tr>
+              <tr><td>cD,max</td><td class="mine">2,9508</td><td>2,93–2,97</td></tr>
+              <tr><td>cL,max</td><td class="mine">0,4778</td><td>0,47–0,49</td></tr>
+              <tr><td>Δp v čase 8&nbsp;s</td><td class="mine">−0,1116&nbsp;Pa</td><td>−0,115 až −0,105</td></tr>
+            </table>
+            <p class="peak-note">Tady rozhoduje časový krok. S krokem 1/800&nbsp;s vychází největší vztlak o 6&nbsp;% menší, protože krátké kmity se nestihnou rozvinout. Teprve krok 1/1600&nbsp;s, jaký doporučují autoři, dává hodnotu v mezích.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="odnest" aria-labelledby="odnest-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="odnest-nadpis">Co si z úlohy odnést</h2>
+        </div>
+        <ul class="lesson-list">
+          <li><strong>Reynoldsovo číslo rozhoduje</strong>Stejný válec ve stejné tekutině obtéká proud při Re 20 klidně a při Re 100 se za ním tvoří vírová stezka. Změnila se jen rychlost.</li>
+          <li><strong>Strouhalovo číslo</strong>Frekvence odtrhávání roste s rychlostí, ale bezrozměrné St zůstává kolem 0,3. Proto bzučí dráty ve větru vyšším tónem, když fouká silněji.</li>
+          <li><strong>Tlak a tření</strong>Odpor tvoří tlak a tření. Při malé rychlosti je tření podstatné, při velké převládne tlak za válcem.</li>
+          <li><strong>Ověřit síť</strong>Výsledek jedné sítě nic nedokazuje. Teprve když chyba se zjemňováním předvídatelně klesá, můžu číslům věřit.</li>
+        </ul>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="method-section">
+        <h2 id="postup-nadpis">Jak jsem postupoval</h2>
+        <div>
+          <p>Kanál jsem řešil jako dvourozměrnou úlohu nestlačitelného proudění v simulaci metodou konečných prvků. Rychlost aproximují kvadratické prvky, tlak lineární, bez umělé stabilizace, která by výsledek mírně zkreslila. Na výtoku je nulové normálové napětí. Časový krok je nejvýš 1/400&nbsp;s a řídí ho odhad chyby.</p>
+          <p>Kritérium úspěchu jsem zapsal před prvním výpočtem: všechny veličiny ve všech třech variantách musí na nejjemnější síti ležet v mezích benchmarku. Referenční hodnoty jsou veřejné, nejde tedy o předpověď naslepo, ale na referenci jsem nic nedolaďoval. Při Re 100 nechávám proud běžet 16&nbsp;s a hodnoty čtu až z posledních period, kdy se kmitání ustálí.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>Benchmark zadali M. Schäfer a S. Turek ve sborníku <cite>Flow Simulation with High-Performance Computers II</cite> (1996). Přesné hodnoty pro Re 20 pocházejí od H. Nabha (1998), referenční výpočty pro Re 100 z TU Dortmund (FEATFLOW). Výpočty a zpracování pro portfolio jsem udělal sám.</p>
+      <nav aria-label="Zdroje">
+        <a href="https://doi.org/10.1007/978-3-322-89849-4_39">Původní benchmark</a>
+        <a href="https://wwwold.mathematik.tu-dortmund.de/~featflow/en/benchmarks/cfdbenchmarking/flow.html">Referenční výpočty</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
