@@ -28,9 +28,9 @@
     </header>
     <main id="obsah">
       <header class="hero-full">
-        <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Replikace · Biomechanika</p>
+        <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validace · Biomechanika</p>
         <h1>Větvení věnčité tepny</h1>
-        <p class="hero-lead">Můj model proudění ve větvení levé věnčité tepny leží v <strong>90&nbsp;%</strong> ze 3&nbsp;544 bodů nejvýš jedno pásmo škály od mikroskopického měření rychlosti, téměř stejně blízko jako výpočet samotných autorů pokusu s 92&nbsp;%.</p>
+        <p class="hero-lead">Můj model proudění ve větvení levé věnčité tepny jsem postavil proti <strong>skutečnému pokusu</strong>: v průhledné replice tepny mikroskop změřil rychlost proudu a model s ním souhlasí v <strong>90&nbsp;%</strong> ze 3&nbsp;544 bodů, téměř stejně jako výpočet samotných autorů pokusu s 92&nbsp;%.</p>
         <figure class="field-sheet hero-anim">
           <figcaption><span>Částice unášené krví z kmene do obou větví</span><span>Můj model · dělení 80/20 · Re 250</span></figcaption>
           <img class="anim" src="uvod.webp" width="1280" height="800" fetchpriority="high" alt="Animace: kmen tepny přichází zdola a dělí se na dvě větve. Rychlé oranžové čárky proudí z kmene doleva nahoru do přední větve, která bere 80 % průtoku. Do pravé obvodové větve odchází jen málo pomalých modrých čárek a u její vnější stěny se proud stáčí zpět.">
@@ -69,12 +69,21 @@
       <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
         <div class="section-heading">
           <h2 id="dukaz-nadpis">Důkaz</h2>
-          <p>Podél devíti čar v kmeni a obou větvích leží můj model u obou dělení průtoku v pásmu měření nebo hned vedle něj, stejně jako výpočet autorů: 90&nbsp;% bodů proti jejich 92&nbsp;%.</p>
+          <p>Model jsem porovnal se skutečným měřením, ne s jiným výpočtem. Podél devíti čar v kmeni a obou větvích leží u obou dělení průtoku v pásmu naměřené rychlosti nebo hned vedle něj.</p>
         </div>
+        <div class="text-band">
+          <p><strong>Co se doopravdy měřilo.</strong> Autoři odlili větvení tepny z průhledného silikonu v polovičním měřítku skutečné věnčité tepny. Protékala jím kapalina z 52&nbsp;% dimethylsulfoxidu a 48&nbsp;% vody s fluorescenčními částicemi o průměru 2&nbsp;µm a průtok do každé větve hlídala vlastní injekční pumpa. Částice osvětlené laserem snímala kamera přes mikroskop a z jejich posunu mezi dvěma záblesky vznikla mapa rychlosti, pro každý průtok ze 100 dvojic snímků. Do mého modelu z pokusu nevstoupila žádná naměřená rychlost, jen rozměry repliky a průtoky.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Shoda s měřením, všechny body (%)</dt><dd>90 <span>%</span></dd></div>
+          <div><dt>Výpočet autorů pro srovnání (%)</dt><dd>92 <span>%</span></dd></div>
+          <div><dt>Vstup do přední větve, dělení 80/20 (%)</dt><dd>98 <span>%</span></dd></div>
+        </dl>
+        <p class="note" style="margin-top:.8rem">Shoda znamená, že rychlost z modelu leží nejvýš jedno pásmo barevné škály měření od naměřené hodnoty. Pásmo je široké 0,28 násobku střední rychlosti v kmeni.</p>
         <div class="proof-pair" style="grid-template-columns:minmax(0,1fr)">
           <figure>
             <img src="pasma-80-20.webp" width="2223" height="1812" loading="lazy" alt="Devět grafů rychlosti podél čar v kmeni a obou větvích při dělení 80/20. Modrá čára modelu leží v šedých pásmech měření a u oranžových schodů výpočtu autorů.">
-            <figcaption>Dělení 80/20: šedě pásmo měření, oranžově výpočet autorů, modře můj model.</figcaption>
+            <figcaption>Dělení 80/20: šedě pásmo rychlosti naměřené v replice, oranžově výpočet autorů, modře můj model.</figcaption>
           </figure>
           <figure>
             <img src="pasma-55-45.webp" width="2223" height="1812" loading="lazy" alt="Totéž pro dělení 55/45. Model opět sleduje pásma měření i výpočet autorů.">
