@@ -247,3 +247,5 @@
 .gallery .gallery-video { grid-column: 1 / -1; max-width: 46rem; justify-self: center; }
 .scale-plasma { background: linear-gradient(90deg,#0d0887,#5c01a6,#9c179e,#cc4778,#ed7953,#fdb42f,#f0f921) !important; }
 .scale-inferno { background: linear-gradient(90deg,#000004,#320a5e,#781c6d,#bc3754,#ed6925,#fbb61a,#fcffa4) !important; }
+
+.study-page .gallery img { aspect-ratio: auto; object-fit: contain; }
