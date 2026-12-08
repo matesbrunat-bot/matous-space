@@ -73,6 +73,18 @@ python statistiky/import_finance.py
 
 Skript načte výše uvedené zdroje, zkontroluje rozměry, jednotky, vykazující země, příznaky a úplné součty. Z ověřených hodnot sestaví úplný export, datové listy států a srovnávací řady. Nové roky získá přímo z odpovědí. Volba `--save-cache ADRESÁŘ` uloží původní odpovědi a `--read-cache ADRESÁŘ` umožní stejný výstup sestavit bez sítě. Volba `--portable finance-statu-eu.html` vytvoří přenositelný prohlížeč s vloženými daty.
 
+### Vzdělávání, prostředí, společnost a další demografie
+
+Od 8. 12. 2026 přibyla tři témata a sedm ukazatelů ve stávajících tématech (Demografie a Zdraví). Ukazatele jsou ze tří zdrojů.
+
+| Zdroj | Ukazatele | Výběr dat a kontroly |
+|---|---|---|
+| Světová banka, [World Development Indicators](https://data.worldbank.org/) | Vzdělávání a výzkum: veřejné výdaje na vzdělávání, hrubá míra zápisu do sekundárního a terciárního vzdělávání, dokončení primárního vzdělávání, gramotnost dospělých, výdaje na výzkum a vývoj. Energie a životní prostředí: emise CO₂ na obyvatele, obnovitelné zdroje v konečné spotřebě energie, rozloha lesů, expozice částicím PM2,5. Společnost a rozvoj: Giniho koeficient, extrémní chudoba, úmyslné vraždy, ženy v parlamentu, vojenské výdaje. | Oficiální exporty CSV jedné řady ([svetova_banka.py](svetova_banka.py)), dokončené roky od 2015. Import porovná anglický název řady s očekávaným, takže změnu definice (například novou hranici chudoby) nepřevezme mlčky. Hodnota mimo věrohodný rozsah a chybějící stát import zastaví. |
+| OSN, [World Population Prospects](https://population.un.org/wpp/) | Demografie: medián věku, hrubá míra porodnosti a úmrtnosti, přirozený přírůstek a čistá migrace na 1 000 obyvatel, průměrný věk matky při porodu. Zdraví: naděje dožití v 65 letech. | Tabulka `Demographic_Indicators` stejného vydání a se stejnou mezí historických odhadů jako věkové pyramidy, včetně samostatných oprav ([wpp.py](wpp.py)). Všechny hodnoty jsou modelové odhady OSN a nesou příznak `e`. |
+| OSN, Program OSN pro rozvoj (UNDP), [Zpráva o lidském rozvoji](https://hdr.undp.org/data-center) | Společnost a rozvoj: index lidského rozvoje, index upravený o nerovnosti a index genderové nerovnosti (bezrozměrné, 0–1). Vzdělávání: očekávaná délka vzdělávání a průměrná délka vzdělání dospělých v letech. | Import najde nejnovější soubor `HDR*_Composite_indices_complete_time_series.csv` na [stránce ke stažení](https://hdr.undp.org/data-center/documentation-and-downloads) ([undp.py](undp.py)). UNDP s každým vydáním přepočítává celou řadu, proto se starší hodnoty mohou změnit. Zpráva nepokrývá několik území, například Kosovo. |
+
+Hrubé míry zápisu a dokončení počítají žáky bez ohledu na věk, proto mohou přesáhnout 100 %. Gramotnost a chudoba vycházejí z šetření, která neprobíhají každý rok a vyspělé země je často nevykazují.
+
 ## Varianty grafů
 
 V ročním srovnání volí parametr `typ` žebříček (`poradi`), mapu (`mapa`), histogram (`histogram`), srovnávací osu (`osa`) nebo u ukazatelů států bodový graf (`body`). Výběr státu, jednotka a filtry používají stejné pozorování jako tabulka. Mapa kreslí u počtu obyvatel a celkového HDP kruhy s plochou úměrnou hodnotě. Ostatní ukazatele používají barevnou stupnici. Šrafy označují chybějící údaje. Geometrie vychází z Natural Earth 1:50m v projekci Equal Earth. Sestavuje se jednorázově skriptem `mapa/priprav_mapu.py` a načítá se při otevření mapy. [Mapový podklad](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/)

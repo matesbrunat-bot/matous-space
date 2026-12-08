@@ -12,7 +12,9 @@ from eurostat import API, START_YEAR, Cube
 from ukazatele_katalog import CATALOG, TOPICS
 from weo_makro import SERIES as WEO_MACRO, weo_macro
 from weo import FAQ, NO_HISTORY, URL as WEO_SITE, actual_limit, government_scope, reporting_period
-from wpp import population_pyramids
+from svetova_banka import wdi_files
+from undp import human_development
+from wpp import demographic_indicators, population_pyramids
 from zivotni_podminky import country_codes, labour_surveys, living_conditions
 
 
@@ -92,7 +94,7 @@ def wdi_indicators(series, sources, countries, population_rows, read):
     last = datetime.now(timezone.utc).year - 1
     names = {('GR' if c['code'] == 'EL' else c['code']):c['code'] for c in countries}
     for topic in ('ekonomika','demografie','zdravi'):
-        metrics = {row[3]:row[0] for row in CATALOG[topic] if row[3] not in WEO_MACRO}
+        metrics = {row[3]:row[0] for row in CATALOG[topic] if row[3] not in WEO_MACRO and '.' in row[3]}
         requested = [key for key in metrics if key != 'SP.POP.TOTL']
         query = ('https://api.worldbank.org/v2/country/all/indicator/' + ';'.join(requested) +
                  '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json','per_page':18000}))
@@ -177,7 +179,10 @@ def add_indicators(meta, data, read, reporters, population_rows):
     for observations in (weo_macro(sources, periods, countries, MACRO, read),
                          living_conditions(sources, countries, read, last_year),
                          labour_surveys(sources, countries, read, last_year),
-                         population_pyramids(sources, countries, read)):
+                         population_pyramids(sources, countries, read),
+                         wdi_files(sources, countries, read, last_year),
+                         human_development(sources, countries, read, last_year),
+                         demographic_indicators(sources, countries, read)):
         for cell in observations:
             put(series, *cell)
     interest_burden(series, meta, data)

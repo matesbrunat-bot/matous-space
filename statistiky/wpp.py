@@ -1,4 +1,4 @@
-"""Historical population pyramids from the UN World Population Prospects download catalogue."""
+"""Historical population pyramids and demographic indicators from the UN World Population Prospects download catalogue."""
 
 import csv
 import io
@@ -10,6 +10,7 @@ from urllib.parse import quote
 
 from eurostat import START_YEAR
 from ukazatele_katalog import AGE_BANDS, age_code
+from ukazatele_svet import EXTRA
 from zivotni_podminky import csv_records, csv_text
 
 
@@ -17,13 +18,13 @@ SITE = 'https://population.un.org/wpp/'
 CATALOG_URL = SITE + 'assets/downloads.json'
 
 
-def published_files(catalog):
+def published_files(catalog, table='PopulationByAge5GroupSex'):
     items = [item for folder in catalog['Folders'] for group in folder['MajorGroup']
              for subgroup in group.get('SubGroup', []) for item in subgroup.get('Item', [])]
     editions = {}
     for item in items:
         for file in item['File']:
-            match = re.fullmatch(r'WPP(\d{4})_PopulationByAge5GroupSex_Medium\.csv\.gz', PurePosixPath(file['Path']).name)
+            match = re.fullmatch(rf'WPP(\d{{4}})_{table}_Medium\.csv\.gz', PurePosixPath(file['Path']).name)
             if match:
                 edition = match[1]
                 projections, = [f for f in item['File'] if f['Path'].endswith('_OtherVariants.csv.gz')]
@@ -32,10 +33,10 @@ def published_files(catalog):
                     raise ValueError(f'Cannot identify historical years in WPP {edition}')
                 editions[edition] = (file['Path'], int(start[1]) - 1)
     if not editions:
-        raise ValueError('Missing WPP age table in the current download catalogue')
+        raise ValueError(f'Missing WPP table {table} in the current download catalogue')
     edition = max(editions)
     path, last = editions[edition]
-    member = f'WPP{edition}_PopulationByAge5GroupSex_Medium_Update.csv'
+    member = f'WPP{edition}_{table}_Medium_Update.csv'
     updates = [f['Path'] for item in items if member in item.get('Description', '')
                for f in item['File'] if f['Path'].lower().endswith('.zip')]
     return edition, last, SITE + quote(path, safe='/()'), member, [SITE + quote(p, safe='/()') for p in updates]
@@ -87,3 +88,55 @@ def population_pyramids(sources, countries, read):
             yield year, geo, age_code(age, 'zeny'), female, 'e'
     sources['WPP_AGE5'] = {'provider':'OSN', 'shortName':'WPP ' + edition, 'url':SITE, 'metadata':SITE,
                            'catalog':CATALOG_URL, 'query':url, 'updates':updates, 'lastHistorical':last}
+
+
+# WPP column: plausible value range. Codes and Czech names are in ukazatele_svet.EXTRA (source WPP_<column>).
+INDICATORS = {'MedianAgePop':(0, 80), 'CBR':(0, 80), 'CDR':(0, 80), 'NatChangeRT':(-80, 80),
+              'CNMR':(-1000, 1000), 'MAC':(10, 50), 'LE65':(0, 50)}
+
+
+def indicator_cells(rows, countries, last, codes):
+    cells = {}
+    for row in rows:
+        geo = countries.get(row['ISO3_code'])
+        if not geo or not START_YEAR <= int(row['Time']) <= last:
+            continue
+        if row['LocTypeName'] != 'Country/Area' or row['Variant'] != 'Medium' or (row['Time'], geo) in cells:
+            raise ValueError(f'Unexpected WPP demographic row for {geo}/{row["Time"]}')
+        values = {}
+        for column, code in codes.items():
+            if row[column] == '':
+                continue
+            value = float(row[column])
+            low, high = INDICATORS[column]
+            if not low <= value <= high:
+                raise ValueError(f'WPP {column} for {geo}/{row["Time"]} outside {low}–{high}: {value}')
+            values[code] = value
+        cells[row['Time'], geo] = values
+    return cells
+
+
+def demographic_indicators(sources, countries, read):
+    """Yield (year, country, indicator, value, flags) for the WPP_* rows of the catalogue."""
+    codes = {key[4:]:code for rows in EXTRA.values() for code, _, _, key, _, _ in rows if key.startswith('WPP_')}
+    if codes.keys() != INDICATORS.keys():
+        raise ValueError('WPP catalogue and expected indicators disagree')
+    info = json.loads(read('WPP-katalog.json', CATALOG_URL))
+    edition, last, url, member, updates = published_files(info, 'Demographic_Indicators')
+    cells = indicator_cells(csv_records(read(f'WPP{edition}-ukazatele.csv.gz', url)), countries, last, codes)
+    if not cells:
+        raise ValueError('No historical demographic indicators in WPP file')
+    for i, patch_url in enumerate(updates):
+        with zipfile.ZipFile(io.BytesIO(read(f'WPP{edition}-ukazatele-revize-{i}.zip', patch_url))) as archive:
+            path, = [p for p in archive.namelist() if PurePosixPath(p).name == member]
+            with csv_text(archive.open(path)) as text:
+                correction = indicator_cells(csv.DictReader(text), countries, last, codes)
+        if correction.keys() - cells.keys():
+            raise ValueError('Ambiguous WPP interim update of demographic indicators')
+        cells.update(correction)
+    for (year, geo), values in sorted(cells.items()):
+        for code, value in values.items():
+            yield year, geo, code, value, 'e'
+    for column in INDICATORS:
+        sources['WPP_' + column] = {'provider':'OSN', 'shortName':'WPP ' + edition, 'url':SITE, 'metadata':SITE,
+                                    'catalog':CATALOG_URL, 'query':url, 'updates':updates, 'lastHistorical':last}

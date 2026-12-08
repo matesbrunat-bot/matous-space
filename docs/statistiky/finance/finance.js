@@ -601,7 +601,8 @@
   function scatterPair(row, params, country) {
     const catalog = db.indicators.items;
     const defaults = {dluh:'dluh-hdp', ekonomika:'doziti', demografie:'plodnost', zdravi:'hdp-obyvatele',
-      podminky:'hdp-obyvatele', prace:'hdp-obyvatele', vek:'obyvatele'};
+      podminky:'hdp-obyvatele', prace:'hdp-obyvatele', vek:'obyvatele', vzdelavani:'hdp-obyvatele',
+      prostredi:'hdp-obyvatele', spolecnost:'hdp-obyvatele'};
     const preferred = row.code === 'dluh-hdp' ? 'uroky-prijmy' : defaults[row.topic];
     const other = (code) => catalog.find((item) => item.code === code && item.code !== row.code);
     const yMetric = other(params.get('osa-y')) || other(preferred) || other('doziti');

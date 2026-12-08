@@ -15,6 +15,9 @@ const statisticTopics = [
   ['zdravi','doziti','Zdraví'],
   ['podminky','pitna-voda','Životní podmínky'],
   ['prace','zamestnanost','Trh práce'],
+  ['vzdelavani','ocekavane-vzdelavani','Vzdělávání a výzkum'],
+  ['prostredi','co2','Energie a životní prostředí'],
+  ['spolecnost','hdi','Společnost a rozvoj'],
   ['vek','vek-muzi-25','Věková pyramida']
 ];
 

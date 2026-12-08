@@ -193,3 +193,8 @@ CATALOG = {
     ],
     'vek': age_metrics(),
 }
+
+
+from ukazatele_svet import extend  # noqa: E402  World Bank and UN topics added in December 2026.
+
+extend(CATALOG, TOPICS)

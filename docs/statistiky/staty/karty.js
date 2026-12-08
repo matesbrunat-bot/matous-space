@@ -2,7 +2,10 @@
 
 (() => {
   const el = (id) => document.getElementById(id);
-  const format = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:2});
+  const twoDigits = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:2});
+  const threeDigits = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:3});
+  // Indices between 0 and 1 (human development, gender inequality) are published to three decimals.
+  const format = {format:(v) => (Math.abs(v) < 1 && v !== 0 ? threeDigits : twoDigits).format(v)};
   let store;
   let generation = 0;
 

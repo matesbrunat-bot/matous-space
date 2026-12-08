@@ -236,8 +236,10 @@ test('all country indicators keep their own scale, unit, period, EU median and s
     const values = members.map((c) => value(c.code)).filter(Number.isFinite).sort((a,b) => a-b);
     const median = (values[Math.floor(values.length/2)] + values[Math.floor((values.length-1)/2)]) / 2;
     const unit = item.unit.startsWith('%') ? '%' : item.unit;
-    assert.equal(clean(await page.locator('#compare-primary-value').textContent()),clean(fmt.format(value('CZ'))+' '+unit),key);
-    assert.equal(clean(await page.locator('#compare-peer-value').textContent()),clean(fmt.format(median)+' '+unit),key);
+    // Some series (adult literacy) are not reported by Czechia or any EU member.
+    const shown = (v) => Number.isFinite(v) ? clean(fmt.format(v)+' '+unit) : '—';
+    assert.equal(clean(await page.locator('#compare-primary-value').textContent()),shown(value('CZ')),key);
+    assert.equal(clean(await page.locator('#compare-peer-value').textContent()),shown(median),key);
     assert.equal(await page.locator('#compare-unit').textContent(),'Jednotka · ' + item.unit);
     await page.locator('#compare-metric button').click();
     assert.equal(await page.locator('#term-detail').textContent(),item.detail);
@@ -248,7 +250,7 @@ test('all country indicators keep their own scale, unit, period, EU median and s
     assert.equal(await page.locator('#trend-columns th').last().textContent(),'Rozdíl (' + (unit === '%' ? 'p. b.' : unit) + ')');
     assert.deepEqual(await page.locator('#trend-from option').evaluateAll((opts) => [opts[0].value,opts.at(-1).value]),
       [item.years[0],item.years.at(-1)]);
-    assert.equal(clean(await page.locator('#trend-primary-value').textContent()),clean(fmt.format(value('CZ'))+' '+unit));
+    assert.equal(clean(await page.locator('#trend-primary-value').textContent()),shown(value('CZ')),key);
   }
 });
 
@@ -406,4 +408,23 @@ test('detail respects source hierarchy, real zeroes, missing euros and CSV order
   assert.deepEqual((await csv(page)).map((r) => JSON.parse(r[4])), ordered);
   const amounts = ordered.map((code) => records[code]?.[1]).filter((v) => v != null);
   assert.deepEqual(amounts, [...amounts].sort((a,b) => b-a));
+});
+
+test('World Bank and UN topics appear in the menu, on cards with three-decimal indices and in comparisons', async (t) => {
+  const page = await readerPage(t, 390);
+  const metric = 'hdi';
+  const year = data.indicators.items.find((i) => i.code === metric).years.filter((y) =>
+    ['CZ','NG'].every((c) => Number.isFinite(data.indicatorData[y]?.[c]?.[metric]?.[0]))).at(-1);
+  await page.goto(new URL('../staty/#stat=CZ&tema=spolecnost&porovnat=NG',base).href);
+  const row = page.locator('#sheet-rows tr[data-code=' + metric + ']');
+  await row.waitFor();
+  const format = new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:3});
+  assert.deepEqual(await row.locator('td strong').allTextContents(), ['CZ','NG'].map((c) => format.format(data.indicatorData[year][c][metric][0])));
+  const topics = await page.locator('#tema option').evaluateAll((o) => o.map((x) => x.value));
+  for (const topic of ['vzdelavani','prostredi','spolecnost']) assert.ok(topics.includes(topic), topic);
+  for (const code of ['gini','vrazdy','zeny-parlament']) assert.equal(await page.locator('#sheet-rows tr[data-code=' + code + ']').count(), 1);
+  await page.goto(base + '#zobrazeni=srovnani&ukazatel=prostredi.co2&stat=CZ&typ=poradi');
+  await page.locator('#view:visible').waitFor();
+  assert.ok((await page.locator('#finance-nav [data-topic=prostredi]').count()) >= 1);
+  assert.match(await page.locator('#view').innerText(), /Emise CO₂ na obyvatele/);
 });

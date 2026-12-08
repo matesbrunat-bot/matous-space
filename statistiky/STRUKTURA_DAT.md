@@ -56,7 +56,7 @@ Rozcestník s cestami relativními ke složce `data/v1/`:
 | `schemaVersion` | Verze formátu, nyní 1. | `1` |
 | `catalog` | Název souboru katalogu. | `katalog.617ab6….json` |
 | `countries.<kód>.<téma>` | List jednoho státu a tématu. 156 států. | `countries.CZ.zdravi` → `staty/CZ/zdravi.6981….json` |
-| `indicators.<ukazatel>` | Srovnávací soubor jednoho ukazatele. 94 ukazatelů. | `indicators.doziti` → `srovnani/doziti.f9f7….json` |
+| `indicators.<ukazatel>` | Srovnávací soubor jednoho ukazatele. 121 ukazatelů. | `indicators.doziti` → `srovnani/doziti.f9f7….json` |
 | `budgetYears.<rok>` | Rozpočty všech států za jeden rok. Roky 2015 až 2026. | `budgetYears.2024` → `srovnani/rozpocty/2024.cbcf….json` |
 
 ### Katalog `katalog.<otisk>.json`
@@ -73,14 +73,14 @@ Společné definice pro celé vydání. Obsahuje všechna metadata úplného exp
 | `sourceProfiles` | Která tabulka OECD, MMF GFS nebo WEO slouží pro příjmy, výdaje, saldo, daně a účel. |
 | `exchangeRates` | Kurzová tabulka Eurostatu použitá pro převod do eur. |
 | `populationCoverage` | Za každý rok počet obyvatel světa, sledovaných zemí a zemí s úplnými fiskálními souhrny. |
-| `indicators.items` | 94 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. |
+| `indicators.items` | 121 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. |
 | `indicators.sources` | Zdroje ukazatelů: vydavatel, sada, odkaz, dotaz, datum vydání. |
-| `indicators.topics` | Sedm témat a jejich české názvy. |
+| `indicators.topics` | Deset témat a jejich české názvy. |
 | `indicators.weo` | Fiskální období, rozsah vlády a poslední historický rok řad MMF WEO po státech. U nových řad WEO jen tam, kde se období liší od kalendářního roku, nebo jde o veřejné finance. |
 
 ### Listy států `staty/<kód>/<téma>.<otisk>.json`
 
-Jeden soubor pro každou dvojici stát × téma, celkem 1 238 souborů. Kód státu je dvoupísmenný, u Řecka `EL` podle Eurostatu. Stát má soubor jen pro témata, ke kterým existují data, proto mají některé složky méně než osm souborů.
+Jeden soubor pro každou dvojici stát × téma, celkem 1 706 souborů. Kód státu je dvoupísmenný, u Řecka `EL` podle Eurostatu. Stát má soubor jen pro témata, ke kterým existují data, proto mají některé složky méně než jedenáct souborů.
 
 ```json
 {"country": "CZ", "topic": "zdravi",
@@ -93,10 +93,13 @@ Témata a jejich ukazatele:
 |---|---|---|
 | `dluh` – Dluh a veřejné finance | dluh, saldo, příjmy a výdaje v % HDP, úroky v % příjmů; z MMF WEO pro všechny státy primární saldo a čistý dluh v % HDP a strukturální saldo v % potenciálního HDP | 8 |
 | `ekonomika` – Ekonomika | HDP na obyvatele v mezinárodních $, HDP v mld. USD, růst HDP v %, inflace v %, nezaměstnanost v % pracovní síly, investice, vývoz, dovoz a zpracovatelský průmysl v % HDP; z MMF WEO HDP na obyvatele v USD, saldo běžného účtu a hrubé národní úspory v % HDP | 12 |
-| `demografie` – Demografie | počet obyvatel v mil., růst v %, podíly věkových skupin v % obyvatel, senioři na 100 osob 15–64 let, plodnost v dětech na ženu, městské obyvatelstvo v %, hustota v os./km² | 9 |
-| `zdravi` – Zdraví | naděje dožití celkem, žen a mužů v letech, úmrtnost do 5 let a kojenecká na 1 000 narozených, výdaje na zdraví v % HDP, přímé platby domácností v % výdajů na zdraví, očkování v % dětí | 8 |
+| `demografie` – Demografie | počet obyvatel v mil., růst v %, podíly věkových skupin v % obyvatel, senioři na 100 osob 15–64 let, plodnost v dětech na ženu, městské obyvatelstvo v %, hustota v os./km²; z OSN WPP medián věku a průměrný věk matky při porodu v letech, hrubá míra porodnosti a úmrtnosti, přirozený přírůstek a čistá migrace na 1 000 obyvatel | 15 |
+| `zdravi` – Zdraví | naděje dožití celkem, žen a mužů v letech, úmrtnost do 5 let a kojenecká na 1 000 narozených, výdaje na zdraví v % HDP, přímé platby domácností v % výdajů na zdraví, očkování v % dětí; z OSN WPP naděje dožití v 65 letech | 9 |
 | `podminky` – Životní podmínky | elektřina, pitná voda a internet v % obyvatel | 3 |
 | `prace` – Trh práce | zaměstnanost od 15 let celkem, žen a mužů, zaměstnanost, nezaměstnanost a NEET mladých 15–24 let, míra ekonomické aktivity od 15 let celkem a žen, neformální zaměstnanost, ženy v řídicích pozicích a podíl práce na HDP, vše v %; skutečně odpracované hodiny v h/týden | 12 |
+| `vzdelavani` – Vzdělávání a výzkum | veřejné výdaje na vzdělávání a výdaje na výzkum a vývoj v % HDP, hrubá míra zápisu do sekundárního a terciárního vzdělávání a dokončení primárního vzdělávání v % věkové skupiny, gramotnost v % osob 15+ (WDI); očekávaná délka vzdělávání a průměrná délka vzdělání dospělých v letech (UNDP) | 8 |
+| `prostredi` – Energie a životní prostředí | emise CO₂ v t CO₂ na obyvatele, obnovitelné zdroje v % konečné spotřeby energie, lesy v % rozlohy souše, expozice PM2,5 v µg/m³ (WDI) | 4 |
+| `spolecnost` – Společnost a rozvoj | index lidského rozvoje, index upravený o nerovnosti a index genderové nerovnosti, bezrozměrné 0–1 (UNDP); Giniho koeficient, bezrozměrný 0–100, extrémní chudoba v % obyvatel, úmyslné vraždy na 100 000 obyvatel, ženy v % křesel parlamentu, vojenské výdaje v % HDP (WDI) | 8 |
 | `vek` – Věková pyramida | počet mužů a žen v 21 pětiletých skupinách od 0–4 do 100+ let, v osobách | 42 |
 | `rozpocet` – Rozpočet | původní rozpočtové položky podle zdrojové sady (viz níže) | – |
 
@@ -113,7 +116,7 @@ Buňka rozpočtu má pole v pořadí `observationFields`: částka v milionech E
 
 ### Srovnání `srovnani/<ukazatel>.<otisk>.json`
 
-Jeden soubor na ukazatel s hodnotami všech států, celkem 94 souborů. Buňka má stejný tvar jako v listu státu a obsahuje totožné pozorování.
+Jeden soubor na ukazatel s hodnotami všech států, celkem 121 souborů. Buňka má stejný tvar jako v listu státu a obsahuje totožné pozorování.
 
 ```json
 {"indicator": "doziti",
@@ -131,7 +134,7 @@ Z těchto souborů čtou žebříčky, mapy, histogramy, bodové grafy a časov�
 Jeden soubor o velikosti přibližně 6,7 MB se všemi daty a metadaty. Vedle katalogových klíčů obsahuje:
 
 - `data[rok][stát][sada][kód]`: rozpočtové částky. Například české příjmy z DPH za rok 2025 jsou v `data["2025"]["CZ"]["gov_10a_taxag"]["D211"]`.
-- `indicatorData[rok][stát][ukazatel]`: hodnoty 94 ukazatelů.
+- `indicatorData[rok][stát][ukazatel]`: hodnoty 121 ukazatelů.
 
 Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na stránce Veřejné finance, pro přenosný prohlížeč a jako vstup pro `uloziste.py`.
 
@@ -158,11 +161,14 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 | `kanada.py` | Statistics Canada, účel výdajů. |
 | `svet.py` | Seznam 156 sledovaných států a převod kódů. |
 | `pokryti.py` | Populační pokrytí. |
-| `ukazatele_katalog.py` | Definice 94 ukazatelů: názvy, jednotky, témata, zdrojové kódy. |
+| `ukazatele_katalog.py` | Definice 121 ukazatelů: názvy, jednotky, témata, zdrojové kódy. |
 | `ukazatele.py` | Načtení řad ukazatelů a výpočet odvozených. |
 | `zivotni_podminky.py` | Životní podmínky (WDI) a trh práce (ILOSTAT). U každé tabulky ILOSTAT určuje `ILO_OPTIONS` přijaté typy zdrojů, jednotku a poznámky. |
 | `weo_makro.py` | Další historické řady MMF WEO pro všech 156 států: běžný účet, úspory, HDP na obyvatele v USD, primární a strukturální saldo, čistý dluh. |
-| `wpp.py` | Věkové pyramidy OSN WPP. |
+| `wpp.py` | Věkové pyramidy a demografické ukazatele OSN WPP (tabulka `Demographic_Indicators`). |
+| `ukazatele_svet.py` | Definice ukazatelů Světové banky a OSN přidaných 8. 12. 2026: tři nová témata a řádky do Demografie a Zdraví. `ukazatele_katalog.py` je na konci připojí. |
+| `svetova_banka.py` | Řady WDI pro nová témata z exportů CSV, kontrola názvu řady a rozsahu hodnot. |
+| `undp.py` | Index lidského rozvoje a další indexy UNDP ze Zprávy o lidském rozvoji. |
 | `uloziste.py` | Rozdělení exportu na listy, otisky, výměna vydání a ověření. |
 
 ### Stránky (`docs/statistiky/`)
@@ -175,7 +181,7 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 
 ## Zdroje dat
 
-Import čte 34 datových sad nebo tabulek od sedmi vydavatelů. Data jsou od roku 2015.
+Import čte 36 datových sad nebo tabulek od sedmi vydavatelů (pod OSN patří WPP i Program OSN pro rozvoj, UNDP). Data jsou od roku 2015.
 
 ### Rozpočty a veřejné finance (22 sad)
 
@@ -196,12 +202,12 @@ Import čte 34 datových sad nebo tabulek od sedmi vydavatelů. Data jsou od rok
 | MMF | [WEO](https://data.imf.org/en/datasets/IMF.RES:WEO), řady `GGXONLB_NGDP`, `GGXWDN_NGDP`, `GGSB_NPGDP`, `NGDPDPC`, `BCA_NGDPD`, `NGSD_NGDP` | Primární saldo, čistý dluh, strukturální saldo, HDP na obyvatele v USD, běžný účet, národní úspory. Jen historické roky do `LATEST_ACTUAL_ANNUAL_DATA`, prognózy se nepřebírají. U neznámého fiskálního roku `FY rrrr/rr` se bere jen první kalendářní rok. | všech 156 států, podle dostupnosti 76 až 153 |
 | Statistics Canada | [10-10-0005-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | Výdaje podle účelu v Kanadě | Kanada |
 
-### Ostatní zdroje (6 sad)
+### Ostatní zdroje (13 sad)
 
 | Vydavatel | Sada | Obsah |
 |---|---|---|
 | Eurostat | [ert_bil_eur_a](https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en) | Roční kurzy pro převod národních měn na eura |
-| Světová banka | [World Development Indicators](https://data.worldbank.org/) | 29 řad: ekonomika, demografie, zdraví, životní podmínky, populace pro pokrytí (například [SP.POP.TOTL](https://data.worldbank.org/indicator/SP.POP.TOTL)) |
+| Světová banka | [World Development Indicators](https://data.worldbank.org/) | 44 řad: ekonomika, demografie, zdraví, životní podmínky, populace pro pokrytí (například [SP.POP.TOTL](https://data.worldbank.org/indicator/SP.POP.TOTL)); od 8. 12. 2026 také vzdělávání (`SE.XPD.TOTL.GD.ZS`, `SE.SEC.ENRR`, `SE.TER.ENRR`, `SE.PRM.CMPT.ZS`, `SE.ADT.LITR.ZS`, `GB.XPD.RSDV.GD.ZS`), prostředí (`EN.GHG.CO2.PC.CE.AR5`, `EG.FEC.RNEW.ZS`, `AG.LND.FRST.ZS`, `EN.ATM.PM25.MC.M3`) a společnost (`SI.POV.GINI`, `SI.POV.DDAY`, `VC.IHR.PSRC.P5`, `SG.GEN.PARL.ZS`, `MS.MIL.XPND.GD.ZS`) |
 | ILOSTAT (Mezinárodní organizace práce) | [EMP_DWAP_SEX_AGE_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=EMP_DWAP_SEX_AGE_RT_A) | Míra zaměstnanosti podle pohlaví a věku |
 | ILOSTAT | [SDG_0852_SEX_AGE_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_0852_SEX_AGE_RT_A) | Nezaměstnanost mladých 15–24 let |
 | ILOSTAT | [SDG_0861_SEX_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_0861_SEX_RT_A) | Mladí mimo práci a vzdělávání (NEET) |
@@ -211,6 +217,8 @@ Import čte 34 datových sad nebo tabulek od sedmi vydavatelů. Data jsou od rok
 | ILOSTAT | [SDG_T552_NOC_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_T552_NOC_RT_A) | Podíl žen v řídicích pozicích |
 | ILOSTAT | [SDG_1041_NOC_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_1041_NOC_RT_A) | Podíl práce na HDP, modelový odhad MOP (všechny hodnoty `e`, extrapolace se stavem `M` se nepřebírají) |
 | OSN | [World Population Prospects 2024](https://population.un.org/wpp/) | Počet mužů a žen v pětiletých věkových skupinách |
+| OSN | [World Population Prospects 2024](https://population.un.org/wpp/), tabulka `Demographic_Indicators` | Medián věku, porodnost, úmrtnost, přirozený přírůstek, čistá migrace, průměrný věk matky, naděje dožití v 65 letech; historické odhady do roku 2023 |
+| OSN (UNDP) | [Zpráva o lidském rozvoji](https://hdr.undp.org/data-center/documentation-and-downloads), soubor `HDR*_Composite_indices_complete_time_series.csv` | Index lidského rozvoje, index upravený o nerovnosti, index genderové nerovnosti, očekávaná a průměrná délka vzdělávání |
 
 Dluh, saldo, příjmy a výdaje v % HDP u členů EU pocházejí z Eurostatu (EDP a národní účty), u ostatních států z MMF WEO. Úroky v % příjmů se počítají jako \(\frac{\text{úroky}}{\text{celkové příjmy}} \cdot 100\ \%\) ze dvou položek ve stejné národní měně.
 
