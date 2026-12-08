@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fafbf8">
   <title>Výduť mozkové tepny · matous.space</title>
-  <meta name="description" content="Pulzující proudění ve výduti na hrotu bazilární tepny. Můj model porovnaný s publikovaným výpočtem Brindise a kol. (2019): korelace rychlostí 0,996, smykové napětí na stěně 14,6 proti 14,3 dyn/cm².">
+  <meta name="description" content="Pulzující proudění krve ve výduti na hrotu bazilární tepny. Můj model se s publikovaným výpočtem Brindise a kol. (2019) shoduje s korelací rychlostí 0,996, smyk na stěně vaku vychází 1,46 proti 1,43 Pa.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="cs_CZ">
   <meta property="og:title" content="Výduť mozkové tepny">
-  <meta property="og:description" content="Proudění a smykové napětí ve výduti mozkové tepny. Korelace rychlostí s publikovaným výpočtem 0,996.">
+  <meta property="og:description" content="Proudění a smykové napětí ve výduti mozkové tepny během celého tepu. Korelace rychlostí s publikovaným výpočtem 0,996.">
   <meta property="og:image" content="https://matous.space/portfolio/vydut/vysledkova-karta.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -27,87 +27,89 @@
       <a class="site-logo" href="../../index.html" data-sekce="portfolio" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
     </header>
     <main id="obsah">
-      <header class="study-hero">
-        <div class="hero-copy">
-          <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Biomechanika</p>
-          <h1>Výduť mozkové tepny</h1>
-          <p class="hero-lead">Na hrotu bazilární tepny se stěna vyklenula do vaku, kterým s každým tepem prochází vír. S rizikem výdutě se pojí smykové napětí, kterým krev působí na stěnu. Svůj výpočet jsem porovnal s publikovaným výpočtem Brindise a kol. Rychlosti se s ním shodují s korelací <strong>0,996</strong>.</p>
-          <div class="hero-actions">
-            <a class="primary-link" href="#rychlost">Porovnání proudění</a>
-            <a class="quiet-link" href="#stena">Smyk na stěně</a>
-            <a class="quiet-link" href="#postup">Jak jsem postupoval</a>
-          </div>
-        </div>
-        <figure class="field-sheet field-sheet--light">
-          <figcaption><span>Časově středované smykové napětí na stěně</span><span>Můj model · celý tep</span></figcaption>
-          <img src="stena.webp" width="1600" height="1000" fetchpriority="high" alt="Výduť s přívodní tepnou a čtyřmi odbočkami. Vak je převážně tmavě modrozelený s nízkým smykem, odbočky mají světlé a oranžové pruhy vysokého smyku.">
-          <div class="field-scale">
-            <span>Násobek průměru ve vaku</span>
-            <span class="scale-range"><span>0</span><i class="scale-stena" aria-hidden="true"></i><span>2,5</span></span>
-          </div>
+      <header class="hero-full">
+        <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Replikace · Biomechanika</p>
+        <h1>Výduť mozkové tepny</h1>
+        <p class="hero-lead">Můj model pulzujícího proudění ve výduti na hrotu bazilární tepny se s publikovaným výpočtem autorů shoduje s korelací rychlostí <strong>0,996</strong> a smyk na stěně vaku vychází 1,46&nbsp;Pa proti jejich 1,43&nbsp;Pa.</p>
+        <figure class="field-sheet hero-anim hero-tall">
+          <figcaption><span>Částice unášené krví během jednoho tepu</span><span>Můj model · pohled zepředu · zpomaleno 7×</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1280" height="1052" fetchpriority="high" alt="Animace: bazilární tepna přichází zdola zprava a nahoře se rozvětvuje do čtyř tepen, nad rozvětvením sedí kulatý vak výdutě. Během tepu proud zrychlí, oranžové čárky vlétnou z tepny do vaku, stočí se pod jeho stropem a odcházejí do bočních tepen. V klidové fázi zpomalí do modré a ve vaku krouží dál.">
         </figure>
       </header>
 
-      <section id="rychlost" aria-labelledby="rychlost-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="rychlost-nadpis">Proudění ve vaku</h2>
-          <p>Řez středem výdutě. Ve vrcholu systoly vstupuje proud podél stěny vaku a nahoře se stáčí do víru. V diastole proud slábne, vír zůstává.</p>
-        </div>
-        <div class="comparison" style="display:grid">
-          <div class="readout">
-            <p class="measure-name">Rychlost v 40&nbsp;540 bodech, 100 okamžiků tepu</p>
-            <dl class="peak-pair">
-              <div><dt>Korelace s výpočtem autorů</dt><dd>0,996</dd></div>
-              <div><dt>Střední rychlost ve vaku</dt><dd>13,1 <span>cm/s</span></dd></div>
-            </dl>
-            <p class="peak-note">Výpočet autorů dává ve vaku střední rychlost 12,3&nbsp;cm/s. Normovaná odchylka rychlostí je 11&nbsp;%, z toho asi 10&nbsp;% tvoří samo převzorkování jejich výsledků na mřížku 0,3&nbsp;mm.</p>
-          </div>
-          <div>
-            <div class="grid-labels">
-              <span></span><span>Výpočet autorů</span><span>Můj model</span>
-              <span class="row-label" style="grid-row:2">Systola</span>
-              <img src="rychlost.webp" width="1064" height="1064" loading="lazy" style="grid-column:2 / span 2; grid-row:2 / span 2" alt="Čtyři mapy rychlosti v řezu výdutí. Nahoře systola, dole diastola, vlevo výpočet autorů, vpravo můj model. Levý a pravý sloupec se liší jen v drobnostech u okrajů.">
-              <span class="row-label" style="grid-row:3">Diastola</span>
-            </div>
-            <div class="field-scale scale-note" style="padding:.6rem 0 0"><span>Rychlost v rovině řezu</span><span class="scale-range"><span>0</span><i class="scale-jet" aria-hidden="true"></i><span>0,45 m/s</span></span></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="stena" aria-labelledby="stena-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="stena-nadpis">Smykové napětí na stěně</h2>
-          <p>Ze smyku na stěně se počítají ukazatele rizika výdutě. Oba výpočty dávají stejné rozložení: nízký smyk ve vaku, vysoký na odbočkách.</p>
-        </div>
-        <div class="pair-figure">
-          <figure><img src="tawss-autori.webp" width="1000" height="680" loading="lazy" alt="Smykové napětí na stěně podle výpočtu autorů."><figcaption>Výpočet autorů</figcaption></figure>
-          <figure><img src="tawss-muj.webp" width="1000" height="680" loading="lazy" alt="Smykové napětí na stěně podle mého modelu, rozložení je stejné jako u autorů."><figcaption>Můj model</figcaption></figure>
-        </div>
-        <div class="chart-row">
-          <figure class="wave">
-            <img src="tawss-body.webp" width="1000" height="900" loading="lazy" alt="Bodový graf smykového napětí ve vaku, výpočet autorů na vodorovné ose a můj model na svislé. 3 357 bodů leží v úzkém pásu podél úhlopříčky.">
+      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
+        <h2 id="galerie-nadpis" class="sr-only">Galerie</h2>
+        <div class="gallery">
+          <figure class="gallery-wide">
+            <img src="rez.webp" width="1600" height="780" loading="lazy" alt="Dva řezy středem vaku s bílými proudnicemi. Ve vrcholu systoly vstupuje do vaku zespodu rychlý oranžový proud a pod stropem se točí malý vír. V diastole je proud pomalý a modrý a velký vír vlevo ve vaku zůstává.">
+            <figcaption>Řez středem vaku: v systole proud vlétne do vaku a stočí se, v diastole zpomalí, ale vír ve vaku krouží dál.</figcaption>
           </figure>
-          <div class="readout">
-            <p class="measure-name">Ve vaku výdutě · 3&nbsp;357 bodů stěny</p>
-            <dl class="peak-pair">
-              <div><dt>Můj model</dt><dd>14,6 <span>dyn/cm²</span></dd></div>
-              <div><dt>Výpočet autorů</dt><dd>14,3 <span>dyn/cm²</span></dd></div>
-            </dl>
-            <p class="peak-note">Průměrné smykové napětí v dyn/cm². Pořadová korelace bodů je <strong>0,99</strong>, oblasti nízkého smyku se překrývají z 93&nbsp;% a index oscilace OSI vychází u obou 0,010.</p>
-          </div>
+          <figure class="gallery-mid">
+            <img src="stena-tep.webp" width="1120" height="920" loading="lazy" alt="Animace stěny výdutě obarvené smykovým napětím během tepu. V systole se bifurkace a boční tepny rozsvítí oranžově a žlutě, vak zůstává tmavě fialový s nízkým smykem.">
+            <figcaption>Smykové napětí na stěně během tepu: větve v systole září, vak zůstává v nízkém smyku.</figcaption>
+          </figure>
+          <figure class="gallery-wide">
+            <img src="tawss.webp" width="1600" height="1180" loading="lazy" alt="Celá výduť zepředu a zezadu obarvená smykovým napětím průměrovaným přes tep. Vak a místo pod ním jsou tmavé s napětím pod 1 Pa, boční tepny oranžové kolem 5 Pa.">
+            <figcaption>Smyk průměrovaný přes tep zepředu a zezadu: nejnižší je ve vaku a pod jeho krčkem.</figcaption>
+          </figure>
         </div>
       </section>
 
-      <section id="postup" aria-labelledby="postup-nadpis" class="method-section">
-        <h2 id="postup-nadpis">Jak jsem postupoval</h2>
+      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
+        <h2 id="vyuziti-nadpis">K čemu to je</h2>
         <div>
-          <p>Autoři zveřejnili data, ale ne tvar cévy. Povrch výdutě jsem proto zrekonstruoval z uzlů jejich výpočetní sítě: od uzlů stěny se liší v mediánu o 0,04&nbsp;mm. Průtoky přívodní tepnou a čtyřmi odbočkami jsem odvodil z jejich rychlostního pole, přívod má střední průtok 3,4&nbsp;ml/s a ve vrcholu 5,4&nbsp;ml/s.</p>
-          <figure class="wide-figure">
-            <img src="prutok.webp" width="1300" height="598" loading="lazy" alt="Průtok během jednoho tepu dlouhého 0,77 s. Přívod stoupá z asi 2 na 5,4 ml/s kolem 0,47 s, čtyři odbočky si průtok dělí.">
-            <figcaption><span class="curve-key model-key">Přívod bazilární tepnou</span> · tenké čáry jsou čtyři odbočky.</figcaption>
-          </figure>
-          <p>V simulaci metodou konečných prvků jsem spočítal tři tepy pulzujícího proudění krve se sítí o 1,27 milionu prvků a vyhodnotil poslední z nich po 5&nbsp;ms. Rychlosti i smyk na stěně jsem pak zpracoval stejnou metodou jako výsledky autorů, aby srovnání bylo férové. Porovnávám se s jejich výpočtem, ne s jejich měřením, protože úloha ověřuje nastavení výpočtu.</p>
+          <p>Výduť některé mozkové tepny má podle velkých studií zhruba 3&nbsp;% dospělých a většina z nich nikdy nepraskne. Lékaři proto hledají znaky, podle kterých poznají výdutě, které je lepší léčit. Jedním z nich je smykové napětí krve na stěně: dlouhodobě nízký a kmitající smyk souvisí s oslabováním stěny. Ověřený výpočet ho dokáže spočítat z tvaru cévy, který se získá z vyšetření pacienta.</p>
         </div>
+      </section>
+
+      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="dukaz-nadpis">Důkaz</h2>
+          <p>Ve 40&nbsp;540 bodech a během celého tepu se rychlosti mého modelu shodují s výpočtem autorů s korelací 0,996 a smyk na stěně vaku se liší o 2&nbsp;%.</p>
+        </div>
+        <figure class="proof-main">
+          <img src="dukaz-rez.webp" width="1600" height="1340" loading="lazy" alt="Čtyři mapy rychlosti v řezu vakem: vlevo výpočet autorů, vpravo můj model, nahoře systola, dole diastola. Levý a pravý sloupec mají stejné víry i stejný rychlý proud do boční tepny.">
+          <figcaption>Stejný řez vakem ve výpočtu autorů a v mém modelu, se stejnou stupnicí.</figcaption>
+        </figure>
+        <figure class="proof-main">
+          <img src="dukaz-grafy.webp" width="1600" height="660" loading="lazy" alt="Vlevo střední rychlost ve vaku během tepu: obě křivky stoupají z 7,5 na 20 cm/s a téměř se kryjí. Vpravo bodový graf smyku na stěně vaku, 3 357 bodů leží v úzkém pásu podél úhlopříčky.">
+          <figcaption>Vlevo střední rychlost ve vaku, průměr přes tep 13,1 proti 12,8&nbsp;cm/s. Vpravo smyk ve 3&nbsp;357 bodech stěny vaku, pořadová korelace 0,99.</figcaption>
+        </figure>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
+        <div class="section-heading">
+          <h2 id="postup-nadpis">Jak se to dělá</h2>
+          <p>Proč ve vaku vzniká vír a jak jsem model sestavil krok za krokem.</p>
+        </div>
+        <div class="how-intro">
+          <p>Krev přitéká bazilární tepnou a na jejím hrotu se dělí do čtyř tepen. Přímo nad rozvětvením se stěna vyklenula do vaku. Proud z tepny do vaku vlétne podél jedné stěny, u stropu se otočí a vrací se podél druhé, takže ve vaku krouží vír. Vak je ale široký a proud v něm zpomalí, proto krev u jeho stěny skoro stojí a smyk je tam několikrát menší než ve větvích. Smykové napětí je tření tekoucí krve o stěnu: čím rychleji rychlost od stěny roste, tím je větší. S každým tepem se proud rozjede a zase zpomalí, tempo udává Womersleyho číslo, poměr setrvačnosti pulzu a vazkosti.</p>
+          <dl class="facts">
+            <div><dt>Smykové napětí na stěně (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mi>μ</mi><mfrac><mrow><mo>∂</mo><mi>u</mi></mrow><mrow><mo>∂</mo><mi>n</mi></mrow></mfrac></math></dd></div>
+            <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
+          </dl>
+          <p class="note">u je rychlost krve podél stěny (m/s), n vzdálenost od stěny (m), Ū střední rychlost v přívodní tepně (m/s), D její průměr (m), ρ hustota krve (kg/m³), μ její dynamická viskozita (Pa·s).</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Geometrie</h3>
+            <p>Autoři zveřejnili výsledky, ale ne tvar cévy. Povrch výdutě jsem zrekonstruoval z 51&nbsp;844 uzlů stěny v jejich výpočetní síti: od nich se liší v mediánu o 0,04&nbsp;mm a nejvýš o 0,10&nbsp;mm.</p>
+          </li>
+          <li>
+            <h3>Síť</h3>
+            <p>Síť má 1,27 milionu prvků o velikosti nejvýš 0,3&nbsp;mm. U stěny leží šest tenkých vrstev, protože smyk se počítá z toho, jak rychle roste rychlost hned u stěny.</p>
+            <img src="sit.webp" width="1600" height="760" loading="lazy" alt="Řez výpočetní sítí středem vaku. Uvnitř drobné trojúhelníky, podél celé stěny oranžový pás šesti tenkých vrstev, v detailu vpravo zřetelně vidět.">
+          </li>
+          <li>
+            <h3>Model</h3>
+            <p>V simulaci metodou konečných prvků řeším nestlačitelné proudění krve o hustotě 1060&nbsp;kg/m³ a viskozitě 3,5&nbsp;mPa·s. Průtoky přívodem a čtyřmi větvemi jsem odvodil z rychlostního pole autorů: přívod má střední průtok 3,4&nbsp;ml/s a ve vrcholu 5,4&nbsp;ml/s, tep trvá 0,77&nbsp;s. Spočítal jsem tři tepy a vyhodnotil poslední po 5&nbsp;ms.</p>
+          </li>
+          <li>
+            <h3>Ověření</h3>
+            <p>Své výsledky jsem převzorkoval na stejnou mřížku 0,3&nbsp;mm jako výsledky autorů a smyk z obou spočítal stejnou metodou, aby srovnání bylo férové. Normovaná odchylka rychlostí je 11&nbsp;%, z toho asi 10&nbsp;% tvoří samo převzorkování. Oblasti nízkého smyku se překrývají z 93&nbsp;% a index oscilace smyku vychází u obou 0,010.</p>
+          </li>
+        </ol>
+        <p class="limits"><strong>Hranice modelu.</strong> Stěna je tuhá a krev se chová jako newtonská kapalina, stejně jako ve výpočtu autorů. Porovnávám se s jejich výpočtem, ne s jejich měřením, protože úloha ověřuje nastavení výpočtu.</p>
       </section>
     </main>
     <footer class="study-footer">

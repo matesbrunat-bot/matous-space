@@ -6,6 +6,19 @@ Platí pro import dat v této složce a pro stránky v `docs/statistiky`. Spole�
 
 Zvláštní pravidla zatím nejsou, platí kořenový CLAUDE.md. Před prací se seznam s existujícími podklady:
 
-- Metodika, zdroje a struktura dat: [README.md](README.md).
+- Uložení dat, soubory, tok dat a zdroje: [STRUKTURA_DAT.md](STRUKTURA_DAT.md). Přečti před každou změnou dat, importu nebo stránek statistik a po změně struktury nebo zdrojů ho aktualizuj.
+- Metodika jednotlivých zdrojů a výpočtů: [README.md](README.md).
 - Denní obnovu dat spouští úloha [eurostat.yml](../.github/workflows/eurostat.yml) v 11.37 pražského času a commituje do `main`. Proto před prací spusť `git pull`.
 - Testy: [test](../test/) (`test_svetove_zdroje.py`, `test_uloziste.py`, `finance-tabulky.test.cjs`, `browser.test.cjs`).
+
+## Zdroje dat
+
+Import čte 28 sad od sedmi vydavatelů, data od roku 2015. Úplný seznam s odkazy je v [struktuře dat](STRUKTURA_DAT.md#zdroje-dat).
+
+- **Eurostat:** rozpočty EU27, Islandu, Norska a Švýcarska (`gov_10a_main`, `gov_10a_taxag`, `gov_10a_exp`), deficit a dluh EDP (`gov_10dd_edpt1`), osm sad dávek ESSPROS (`spr_exp_*`) a kurzy měn (`ert_bil_eur_a`).
+- **OECD:** pět tabulek veřejných financí pro 12 zemí mimo EU (`DF_TABLE10`, `DF_TABLE11`, `DF_TABLE12_REV`, `_EXP`, `_BAL`).
+- **MMF:** GFS pro 10 zemí (`GFS_SOO`, `GFS_COFOG`, `GFS_SSUC` pro Čínu) a historické souhrny WEO pro ostatní státy.
+- **Statistics Canada:** výdaje podle účelu v Kanadě (tabulka 10-10-0005-01).
+- **Světová banka:** 29 řad World Development Indicators (ekonomika, demografie, zdraví, životní podmínky).
+- **ILOSTAT:** tři tabulky trhu práce (zaměstnanost, nezaměstnanost mladých, NEET).
+- **OSN:** věkové pyramidy z World Population Prospects 2024.

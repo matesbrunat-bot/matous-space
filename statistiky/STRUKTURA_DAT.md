@@ -1,0 +1,210 @@
+# Struktura dat statistik
+
+Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 8. 12. 2026. Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
+
+## Shrnutí
+
+- Do datových souborů se nic nepíše ručně ani postupně. Každý den se všechna data stáhnou ze zdrojů znovu a celá se sestaví od začátku.
+- Vznikne jeden úplný export `finance-eu.json` a z něj dvě sady malých souborů: **po státech** (stát × téma) a **po ukazatelích** (ukazatel × všechny státy).
+- Stejná hodnota tak leží dvakrát. Obě kopie vznikají ze stejného exportu stejným skriptem, takže se nemohou rozejít.
+- Soubor `index.json` určuje, které soubory jsou aktuální. Každý soubor má v názvu otisk obsahu.
+
+## Tok dat
+
+```
+zdroje (Eurostat, OECD, MMF, Statistics Canada, Světová banka, ILOSTAT, OSN)
+   │  statistiky/import_finance.py  (stáhne, zkontroluje, převede)
+   ▼
+docs/statistiky/finance/finance-eu.json      úplný export, jeden soubor
+   │  statistiky/uloziste.py  (rozdělí, pojmenuje otiskem, přepne index)
+   ▼
+docs/statistiky/data/v1/
+   ├─ index.json              rozcestník aktuálního vydání
+   ├─ predchozi.json          rozcestník předchozího vydání
+   ├─ katalog.<otisk>.json    společné definice
+   ├─ staty/<kód>/<téma>.<otisk>.json         po státech
+   ├─ srovnani/<ukazatel>.<otisk>.json        po ukazatelích
+   └─ srovnani/rozpocty/<rok>.<otisk>.json    rozpočty všech států za rok
+```
+
+### Denní obnova
+
+Úloha [eurostat.yml](../.github/workflows/eurostat.yml) běží každý den v 11.37 pražského času a dělá postupně:
+
+1. `python3 statistiky/import_finance.py` stáhne všechna období od roku 2015, takže zachytí i revize starších let. Zkontroluje rozměry, jednotky, příznaky a součty. Při chybě stahování nebo nesouladu součtů úloha skončí a na webu zůstane předchozí vydání.
+2. `python3 statistiky/uloziste.py --check` ověří, že listy na disku přesně odpovídají exportu. Pak proběhnou testy v Pythonu ve složce [test](../test/).
+3. Do `docs/statistiky/finance/overeni.sha256` se zapíše kontrolní součet SHA-256 exportu.
+4. Pokud se něco změnilo, bot commitne `finance-eu.json`, `overeni.sha256` a `data/v1` do `main` a pushne.
+5. Úloha spustí nasazení GitHub Pages a porovná soubory na matous.space s ověřenými soubory (index, katalog, rozpočet Česka, naděje dožití, nezaměstnanost mladých, pitná voda a pyramida Toga).
+
+Ručně lze listy znovu sestavit z existujícího exportu příkazem `python statistiky/uloziste.py` v kořeni repozitáře. Přepínač `--check` soubory jen ověří.
+
+### Výměna vydání
+
+Skript [uloziste.py](uloziste.py) nejdřív zapíše všechny nové listy a teprve potom přepíše `index.json`. Prohlížeč proto nikdy nenačte poloviční vydání. Dosavadní `index.json` se přesune do `predchozi.json`. Soubory, na které neodkazuje současné ani předchozí vydání, skript smaže. Na disku tak zůstávají právě dvě vydání.
+
+Otisk v názvu souboru je prvních 24 znaků SHA-256 obsahu. Změněný soubor dostane nový název, nezměněný si ponechá starý. Díky tomu nevadí mezipaměť prohlížeče.
+
+## Soubory
+
+### `index.json` a `predchozi.json`
+
+Rozcestník s cestami relativními ke složce `data/v1/`:
+
+| Klíč | Obsah | Příklad |
+|---|---|---|
+| `schemaVersion` | Verze formátu, nyní 1. | `1` |
+| `catalog` | Název souboru katalogu. | `katalog.617ab6….json` |
+| `countries.<kód>.<téma>` | List jednoho státu a tématu. 156 států. | `countries.CZ.zdravi` → `staty/CZ/zdravi.6981….json` |
+| `indicators.<ukazatel>` | Srovnávací soubor jednoho ukazatele. 82 ukazatelů. | `indicators.doziti` → `srovnani/doziti.f9f7….json` |
+| `budgetYears.<rok>` | Rozpočty všech států za jeden rok. Roky 2015 až 2026. | `budgetYears.2024` → `srovnani/rozpocty/2024.cbcf….json` |
+
+### Katalog `katalog.<otisk>.json`
+
+Společné definice pro celé vydání. Obsahuje všechna metadata úplného exportu kromě samotných hodnot.
+
+| Klíč | Obsah |
+|---|---|
+| `countries` | Seznam 156 států: kód, český název, měna, členství v EU, zdroj salda (`balanceSource`), u některých profil zdroje (`profile`: `oecd`, `gfs`, `weo`) a rozsah vlády (`scope`). |
+| `years`, `defaultYear` | Dostupné roky (2015 až 2026) a výchozí rok přehledu (2024). |
+| `units`, `observationFields` | Jednotky rozpočtových částek `MIO_EUR` a `MIO_NAC` a pořadí polí v buňce rozpočtu. |
+| `sections` | Stromy rozpočtových položek (příjmy, výdaje, daně, účel výdajů, dávky): kód, český název, nadřazená položka a základ procent. |
+| `sources` | 22 rozpočtových sad: vydavatel, odkaz na data a metodiku, přesný dotaz a počty států s vykázaným celkem. |
+| `sourceProfiles` | Která tabulka OECD, MMF GFS nebo WEO slouží pro příjmy, výdaje, saldo, daně a účel. |
+| `exchangeRates` | Kurzová tabulka Eurostatu použitá pro převod do eur. |
+| `populationCoverage` | Za každý rok počet obyvatel světa, sledovaných zemí a zemí s úplnými fiskálními souhrny. |
+| `indicators.items` | 82 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. |
+| `indicators.sources` | Zdroje ukazatelů: vydavatel, sada, odkaz, dotaz, datum vydání. |
+| `indicators.topics` | Sedm témat a jejich české názvy. |
+| `indicators.weo` | Fiskální období a uzávěrky řad MMF WEO po státech. |
+
+### Listy států `staty/<kód>/<téma>.<otisk>.json`
+
+Jeden soubor pro každou dvojici stát × téma, celkem 1 204 souborů. Kód státu je dvoupísmenný, u Řecka `EL` podle Eurostatu. Stát má soubor jen pro témata, ke kterým existují data, proto mají některé složky méně než osm souborů.
+
+```json
+{"country": "CZ", "topic": "zdravi",
+ "years": {"2023": {"doziti": [79.83], "ockovani": [90.0]}}}
+```
+
+Témata a jejich ukazatele:
+
+| Téma (soubor) | Ukazatele | Počet |
+|---|---|---|
+| `dluh` – Dluh a veřejné finance | dluh, saldo, příjmy a výdaje v % HDP, úroky v % příjmů | 5 |
+| `ekonomika` – Ekonomika | HDP na obyvatele v mezinárodních $, HDP v mld. USD, růst HDP v %, inflace v %, nezaměstnanost v % pracovní síly, investice, vývoz, dovoz a zpracovatelský průmysl v % HDP | 9 |
+| `demografie` – Demografie | počet obyvatel v mil., růst v %, podíly věkových skupin v % obyvatel, senioři na 100 osob 15–64 let, plodnost v dětech na ženu, městské obyvatelstvo v %, hustota v os./km² | 9 |
+| `zdravi` – Zdraví | naděje dožití celkem, žen a mužů v letech, úmrtnost do 5 let a kojenecká na 1 000 narozených, výdaje na zdraví v % HDP, přímé platby domácností v % výdajů na zdraví, očkování v % dětí | 8 |
+| `podminky` – Životní podmínky | elektřina, pitná voda a internet v % obyvatel | 3 |
+| `prace` – Trh práce | zaměstnanost od 15 let celkem, žen a mužů, zaměstnanost, nezaměstnanost a NEET mladých 15–24 let, vše v % | 6 |
+| `vek` – Věková pyramida | počet mužů a žen v 21 pětiletých skupinách od 0–4 do 100+ let, v osobách | 42 |
+| `rozpocet` – Rozpočet | původní rozpočtové položky podle zdrojové sady (viz níže) | – |
+
+**Buňka ukazatele** je pole `[hodnota]` nebo `[hodnota, příznak]`. Hodnota je v jednotce z katalogu. Příznak značí kvalitu, například `e` je odhad. Chybějící pozorování v souboru není, číselná nula je vykázaná hodnota.
+
+**List rozpočtu** má pod rokem další úroveň podle zdrojové sady a v ní kódy položek:
+
+```json
+{"country": "CZ", "topic": "rozpocet",
+ "years": {"2023": {"gov_10a_main": {"B9": [-11782.0, -282814.0]}}}}
+```
+
+Buňka rozpočtu má pole v pořadí `observationFields`: částka v milionech EUR, částka v milionech národní měny a případné příznaky obou částek. Pro státy mimo Eurostat jsou místo `gov_10a_*` klíče `DF_TABLE*` (OECD), `GFS_*` nebo `WEO` (MMF) a `statcan_10100005` (Kanada).
+
+### Srovnání `srovnani/<ukazatel>.<otisk>.json`
+
+Jeden soubor na ukazatel s hodnotami všech států, celkem 82 souborů. Buňka má stejný tvar jako v listu státu a obsahuje totožné pozorování.
+
+```json
+{"indicator": "doziti",
+ "years": {"2023": {"CZ": [79.83], "AL": [79.6]}}}
+```
+
+Z těchto souborů čtou žebříčky, mapy, histogramy, bodové grafy a časové řady.
+
+### Rozpočty za rok `srovnani/rozpocty/<rok>.<otisk>.json`
+
+Úplný rozpočtový průřez všech států za jeden rok, 12 souborů pro roky 2015 až 2026. Tvar je `{"year": …, "countries": {<kód>: {<sada>: {<položka>: buňka}}}}`. Slouží pro srovnání států a rozpočtové tabulky.
+
+### Úplný export `docs/statistiky/finance/finance-eu.json`
+
+Jeden soubor o velikosti přibližně 6,7 MB se všemi daty a metadaty. Vedle katalogových klíčů obsahuje:
+
+- `data[rok][stát][sada][kód]`: rozpočtové částky. Například české příjmy z DPH za rok 2025 jsou v `data["2025"]["CZ"]["gov_10a_taxag"]["D211"]`.
+- `indicatorData[rok][stát][ukazatel]`: hodnoty 82 ukazatelů.
+
+Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na stránce Veřejné finance, pro přenosný prohlížeč a jako vstup pro `uloziste.py`.
+
+### Ostatní soubory
+
+| Soubor | Obsah |
+|---|---|
+| `docs/statistiky/finance/overeni.sha256` | Měsíc ověření a SHA-256 souboru `finance-eu.json`. |
+| `docs/statistiky/finance/mapa.json` | Obrysy států pro mapy, připravené skriptem [mapa/priprav_mapu.py](mapa/priprav_mapu.py) z [Natural Earth 5.1.1](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.1/geojson). |
+| `docs/statistiky/data/.gitattributes`, `finance/.gitattributes` | Konce řádků LF, aby otisky souborů vycházely stejně na každém systému. |
+
+## Kód
+
+### Import (`statistiky/`)
+
+| Soubor | Úloha |
+|---|---|
+| `import_finance.py` | Hlavní skript. Spustí všechny importy, sestaví `finance-eu.json` a zavolá `uloziste.py`. Přepínače `--save-cache` a `--read-cache` uloží nebo použijí stažené odpovědi bez sítě. |
+| `eurostat.py` | Rozpočtové sady Eurostatu a EDP. |
+| `polozky.py` | Stromy rozpočtových položek a jejich české názvy. |
+| `mezinarodni.py` | OECD, převod měn kurzy Eurostatu. |
+| `mmf.py` | MMF GFS (operace, COFOG, hotovostní bilance Číny). |
+| `weo.py` | Historické souhrny MMF WEO. |
+| `kanada.py` | Statistics Canada, účel výdajů. |
+| `svet.py` | Seznam 156 sledovaných států a převod kódů. |
+| `pokryti.py` | Populační pokrytí. |
+| `ukazatele_katalog.py` | Definice 82 ukazatelů: názvy, jednotky, témata, zdrojové kódy. |
+| `ukazatele.py` | Načtení řad ukazatelů a výpočet odvozených. |
+| `zivotni_podminky.py` | Životní podmínky (WDI) a trh práce (ILOSTAT). |
+| `wpp.py` | Věkové pyramidy OSN WPP. |
+| `uloziste.py` | Rozdělení exportu na listy, otisky, výměna vydání a ověření. |
+
+### Stránky (`docs/statistiky/`)
+
+| Stránka | Soubory | Co čte |
+|---|---|---|
+| Přehled `/statistiky/` | `index.html`, `prehled.css`, `dluh.js` | Živou řadu českého dluhu přímo z API Eurostatu, při výpadku uložený graf. |
+| Karty států `/statistiky/staty/` | `staty/index.html`, `karty.js`, `karty.css` | `index.json`, katalog a listy vybraných států. |
+| Veřejné finance `/statistiky/finance/` | `finance/index.html` a moduly `finance.js`, `grafy.js`, `tabulky.js`, `pohledy.js`, `pojmy.js`, `pyramida.js`, `ukazatele.js`, `uloziste.js` | Katalog, srovnávací soubory, rozpočty za rok a listy států. `uloziste.js` načítá soubory podle indexu. |
+
+## Zdroje dat
+
+Import čte 28 datových sad nebo tabulek od sedmi vydavatelů. Data jsou od roku 2015.
+
+### Rozpočty a veřejné finance (22 sad)
+
+| Vydavatel | Sada | Obsah | Státy |
+|---|---|---|---|
+| Eurostat | [gov_10a_main](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=en) | Hlavní účty vládních institucí: příjmy, výdaje, saldo | EU27, Island, Norsko, Švýcarsko |
+| Eurostat | [gov_10a_taxag](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table?lang=en) | Daně a sociální příspěvky | totéž |
+| Eurostat | [gov_10a_exp](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table?lang=en) | Výdaje podle účelu (COFOG) | totéž |
+| Eurostat | [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en) | Deficit a dluh v oznámení EDP | EU27 |
+| Eurostat | [spr_exp_fdi, fex, ffa, fho, fol, fsi, fsu, fun](https://ec.europa.eu/eurostat/web/social-protection/information-data) | ESSPROS, dávky v osmi oblastech (8 sad) | EU27, Island, Norsko, Švýcarsko |
+| OECD | [DF_TABLE12_REV, _EXP, _BAL](https://www.oecd.org/en/data/datasets/government-finances-and-public-sector-debt.html) | Příjmy, výdaje, saldo (3 sady) | Austrálie, Chile, Izrael, Japonsko, Jižní Korea, Kanada, Kolumbie, Kostarika, Mexiko, Nový Zéland, Spojené království, USA |
+| OECD | DF_TABLE10 | Daně | totéž |
+| OECD | DF_TABLE11 | Výdaje podle účelu (COFOG) | totéž |
+| MMF | [GFS_SOO](https://data.imf.org/en/datasets/IMF.STA:GFS_SOO) | Vládní operace: příjmy, výdaje, saldo | Albánie, Čína, Filipíny, Indonésie, JAR, Saúdská Arábie, SAE, Thajsko, Turecko, Uzbekistán |
+| MMF | [GFS_COFOG](https://data.imf.org/en/datasets/IMF.STA:GFS_COFOG) | Výdaje podle účelu | totéž |
+| MMF | [GFS_SSUC](https://data.imf.org/en/datasets/IMF.STA:GFS_SSUC) | Hotovostní bilance | Čína |
+| MMF | [WEO](https://data.imf.org/en/datasets/IMF.RES:WEO) | Historické souhrny: příjmy, výdaje, saldo, HDP za fiskální rok; také dluh, saldo, příjmy a výdaje v % HDP pro téma Dluh | Indie, Malajsie, Pákistán, Vietnam a nově pokryté země |
+| Statistics Canada | [10-10-0005-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | Výdaje podle účelu v Kanadě | Kanada |
+
+### Ostatní zdroje (6 sad)
+
+| Vydavatel | Sada | Obsah |
+|---|---|---|
+| Eurostat | [ert_bil_eur_a](https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en) | Roční kurzy pro převod národních měn na eura |
+| Světová banka | [World Development Indicators](https://data.worldbank.org/) | 29 řad: ekonomika, demografie, zdraví, životní podmínky, populace pro pokrytí (například [SP.POP.TOTL](https://data.worldbank.org/indicator/SP.POP.TOTL)) |
+| ILOSTAT (Mezinárodní organizace práce) | [EMP_DWAP_SEX_AGE_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=EMP_DWAP_SEX_AGE_RT_A) | Míra zaměstnanosti podle pohlaví a věku |
+| ILOSTAT | [SDG_0852_SEX_AGE_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_0852_SEX_AGE_RT_A) | Nezaměstnanost mladých 15–24 let |
+| ILOSTAT | [SDG_0861_SEX_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_0861_SEX_RT_A) | Mladí mimo práci a vzdělávání (NEET) |
+| OSN | [World Population Prospects 2024](https://population.un.org/wpp/) | Počet mužů a žen v pětiletých věkových skupinách |
+
+Dluh, saldo, příjmy a výdaje v % HDP u členů EU pocházejí z Eurostatu (EDP a národní účty), u ostatních států z MMF WEO. Úroky v % příjmů se počítají jako \(\frac{\text{úroky}}{\text{celkové příjmy}} \cdot 100\ \%\) ze dvou položek ve stejné národní měně.
+
+Mimo denní import čte přehled `/statistiky/` při otevření živou řadu dluhu Česka z [API Eurostatu](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en) a mapy používají obrysy z Natural Earth.
