@@ -27,95 +27,94 @@
       <a class="site-logo" href="../../index.html" data-sekce="portfolio" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
     </header>
     <main id="obsah">
-      <header class="study-hero">
-        <div class="hero-copy">
-          <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Biomechanika</p>
-          <h1>Větvení věnčité tepny</h1>
-          <p class="hero-lead">Kmen levé věnčité tepny se dělí na dvě větve a právě v místě větvení vznikají aterosklerotické pláty. Svůj model proudění jsem porovnal s mapami rychlosti, které Doutel a kol. změřili ve fantomu tepny metodou µPIV. V <strong>90&nbsp;%</strong> bodů leží můj model nejvýš jedno pásmo škály od měření, výpočet autorů v 92&nbsp;%.</p>
-          <div class="hero-actions">
-            <a class="primary-link" href="#rovina">Proudění</a>
-            <a class="quiet-link" href="#mapy">Srovnání s měřením</a>
-            <a class="quiet-link" href="#sit">Přesnost výpočtu</a>
-            <a class="quiet-link" href="#postup">Jak jsem postupoval</a>
-          </div>
-        </div>
-        <figure class="field-sheet field-sheet--light">
-          <figcaption><span>Smykové napětí na stěně</span><span>Můj model · dělení 80/20 · Re 250</span></figcaption>
-          <img src="stena.webp" width="830" height="665" fetchpriority="high" alt="Kmen tepny se větví na dvě větve. Na vnitřní stěně přední větve těsně za hrotem větvení svítí oranžový pás vysokého smyku, zbytek stěny je modrozelený.">
-          <div class="field-scale">
-            <span>Smyk na stěně</span>
-            <span class="scale-range"><span>0</span><i class="scale-stena" aria-hidden="true"></i><span>15 Pa</span></span>
-          </div>
+      <header class="hero-full">
+        <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Replikace · Biomechanika</p>
+        <h1>Větvení věnčité tepny</h1>
+        <p class="hero-lead">Můj model proudění ve větvení levé věnčité tepny leží v <strong>90&nbsp;%</strong> ze 3&nbsp;544 bodů nejvýš jedno pásmo škály od mikroskopického měření rychlosti, téměř stejně blízko jako výpočet samotných autorů pokusu s 92&nbsp;%.</p>
+        <figure class="field-sheet hero-anim">
+          <figcaption><span>Částice unášené krví z kmene do obou větví</span><span>Můj model · dělení 80/20 · Re 250</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1280" height="800" fetchpriority="high" alt="Animace: kmen tepny přichází zdola a dělí se na dvě větve. Rychlé oranžové čárky proudí z kmene doleva nahoru do přední větve, která bere 80 % průtoku. Do pravé obvodové větve odchází jen málo pomalých modrých čárek a u její vnější stěny se proud stáčí zpět.">
         </figure>
       </header>
 
-      <section id="rovina" aria-labelledby="rovina-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="rovina-nadpis">Proudění ve větvení</h2>
-          <p>Řez středovou rovinou. Kmen přivádí krev zdola. Když přední větev (vpravo) odebírá 80&nbsp;% průtoku, rychlý proud se přimkne k hrotu a u vnější stěny obvodové větve vznikne pomalá oblast s vírem. Při dělení podle Murrayova zákona se proud dělí rovnoměrně a pomalá oblast zmizí.</p>
-        </div>
-        <div class="pair-figure">
-          <figure><img src="rovina-80-20.webp" width="1202" height="1402" loading="lazy" alt="Mapa rychlosti ve středové rovině při dělení 80/20. Červený rychlý proud vede z kmene do pravé větve, v levé větvi u vnější stěny je modrá pomalá oblast se stočenými proudnicemi."><figcaption>Dělení 80/20</figcaption></figure>
-          <figure><img src="rovina-55-45.webp" width="1202" height="1402" loading="lazy" alt="Mapa rychlosti při dělení 55/45. Proud se dělí rovnoměrně do obou větví a pomalá oblast s vírem chybí."><figcaption>Dělení 55/45</figcaption></figure>
-        </div>
-        <div class="field-scale scale-note" style="padding:.6rem 0 0"><span>Poměr velikosti rychlosti a střední rychlosti v kmeni <math class="zlomek"><mfrac><mrow><mi>u</mi></mrow><mrow><mover><mi>U</mi><mo>¯</mo></mover></mrow></mfrac></math> (bezrozměrný) · bílé čáry jsou proudnice</span><span class="scale-range"><span>0</span><i class="scale-rainbow" aria-hidden="true"></i><span>2,2</span></span></div>
-      </section>
-
-      <section id="mapy" aria-labelledby="mapy-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="mapy-nadpis">Srovnání s měřením</h2>
-          <p>Článek uvádí rychlost jako barevnou mapu s pásmy širokými 0,28 násobku střední rychlosti Ū. Mapy jsem převedl na čísla a podél devíti čar porovnal pásmo měření s mým modelem. Stejně jsem vyhodnotil i výpočet autorů, takže je vidět, jaká shoda je u této úlohy dosažitelná.</p>
-        </div>
-        <div class="solo-readout">
-          <div class="readout">
-            <p class="measure-name">Body nejvýš jedno pásmo od měření · 3&nbsp;544 bodů</p>
-            <dl class="peak-pair">
-              <div><dt>Můj model</dt><dd>90 <span>%</span></dd></div>
-              <div><dt>Výpočet autorů</dt><dd>92 <span>%</span></dd></div>
-            </dl>
-            <p class="peak-note">Platí pro obě dělení průtoku. Můj model a výpočet autorů se navzájem shodují v 99–100&nbsp;% bodů. Dál od stěny, kde měření tolik nevyhlazuje gradient, stoupá shoda modelu s měřením na 93&nbsp;%. Model dává o 0,1–0,15&nbsp;Ū vyšší rychlosti než měření, výpočet autorů se odchyluje stejným směrem, jen méně.</p>
-          </div>
-        </div>
-        <figure class="wide-figure">
-            <img src="pasma-80-20.webp" width="2223" height="1812" loading="lazy" alt="Devět grafů rychlosti podél čar v kmeni a obou větvích při dělení 80/20. Modrá čára modelu leží v šedých pásmech měření a u oranžových schodů výpočtu autorů.">
-            <figcaption>Dělení průtoku 80/20 mezi přední a obvodovou větev. Šedě pásmo měření µPIV, oranžově střed pásma výpočtu autorů, modře můj model.</figcaption>
+      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
+        <h2 id="galerie-nadpis" class="sr-only">Galerie</h2>
+        <div class="gallery">
+          <figure>
+            <img src="rovina-80-20.webp" width="800" height="940" loading="lazy" alt="Rychlost ve středové rovině při dělení 80/20. Rychlý oranžový proud vede z kmene do levé přední větve, v pravé obvodové větvi je u vnější stěny pomalá modrá oblast se stočenou proudnicí.">
+            <figcaption>Dělení 80/20: rychlý proud se přimkne k hrotu a u vnější stěny obvodové větve se točí pomalý vír.</figcaption>
           </figure>
-        <figure class="wide-figure">
-          <img src="pasma-55-45.webp" width="2223" height="1812" loading="lazy" alt="Totéž pro dělení 55/45. Model opět sleduje pásma měření i výpočet autorů.">
-          <figcaption>Dělení 55/45 podle Murrayova zákona. Model zachycuje přesun rychlého proudu k hrotu větvení i pomalou oblast u vnější stěny obvodové větve.</figcaption>
-        </figure>
-        <div class="text-band">
-          <p>V řezu na vstupu do přední větve při dělení 80/20, kde je proudění nejvýraznější, leží 98&nbsp;% bodů modelu nejvýš jedno pásmo od měření (výpočet autorů 99&nbsp;%). Model i měření tam mají u strany hrotu oblast rychlejší než 2,0&nbsp;Ū na 5 a 7&nbsp;% plochy řezu. V ostatních řezech je shoda 86–94&nbsp;% proti 91–99&nbsp;% u výpočtu autorů.</p>
-        </div>
-      </section>
-
-      <section id="sit" aria-labelledby="sit-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="sit-nadpis">Přesnost výpočtu</h2>
-          <p>Než jsem model porovnal s měřením, ověřil jsem, že rovnice řeší přesně. V přímém kmeni musí smyk na stěně odpovídat Poiseuilleovu řešení a výsledky se nesmí měnit se zjemněním sítě.</p>
-        </div>
-        <div class="solo-readout">
-          <div class="readout">
-            <p class="measure-name">Tři sítě od 0,27 do 1,23 milionu prvků</p>
-            <dl class="peak-pair">
-              <div><dt>Odchylka od Poiseuille</dt><dd>0,03 <span>%</span></dd></div>
-              <div><dt>Chyba sítě, rychlosti</dt><dd>≤3,4 <span>%</span></dd></div>
-            </dl>
-            <p class="peak-note">Chybu sítě jsem odhadl metodou GCI. Průtoky, rychlosti a tlaková ztráta mají nejistotu do 3,4&nbsp;%, plošně průměrovaný smyk 5–9&nbsp;%. Bodové maximum smyku na hrotu se zjemněním dál roste, proto pracuji s průměry přes plochu.</p>
-          </div>
-        </div>
-        <figure class="wide-figure">
-            <img src="sit-wss.webp" width="3150" height="1020" loading="lazy" alt="Smyk na stěně podél tří čar na třech sítích. Křivky se překrývají, jen na hrotu se vrchol se zjemněním zvyšuje.">
-            <figcaption>Smyk na stěně podél vnějších stěn a hrotu na třech sítích. Tečkovaně analytická hodnota v kmeni 3,54&nbsp;Pa.</figcaption>
+          <figure>
+            <img src="rovina-55-45.webp" width="800" height="940" loading="lazy" alt="Rychlost ve středové rovině při dělení 55/45. Proud se dělí rovnoměrně do obou větví a pomalá oblast s vírem chybí.">
+            <figcaption>Dělení 55/45 podle Murrayova zákona: proud se rozdělí rovnoměrně a vír zmizí.</figcaption>
           </figure>
+          <figure class="gallery-wide">
+            <img src="stena.webp" width="1200" height="750" loading="lazy" alt="Stěna větvení obarvená smykovým napětím. Na hrotu větvení a podél vnitřní stěny přední větve svítí oranžová a červená, kmen a obvodová větev jsou tmavě modrozelené.">
+            <figcaption>Smykové napětí na stěně při dělení 80/20. Na hrotu a v přední větvi přes 10&nbsp;Pa, v kmeni 3,5&nbsp;Pa.</figcaption>
+          </figure>
+          <figure class="gallery-wide">
+            <img src="rez-vetvi.webp" width="1200" height="490" loading="lazy" alt="Tři kruhové příčné řezy přední větví. Rychlé jádro je vlevo u strany hrotu, bílé čáry tvoří dva protiběžné víry nad sebou.">
+            <figcaption>Příčné řezy přední větví: rychlé jádro leží u strany hrotu (vlevo) a ohyb proudu roztočí dva protiběžné víry.</figcaption>
+          </figure>
+        </div>
       </section>
 
-      <section id="postup" aria-labelledby="postup-nadpis" class="method-section">
-        <h2 id="postup-nadpis">Jak jsem postupoval</h2>
+      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
+        <h2 id="vyuziti-nadpis">K čemu to je</h2>
         <div>
-          <p>Geometrii fantomu jsem sestavil z rozměrů v článku: kmen o průměru 2,25&nbsp;mm a větve 1,85 a 1,72&nbsp;mm svírající 90°. Tvar hrotu, který článek číselně neuvádí, jsem nafitoval na obrysy z jeho obrázků s odchylkou 0,03–0,05&nbsp;mm. V simulaci metodou konečných prvků jsem řešil ustálené proudění kapaliny o viskozitě 3,08&nbsp;mPa·s při Reynoldsově čísle 250 s vyvinutým profilem na vstupu a předepsaným dělením průtoku mezi větve.</p>
-          <p>Barevné mapy z článku jsem převedl na pásma škály a umístil na geometrii modelu tak, aby se obrysy kryly s odchylkou 19–44&nbsp;µm. Pak jsem po krocích 0,01&nbsp;mm porovnal pásmo měření s pásmem modelu a body blíž než 60&nbsp;µm ke stěně vynechal, protože tam měření s hloubkou ostrosti 0,42&nbsp;mm gradient rozmazává.</p>
+          <p>Aterosklerotické pláty v srdečních tepnách nevznikají náhodně, ale hlavně tam, kde proud zpomalí a stočí se, typicky naproti hrotu větvení. Ověřený model ukáže, kde na stěně je smyk nízký a kde proud víří, a dovolí zkoušet, jak se to změní s úhlem větví nebo s rozdělením průtoku.</p>
         </div>
+      </section>
+
+      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="dukaz-nadpis">Důkaz</h2>
+          <p>Podél devíti čar v kmeni a obou větvích leží můj model u obou dělení průtoku v pásmu měření nebo hned vedle něj, stejně jako výpočet autorů: 90&nbsp;% bodů proti jejich 92&nbsp;%.</p>
+        </div>
+        <div class="proof-pair" style="grid-template-columns:minmax(0,1fr)">
+          <figure>
+            <img src="pasma-80-20.webp" width="2223" height="1812" loading="lazy" alt="Devět grafů rychlosti podél čar v kmeni a obou větvích při dělení 80/20. Modrá čára modelu leží v šedých pásmech měření a u oranžových schodů výpočtu autorů.">
+            <figcaption>Dělení 80/20: šedě pásmo měření, oranžově výpočet autorů, modře můj model.</figcaption>
+          </figure>
+          <figure>
+            <img src="pasma-55-45.webp" width="2223" height="1812" loading="lazy" alt="Totéž pro dělení 55/45. Model opět sleduje pásma měření i výpočet autorů.">
+            <figcaption>Dělení 55/45: model zachytí přesun rychlého proudu k hrotu i pomalou oblast u vnější stěny.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
+        <div class="section-heading">
+          <h2 id="postup-nadpis">Jak se to dělá</h2>
+          <p>Proč se proud za hrotem přimkne k jedné stěně a jak jsem model sestavil krok za krokem.</p>
+        </div>
+        <div class="how-intro">
+          <p>Krev v kmeni teče nejrychleji uprostřed a u stěn se zastaví. Když se kmen rozdělí, rychlé jádro má velkou setrvačnost a nezatočí tak ostře jako stěna. Vletí proto do větve u strany hrotu a pomalá krev od vnější stěny se odlepí a stočí do víru. Odstředivá síla v ohybu přitom žene rychlé jádro ven a pomalejší krev po obvodu zpět, takže v řezu větví vzniknou dva protiběžné víry. Jak silné to je, určuje Reynoldsovo číslo, poměr setrvačnosti a vazkosti. V tomto pokusu má hodnotu 250, proud je tedy klidný, laminární.</p>
+          <dl class="facts">
+            <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
+            <div><dt>Smyk na stěně přímé trubky (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math></dd></div>
+          </dl>
+          <p class="note">Ū je střední rychlost v kmeni (m/s), D jeho průměr (m), ρ hustota kapaliny (kg/m³), μ její dynamická viskozita (Pa·s), τ smykové napětí na stěně (Pa).</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Geometrie</h3>
+            <p>Fantom jsem sestavil z rozměrů v článku: kmen o průměru 2,25&nbsp;mm a větve 1,85 a 1,72&nbsp;mm svírající 90°. Tvar hrotu, který článek číselně neuvádí, jsem nafitoval na obrysy z jeho obrázků s odchylkou 0,03 až 0,05&nbsp;mm.</p>
+          </li>
+          <li>
+            <h3>Síť</h3>
+            <p>Počítal jsem na třech sítích od 0,27 do 1,23 milionu prvků. Chyba sítě odhadnutá metodou GCI je u průtoků, rychlostí a tlakové ztráty do 3,4&nbsp;%, u plošně průměrovaného smyku 5 až 9&nbsp;%.</p>
+          </li>
+          <li>
+            <h3>Model</h3>
+            <p>V simulaci metodou konečných prvků řeším ustálené trojrozměrné proudění kapaliny o viskozitě 3,08&nbsp;mPa·s při Reynoldsově čísle 250. Na vstupu je vyvinutý rychlostní profil a průtok se mezi větve dělí v předepsaném poměru 80/20, nebo 55/45 podle Murrayova zákona.</p>
+          </li>
+          <li>
+            <h3>Ověření</h3>
+            <p>Smyk na stěně přímého kmene se od vzorce výše liší o 0,03&nbsp;%. Barevné mapy rychlosti z článku jsem převedl na pásma škály široká 0,28&nbsp;Ū, umístil je na geometrii modelu s odchylkou obrysů 19 až 44&nbsp;µm a po krocích 0,01&nbsp;mm porovnal s pásmem modelu. Stejně jsem vyhodnotil i výpočet autorů. V řezu na vstupu do přední větve u dělení 80/20 vyšla shoda 98&nbsp;%, oblast rychlejší než 2&nbsp;Ū zabírá v modelu 5&nbsp;% plochy řezu, v měření 7&nbsp;%.</p>
+          </li>
+        </ol>
+        <p class="limits"><strong>Hranice modelu.</strong> Proud je ustálený, bez pulzu srdce, a stěna je pevná. Body blíž než 60&nbsp;µm ke stěně jsem vynechal, protože měření s hloubkou ostrosti 0,42&nbsp;mm tam rychlost rozmazává.</p>
       </section>
     </main>
     <footer class="study-footer">
