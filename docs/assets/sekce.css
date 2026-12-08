@@ -107,8 +107,11 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
   width: 100%;
   height: min(clamp(19rem, 56svh, 48rem), 41vw);
   object-fit: cover;
-  mask-image: linear-gradient(transparent 0%, black 15%, black 85%, transparent 100%);
+  object-position: 50% 0%;
+  mask-image: linear-gradient(transparent 0%, black 5%, black 80%, transparent 100%);
 }
+.lab-art .lab-anim { opacity: 0; transition: opacity .3s ease; }
+.lab-gate:hover .lab-anim.is-ready, .lab-gate:focus-visible .lab-anim.is-ready { opacity: 1; }
 .data-gate {
   --inset-end: calc(var(--wing) + var(--gutter));
   --frame-line: #cee6ffab;
