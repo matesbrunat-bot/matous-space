@@ -224,7 +224,9 @@ test('all country indicators keep their own scale, unit, period, EU median and s
   const members = data.countries.filter((c) => c.eu);
   for (const item of data.indicators.items) {
     const key = item.topic + '.' + item.code;
-    const requestedYear = item.years.includes('2024') ? '2024' : item.years.at(-1);
+    // Prefer 2024. Otherwise take the latest year with a Czech observation (some series end earlier for Czechia).
+    const czech = (y) => Number.isFinite(data.indicatorData[y]?.CZ?.[item.code]?.[0]);
+    const requestedYear = item.years.includes('2024') && czech('2024') ? '2024' : [...item.years].reverse().find(czech) || item.years.at(-1);
     await page.evaluate(([k,y]) => { location.hash = 'zobrazeni=srovnani&stat=CZ&rok=' + y + '&ukazatel=' + k; }, [key,requestedYear]);
     await page.waitForFunction((code) => document.querySelector('#compare-item').value === code &&
       !document.querySelector('#year-ranking').hidden, item.code);

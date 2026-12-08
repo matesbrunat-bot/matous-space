@@ -1,6 +1,6 @@
 # Struktura dat statistik
 
-Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 8. 12. 2026. Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
+Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 8. 12. 2026 (doplněny řady MMF WEO a ILOSTAT). Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
 
 ## Shrnutí
 
@@ -56,7 +56,7 @@ Rozcestník s cestami relativními ke složce `data/v1/`:
 | `schemaVersion` | Verze formátu, nyní 1. | `1` |
 | `catalog` | Název souboru katalogu. | `katalog.617ab6….json` |
 | `countries.<kód>.<téma>` | List jednoho státu a tématu. 156 států. | `countries.CZ.zdravi` → `staty/CZ/zdravi.6981….json` |
-| `indicators.<ukazatel>` | Srovnávací soubor jednoho ukazatele. 82 ukazatelů. | `indicators.doziti` → `srovnani/doziti.f9f7….json` |
+| `indicators.<ukazatel>` | Srovnávací soubor jednoho ukazatele. 94 ukazatelů. | `indicators.doziti` → `srovnani/doziti.f9f7….json` |
 | `budgetYears.<rok>` | Rozpočty všech států za jeden rok. Roky 2015 až 2026. | `budgetYears.2024` → `srovnani/rozpocty/2024.cbcf….json` |
 
 ### Katalog `katalog.<otisk>.json`
@@ -73,14 +73,14 @@ Společné definice pro celé vydání. Obsahuje všechna metadata úplného exp
 | `sourceProfiles` | Která tabulka OECD, MMF GFS nebo WEO slouží pro příjmy, výdaje, saldo, daně a účel. |
 | `exchangeRates` | Kurzová tabulka Eurostatu použitá pro převod do eur. |
 | `populationCoverage` | Za každý rok počet obyvatel světa, sledovaných zemí a zemí s úplnými fiskálními souhrny. |
-| `indicators.items` | 82 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. |
+| `indicators.items` | 94 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. |
 | `indicators.sources` | Zdroje ukazatelů: vydavatel, sada, odkaz, dotaz, datum vydání. |
 | `indicators.topics` | Sedm témat a jejich české názvy. |
-| `indicators.weo` | Fiskální období a uzávěrky řad MMF WEO po státech. |
+| `indicators.weo` | Fiskální období, rozsah vlády a poslední historický rok řad MMF WEO po státech. U nových řad WEO jen tam, kde se období liší od kalendářního roku, nebo jde o veřejné finance. |
 
 ### Listy států `staty/<kód>/<téma>.<otisk>.json`
 
-Jeden soubor pro každou dvojici stát × téma, celkem 1 204 souborů. Kód státu je dvoupísmenný, u Řecka `EL` podle Eurostatu. Stát má soubor jen pro témata, ke kterým existují data, proto mají některé složky méně než osm souborů.
+Jeden soubor pro každou dvojici stát × téma, celkem 1 238 souborů. Kód státu je dvoupísmenný, u Řecka `EL` podle Eurostatu. Stát má soubor jen pro témata, ke kterým existují data, proto mají některé složky méně než osm souborů.
 
 ```json
 {"country": "CZ", "topic": "zdravi",
@@ -91,12 +91,12 @@ Témata a jejich ukazatele:
 
 | Téma (soubor) | Ukazatele | Počet |
 |---|---|---|
-| `dluh` – Dluh a veřejné finance | dluh, saldo, příjmy a výdaje v % HDP, úroky v % příjmů | 5 |
-| `ekonomika` – Ekonomika | HDP na obyvatele v mezinárodních $, HDP v mld. USD, růst HDP v %, inflace v %, nezaměstnanost v % pracovní síly, investice, vývoz, dovoz a zpracovatelský průmysl v % HDP | 9 |
+| `dluh` – Dluh a veřejné finance | dluh, saldo, příjmy a výdaje v % HDP, úroky v % příjmů; z MMF WEO pro všechny státy primární saldo a čistý dluh v % HDP a strukturální saldo v % potenciálního HDP | 8 |
+| `ekonomika` – Ekonomika | HDP na obyvatele v mezinárodních $, HDP v mld. USD, růst HDP v %, inflace v %, nezaměstnanost v % pracovní síly, investice, vývoz, dovoz a zpracovatelský průmysl v % HDP; z MMF WEO HDP na obyvatele v USD, saldo běžného účtu a hrubé národní úspory v % HDP | 12 |
 | `demografie` – Demografie | počet obyvatel v mil., růst v %, podíly věkových skupin v % obyvatel, senioři na 100 osob 15–64 let, plodnost v dětech na ženu, městské obyvatelstvo v %, hustota v os./km² | 9 |
 | `zdravi` – Zdraví | naděje dožití celkem, žen a mužů v letech, úmrtnost do 5 let a kojenecká na 1 000 narozených, výdaje na zdraví v % HDP, přímé platby domácností v % výdajů na zdraví, očkování v % dětí | 8 |
 | `podminky` – Životní podmínky | elektřina, pitná voda a internet v % obyvatel | 3 |
-| `prace` – Trh práce | zaměstnanost od 15 let celkem, žen a mužů, zaměstnanost, nezaměstnanost a NEET mladých 15–24 let, vše v % | 6 |
+| `prace` – Trh práce | zaměstnanost od 15 let celkem, žen a mužů, zaměstnanost, nezaměstnanost a NEET mladých 15–24 let, míra ekonomické aktivity od 15 let celkem a žen, neformální zaměstnanost, ženy v řídicích pozicích a podíl práce na HDP, vše v %; skutečně odpracované hodiny v h/týden | 12 |
 | `vek` – Věková pyramida | počet mužů a žen v 21 pětiletých skupinách od 0–4 do 100+ let, v osobách | 42 |
 | `rozpocet` – Rozpočet | původní rozpočtové položky podle zdrojové sady (viz níže) | – |
 
@@ -113,7 +113,7 @@ Buňka rozpočtu má pole v pořadí `observationFields`: částka v milionech E
 
 ### Srovnání `srovnani/<ukazatel>.<otisk>.json`
 
-Jeden soubor na ukazatel s hodnotami všech států, celkem 82 souborů. Buňka má stejný tvar jako v listu státu a obsahuje totožné pozorování.
+Jeden soubor na ukazatel s hodnotami všech států, celkem 94 souborů. Buňka má stejný tvar jako v listu státu a obsahuje totožné pozorování.
 
 ```json
 {"indicator": "doziti",
@@ -131,7 +131,7 @@ Z těchto souborů čtou žebříčky, mapy, histogramy, bodové grafy a časov�
 Jeden soubor o velikosti přibližně 6,7 MB se všemi daty a metadaty. Vedle katalogových klíčů obsahuje:
 
 - `data[rok][stát][sada][kód]`: rozpočtové částky. Například české příjmy z DPH za rok 2025 jsou v `data["2025"]["CZ"]["gov_10a_taxag"]["D211"]`.
-- `indicatorData[rok][stát][ukazatel]`: hodnoty 82 ukazatelů.
+- `indicatorData[rok][stát][ukazatel]`: hodnoty 94 ukazatelů.
 
 Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na stránce Veřejné finance, pro přenosný prohlížeč a jako vstup pro `uloziste.py`.
 
@@ -158,9 +158,10 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 | `kanada.py` | Statistics Canada, účel výdajů. |
 | `svet.py` | Seznam 156 sledovaných států a převod kódů. |
 | `pokryti.py` | Populační pokrytí. |
-| `ukazatele_katalog.py` | Definice 82 ukazatelů: názvy, jednotky, témata, zdrojové kódy. |
+| `ukazatele_katalog.py` | Definice 94 ukazatelů: názvy, jednotky, témata, zdrojové kódy. |
 | `ukazatele.py` | Načtení řad ukazatelů a výpočet odvozených. |
-| `zivotni_podminky.py` | Životní podmínky (WDI) a trh práce (ILOSTAT). |
+| `zivotni_podminky.py` | Životní podmínky (WDI) a trh práce (ILOSTAT). U každé tabulky ILOSTAT určuje `ILO_OPTIONS` přijaté typy zdrojů, jednotku a poznámky. |
+| `weo_makro.py` | Další historické řady MMF WEO pro všech 156 států: běžný účet, úspory, HDP na obyvatele v USD, primární a strukturální saldo, čistý dluh. |
 | `wpp.py` | Věkové pyramidy OSN WPP. |
 | `uloziste.py` | Rozdělení exportu na listy, otisky, výměna vydání a ověření. |
 
@@ -174,7 +175,7 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 
 ## Zdroje dat
 
-Import čte 28 datových sad nebo tabulek od sedmi vydavatelů. Data jsou od roku 2015.
+Import čte 34 datových sad nebo tabulek od sedmi vydavatelů. Data jsou od roku 2015.
 
 ### Rozpočty a veřejné finance (22 sad)
 
@@ -192,6 +193,7 @@ Import čte 28 datových sad nebo tabulek od sedmi vydavatelů. Data jsou od rok
 | MMF | [GFS_COFOG](https://data.imf.org/en/datasets/IMF.STA:GFS_COFOG) | Výdaje podle účelu | totéž |
 | MMF | [GFS_SSUC](https://data.imf.org/en/datasets/IMF.STA:GFS_SSUC) | Hotovostní bilance | Čína |
 | MMF | [WEO](https://data.imf.org/en/datasets/IMF.RES:WEO) | Historické souhrny: příjmy, výdaje, saldo, HDP za fiskální rok; také dluh, saldo, příjmy a výdaje v % HDP pro téma Dluh | Indie, Malajsie, Pákistán, Vietnam a nově pokryté země |
+| MMF | [WEO](https://data.imf.org/en/datasets/IMF.RES:WEO), řady `GGXONLB_NGDP`, `GGXWDN_NGDP`, `GGSB_NPGDP`, `NGDPDPC`, `BCA_NGDPD`, `NGSD_NGDP` | Primární saldo, čistý dluh, strukturální saldo, HDP na obyvatele v USD, běžný účet, národní úspory. Jen historické roky do `LATEST_ACTUAL_ANNUAL_DATA`, prognózy se nepřebírají. U neznámého fiskálního roku `FY rrrr/rr` se bere jen první kalendářní rok. | všech 156 států, podle dostupnosti 76 až 153 |
 | Statistics Canada | [10-10-0005-01](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501) | Výdaje podle účelu v Kanadě | Kanada |
 
 ### Ostatní zdroje (6 sad)
@@ -203,6 +205,11 @@ Import čte 28 datových sad nebo tabulek od sedmi vydavatelů. Data jsou od rok
 | ILOSTAT (Mezinárodní organizace práce) | [EMP_DWAP_SEX_AGE_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=EMP_DWAP_SEX_AGE_RT_A) | Míra zaměstnanosti podle pohlaví a věku |
 | ILOSTAT | [SDG_0852_SEX_AGE_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_0852_SEX_AGE_RT_A) | Nezaměstnanost mladých 15–24 let |
 | ILOSTAT | [SDG_0861_SEX_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_0861_SEX_RT_A) | Mladí mimo práci a vzdělávání (NEET) |
+| ILOSTAT | [EAP_DWAP_SEX_AGE_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=EAP_DWAP_SEX_AGE_RT_A) | Míra ekonomické aktivity od 15 let, celkem a ženy (šetření pracovních sil, zlom v řadě označen `b`) |
+| ILOSTAT | [SDG_0831_SEX_ECO_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_0831_SEX_ECO_RT_A) | Neformální zaměstnanost (šetření pracovních sil, u části států šetření příjmů domácností, například EU-SILC) |
+| ILOSTAT | [HOW_TEMP_SEX_NB](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=HOW_TEMP_SEX_NB_A) | Skutečně odpracované hodiny týdně na zaměstnanou osobu v hlavním zaměstnání |
+| ILOSTAT | [SDG_T552_NOC_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_T552_NOC_RT_A) | Podíl žen v řídicích pozicích |
+| ILOSTAT | [SDG_1041_NOC_RT](https://rshiny.ilo.org/dataexplorer4/?lang=en&id=SDG_1041_NOC_RT_A) | Podíl práce na HDP, modelový odhad MOP (všechny hodnoty `e`, extrapolace se stavem `M` se nepřebírají) |
 | OSN | [World Population Prospects 2024](https://population.un.org/wpp/) | Počet mužů a žen v pětiletých věkových skupinách |
 
 Dluh, saldo, příjmy a výdaje v % HDP u členů EU pocházejí z Eurostatu (EDP a národní účty), u ostatních států z MMF WEO. Úroky v % příjmů se počítají jako \(\frac{\text{úroky}}{\text{celkové příjmy}} \cdot 100\ \%\) ze dvou položek ve stejné národní měně.

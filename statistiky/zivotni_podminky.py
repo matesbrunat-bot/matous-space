@@ -15,6 +15,11 @@ ILO_METHODS = {
     'EMP_DWAP_SEX_AGE_RT': 'https://ilostat.ilo.org/databases/lfs/description/',
     'SDG_0852_SEX_AGE_RT': 'https://unstats.un.org/sdgs/metadata/files/Metadata-08-05-02.pdf',
     'SDG_0861_SEX_RT': 'https://unstats.un.org/sdgs/metadata/files/Metadata-08-06-01.pdf',
+    'EAP_DWAP_SEX_AGE_RT': 'https://ilostat.ilo.org/databases/lfs/description/',
+    'SDG_0831_SEX_ECO_RT': 'https://unstats.un.org/sdgs/metadata/files/Metadata-08-03-01.pdf',
+    'HOW_TEMP_SEX_NB': 'https://ilostat.ilo.org/methods/concepts-and-definitions/description-working-time-statistics/',
+    'SDG_T552_NOC_RT': 'https://unstats.un.org/sdgs/metadata/files/Metadata-05-05-02.pdf',
+    'SDG_1041_NOC_RT': 'https://unstats.un.org/sdgs/metadata/files/Metadata-10-04-01.pdf',
 }
 ILO_FILTERS = {
     'EMP_DWAP_SEX_AGE_RT': {
@@ -25,7 +30,29 @@ ILO_FILTERS = {
     },
     'SDG_0852_SEX_AGE_RT': {('SEX_T', 'AGE_YTHADULT_Y15-24'): 'nezamestnanost-mladych'},
     'SDG_0861_SEX_RT': {('SEX_T', ''): 'neet'},
+    'EAP_DWAP_SEX_AGE_RT': {
+        ('SEX_T', 'AGE_YTHADULT_YGE15'): 'aktivita',
+        ('SEX_F', 'AGE_YTHADULT_YGE15'): 'aktivita-zen',
+    },
+    'SDG_0831_SEX_ECO_RT': {('SEX_T', 'ECO_SECTOR_TOTAL'): 'neformalni'},
+    'HOW_TEMP_SEX_NB': {('SEX_T', ''): 'hodiny'},
+    'SDG_T552_NOC_RT': {('', ''): 'manazerky'},
+    'SDG_1041_NOC_RT': {('', ''): 'podil-prace'},
 }
+# Tables added in December 2026. The original three keep the strict defaults:
+# labour force surveys (BA) in percent and no qualifying notes at all.
+#   sources: accepted ILOSTAT source types (BB = household income and expenditure surveys
+#            such as EU-SILC, XA = ILO modelled estimates, flagged as estimates);
+#   notes: notes that only describe the standard definition and are therefore accepted;
+#   breaks: a methodological revision is kept and marked as a break in series.
+ILO_OPTIONS = {
+    'EAP_DWAP_SEX_AGE_RT': {'breaks':True},
+    'SDG_0831_SEX_ECO_RT': {'sources':('BA', 'BB'), 'breaks':True},
+    'HOW_TEMP_SEX_NB': {'unit':'HR', 'notes':{'T11:142'}, 'breaks':True},  # T11:142 = main job currently held
+    'SDG_T552_NOC_RT': {'breaks':True},
+    'SDG_1041_NOC_RT': {'sources':('XA',)},
+}
+BREAK = 'I11:264'
 
 
 def csv_text(stream):
@@ -91,13 +118,23 @@ def living_conditions(sources, countries, read, last_year):
                         'metadata':'https://databank.worldbank.org/metadataglossary/world-development-indicators/series/' + key}
 
 
+def hours(raw):
+    value = float(raw)
+    if not 0 < value < 100:
+        raise ValueError(f'Weekly hours outside the interval 0–100: {raw}')
+    return value
+
+
 def labour_surveys(sources, countries, read, last_year):
     toc = {row['id']:row for row in csv_records(read('ILOSTAT-katalog.csv', ILO_TOC))}
     for key, selections in ILO_FILTERS.items():
         table = key + '_A'
         info = toc[table]
-        if (info['indicator'] != key or info['freq'] != 'A' or info['unit_measure'] != 'PT'
-                or info['unit_mult'] != '0' or info['database'] not in ('LFS', 'ILOSDG')):
+        options = ILO_OPTIONS.get(key, {})
+        unit = options.get('unit', 'PT')
+        allowed, accepted = options.get('sources', ('BA',)), options.get('notes', set())
+        if (info['indicator'] != key or info['freq'] != 'A' or info['unit_measure'] != unit
+                or info['unit_mult'] != '0' or info['database'] not in ('LFS', 'ILOSDG', 'COND')):
             raise ValueError(f'{table}: unexpected ILOSTAT definition')
         url = 'https://rplumber.ilo.org/data/indicator/?id=' + table
         count = 0
@@ -107,15 +144,27 @@ def labour_surveys(sources, countries, read, last_year):
                 raise ValueError(f'{table}: unexpected indicator')
             geo = countries.get(row['ref_area'])
             year = row['time']
-            code = selections.get((row['sex'], row.get('classif1', '')))
+            code = selections.get((row.get('sex', ''), row.get('classif1', '')))
+            notes = {n for field in ('note_classif', 'note_indicator') for n in row.get(field, '').split('_') if n}
+            breaks = options.get('breaks') and BREAK in notes
             # BA refers to labour force surveys. Restrict to the specified population and age definition.
-            if (not geo or not code or not START_YEAR <= int(year) <= last_year or not row['source'].startswith('BA:')
-                    or row.get('note_classif') or row.get('note_indicator') or row['obs_value'] == ''):
+            if (not geo or not code or not START_YEAR <= int(year) <= last_year
+                    or row['source'].partition(':')[0] not in allowed
+                    or notes - accepted - ({BREAK} if breaks else set()) or row['obs_value'] == ''):
                 continue
             status = row.get('obs_status', '')
-            if status not in ('', 'A', 'B', 'U', 'E', 'P'):
+            if status == 'M':
+                continue  # Model-based extrapolation beyond the observed data, comparable to a projection.
+            if status not in ('', 'A', 'B', 'U', 'E', 'P', 'I', 'R'):
                 raise ValueError(f'{table}: unknown survey status {status}')
-            yield year, geo, code, percentage(row['obs_value']), '' if status == 'A' else status.lower()
+            # A = adjusted, R = real value. I = ILO imputation, shown as an estimate.
+            flags = set({'A':'', 'R':'', 'I':'e'}.get(status, status.lower()))
+            if breaks:
+                flags.add('b')
+            if row['source'].startswith('XA:'):
+                flags.add('e')
+            value = hours(row['obs_value']) if unit == 'HR' else percentage(row['obs_value'])
+            yield year, geo, code, value, ''.join(sorted(flags))
         if count != int(info['n.records']):
             raise ValueError(f'{table}: incomplete ILOSTAT download ({count} rows)')
         sources[key] = {'provider':'Mezinárodní organizace práce', 'shortName':'ILOSTAT', 'query':url,

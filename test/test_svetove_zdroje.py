@@ -11,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'statistiky'))
 from ukazatele_katalog import AGE_BANDS
 from wpp import population_pyramids
+from weo_makro import last_actual, weo_macro
 from zivotni_podminky import ILO_FILTERS, labour_surveys
 
 
@@ -70,3 +71,43 @@ class InternationalSourcesTest(unittest.TestCase):
             responses[key + '_A.csv.gz'] = csv_bytes(rows[:-1])
             with self.assertRaisesRegex(ValueError, 'incomplete ILOSTAT'):
                 list(labour_surveys({}, {'CZE':'CZ'}, read, 2025))
+
+    def test_extra_ilostat_tables_accept_only_standard_notes_and_skip_extrapolations(self):
+        key = 'HOW_TEMP_SEX_NB'
+        base = dict(indicator=key, ref_area='CZE', time='2024', sex='SEX_T', source='BA:149', obs_value='37.95',
+                    obs_status='', note_indicator='T11:142', note_source='R1:3513')
+        rows = [base, dict(base, time='2023', note_indicator='T11:142_I11:264'),
+                dict(base, time='2022', note_indicator='T11:142_I20:4077'), dict(base, time='2021', obs_status='M'),
+                dict(base, time='2020', source='XA:1')]
+        info = dict(id=key + '_A', indicator=key, freq='A', unit_measure='HR', unit_mult='0', database='COND',
+                    **{'n.records':str(len(rows)), 'last.update':'29/11/2026 07:41:05'})
+        responses = {'ILOSTAT-katalog.csv':csv_bytes([info]), key + '_A.csv.gz':csv_bytes(rows)}
+        read = lambda name, url: responses[name]
+        with patch.dict(ILO_FILTERS, {key:ILO_FILTERS[key]}, clear=True):
+            self.assertEqual(list(labour_surveys({}, {'CZE':'CZ'}, read, 2025)),
+                             [('2024', 'CZ', 'hodiny', 37.95, ''), ('2023', 'CZ', 'hodiny', 37.95, 'b')])
+        key = 'SDG_1041_NOC_RT'
+        rows = [dict(indicator=key, ref_area='CZE', time=t, source='XA:2137', obs_value='53.4', obs_status=s)
+                for t, s in (('2023', 'I'), ('2024', 'M'))]
+        info.update(id=key + '_A', indicator=key, unit_measure='PT', database='ILOSDG', **{'n.records':'2'})
+        responses.update({'ILOSTAT-katalog.csv':csv_bytes([info]), key + '_A.csv.gz':csv_bytes(rows)})
+        with patch.dict(ILO_FILTERS, {key:ILO_FILTERS[key]}, clear=True):
+            self.assertEqual(list(labour_surveys({}, {'CZE':'CZ'}, read, 2025)), [('2023', 'CZ', 'podil-prace', 53.4, 'e')])
+
+    def test_weo_macro_series_drop_projections_and_keep_fiscal_periods(self):
+        self.assertEqual(last_actual('FY2024/25', 'SGP'), 2024)  # Unknown fiscal convention: keep the earlier year.
+        self.assertEqual(last_actual('FY2024/25', 'PAK'), 2025)
+        self.assertIsNone(last_actual('', 'CZE'))
+        row = dict(COUNTRY='CZE', INDICATOR='BCA_NGDPD', FREQUENCY='A', TIME_PERIOD='2025', OBS_VALUE='1.5', UNIT='PT',
+                   SECTOR='', SCALE='0', LATEST_ACTUAL_ANNUAL_DATA='2025', START_END_MONTHS_OF_REPORTING_YEAR='',
+                   HISTORICAL_DATA_SOURCE='Central Bank', PUBLICATION_DATE='2026-10-14T00:00:00',
+                   FISCAL_SECTOR_GENERAL_GOVERNMENT_COMPOSITION='')
+        rows = [row, dict(row, TIME_PERIOD='2026', OBS_VALUE='2'),
+                dict(row, COUNTRY='PAK', OBS_VALUE='-0.5', LATEST_ACTUAL_ANNUAL_DATA='FY2024/25'),
+                dict(row, COUNTRY='PAK', TIME_PERIOD='2026', LATEST_ACTUAL_ANNUAL_DATA='FY2024/25')]
+        sources, periods = {}, {}
+        read = lambda name, url, accept=None: csv_bytes(rows)
+        cells = list(weo_macro(sources, periods, {'CZE':'CZ', 'PAK':'PK'}, {'BCA_NGDPD':'bezny-ucet'}, read))
+        self.assertEqual(cells, [('2025', 'CZ', 'bezny-ucet', 1.5, ''), ('2025', 'PK', 'bezny-ucet', -0.5, '')])
+        self.assertEqual(periods, {'PK':{'bezny-ucet':{'period':'july', 'lastHistorical':2025}}})
+        self.assertEqual(sources['BCA_NGDPD']['updated'], '2026-10-14')

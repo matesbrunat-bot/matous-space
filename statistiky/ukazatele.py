@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 
 from eurostat import API, START_YEAR, Cube
 from ukazatele_katalog import CATALOG, TOPICS
+from weo_makro import SERIES as WEO_MACRO, weo_macro
 from weo import FAQ, NO_HISTORY, URL as WEO_SITE, actual_limit, government_scope, reporting_period
 from wpp import population_pyramids
 from zivotni_podminky import country_codes, labour_surveys, living_conditions
@@ -19,6 +20,7 @@ EDP = {'GD':'dluh-hdp', 'B9':'saldo-hdp'}
 ACCOUNTS = {'TR':'prijmy-hdp', 'TE':'vydaje-hdp'}
 WEO = {row[3]:row[0] for row in CATALOG['dluh'][:4]}
 DIVISORS = {'hdp':1e9, 'obyvatele':1e6}
+MACRO = {row[3]:row[0] for rows in CATALOG.values() for row in rows if row[3] in WEO_MACRO}
 
 
 def put(series, year, geo, code, value, flags=''):
@@ -90,7 +92,7 @@ def wdi_indicators(series, sources, countries, population_rows, read):
     last = datetime.now(timezone.utc).year - 1
     names = {('GR' if c['code'] == 'EL' else c['code']):c['code'] for c in countries}
     for topic in ('ekonomika','demografie','zdravi'):
-        metrics = {row[3]:row[0] for row in CATALOG[topic]}
+        metrics = {row[3]:row[0] for row in CATALOG[topic] if row[3] not in WEO_MACRO}
         requested = [key for key in metrics if key != 'SP.POP.TOTL']
         query = ('https://api.worldbank.org/v2/country/all/indicator/' + ';'.join(requested) +
                  '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json','per_page':18000}))
@@ -172,7 +174,8 @@ def add_indicators(meta, data, read, reporters, population_rows):
     wdi_indicators(series, sources, meta['countries'], population_rows, read)
     countries = country_codes(meta['countries'], population_rows)
     last_year = datetime.now(timezone.utc).year - 1
-    for observations in (living_conditions(sources, countries, read, last_year),
+    for observations in (weo_macro(sources, periods, countries, MACRO, read),
+                         living_conditions(sources, countries, read, last_year),
                          labour_surveys(sources, countries, read, last_year),
                          population_pyramids(sources, countries, read)):
         for cell in observations:

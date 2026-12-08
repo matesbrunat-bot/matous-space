@@ -40,7 +40,8 @@ const countryIndicators = {
   },
 
   sourceKeys(country, row, budgetSource) {
-    if (row.topic !== 'dluh') return [row.sourceCode];
+    // Only the original debt metrics switch between Eurostat (EU) and WEO (other states).
+    if (row.topic !== 'dluh' || !['dluh-hdp','saldo-hdp','prijmy-hdp','vydaje-hdp','uroky-prijmy'].includes(row.code)) return [row.sourceCode];
     if (row.code === 'uroky-prijmy') return ['vydaje','prijmy'].map((id) => budgetSource(country, {id, source:'gov_10a_main'}));
     if (country.eu === false) return ['WEO_GDP'];
     return [({'dluh-hdp':'gov_10dd_edpt1_GDP','saldo-hdp':'gov_10dd_edpt1_GDP'})[row.code] || 'gov_10a_main_GDP'];
