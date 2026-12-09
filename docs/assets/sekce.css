@@ -131,17 +131,147 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
 }
 .data-gate h2 { font-weight: 710; letter-spacing: -.035em; }
 .data-gate p { color: #e0ebff; }
+/* Hlavní graf je jen uvnitř rámečku; rámeček má o odstín tmavší modrou bez teček. Tečkované okolí nese
+   doplňkové údaje (saldo, výdaje, příjmy, úroky) jako drobné řádky v pravém křídle. */
+.data-gate::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--frame-top) var(--inset-end) var(--frame-bottom) var(--inset-start);
+  background: linear-gradient(180deg, #0c3191, #0f379d 60%, #11399f);
+}
 .data-art {
-  --plot-pad: clamp(.65rem, 1vw, 1.5rem);
   grid-row: 1;
   align-self: center;
   min-width: 0;
-  padding-block: 1rem;
-  mix-blend-mode: lighten;
+  padding: 1rem var(--copy-pad) 0;
+  color: #e0efff;
 }
-.data-art span { display: block; margin: 0 var(--copy-pad) .6rem; color: #e0efff; font: 500 .875rem/1.4 var(--mono); }
-.data-art picture { display: block; width: calc(100% + var(--inset-end) - 2 * var(--plot-pad)); margin-inline-start: var(--plot-pad); }
-.data-art img { display: block; width: 100%; }
+.data-label { font: 500 .875rem/1.4 var(--mono); color: #cfe4ff; }
+.data-now { display: flex; align-items: baseline; gap: .6rem; margin: .35rem 0 1.1rem; }
+.data-now b { font-size: clamp(2.2rem, 3.4vw, 3.6rem); font-weight: 700; line-height: 1; letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums; }
+.data-now span { font: 500 .875rem/1.2 var(--mono); color: #a9cbff; }
+.data-plot { position: relative; display: grid; grid-template-columns: auto minmax(0,1fr); gap: .5rem; height: clamp(11rem, 34svh, 24rem); }
+.data-axis { position: relative; margin: 0 0 1.5rem; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between; font: .72rem/1 var(--mono); color: #a9c6f2; text-align: right; }
+.data-axis li { transform: translateY(-.1em); }
+.data-axis li:first-child { transform: translateY(-.45em); }
+.data-axis li:last-child { transform: translateY(.3em); }
+.data-bars {
+  --top: 50;
+  --foot: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0,1fr));
+  gap: clamp(.18rem, .45vw, .5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* vodorovné čáry po 10 %; poslední spadne přesně na nulu nad popisky let */
+  background: linear-gradient(#cfe4ff2e 1px, transparent 1px) 0 0 / 100% calc((100% - var(--foot)) / 5) repeat-y;
+}
+.data-bars li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-width: 0; height: 100%; padding-bottom: var(--foot); border-bottom: 0; }
+.data-bars i {
+  display: block;
+  width: 100%;
+  height: calc(var(--v) / var(--top) * 100%);
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, #9fe3ff, #5fb8f2);
+  opacity: .5;
+  transform-origin: 50% 100%;
+  transition: opacity .25s;
+}
+.data-bars span { position: absolute; bottom: 0; font: .72rem/var(--foot) var(--mono); color: #b9d4ff; visibility: hidden; }
+.data-bars li:nth-child(odd) span { visibility: visible; }
+.data-bars b {
+  position: absolute;
+  bottom: calc(var(--foot) + var(--v) / var(--top) * (100% - var(--foot)) + .3rem);
+  font: 600 .8rem/1 var(--sans);
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.data-bars .is-last i, .data-bars .is-current i { opacity: 1; background: linear-gradient(180deg, #fff, #a8e6ff); }
+.data-bars .is-min i { opacity: .72; }
+.data-bars .is-last b, .data-bars .is-min b, .data-bars .is-current b { opacity: 1; }
+.data-gate.is-growing .data-bars li:not(.is-current) b { opacity: 0; transition: none; }
+.data-gate.is-growing .data-bars .is-last:not(.is-current) i { opacity: .5; background: linear-gradient(180deg, #9fe3ff, #5fb8f2); }
+.data-gate.is-growing .data-bars i { animation: data-grow .55s cubic-bezier(.2,.8,.25,1) both; animation-delay: calc(var(--i) * 170ms); }
+@keyframes data-grow { from { transform: scaleY(0); } }
+.data-side {
+  position: absolute;
+  top: var(--frame-top);
+  bottom: var(--frame-bottom);
+  right: 0;
+  width: var(--inset-end);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(.7rem, 1.1vw, 1.4rem) 0 clamp(.9rem, 1.4vw, 1.8rem);
+  color: #d5e6ffcc;
+  font: .72rem/1.35 var(--mono);
+  pointer-events: none;
+}
+.data-side > p { margin-bottom: 1.1rem; color: #a9c6f2; letter-spacing: .04em; text-transform: uppercase; font-size: .66rem; }
+.data-side ul { display: grid; gap: 1.35rem; margin: 0; padding: 0; list-style: none; }
+.data-side li { display: grid; gap: .3rem; }
+.data-side b { font-weight: 500; color: #fff; }
+.spark { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; gap: 2px; height: 1.6rem; border-bottom: 1px solid #cfe4ff40; }
+.spark i { display: block; height: calc(var(--h) * 100%); min-height: 1px; background: #9fd8ff; opacity: .55; transform-origin: 50% 100%; }
+.spark i:last-child { opacity: 1; background: #fff; }
+.has-neg .spark { height: 2.2rem; align-items: center; border-bottom: 0; background: linear-gradient(#cfe4ff40, #cfe4ff40) 0 50% / 100% 1px no-repeat; }
+.has-neg .spark i { height: calc(var(--h) * 50%); transform: translateY(-50%); transform-origin: 50% 100%; }
+.has-neg .spark i.neg { transform: translateY(50%); transform-origin: 50% 0; background: #ffb3a1; }
+.has-neg .spark i.neg:last-child { background: #ffd0c4; }
+.data-gate.is-growing .spark i { animation: data-grow .5s ease both; animation-delay: calc(var(--i) * 120ms + 300ms); }
+.data-gate.is-growing .has-neg .spark i { animation-name: data-grow-mid; }
+@keyframes data-grow-mid { from { scale: 1 0; } }
+@media (max-width: 80rem) { .data-side { font-size: .66rem; } .data-side ul { gap: 1rem; } }
+/* Vesmír: vrstva přes fotografii se stejným ořezem; hvězdy jemně blikají a záře Mléčné dráhy pomalu dýchá. */
+.sky-layer { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.sky-layer.is-ready { opacity: 1; }
+.sky-band {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+  opacity: .14;
+  animation: sky-breathe 9s ease-in-out infinite alternate;
+}
+.sky-gate:hover .sky-band, .sky-gate:focus-visible .sky-band { animation-play-state: paused; opacity: .22; transition: opacity .8s; }
+@keyframes sky-breathe { from { opacity: .04; } to { opacity: .18; } }
+.sky-band-label {
+  position: absolute;
+  left: 51.5%;
+  top: 21%;
+  padding-left: 1.6rem;
+  color: #e6ecffb3;
+  font: italic 400 1.2rem/1 var(--serif);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  opacity: .55;
+  transition: opacity .6s;
+}
+.sky-band-label::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.2rem; border-top: 1px solid currentColor; opacity: .7; }
+.sky-gate:hover .sky-band-label, .sky-gate:focus-visible .sky-band-label { opacity: 1; }
+.sky-star {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 12%, #d8e4ff99 22%, #b9ccff33 45%, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: sky-twinkle 8s ease-in-out infinite;
+}
+.sky-star::before, .sky-star::after { content: ""; position: absolute; left: 50%; top: 50%; width: 260%; height: 1px; background: linear-gradient(90deg, transparent, #e8eeffcc, transparent); transform: translate(-50%, -50%); }
+.sky-star::after { transform: translate(-50%, -50%) rotate(90deg); }
+@keyframes sky-twinkle {
+  0%, 88%, 100% { opacity: 0; transform: scale(.4); }
+  93% { opacity: .95; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .sky-band { animation: none; } }
 .section-bar { display: flex; align-items: center; justify-content: space-between; gap: .65rem 2rem; flex-wrap: wrap; padding-block: clamp(1.15rem, 2.2vw, 2rem); border-bottom: 1px solid var(--rule); }
 .section-bar nav { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem clamp(1rem, 2.5vw, 2.4rem); }
 .section-bar nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
@@ -199,7 +329,9 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
   .gate h2 { font-size: clamp(2rem, 3.7vw, 3.75rem); }
   .lab-gate h2 { font-size: clamp(2.6rem, 4.7vw, 4.4rem); }
   .gate p { margin-top: .35rem; }
-  .data-art { padding-block: .3rem; }
+  .data-art { padding-top: .3rem; }
+  .data-plot { height: clamp(7rem, 30svh, 12rem); }
+  .data-now { margin-block: .1rem .5rem; }
   .lab-art img { height: calc(100% - var(--frame-top) - var(--frame-bottom) - 6.5rem); }
 }
 @media (max-width: 48rem) {
@@ -215,16 +347,20 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
   .sky-gate .night-sky { object-position: 50% 51%; }
   .sky-gate::before { background: linear-gradient(0deg, #050c19d9, #07101b25 72%); }
   .lab-art img { inset: 50% 0 auto auto; width: 59%; height: 100%; object-position: 0% 50%; mask-image: linear-gradient(90deg, transparent, black 9%); }
-  .data-art { position: absolute; top: 50%; right: .7rem; transform: translateY(-50%); width: 48%; margin: 0; padding: 0; }
-  .data-art span { margin: 0 0 .2rem; }
-  .data-art picture { width: 100%; margin: 0; }
+  .data-art { position: absolute; top: 50%; right: calc(var(--gutter) + .9rem); transform: translateY(-50%); width: 50%; margin: 0; padding: 0; }
+  .data-label { font-size: .72rem; }
+  .data-now { margin: .1rem 0 .45rem; }
+  .data-now b { font-size: 1.7rem; }
+  .data-plot { height: clamp(6.5rem, 17svh, 9.5rem); }
+  .data-side { display: none; }
+  .sky-band-label { top: 36%; font-size: 1rem; }
 }
 @media (max-width: 34rem) {
   .gate-copy { max-width: none; }
   .lab-art img { top: 27%; right: 0; width: 100%; height: 77%; mask-image: linear-gradient(0deg, transparent, black 34%); }
   .lab-gate { min-height: clamp(17.5rem, 38svh, 21rem); }
-  .data-art { position: static; width: calc(100% + var(--gutter)); margin-inline-start: 0; padding: 1.15rem .45rem .15rem; transform: none; }
-  .data-art span { margin-inline-start: var(--copy-pad); }
+  .data-art { position: static; width: auto; padding: 1.15rem var(--copy-pad) 0; transform: none; }
+  .data-plot { height: 9.5rem; }
   .section-bar { align-items: flex-start; gap: .4rem 1rem; }
   .section-bar nav { gap: .85rem; }
   .data-figure { gap: .85rem; }
