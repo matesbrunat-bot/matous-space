@@ -110,6 +110,15 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
   object-position: 50% 0%;
   mask-image: linear-gradient(transparent 0%, black 5%, black 80%, transparent 100%);
 }
+/* Na počítači vyplní obrázek dlaždici od horního rámečku až k nadpisu: válec nahoře, pod ním celá vírová stezka. */
+@media (min-width: 48.01rem) {
+  .lab-art img {
+    top: calc(var(--frame-top) + 1px);
+    transform: none;
+    height: calc(100% - var(--frame-top) - var(--frame-bottom) - clamp(8rem, 11vw, 14rem));
+    mask-image: linear-gradient(transparent 0%, black 3%, black 80%, transparent 100%);
+  }
+}
 .lab-art .lab-anim { opacity: 0; transition: opacity .3s ease; }
 .lab-gate:hover .lab-anim.is-ready, .lab-gate:focus-visible .lab-anim.is-ready { opacity: 1; }
 .data-gate {
@@ -191,7 +200,7 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
   .lab-gate h2 { font-size: clamp(2.6rem, 4.7vw, 4.4rem); }
   .gate p { margin-top: .35rem; }
   .data-art { padding-block: .3rem; }
-  .lab-art img { top: 39%; height: min(52svh, 40vw); }
+  .lab-art img { height: calc(100% - var(--frame-top) - var(--frame-bottom) - 6.5rem); }
 }
 @media (max-width: 48rem) {
   .hub-layout { --mast-height: 3.8rem; --gutter: clamp(.85rem, 3vw, 1.6rem); --frame-top: .8rem; --frame-bottom: .8rem; --copy-pad: clamp(1.05rem, 3vw, 1.65rem); }
@@ -205,7 +214,7 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
   .sky-gate { --frame-top: var(--mast-height); min-height: clamp(17rem, 39svh, 25rem); }
   .sky-gate .night-sky { object-position: 50% 51%; }
   .sky-gate::before { background: linear-gradient(0deg, #050c19d9, #07101b25 72%); }
-  .lab-art img { inset: 50% 0 auto auto; width: 59%; height: 100%; mask-image: linear-gradient(90deg, transparent, black 20%); }
+  .lab-art img { inset: 50% 0 auto auto; width: 59%; height: 100%; object-position: 0% 50%; mask-image: linear-gradient(90deg, transparent, black 9%); }
   .data-art { position: absolute; top: 50%; right: .7rem; transform: translateY(-50%); width: 48%; margin: 0; padding: 0; }
   .data-art span { margin: 0 0 .2rem; }
   .data-art picture { width: 100%; margin: 0; }
