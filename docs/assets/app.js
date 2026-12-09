@@ -3187,7 +3187,7 @@ function drawSky() {
   const { width, height } = state.size;
   ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#050706";
+  ctx.fillStyle = "#050505";
   ctx.fillRect(0, 0, width, height);
 
   drawMilkyWayLayer();
@@ -3237,7 +3237,7 @@ function drawBackgroundStars() {
     const p = toScreen(project(star.raDeg, star.decDeg));
     if (p.x < -4 || p.y < -4 || p.x > state.size.width + 4 || p.y > state.size.height + 4) continue;
     ctx.globalAlpha = star.alpha;
-    ctx.fillStyle = "#dfe8df";
+    ctx.fillStyle = "#e2e1e6";
     ctx.beginPath();
     ctx.arc(p.x, p.y, star.size, 0, Math.PI * 2);
     ctx.fill();
@@ -3288,9 +3288,9 @@ function updateVisibilityMask(visibilityContext) {
       const sinAltitude = latitudeTerm + hourAngleTerm * cosHourAngles[x];
       const visibleBlend = Math.max(0, Math.min(1, 0.5 + sinAltitude / (2 * edgeSine)));
       const offset = (y * VISIBILITY_MASK_WIDTH + x) * 4;
-      data[offset] = Math.round(92 * visibleBlend);
-      data[offset + 1] = Math.round(169 * visibleBlend);
-      data[offset + 2] = Math.round(113 * visibleBlend);
+      data[offset] = Math.round(62 * visibleBlend);
+      data[offset + 1] = Math.round(40 * visibleBlend);
+      data[offset + 2] = Math.round(92 * visibleBlend);
       data[offset + 3] = Math.round(92 + (34 - 92) * visibleBlend);
     }
   }
@@ -3420,7 +3420,7 @@ function drawAltitudeContour(visibilityContext, altitude, strokeStyle, lineWidth
   ctx.setLineDash([]);
 }
 
-function drawGuideLabel(coordinates, text, color = "#dce8dc", offsetX = 0, offsetY = 0) {
+function drawGuideLabel(coordinates, text, color = "#e1dfe5", offsetX = 0, offsetY = 0) {
   const projected = toScreen(project(coordinates.raDeg, coordinates.decDeg));
   const point = { x: projected.x + offsetX, y: projected.y + offsetY };
   if (point.x < -80 || point.y < -30 || point.x > state.size.width + 80 || point.y > state.size.height + 30) return;
@@ -3428,9 +3428,9 @@ function drawGuideLabel(coordinates, text, color = "#dce8dc", offsetX = 0, offse
   const width = Math.ceil(ctx.measureText(text).width) + 10;
   const x = point.x - width / 2;
   const y = point.y - 9;
-  ctx.fillStyle = "rgba(7, 11, 8, 0.88)";
+  ctx.fillStyle = "rgba(7, 8, 7, 0.88)";
   ctx.fillRect(x, y, width, 18);
-  ctx.strokeStyle = "rgba(67, 86, 72, 0.92)";
+  ctx.strokeStyle = "rgba(73, 69, 84, 0.92)";
   ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, y + 0.5, width - 1, 17);
   ctx.fillStyle = color;
@@ -3443,17 +3443,17 @@ function drawCardinalMarker(visibilityContext, code, azimuthDeg) {
   const coordinates = equatorialFromHorizontal(0, azimuthDeg, visibilityContext);
   const point = toScreen(project(coordinates.raDeg, coordinates.decDeg));
   if (point.x < -20 || point.y < -20 || point.x > state.size.width + 20 || point.y > state.size.height + 20) return;
-  ctx.shadowColor = "rgba(226, 189, 104, 0.48)";
+  ctx.shadowColor = "rgba(230, 100, 122, 0.48)";
   ctx.shadowBlur = 8;
   ctx.beginPath();
   ctx.arc(point.x, point.y, 12, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(9, 13, 10, 0.96)";
+  ctx.fillStyle = "rgba(9, 10, 9, 0.96)";
   ctx.fill();
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = "rgba(226, 189, 104, 0.94)";
+  ctx.strokeStyle = "rgba(230, 100, 122, 0.94)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.fillStyle = "#f3d991";
+  ctx.fillStyle = "#ea7b8e";
   ctx.font = "700 11px Inter, system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -3474,8 +3474,8 @@ function drawVisibilityGuides() {
     for (let azimuth = 0; azimuth <= 360; azimuth += 2) {
       contour.push(equatorialFromHorizontal(altitude, azimuth, visibilityContext));
     }
-    drawProjectedGuide(contour, "rgba(143, 227, 170, 0.38)", 1, [5, 7]);
-    drawGuideLabel(equatorialFromHorizontal(altitude, 135, visibilityContext), `${altitude}°`, "#a9ddb7");
+    drawProjectedGuide(contour, "rgba(133, 214, 209, 0.38)", 1, [5, 7]);
+    drawGuideLabel(equatorialFromHorizontal(altitude, 135, visibilityContext), `${altitude}°`, "#85d6d1");
   }
 
   if (stableDirections) {
@@ -3486,12 +3486,12 @@ function drawVisibilityGuides() {
     for (let altitude = 88; altitude >= 0; altitude -= 2) {
       meridian.push(equatorialFromHorizontal(altitude, 0, visibilityContext));
     }
-    drawProjectedGuide(meridian, "rgba(226, 189, 104, 0.48)", 1.2, [2, 5]);
+    drawProjectedGuide(meridian, "rgba(230, 100, 122, 0.48)", 1.2, [2, 5]);
   }
 
-  ctx.shadowColor = "rgba(226, 189, 104, 0.46)";
+  ctx.shadowColor = "rgba(230, 100, 122, 0.46)";
   ctx.shadowBlur = 8;
-  drawAltitudeContour(visibilityContext, 0, "rgba(226, 189, 104, 0.96)", 2);
+  drawAltitudeContour(visibilityContext, 0, "rgba(230, 100, 122, 0.96)", 2);
   ctx.shadowBlur = 0;
 
   if (stableDirections) {
@@ -3505,7 +3505,7 @@ function drawVisibilityGuides() {
     const zenith = equatorialFromHorizontal(90, 0, visibilityContext);
     const zenithPoint = toScreen(project(zenith.raDeg, zenith.decDeg));
     if (zenithPoint.x >= -80 && zenithPoint.y >= -30 && zenithPoint.x <= state.size.width + 80 && zenithPoint.y <= state.size.height + 30) {
-      ctx.strokeStyle = "#8fe3aa";
+      ctx.strokeStyle = "#85d6d1";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(zenithPoint.x, zenithPoint.y, 8, 0, Math.PI * 2);
@@ -3514,7 +3514,7 @@ function drawVisibilityGuides() {
       ctx.moveTo(zenithPoint.x, zenithPoint.y - 13);
       ctx.lineTo(zenithPoint.x, zenithPoint.y + 13);
       ctx.stroke();
-      drawGuideLabel(zenith, "ZENIT · NAD HLAVOU", "#b9edc6", 78, -18);
+      drawGuideLabel(zenith, "ZENIT · NAD HLAVOU", "#85d6d1", 78, -18);
     }
   }
 
@@ -3525,7 +3525,7 @@ function drawVisibilityGuides() {
       ctx.save();
       ctx.translate(meridianLabel.x + 10, meridianLabel.y);
       ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = "rgba(231, 210, 160, 0.68)";
+      ctx.fillStyle = "rgba(234, 123, 142, 0.68)";
       ctx.font = "700 9px Inter, system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("MÍSTNÍ POLEDNÍK", 0, 0);
@@ -3533,15 +3533,15 @@ function drawVisibilityGuides() {
     }
   }
 
-  drawGuideLabel(equatorialFromHorizontal(-52, 270, visibilityContext), "POD HORIZONTEM", "rgba(170, 181, 172, 0.72)");
+  drawGuideLabel(equatorialFromHorizontal(-52, 270, visibilityContext), "POD HORIZONTEM", "rgba(173, 170, 181, 0.72)");
   ctx.restore();
 }
 
 function drawGrid() {
   ctx.save();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = "rgba(143, 227, 170, 0.14)";
-  ctx.fillStyle = "rgba(154, 168, 158, 0.72)";
+  ctx.strokeStyle = "rgba(133, 214, 209, 0.14)";
+  ctx.fillStyle = "rgba(158, 154, 168, 0.72)";
   ctx.font = "12px Inter, system-ui, sans-serif";
 
   for (let dec = -60; dec <= 60; dec += 30) {
@@ -3588,7 +3588,7 @@ function drawConstellationBoundaries() {
   for (const segment of state.constellations.boundarySegments) appendWrappedSkyPath(segment);
   ctx.setLineDash([3, 4]);
   ctx.lineWidth = 0.75;
-  ctx.strokeStyle = "rgba(143, 199, 217, 0.26)";
+  ctx.strokeStyle = "rgba(165, 150, 210, 0.26)";
   ctx.stroke();
   ctx.restore();
 }
@@ -3606,7 +3606,7 @@ function drawConstellationFigures() {
     for (const path of constellation.lines) appendWrappedSkyPath(path);
   }
   ctx.lineWidth = 1.05;
-  ctx.strokeStyle = "rgba(143, 227, 170, 0.28)";
+  ctx.strokeStyle = "rgba(133, 214, 209, 0.28)";
   ctx.stroke();
   ctx.restore();
 }
@@ -3617,7 +3617,7 @@ function drawNamedStars() {
     const p = toScreen(project(star.raDeg, star.decDeg));
     if (p.x < -20 || p.y < -20 || p.x > state.size.width + 20 || p.y > state.size.height + 20) continue;
     const radius = Math.max(1.3, 4.2 - star.mag * 0.6);
-    ctx.fillStyle = star.mag < 1 ? "#f0d58c" : "#e6efe5";
+    ctx.fillStyle = star.mag < 1 ? "#ea7b8e" : "#e9e8ec";
     ctx.globalAlpha = star.mag < 2 ? 0.95 : 0.74;
     ctx.beginPath();
     ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
@@ -3625,7 +3625,7 @@ function drawNamedStars() {
 
     if (star.mag <= 1.2 || ["Arcturus", "Vega", "Spica", "Deneb", "Altair"].includes(star.name)) {
       ctx.globalAlpha = 0.85;
-      ctx.fillStyle = "#cdd9cf";
+      ctx.fillStyle = "#d1cfd7";
       ctx.font = "11px Inter, system-ui, sans-serif";
       ctx.fillText(star.name, p.x + 8, p.y - 7);
     }
@@ -3668,12 +3668,12 @@ function drawConstellationLabels() {
         || occupied.some((other) => rectanglesOverlap(rectangle, other))
       ) continue;
       occupied.push(rectangle);
-      ctx.fillStyle = "rgba(5, 9, 6, 0.62)";
+      ctx.fillStyle = "rgba(6, 6, 6, 0.62)";
       ctx.fillRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-      ctx.fillStyle = "rgba(226, 189, 104, 0.68)";
+      ctx.fillStyle = "rgba(230, 100, 122, 0.68)";
       ctx.font = "650 10px Inter, system-ui, sans-serif";
       ctx.fillText(text.primary, point.x, point.y - 4);
-      ctx.fillStyle = "rgba(164, 178, 167, 0.66)";
+      ctx.fillStyle = "rgba(168, 164, 178, 0.66)";
       ctx.font = "8px SFMono-Regular, Consolas, monospace";
       ctx.fillText(text.secondary, point.x, point.y + 6);
     }
@@ -3721,14 +3721,14 @@ function drawCatalogSymbol(item, options = {}) {
   ctx.lineJoin = "round";
 
   if (emphasized) {
-    ctx.strokeStyle = selected ? "rgba(245, 217, 138, 0.42)" : "rgba(238, 245, 236, 0.32)";
+    ctx.strokeStyle = selected ? "rgba(234, 123, 142, 0.42)" : "rgba(240, 239, 242, 0.32)";
     ctx.lineWidth = selected ? 7 : 5;
     ctx.beginPath();
     ctx.arc(0, 0, size + 3, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  ctx.strokeStyle = selected ? "#f5d98a" : style.color;
+  ctx.strokeStyle = selected ? "#ea7b8e" : style.color;
   ctx.fillStyle = style.color;
   ctx.lineWidth = selected ? 1.8 : 1.25;
   ctx.setLineDash([]);
@@ -3795,8 +3795,8 @@ function drawCatalogSymbol(item, options = {}) {
   ctx.restore();
 
   if (item.photoCount > 0) {
-    ctx.fillStyle = "#e2bd68";
-    ctx.strokeStyle = "#071008";
+    ctx.fillStyle = "#e6647a";
+    ctx.strokeStyle = "#090a09";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(size + 2.8, size + 2.8, emphasized ? 3.4 : 2.8, 0, Math.PI * 2);
@@ -3847,10 +3847,10 @@ function drawCatalogLabel(item, options = {}) {
 
   ctx.save();
   ctx.globalAlpha = options.alpha ?? item.alpha ?? 1;
-  ctx.fillStyle = selected ? "rgba(18, 17, 11, 0.94)" : "rgba(5, 7, 6, 0.82)";
+  ctx.fillStyle = selected ? "rgba(13, 13, 12, 0.94)" : "rgba(5, 5, 5, 0.82)";
   ctx.fillRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
   ctx.font = `${selected || hovered ? 700 : 600} ${fontSize}px Inter, system-ui, sans-serif`;
-  ctx.fillStyle = selected ? "#f5d98a" : hovered ? "#edf5eb" : style.color;
+  ctx.fillStyle = selected ? "#ea7b8e" : hovered ? "#efeef2" : style.color;
   ctx.textBaseline = "top";
   ctx.fillText(rectangle.text, rectangle.x + CATALOG_LABEL_PADDING, rectangle.y + CATALOG_LABEL_PADDING);
   ctx.restore();
@@ -3934,7 +3934,7 @@ function drawRecommendationOverlay() {
     const radius = selected ? 13 : 10.5;
     ctx.save();
     ctx.translate(item.point.x, item.point.y);
-    ctx.strokeStyle = selected ? "#f5d98a" : "rgba(226, 189, 104, 0.78)";
+    ctx.strokeStyle = selected ? "#ea7b8e" : "rgba(230, 100, 122, 0.78)";
     ctx.lineWidth = selected ? 2 : 1.25;
     ctx.setLineDash(selected ? [] : [2.5, 2.5]);
     ctx.beginPath();
@@ -3949,12 +3949,12 @@ function drawRecommendationOverlay() {
     ) continue;
     occupied.push(marker);
     ctx.save();
-    ctx.fillStyle = selected ? "#e2bd68" : "rgba(22, 26, 20, 0.94)";
-    ctx.strokeStyle = "rgba(226, 189, 104, 0.82)";
+    ctx.fillStyle = selected ? "#e6647a" : "rgba(19, 21, 18, 0.94)";
+    ctx.strokeStyle = "rgba(230, 100, 122, 0.82)";
     ctx.lineWidth = 1;
     ctx.fillRect(marker.x, marker.y, marker.width, marker.height);
     ctx.strokeRect(marker.x + 0.5, marker.y + 0.5, marker.width - 1, marker.height - 1);
-    ctx.fillStyle = selected ? "#09100b" : "#f1d58d";
+    ctx.fillStyle = selected ? "#0a0b0a" : "#ea7b8e";
     ctx.font = "700 9px SFMono-Regular, Consolas, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -3987,7 +3987,7 @@ function solarSymbolSize(body, emphasized = false) {
 
 function drawMoonPhaseGlyph(body, size) {
   const phase = normalizeDegrees(body.moonPhaseDeg || 0);
-  ctx.fillStyle = "#202822";
+  ctx.fillStyle = "#1d201e";
   ctx.beginPath();
   ctx.arc(0, 0, size, 0, Math.PI * 2);
   ctx.fill();
@@ -4015,7 +4015,7 @@ function drawMoonPhaseGlyph(body, size) {
     }
   }
   ctx.restore();
-  ctx.strokeStyle = "#f1f4ef";
+  ctx.strokeStyle = "#f1f0f3";
   ctx.lineWidth = 1.15;
   ctx.beginPath();
   ctx.arc(0, 0, size, 0, Math.PI * 2);
@@ -4035,14 +4035,14 @@ function drawSolarGlyph(body, point, options = {}) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   if (emphasized) {
-    ctx.strokeStyle = selected ? "rgba(245, 217, 138, 0.5)" : "rgba(238, 245, 236, 0.35)";
+    ctx.strokeStyle = selected ? "rgba(234, 123, 142, 0.5)" : "rgba(240, 239, 242, 0.35)";
     ctx.lineWidth = selected ? 8 : 6;
     ctx.beginPath();
     ctx.arc(0, 0, size + 3, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  ctx.strokeStyle = selected ? "#f5d98a" : body.color;
+  ctx.strokeStyle = selected ? "#ea7b8e" : body.color;
   ctx.fillStyle = body.color;
   ctx.lineWidth = emphasized ? 1.8 : 1.3;
 
@@ -4057,7 +4057,7 @@ function drawSolarGlyph(body, point, options = {}) {
     ctx.beginPath();
     ctx.arc(0, 0, size, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#6c561e";
+    ctx.strokeStyle = "#e45870";
     ctx.beginPath();
     ctx.arc(0, 0, size * 0.34, 0, Math.PI * 2);
     ctx.stroke();
@@ -4094,7 +4094,7 @@ function drawSolarGlyph(body, point, options = {}) {
   } else if (body.id === "Jupiter") {
     ctx.beginPath();
     ctx.arc(0, 0, size, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(12, 16, 13, 0.9)";
+    ctx.fillStyle = "rgba(11, 13, 12, 0.9)";
     ctx.fill();
     ctx.stroke();
     for (const y of [-size * 0.34, size * 0.25]) {
@@ -4114,7 +4114,7 @@ function drawSolarGlyph(body, point, options = {}) {
     ctx.beginPath();
     ctx.ellipse(0, 0, size * 1.65, size * 0.55, 0, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "rgba(12, 16, 13, 0.96)";
+    ctx.fillStyle = "rgba(11, 13, 12, 0.96)";
     ctx.beginPath();
     ctx.arc(0, 0, size * 0.72, 0, Math.PI * 2);
     ctx.fill();
@@ -4163,11 +4163,11 @@ function drawSolarLabel(item, options = {}) {
   const rectangle = options.rectangle || solarLabelRect(item, { x: 14, y: -11 });
   ctx.save();
   ctx.globalAlpha = options.alpha ?? (item.body.aboveHorizon ? 0.9 : 0.32);
-  ctx.fillStyle = selected ? "rgba(42, 35, 17, 0.96)" : "rgba(7, 11, 8, 0.9)";
+  ctx.fillStyle = selected ? "rgba(27, 26, 24, 0.96)" : "rgba(7, 8, 7, 0.9)";
   ctx.fillRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-  ctx.strokeStyle = selected ? "rgba(245, 217, 138, 0.82)" : hovered ? "rgba(238, 245, 236, 0.56)" : "rgba(77, 100, 84, 0.76)";
+  ctx.strokeStyle = selected ? "rgba(234, 123, 142, 0.82)" : hovered ? "rgba(240, 239, 242, 0.56)" : "rgba(84, 80, 97, 0.76)";
   ctx.strokeRect(rectangle.x + 0.5, rectangle.y + 0.5, rectangle.width - 1, rectangle.height - 1);
-  ctx.fillStyle = selected ? "#f5d98a" : "#e7eee6";
+  ctx.fillStyle = selected ? "#ea7b8e" : "#e9e8ec";
   ctx.font = `${selected ? "750" : "650"} 11px Inter, system-ui, sans-serif`;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
@@ -4258,18 +4258,18 @@ function drawObjects() {
     const hovered = item.record.id === state.hoveredId;
     const radius = active ? 8 : hovered ? 7 : 6;
 
-    ctx.fillStyle = active ? "#e2bd68" : "#8fe3aa";
-    ctx.strokeStyle = active ? "rgba(226, 189, 104, 0.35)" : "rgba(143, 227, 170, 0.28)";
+    ctx.fillStyle = active ? "#e6647a" : "#85d6d1";
+    ctx.strokeStyle = active ? "rgba(230, 100, 122, 0.35)" : "rgba(133, 214, 209, 0.28)";
     ctx.lineWidth = active ? 10 : 7;
     ctx.beginPath();
     ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
     ctx.stroke();
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = "#071008";
+    ctx.strokeStyle = "#090a09";
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = active ? "#f5d98a" : "#d9eadc";
+    ctx.fillStyle = active ? "#ea7b8e" : "#e0dfe4";
     ctx.font = active ? "700 13px Inter, system-ui, sans-serif" : "12px Inter, system-ui, sans-serif";
     ctx.fillText(item.record.title || item.record.objectId || "Snímek", p.x + 12, p.y - 10);
   }
@@ -4278,7 +4278,7 @@ function drawObjects() {
 
 function drawFrame() {
   ctx.save();
-  ctx.strokeStyle = "rgba(143, 227, 170, 0.22)";
+  ctx.strokeStyle = "rgba(133, 214, 209, 0.22)";
   ctx.lineWidth = 1;
   ctx.strokeRect(state.view.x, state.view.y, BASE_WIDTH * state.view.scale, BASE_HEIGHT * state.view.scale);
   ctx.restore();

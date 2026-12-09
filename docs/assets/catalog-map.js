@@ -52,13 +52,13 @@
   });
 
   const GROUP_STYLES = Object.freeze({
-    galaxies: Object.freeze({ color: "#8fc7d9", symbol: "galaxy" }),
-    "open-clusters": Object.freeze({ color: "#e5c780", symbol: "open-cluster" }),
-    "globular-clusters": Object.freeze({ color: "#8fd5a6", symbol: "globular-cluster" }),
-    "planetary-nebulae": Object.freeze({ color: "#c4a3d8", symbol: "planetary-nebula" }),
+    galaxies: Object.freeze({ color: "#a596d2", symbol: "galaxy" }),
+    "open-clusters": Object.freeze({ color: "#ea7b8e", symbol: "open-cluster" }),
+    "globular-clusters": Object.freeze({ color: "#85d6d1", symbol: "globular-cluster" }),
+    "planetary-nebulae": Object.freeze({ color: "#bab7c4", symbol: "planetary-nebula" }),
     nebulae: Object.freeze({ color: "#d7a195", symbol: "nebula" }),
-    "cluster-nebulae": Object.freeze({ color: "#79c9bb", symbol: "cluster-nebula" }),
-    other: Object.freeze({ color: "#b9c0b5", symbol: "other" }),
+    "cluster-nebulae": Object.freeze({ color: "#72d0ca", symbol: "cluster-nebula" }),
+    other: Object.freeze({ color: "#b8b5c0", symbol: "other" }),
   });
 
   function priorityOf(target) {

@@ -3,15 +3,15 @@
 
   const AU_KM = 149597870.7;
   const BODY_DEFINITIONS = Object.freeze([
-    Object.freeze({ id: "Sun", name: "Slunce", color: "#f2c75c", radiusKm: 695700, kind: "sun" }),
-    Object.freeze({ id: "Moon", name: "Měsíc", color: "#e8ece6", radiusKm: 1737.4, kind: "moon" }),
-    Object.freeze({ id: "Mercury", name: "Merkur", color: "#b8b5ad", radiusKm: 2439.7, kind: "mercury" }),
-    Object.freeze({ id: "Venus", name: "Venuše", color: "#ead6a1", radiusKm: 6051.8, kind: "venus" }),
+    Object.freeze({ id: "Sun", name: "Slunce", color: "#e6687d", radiusKm: 695700, kind: "sun" }),
+    Object.freeze({ id: "Moon", name: "Měsíc", color: "#e8e7eb", radiusKm: 1737.4, kind: "moon" }),
+    Object.freeze({ id: "Mercury", name: "Merkur", color: "#b0adb8", radiusKm: 2439.7, kind: "mercury" }),
+    Object.freeze({ id: "Venus", name: "Venuše", color: "#ea7b8e", radiusKm: 6051.8, kind: "venus" }),
     Object.freeze({ id: "Mars", name: "Mars", color: "#dd8065", radiusKm: 3389.5, kind: "mars" }),
-    Object.freeze({ id: "Jupiter", name: "Jupiter", color: "#d8b98e", radiusKm: 69911, kind: "jupiter" }),
-    Object.freeze({ id: "Saturn", name: "Saturn", color: "#e2cf91", radiusKm: 58232, kind: "saturn" }),
-    Object.freeze({ id: "Uranus", name: "Uran", color: "#8bd8d8", radiusKm: 25362, kind: "uranus" }),
-    Object.freeze({ id: "Neptune", name: "Neptun", color: "#7194df", radiusKm: 24622, kind: "neptune" }),
+    Object.freeze({ id: "Jupiter", name: "Jupiter", color: "#ea7b8e", radiusKm: 69911, kind: "jupiter" }),
+    Object.freeze({ id: "Saturn", name: "Saturn", color: "#ea7b8e", radiusKm: 58232, kind: "saturn" }),
+    Object.freeze({ id: "Uranus", name: "Uran", color: "#a292d1", radiusKm: 25362, kind: "uranus" }),
+    Object.freeze({ id: "Neptune", name: "Neptun", color: "#9785cb", radiusKm: 24622, kind: "neptune" }),
   ]);
 
   function requireAstronomy() {
