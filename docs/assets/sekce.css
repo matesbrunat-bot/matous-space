@@ -235,17 +235,17 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
   height: var(--size);
   margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 10%, #e4ecffb3 20%, #c4d4ff40 42%, transparent 68%);
-  mix-blend-mode: screen;
+  background: radial-gradient(circle, #fff 0 9%, #eef3ffe6 16%, #d2deff80 30%, #b9ccff26 50%, transparent 70%);
   opacity: 0;
-  animation: sky-twinkle 6s ease-in-out infinite;
+  animation: sky-twinkle 4s ease-in-out infinite;
 }
 @keyframes sky-twinkle {
-  0%, 70%, 100% { opacity: 0; transform: scale(.5); }
-  80% { opacity: 1; transform: scale(1); }
-  86% { opacity: .35; transform: scale(.75); }
-  91% { opacity: .9; transform: scale(.95); }
+  0%, 55%, 100% { opacity: 0; transform: scale(.45); }
+  68% { opacity: 1; transform: scale(1); }
+  76% { opacity: .45; transform: scale(.8); }
+  84% { opacity: 1; transform: scale(1); }
 }
+
 
 .section-bar { display: flex; align-items: center; justify-content: space-between; gap: .65rem 2rem; flex-wrap: wrap; padding-block: clamp(1.15rem, 2.2vw, 2rem); border-bottom: 1px solid var(--rule); }
 .section-bar nav { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem clamp(1rem, 2.5vw, 2.4rem); }

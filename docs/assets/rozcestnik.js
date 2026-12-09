@@ -1,9 +1,9 @@
 'use strict';
 
 // Oživení dlaždic hlavního rozcestníku. Bez JavaScriptu zůstanou dlaždice ve výchozím (konečném) stavu.
+// Animace běží i při systémovém omezení animací (Windows je má často vypnuté), na přání Jany z 9. 12. 2026.
 (() => {
   const narrow = matchMedia('(max-width: 48rem)');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   // Portfolio: Kármánova vírová stezka se rozběhne, když na dlaždici najedu myší (nebo na ni přejdu klávesnicí).
   const lab = document.querySelector('.lab-gate');
@@ -21,7 +21,7 @@
   // Statistiky: sloupce dluhu rostou rok po roku a velké číslo nahoře ukazuje právě dorůstající rok.
   // Hraje jednou po zobrazení dlaždice a znovu po najetí myší.
   const data = document.querySelector('.data-gate');
-  if (data && !calm.matches) {
+  if (data) {
     const bars = [...data.querySelectorAll('.data-bars li')];
     const value = data.querySelector('.data-now b');
     const year = data.querySelector('.data-now span');
@@ -66,12 +66,12 @@
     [88.84,67.2],[55.07,66.2],[35.87,31.17],[74.69,27.87],[76.25,60.72],[82.63,59.67],[86.49,73.54],
     [51.03,67.57],[36.42,75.67],[32.37,37.97],[42.09,51.96],[50.2,62.4],[38.66,33.83],[66.02,48.38]];
   const rand = (a, b) => a + Math.random() * (b - a);
-  if (!calm.matches) {
+  {
     for (const [x, y] of stars) {
       const s = document.createElement('i');
       s.className = 'sky-star';
-      s.style.cssText = `left:${x}%;top:${y}%;--size:${rand(14, 20).toFixed(1)}px;` +
-        `animation-duration:${rand(4, 8).toFixed(2)}s;animation-delay:${rand(-8, 0).toFixed(2)}s`;
+      s.style.cssText = `left:${x}%;top:${y}%;--size:${rand(20, 28).toFixed(1)}px;` +
+        `animation-duration:${rand(3, 6).toFixed(2)}s;animation-delay:${rand(-6, 0).toFixed(2)}s`;
       layer.append(s);
     }
   }
