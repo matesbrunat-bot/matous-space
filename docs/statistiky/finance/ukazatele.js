@@ -2,7 +2,7 @@
 
 const observationFlags = {p:'předběžný údaj', e:'odhad', b:'zlom v řadě', m:'údaj nedostupný', c:'důvěrný údaj',
   d:'odlišná definice', f:'prognóza', i:'viz metadata', n:'nevýznamná hodnota', r:'revidovaný údaj',
-  s:'odhad Eurostatu', u:'nízká spolehlivost', z:'nepoužije se'};
+  s:'odhad Eurostatu', u:'nízká spolehlivost', x:'nesouhlasí s příjmy minus výdaji', z:'nepoužije se'};
 
 function observationNote(raw) {
   return Array.from(raw || '').filter((c) => c.trim()).map((c) => observationFlags[c] || c).join(', ');

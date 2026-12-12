@@ -121,6 +121,41 @@ def finalize_reporting_periods(meta, data, indicators):
                                     for record in data[year].values()) for year in meta['years']}
 
 
+UNRECONCILED = 'x'
+
+
+def flag_unreconciled_accounts(data):
+    # OECD sometimes revises one table of a year before the others (MX 2015-2018 in December 2026).
+    # Such a year stays published, but its balance carries a flag instead of stopping the daily refresh.
+    accounts = (FLOWS['prijmy'], FLOWS['vydaje'], FLOWS['bilance'])
+    flagged = []
+    for geo, _, _ in COUNTRIES.values():
+        complete = False
+        for year, records in sorted(data.items()):
+            record = records.get(geo, {})
+            amounts = [(record.get(flow, {}).get(root) or [None,None])[1] for flow, _, root in accounts]
+            if None in amounts:
+                continue
+            revenue, expense, balance = amounts
+            # Published precision differs by currency. Allow five parts per million of the flows.
+            if abs(revenue - expense - balance) > max(1, max(abs(revenue), abs(expense)) * 0.000005):
+                flow, _, root = FLOWS['bilance']
+                cell = record[flow][root]
+                eur_flags, national_flags = (cell[2:] + ['', ''])[:2]
+                record[flow][root] = cell[:2] + [''.join(sorted(set(f + UNRECONCILED)))
+                                                 for f in (eur_flags, national_flags)]
+                flagged.append((geo, year))
+                print(f'::warning::{geo}/{year}: OECD revenue, expenditure and balance do not reconcile '
+                      f'(difference {revenue - expense - balance:.1f} mil. national currency); balance flagged',
+                      flush=True)
+            complete = True
+        if not complete:
+            raise ValueError(f'{geo}: no complete general-government accounts')
+    if len(flagged) > 2 * len(COUNTRIES):
+        raise ValueError(f'Too many OECD years do not reconcile: {flagged}')
+    return flagged
+
+
 def add_international(meta, data, read_from=None, save_to=None):
     def read(name, url, *, accept='*/*'):
         return source_bytes(name, url, read_from, save_to, accept=accept)
@@ -193,20 +228,7 @@ def add_international(meta, data, read_from=None, save_to=None):
             record = records[geo]
             for source, cells in record.items():
                 record[source] = dict(sorted(cells.items()))
-    for geo, _, _ in COUNTRIES.values():
-        complete = False
-        for year, records in data.items():
-            amounts = [(records[geo].get(flow, {}).get(root) or [None,None])[1]
-                       for flow, _, root in (FLOWS['prijmy'], FLOWS['vydaje'], FLOWS['bilance'])]
-            if None in amounts:
-                continue
-            revenue, expense, balance = amounts
-            # Published precision differs by currency. Allow five parts per million of the flows.
-            if abs(revenue - expense - balance) > max(1, max(abs(revenue), abs(expense)) * 0.000005):
-                raise ValueError(f'{geo}/{year}: OECD revenue, expenditure and balance do not reconcile')
-            complete = True
-        if not complete:
-            raise ValueError(f'{geo}: no complete general-government accounts')
+    flag_unreconciled_accounts(data)
     reporters = {iso:entry[0] for iso,entry in INTERNATIONAL.items()}
     indicators = add_indicators(meta, data, read, {**reporters, 'ISL':'IS', 'NOR':'NO', 'CHE':'CH'}, population_rows)
     finalize_reporting_periods(meta, data, indicators)

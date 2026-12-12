@@ -31,7 +31,7 @@ docs/statistiky/data/v1/
 
 Úloha [eurostat.yml](../.github/workflows/eurostat.yml) běží každý den v 11.37 pražského času a dělá postupně:
 
-1. `python3 statistiky/import_finance.py` stáhne všechna období od roku 2015, takže zachytí i revize starších let. Zkontroluje rozměry, jednotky, příznaky a součty. Při chybě stahování nebo nesouladu součtů úloha skončí a na webu zůstane předchozí vydání.
+1. `python3 statistiky/import_finance.py` stáhne všechna období od roku 2015, takže zachytí i revize starších let. Zkontroluje rozměry, jednotky, příznaky a součty. Při chybě stahování nebo nesouladu součtů úloha skončí a na webu zůstane předchozí vydání. Výjimkou je saldo OECD, které nesouhlasí s příjmy minus výdaji: zůstane zveřejněné s příznakem `x` a úloha vypíše varování.
 2. `python3 statistiky/uloziste.py --check` ověří, že listy na disku přesně odpovídají exportu. Pak proběhnou testy v Pythonu ve složce [test](../test/).
 3. Do `docs/statistiky/finance/overeni.sha256` se zapíše kontrolní součet SHA-256 exportu.
 4. Pokud se něco změnilo, bot commitne `finance-eu.json`, `overeni.sha256` a `data/v1` do `main` a pushne.
