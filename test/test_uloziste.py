@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'statistiky'))
-from mezinarodni import finalize_reporting_periods
+from mezinarodni import COUNTRIES, flag_unreconciled_accounts, finalize_reporting_periods
 from uloziste import DATA_DIR, SNAPSHOT, build_files, publish, references
 from weo import actual_limit, reporting_period
 
@@ -110,6 +110,26 @@ class CountryStorageTest(unittest.TestCase):
             with self.assertRaises(KeyError):
                 release()
             self.assertEqual(json.loads((root / 'index.json').read_bytes()), third)
+
+
+class OecdReconciliationTest(unittest.TestCase):
+    def test_unreconciled_year_stays_with_flagged_balance(self):
+        def accounts(revenue, expense, balance):
+            return {'DF_TABLE12_REV':{'TR':[0, revenue]}, 'DF_TABLE12_EXP':{'TE':[0, expense]},
+                    'DF_TABLE12_BAL':{'B9':[0, balance]}}
+        data = {year:{geo:accounts(100, 120, -20) for geo, _, _ in COUNTRIES.values()} for year in ('2015', '2016')}
+        data['2015']['MX'] = accounts(4299188.588, 5297291.18, -1008126.555)
+        data['2015']['MX']['DF_TABLE12_BAL']['B9'] = [-1, -1008126.555, 'p', 'p']
+        self.assertEqual(flag_unreconciled_accounts(data), [('MX', '2015')])
+        self.assertEqual(data['2015']['MX']['DF_TABLE12_BAL']['B9'], [-1, -1008126.555, 'px', 'px'])
+        self.assertEqual(data['2015']['MX']['DF_TABLE12_EXP']['TE'], [0, 5297291.18])
+        self.assertEqual(data['2016']['MX']['DF_TABLE12_BAL']['B9'], [0, -20])
+
+    def test_country_without_any_complete_year_still_fails(self):
+        data = {'2015':{geo:{'DF_TABLE12_REV':{'TR':[0, 100]}, 'DF_TABLE12_EXP':{'TE':[0, 120]}}
+                        for geo, _, _ in COUNTRIES.values()}}
+        with self.assertRaisesRegex(ValueError, 'no complete'):
+            flag_unreconciled_accounts(data)
 
 
 if __name__ == '__main__':
