@@ -5,15 +5,17 @@
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
-  <meta name="description" content="Statistiky států světa od roku 2015. Veřejné finance, životní podmínky, trh práce, zdraví a věkové pyramidy ve srovnáních a časových řadách.">
-  <title>Přehled statistik · matous.space</title>
-  <link rel="stylesheet" href="finance/pohledy.css?v=grafy-2">
-  <link rel="stylesheet" href="finance/finance.css?v=grafy-2">
-  <link rel="stylesheet" href="prehled.css?v=grafy-2">
-  <script src="finance/pohledy.js?v=grafy-2" defer></script>
+  <meta name="description" content="Statistiky 156 států světa od roku 2015. Rozpočtová kniha, srovnání států, časové řady, datové tabulky a karty států.">
+  <title>Statistiky · matous.space</title>
+  <link rel="stylesheet" href="finance/pohledy.css?v=uvod-1">
+  <link rel="stylesheet" href="finance/finance.css?v=uvod-1">
+  <link rel="stylesheet" href="prehled.css?v=uvod-1">
+  <link rel="stylesheet" href="uvod.css?v=uvod-1">
+  <script src="finance/pohledy.js?v=uvod-1" defer></script>
   <link rel="stylesheet" href="finance/grafy-zaklad.css?v=grafy-2">
   <script src="finance/grafy-zaklad.js?v=grafy-2" defer></script>
   <script src="dluh.js?v=grafy-2" defer></script>
+  <script src="uvod.js?v=uvod-1" defer></script>
   <link rel="stylesheet" href="../assets/site-menu.css?v=2">
   <script src="../assets/site-menu.js?v=2" defer></script>
 </head>
@@ -24,53 +26,168 @@
         <div class="rail-brand"><a class="site-logo" href="../" data-sekce="statistiky" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a><a id="home" href="./">Statistiky</a></div>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
       </div>
-      <nav class="finance-nav" id="finance-nav" aria-label="Menu statistik">
-        <div class="view-links overview-link"><a href="./" id="overview-link" aria-current="page"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Přehled statistik</a><a href="staty/"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a></div>
-        <h2>Veřejné finance</h2>
-        <div class="view-links" data-finance-menu="finance/">
-          <noscript><a href="finance/#kniha">Rozpočtová kniha</a><a href="finance/#srovnani">Srovnání států</a><a href="finance/#vyvoj">Časové řady</a><a href="finance/#tabulky">Datové tabulky</a></noscript>
+      <nav class="finance-nav" id="finance-nav" aria-label="Způsoby procházení statistik">
+        <div class="view-links mode-links">
+          <a href="./" id="overview-link" aria-current="page"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Úvod</a>
+          <a href="finance/#kniha" data-view="kniha"><span class="view-symbol" aria-hidden="true"></span>Rozpočtová kniha</a>
+          <a href="finance/#srovnani" data-view="srovnani"><span class="view-symbol" aria-hidden="true"></span>Srovnání států</a>
+          <a href="finance/#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Časové řady</a>
+          <a href="finance/#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Datové tabulky</a>
+          <a href="staty/" id="cards-link"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a>
         </div>
-        <h2>Ukazatele států</h2><div class="view-links topic-menu" data-topic-menu="finance/"></div>
       </nav>
     </div>
   </aside>
   <main class="book" id="workspace">
-    <header class="book-head">
-      <h1 id="view-title" tabindex="-1">Přehled statistik</h1>
-    </header>
-    <section class="overview-register" aria-labelledby="finance-title">
-      <div class="collection-intro">
-        <h2 id="finance-title">Veřejné finance</h2>
-        <p>Příjmy, výdaje a saldo vládních institucí.</p>
-        <div class="collection-links">
-          <a class="open-book" href="finance/#kniha" data-view="kniha"><span class="view-symbol" aria-hidden="true"></span>Otevřít rozpočtovou knihu</a>
-          <a href="finance/#tabulky">Tabulka všech států</a>
-          <a href="finance/#zobrazeni=srovnani&amp;ukazatel=ucel.GF07&amp;typ=prstenec">Složení veřejných výdajů</a>
-        </div>
+    <header class="book-head uvod-hero">
+      <div class="uvod-hero-text">
+        <h1 id="view-title" tabindex="-1">Statistiky</h1>
+        <p>Veřejné finance a tematické ukazatele států světa z Eurostatu, MMF, OECD, Světové banky a OSN. Rozpočet jednoho státu si přečteš jako knihu, státy porovnáš v grafech a vývoj sleduješ v časových řadách.</p>
       </div>
-      <dl class="collection-metrics">
+      <dl class="uvod-metriky">
         <div><dt>Sledované státy</dt><dd>156</dd></div>
-        <div><dt>První rok řad</dt><dd>2015</dd></div>
+        <div><dt>Data od roku</dt><dd>2015</dd></div>
+        <div><dt>Oblasti dat</dt><dd>10</dd></div>
       </dl>
-    </section>
-    <nav class="overview-topics" aria-labelledby="topics-title">
-      <h2 id="topics-title">Ukazatele států</h2>
-      <div class="topic-index">
-        <a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=body"><strong>Dluh a veřejné finance</strong><span>Bodový graf dluhu a úrokových výdajů</span></a>
-        <a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.hdp-obyvatele&amp;typ=poradi"><strong>Ekonomika</strong><span>Žebříček států podle HDP na obyvatele</span></a>
-        <a href="finance/#zobrazeni=srovnani&amp;ukazatel=demografie.seniori&amp;typ=skladba"><strong>Demografie</strong><span>Věková skladba obyvatel podle států</span></a>
-        <a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=mapa"><strong>Zdraví</strong><span>Mapa naděje dožití při narození</span></a>
-        <a href="finance/#zobrazeni=srovnani&amp;ukazatel=podminky.pitna-voda&amp;typ=mapa"><strong>Životní podmínky</strong><span>Pitná voda, elektřina a internet</span></a>
-        <a href="finance/#zobrazeni=srovnani&amp;ukazatel=prace.nezamestnanost-mladych"><strong>Trh práce</strong><span>Zaměstnanost a postavení mladých na trhu práce</span></a>
-        <a href="finance/#zobrazeni=srovnani&amp;ukazatel=vzdelavani.ocekavane-vzdelavani&amp;typ=mapa"><strong>Vzdělávání a výzkum</strong><span>Délka vzdělávání, zápis do škol a výdaje na výzkum</span></a>
-        <a href="finance/#zobrazeni=srovnani&amp;ukazatel=prostredi.co2&amp;typ=mapa"><strong>Energie a životní prostředí</strong><span>Mapa emisí CO₂ na obyvatele</span></a>
-        <a href="finance/#zobrazeni=srovnani&amp;ukazatel=spolecnost.hdi&amp;typ=poradi"><strong>Společnost a rozvoj</strong><span>Žebříček států podle indexu lidského rozvoje</span></a>
-        <a href="staty/#stat=CZ&amp;tema=vek"><strong>Věková pyramida</strong><span>Obyvatelstvo podle pohlaví a pětiletých věkových skupin</span></a>
+    </header>
+
+    <section class="zpusoby" aria-labelledby="zpusoby-title">
+      <div class="zpusoby-head">
+        <h2 id="zpusoby-title">Jak chceš data procházet</h2>
+        <p>Každý způsob ukazuje stejná data z jiného úhlu. Ukazatel, stát i rok vybereš až uvnitř.</p>
       </div>
+      <div class="zpusoby-mrizka">
+        <article class="zpusob zpusob-hlavni" aria-labelledby="zp-kniha">
+          <div class="zpusob-telo">
+            <h3 id="zp-kniha"><a href="finance/#kniha" data-view="kniha"><span class="view-symbol" aria-hidden="true"></span>Rozpočtová kniha</a></h3>
+            <p>Otevři rozpočet vládních institucí jednoho státu a projdi příjmy a výdaje položku po položce, od daní po sociální dávky.</p>
+            <ul class="zpusob-odkazy">
+              <li><a href="finance/#zobrazeni=kniha&amp;stat=CZ">Rozpočet Česka</a></li>
+              <li><a href="finance/#zobrazeni=kniha&amp;stat=DE&amp;strana=TE">Výdaje Německa</a></li>
+              <li><a href="finance/#zobrazeni=kniha&amp;stat=SK">Rozpočet Slovenska</a></li>
+            </ul>
+            <a class="zpusob-vstup" href="finance/#kniha">Otevřít rozpočtovou knihu</a>
+          </div>
+          <svg class="zpusob-ilustrace il-kniha" viewBox="0 0 320 190" aria-hidden="true" focusable="false">
+            <path class="il-papir" d="M14 22 Q86 8 158 24 V180 Q86 164 14 178 Z"/>
+            <path class="il-papir il-papir-b" d="M162 24 Q234 8 306 22 V178 Q234 164 162 180 Z"/>
+            <path class="il-hrbet" d="M160 24 V180"/>
+            <g class="il-radky">
+              <path d="M30 46 H142 M30 72 H142 M30 98 H142 M30 124 H142 M30 150 H142"/>
+              <path d="M178 46 H290 M178 72 H290 M178 98 H290 M178 124 H290 M178 150 H290"/>
+            </g>
+            <g class="il-text">
+              <rect x="30" y="34" width="62" height="5" rx="2.5"/><rect x="30" y="60" width="48" height="5" rx="2.5"/><rect x="30" y="86" width="56" height="5" rx="2.5"/><rect x="30" y="112" width="40" height="5" rx="2.5"/><rect x="30" y="138" width="52" height="5" rx="2.5"/>
+              <rect x="178" y="34" width="58" height="5" rx="2.5"/><rect x="178" y="60" width="66" height="5" rx="2.5"/><rect x="178" y="86" width="44" height="5" rx="2.5"/><rect x="178" y="112" width="54" height="5" rx="2.5"/><rect x="178" y="138" width="38" height="5" rx="2.5"/>
+            </g>
+            <g class="il-pruh">
+              <rect x="112" y="34" width="30" height="5"/><rect x="122" y="60" width="20" height="5"/><rect x="126" y="86" width="16" height="5"/><rect x="132" y="112" width="10" height="5"/><rect x="136" y="138" width="6" height="5"/>
+              <rect x="258" y="34" width="32" height="5"/><rect x="268" y="60" width="22" height="5"/><rect x="274" y="86" width="16" height="5"/><rect x="280" y="112" width="10" height="5"/><rect x="284" y="138" width="6" height="5"/>
+            </g>
+          </svg>
+        </article>
+
+        <article class="zpusob" aria-labelledby="zp-srovnani">
+          <svg class="zpusob-ilustrace" viewBox="0 0 240 96" aria-hidden="true" focusable="false">
+            <path class="il-osa" d="M20 8 V90"/>
+            <g class="il-sloupce">
+              <rect x="20" y="12" width="196" height="10"/><rect x="20" y="28" width="168" height="10"/><rect x="20" y="44" width="142" height="10"/><rect x="20" y="60" width="110" height="10"/>
+            </g>
+            <rect class="il-zvyrazneni" x="20" y="76" width="82" height="10"/>
+          </svg>
+          <h3 id="zp-srovnani"><a href="finance/#srovnani" data-view="srovnani"><span class="view-symbol" aria-hidden="true"></span>Srovnání států</a></h3>
+          <p>Seřaď státy podle jednoho ukazatele v žebříčku, na mapě nebo v bodovém grafu.</p>
+          <ul class="zpusob-odkazy">
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.hdp-obyvatele&amp;typ=poradi">Žebříček HDP na obyvatele</a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=mapa">Mapa naděje dožití</a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=body">Dluh a úroky v bodovém grafu</a></li>
+          </ul>
+        </article>
+
+        <article class="zpusob" aria-labelledby="zp-vyvoj">
+          <svg class="zpusob-ilustrace" viewBox="0 0 240 96" aria-hidden="true" focusable="false">
+            <path class="il-mrizka" d="M20 18 H228 M20 44 H228 M20 70 H228"/>
+            <path class="il-osa" d="M20 8 V88 H228"/>
+            <path class="il-cara il-cara-b" d="M24 40 L64 44 L104 52 L144 50 L184 58 L224 54"/>
+            <path class="il-cara" d="M24 62 L64 66 L104 72 L144 56 L184 46 L224 36"/>
+            <circle class="il-bod" cx="224" cy="36" r="4"/>
+          </svg>
+          <h3 id="zp-vyvoj"><a href="finance/#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Časové řady</a></h3>
+          <p>Sleduj, jak se ukazatel měnil od roku 2015, a přidej do grafu další státy.</p>
+          <ul class="zpusob-odkazy">
+            <li><a href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=dluh.dluh-hdp">Veřejný dluh Česka</a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=ekonomika.inflace&amp;cas-staty=SK,PL">Inflace v Česku, na Slovensku a v Polsku</a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;stat=DE&amp;ukazatel=demografie.seniori">Podíl seniorů v Německu</a></li>
+          </ul>
+        </article>
+
+        <article class="zpusob" aria-labelledby="zp-tabulky">
+          <svg class="zpusob-ilustrace" viewBox="0 0 240 96" aria-hidden="true" focusable="false">
+            <rect class="il-hlavicka" x="12" y="8" width="216" height="16"/>
+            <rect class="il-ramec" x="12" y="8" width="216" height="80"/>
+            <path class="il-mrizka" d="M12 40 H228 M12 56 H228 M12 72 H228 M96 8 V88 M162 8 V88"/>
+            <g class="il-text">
+              <rect x="20" y="30" width="54" height="5" rx="2.5"/><rect x="20" y="46" width="44" height="5" rx="2.5"/><rect x="20" y="62" width="60" height="5" rx="2.5"/><rect x="20" y="78" width="38" height="5" rx="2.5"/>
+              <rect x="124" y="30" width="30" height="5" rx="2.5"/><rect x="132" y="46" width="22" height="5" rx="2.5"/><rect x="128" y="62" width="26" height="5" rx="2.5"/><rect x="134" y="78" width="20" height="5" rx="2.5"/>
+              <rect x="190" y="30" width="30" height="5" rx="2.5"/><rect x="196" y="46" width="24" height="5" rx="2.5"/><rect x="186" y="62" width="34" height="5" rx="2.5"/><rect x="198" y="78" width="22" height="5" rx="2.5"/>
+            </g>
+          </svg>
+          <h3 id="zp-tabulky"><a href="finance/#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Datové tabulky</a></h3>
+          <p>Prohledávej a řaď hodnoty všech států nebo všech položek jednoho rozpočtu.</p>
+          <ul class="zpusob-odkazy">
+            <li><a href="finance/#tabulky">Příjmy, výdaje a saldo všech států</a></li>
+            <li><a href="finance/#zobrazeni=tabulky&amp;stat=CZ&amp;cleneni=ucel">Výdaje Česka podle účelu</a></li>
+            <li><a href="finance/#zobrazeni=tabulky&amp;tabulka=ukazatele">Tabulky tematických ukazatelů</a></li>
+          </ul>
+        </article>
+
+        <article class="zpusob" aria-labelledby="zp-karty">
+          <svg class="zpusob-ilustrace" viewBox="0 0 240 96" aria-hidden="true" focusable="false">
+            <rect class="il-karta il-karta-b" x="104" y="6" width="116" height="74" rx="4"/>
+            <rect class="il-karta" x="24" y="16" width="116" height="74" rx="4"/>
+            <g class="il-text"><rect x="36" y="27" width="50" height="6" rx="3"/></g>
+            <g class="il-sloupce">
+              <rect x="66" y="42" width="10" height="5"/><rect x="62" y="49" width="14" height="5"/><rect x="56" y="56" width="20" height="5"/><rect x="54" y="63" width="22" height="5"/><rect x="58" y="70" width="18" height="5"/><rect x="60" y="77" width="16" height="5"/>
+            </g>
+            <g class="il-pruh">
+              <rect x="78" y="42" width="11" height="5"/><rect x="78" y="49" width="16" height="5"/><rect x="78" y="56" width="21" height="5"/><rect x="78" y="63" width="22" height="5"/><rect x="78" y="70" width="17" height="5"/><rect x="78" y="77" width="15" height="5"/>
+            </g>
+          </svg>
+          <h3 id="zp-karty"><a href="staty/"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a></h3>
+          <p>Prohlédni si všechny tematické ukazatele jednoho státu na jedné stránce a porovnej ho s dalším státem.</p>
+          <ul class="zpusob-odkazy">
+            <li><a href="staty/#stat=CZ&amp;tema=vek">Věková pyramida Česka</a></li>
+            <li><a href="staty/#stat=DE&amp;tema=zdravi">Zdraví v Německu</a></li>
+            <li><a href="staty/#stat=CZ&amp;porovnat=SK&amp;tema=ekonomika">Ekonomika Česka a Slovenska</a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="rychly-start" id="rychly-start" aria-labelledby="rychly-start-title" hidden></section>
+
+    <nav class="oblasti" aria-labelledby="oblasti-title">
+      <h2 id="oblasti-title">Co v datech najdeš</h2>
+      <p>Oblast se otevře ve Srovnání států, věková pyramida na kartě státu. Konkrétní ukazatel pak vybereš v polích Téma a Položka.</p>
+      <ul class="oblasti-seznam">
+        <li><a href="finance/#srovnani">Veřejné finance</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=body">Dluh</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.hdp-obyvatele&amp;typ=poradi">Ekonomika</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=demografie.seniori&amp;typ=skladba">Demografie</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=mapa">Zdraví</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=podminky.pitna-voda&amp;typ=mapa">Životní podmínky</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=prace.nezamestnanost-mladych">Trh práce</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=vzdelavani.ocekavane-vzdelavani&amp;typ=mapa">Vzdělávání a výzkum</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=prostredi.co2&amp;typ=mapa">Energie a životní prostředí</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=spolecnost.hdi&amp;typ=poradi">Společnost a rozvoj</a></li>
+        <li><a href="staty/#stat=CZ&amp;tema=vek">Věková pyramida</a></li>
+      </ul>
     </nav>
+
     <figure class="overview-debt" aria-labelledby="debt-title">
       <figcaption class="debt-heading">
         <div>
+          <p class="debt-ukazka">Ukázka časové řady</p>
           <h2 id="debt-title">Veřejný dluh Česka</h2>
           <p id="debt-lead">Dluh vládních institucí na konci roku v procentech HDP.</p>
         </div>

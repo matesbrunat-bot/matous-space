@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
   <title>Karty států · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="../finance/pohledy.css?v=grafy-2">
-  <link rel="stylesheet" href="../finance/finance.css?v=grafy-2">
+  <link rel="stylesheet" href="../finance/pohledy.css?v=uvod-1">
+  <link rel="stylesheet" href="../finance/finance.css?v=uvod-1">
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
   <link rel="stylesheet" href="../finance/grafy-zaklad.css?v=grafy-2">
   <link rel="stylesheet" href="karty.css?v=grafy-2">
-  <script defer src="../finance/pohledy.js?v=grafy-2"></script>
+  <script defer src="../finance/pohledy.js?v=uvod-1"></script>
   <script defer src="../finance/uloziste.js?v=grafy-2"></script>
   <script defer src="../finance/ukazatele.js?v=grafy-2"></script>
   <script defer src="../finance/pyramida.js?v=grafy-2"></script>
@@ -26,13 +26,15 @@
         <div class="rail-brand"><a class="site-logo" href="../../" data-sekce="statistiky" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a><a id="home" href="../">Statistiky</a></div>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
       </div>
-      <nav class="finance-nav" id="finance-nav" aria-label="Menu statistik">
-        <div class="view-links overview-link">
-          <a href="../"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Přehled statistik</a>
-          <a href="./" aria-current="page"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a>
+      <nav class="finance-nav" id="finance-nav" aria-label="Způsoby procházení statistik">
+        <div class="view-links mode-links">
+          <a href="../" id="overview-link"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Úvod</a>
+          <a href="../finance/#kniha" data-view="kniha"><span class="view-symbol" aria-hidden="true"></span>Rozpočtová kniha</a>
+          <a href="../finance/#srovnani" data-view="srovnani"><span class="view-symbol" aria-hidden="true"></span>Srovnání států</a>
+          <a href="../finance/#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Časové řady</a>
+          <a href="../finance/#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Datové tabulky</a>
+          <a href="./" id="cards-link" aria-current="page"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a>
         </div>
-        <h2>Veřejné finance</h2><div class="view-links" data-finance-menu="../finance/"></div>
-        <h2>Ukazatele států</h2><div class="view-links topic-menu" data-topic-menu="../finance/"></div>
       </nav>
     </div>
   </aside>

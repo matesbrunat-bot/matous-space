@@ -1,0 +1,26 @@
+/* Rychlý start: výběr státu a odkazy na jeho pohledy. */
+.rychly-start { padding: clamp(1.45rem, 3vw, 2.6rem) var(--edge); color: var(--ink); background: var(--paper); border-bottom: 4px double #6d8aba; }
+.rs-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .55rem 2rem; margin-bottom: 1.15rem; }
+.rs-head h2 { grid-column: 1; margin: 0; color: var(--ink); font: 400 clamp(1.65rem, 2.6vw, 2.15rem)/1.1 var(--serif); letter-spacing: -.02em; }
+.rs-head p { grid-column: 1; margin: 0; color: var(--quiet); }
+.rs-field { grid-column: 2; grid-row: 1 / span 2; display: grid; gap: .3rem; min-width: 0; }
+.rs-field label { color: var(--quiet); font: .85rem/1.45 var(--mono); }
+.rs-field .pick { width: 16rem; max-width: 100%; }
+.rs-field .pick { color: var(--ink); }
+.rs-field .pick select { min-height: 2.75rem; padding-block: .45rem; color: var(--ink); background: #eef6ff; border-color: #829fc5; font-size: 1rem; text-overflow: ellipsis; }
+.rs-links { display: flex; flex-wrap: wrap; gap: 1px; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); background: var(--line); }
+.rs-links li { display: grid; flex: 1 1 12.5rem; min-width: 0; background: #d7e8fc; }
+.rs-links a, .rs-off { position: relative; display: grid; align-content: start; gap: .45rem; padding: 1.05rem 2.2rem 1.15rem 1rem; text-decoration: none; overflow-wrap: anywhere; }
+.rs-links a:hover, .rs-links a:focus-visible { background: #c4dcff; }
+.rs-links a:focus-visible { outline: 3px solid #ecae41; outline-offset: -3px; }
+.rs-links a::after { content: '→'; position: absolute; right: 1rem; top: 1rem; color: var(--blue); }
+.rs-links strong { color: var(--cover); font: 600 1.08rem/1.28 "DM Sans", system-ui, sans-serif; }
+.rs-links span { color: var(--quiet); font-size: .9rem; }
+.rs-off { background: #e4efff; }
+.rs-off strong { color: var(--quiet); }
+
+@media (max-width: 44rem) {
+  .rs-head { grid-template-columns: minmax(0, 1fr); }
+  .rs-field { grid-column: 1; grid-row: auto; margin-top: .45rem; }
+  .rs-field .pick { width: 100%; }
+}

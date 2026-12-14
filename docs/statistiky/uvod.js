@@ -1,0 +1,112 @@
+'use strict';
+
+// Rychlý start: výběr státu a odkazy na jeho data v jednotlivých pohledech.
+// Sekce je v HTML skrytá a zobrazí se až po úspěšném načtení seznamu států.
+(function () {
+  const section = document.getElementById('rychly-start');
+  if (!section) return;
+  const base = new URL('data/v1/', document.baseURI);
+  const fallback = 'CZ';
+
+  function node(tag, text, className) {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (className) n.className = className;
+    return n;
+  }
+
+  async function json(path) {
+    const response = await fetch(new URL(path, base));
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+  }
+
+  const hash = (params) => '#' + new URLSearchParams(params);
+
+  // Každá položka vrací odkaz, nebo důvod, proč pro daný stát není k dispozici.
+  const routes = [
+    {
+      title:'Rozpočtová kniha',
+      text:'Příjmy, výdaje a saldo vládních institucí po jednotlivých položkách.',
+      missing:(c) => c.hasBudget === false && 'Zdroj pro tento stát nezveřejnil historické rozpočtové souhrny.',
+      href:(c) => 'finance/' + hash({zobrazeni:'kniha', stat:c.code})
+    },
+    {
+      title:'Časové řady',
+      text:'Vývoj hrubého veřejného dluhu v\u00a0%\u00a0HDP od roku 2015 ve srovnání s mediánem EU27.',
+      missing:(c) => !c.topics.dluh && 'Pro tento stát chybí řada veřejného dluhu.',
+      href:(c) => 'finance/' + hash({zobrazeni:'vyvoj', ukazatel:'dluh.dluh-hdp', stat:c.code})
+    },
+    {
+      title:'Srovnání států',
+      text:'Žebříček států podle hrubého veřejného dluhu v\u00a0%\u00a0HDP s vyznačeným vybraným státem.',
+      missing:(c) => !c.topics.dluh && 'Pro tento stát chybí údaj o veřejném dluhu.',
+      href:(c) => 'finance/' + hash({zobrazeni:'srovnani', ukazatel:'dluh.dluh-hdp', stat:c.code, typ:'poradi'})
+    },
+    {
+      title:'Datové tabulky',
+      text:'Všechny položky rozpočtu státu v tabulce s podíly a exportem do CSV.',
+      missing:(c) => c.hasBudget === false && 'Zdroj pro tento stát nezveřejnil historické rozpočtové souhrny.',
+      href:(c) => 'finance/' + hash({zobrazeni:'tabulky', stat:c.code})
+    },
+    {
+      title:'Karty států',
+      text:'Všechny tematické ukazatele státu na jedné stránce včetně věkové pyramidy.',
+      href:(c) => 'staty/' + hash({stat:c.code})
+    }
+  ];
+
+  function render(list, country) {
+    list.replaceChildren(...routes.map((route) => {
+      const li = node('li');
+      const reason = route.missing && route.missing(country);
+      if (reason) {
+        li.className = 'rs-off';
+        li.append(node('strong', route.title), node('span', reason));
+      } else {
+        const a = node('a');
+        a.href = route.href(country);
+        a.append(node('strong', route.title), node('span', route.text));
+        li.append(a);
+      }
+      return li;
+    }));
+  }
+
+  async function init() {
+    const index = await json('index.json');
+    if (!index.countries || !index.catalog) throw new Error('Neplatný index dat');
+    const catalog = await json(index.catalog);
+    const countries = catalog.countries
+      .filter((c) => index.countries[c.code])
+      .map((c) => ({...c, topics:index.countries[c.code]}))
+      .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+    if (!countries.length) throw new Error('Prázdný seznam států');
+
+    const select = node('select');
+    select.id = 'rychly-start-stat';
+    select.append(...countries.map((c) => new Option(c.name, c.code)));
+    select.value = countries.some((c) => c.code === fallback) ? fallback : countries[0].code;
+    const label = node('label', 'Stát');
+    label.htmlFor = select.id;
+    const pick = node('span', null, 'pick');
+    pick.append(select);
+    const field = node('div', null, 'rs-field');
+    field.append(label, pick);
+
+    const list = node('ul', null, 'rs-links');
+    list.id = 'rychly-start-odkazy';
+    const update = () => render(list, countries.find((c) => c.code === select.value) || countries[0]);
+    select.addEventListener('change', update);
+
+    const title = node('h2', 'Začít u státu');
+    title.id = 'rychly-start-title';
+    const head = node('div', null, 'rs-head');
+    head.append(title, node('p', 'Vyber stát a otevři jeho data ve způsobu procházení, který potřebuješ.'), field);
+    section.replaceChildren(head, list);
+    update();
+    section.hidden = false;
+  }
+
+  init().catch(() => { section.hidden = true; });
+})();

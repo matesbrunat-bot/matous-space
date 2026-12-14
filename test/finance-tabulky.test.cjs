@@ -486,7 +486,7 @@ test('detail respects source hierarchy, real zeroes, missing euros and CSV order
   assert.deepEqual(amounts, [...amounts].sort((a,b) => b-a));
 });
 
-test('World Bank and UN topics appear in the menu, on cards with three-decimal indices and in comparisons', async (t) => {
+test('World Bank and UN topics appear in the topic select, on cards with three-decimal indices and in comparisons', async (t) => {
   const page = await readerPage(t, 390);
   const metric = 'hdi';
   const year = data.indicators.items.find((i) => i.code === metric).years.filter((y) =>
@@ -501,6 +501,10 @@ test('World Bank and UN topics appear in the menu, on cards with three-decimal i
   for (const code of ['gini','vrazdy','zeny-parlament']) assert.equal(await page.locator('#sheet-rows tr[data-code=' + code + ']').count(), 1);
   await page.goto(base + '#zobrazeni=srovnani&ukazatel=prostredi.co2&stat=CZ&typ=poradi');
   await page.locator('#view:visible').waitFor();
-  assert.ok((await page.locator('#finance-nav [data-topic=prostredi]').count()) >= 1);
+  // Topics are no longer menu entries: the menu lists only browsing modes and the topic is chosen inside the view.
+  assert.equal(await page.locator('#finance-nav [data-topic]').count(), 0);
+  assert.equal(await page.locator('#finance-nav [aria-current="page"]').textContent(), 'Srovnání států');
+  assert.equal(await page.locator('#compare-section').inputValue(), 'prostredi');
+  assert.ok(await page.locator('#compare-section option[value=prostredi]').count() === 1);
   assert.match(await page.locator('#view').innerText(), /Emise CO₂ na obyvatele/);
 });

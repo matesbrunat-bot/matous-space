@@ -2354,19 +2354,12 @@
       sourceNotes(year, country, unit);
     }
     const activeTopic = inChart && el('compare-section').value;
-    for (const entry of el('finance-nav').querySelectorAll('[data-topic]')) {
-      const category = db.sections.find((s) => s.indicatorTopic && s.id === entry.dataset.topic);
-      if (!category) continue;
-      entry.href = href({zobrazeni:view === 'vyvoj' || topicTable ? view : 'srovnani', ukazatel:chartKey(category), rok:null, od:null, do:null,
-        typ:category.id === 'vek' ? 'pyramida' : params.get('typ'), 'poradi-od':null,'poradi-do':null});
-      if (activeTopic === category.id) entry.setAttribute('aria-current','page');
-      else entry.removeAttribute('aria-current');
-    }
+    // The main menu holds only the browsing modes; showView marks the current one, here the links keep the context.
     for (const entry of el('finance-nav').querySelectorAll('[data-view]')) {
       const target = entry.dataset.view;
-      const changes = {zobrazeni:target};
+      // Chart types belong to the chart views; the book and the tables keep only the selection.
+      const changes = ['kniha', 'tabulky'].includes(target) ? {zobrazeni:target, typ:null, rada:null} : {zobrazeni:target};
       const isTopic = db.indicators?.topics[activeTopic];
-      if (isTopic) entry.removeAttribute('aria-current');
       if (target === 'tabulky' && isTopic) {
         changes.tabulka = 'ukazatele';
         changes.ukazatel = activeTopic + '.' + el('compare-item').value;
@@ -2453,7 +2446,7 @@
     const topics = countryIndicators.sections(data);
     store = dataStore;
     db = {...data, sections:[...data.sections, coverageSection, ...topics], sources:{...data.sources,...data.indicators?.sources}};
-    document.querySelector('[data-topic-nav]').hidden = el('table-topics').hidden = !topics.length;
+    el('table-topics').hidden = !topics.length;
     db.countries.sort((a, b) => a.name.localeCompare(b.name, 'cs'));
     el('year').replaceChildren(...[...db.years].reverse().map((y) => option(y, y)));
     el('country').replaceChildren(option('', 'Všechny státy'), ...db.countries.map((c) => option(c.code, c.name)));

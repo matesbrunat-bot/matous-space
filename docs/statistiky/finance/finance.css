@@ -120,12 +120,9 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 #brand span { color: #80aeff; }
 #home { color: #fff; font: 400 2.85rem/1 var(--serif); letter-spacing: -.035em; }
 .finance-nav { padding-top: 1.25rem; border-top: 1px solid #47658e; }
-.finance-nav h2 { margin: 0 .7rem .7rem; color: #b8d2fd; font: 500 .81rem/1.35 var(--mono); }
 .finance-nav .view-links a { padding-inline: .7rem; gap: .7rem; border-left: 3px solid transparent; }
 .finance-nav .view-links a:hover { background: #203d72; color: #fff; }
 .finance-nav .view-links a[aria-current] { color: #102e65; background: #d7e9ff; border-color: #709eff; font-weight: 700; }
-.finance-nav [data-finance-menu] { margin-bottom: 1.2rem; }
-.finance-nav .topic-menu a { min-height: 2.5rem; }
 .chart-modes { display: flex; flex-wrap: wrap; width: fit-content; margin: 0 0 1rem; border: 1px solid var(--line); }
 .chart-modes a { display: block; padding: .5rem .85rem; text-decoration: none; color: var(--cover); font-size: .9rem; }
 .chart-modes a[aria-current] { background: var(--cover); color: #fff; font-weight: 650; }
@@ -447,8 +444,7 @@ td.list-empty, .comparison-ranking td.list-empty { text-align: center; padding: 
   .menu-toggle[aria-expanded="true"] { background: #29477a; }
   .finance-nav { display: none; position: absolute; inset: 100% 0 auto; padding: 1rem var(--edge); background: #102a5d; box-shadow: 0 .65rem 1rem #0a244830; max-height: calc(100dvh - 3.35rem); overflow-y: auto; }
   .is-open .finance-nav { display: block; }
-  .finance-nav .view-links { grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: .25rem .65rem; }
-  .finance-nav h2 { margin-inline: 0; }
+  .finance-nav .view-links { grid-template-columns: repeat(auto-fit,minmax(min(100%,11.5rem),1fr)); gap: .25rem .65rem; }
   .leaf, a[data-focus] { scroll-margin-top: 3.7rem; }
 }
 @media (max-width: 48rem) {

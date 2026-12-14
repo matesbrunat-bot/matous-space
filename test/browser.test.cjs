@@ -73,7 +73,7 @@ test("finance menu isolates views, preserves selections and opens legacy chart l
   const page = await routedPage(t);
   await page.goto(origin + "/statistiky/finance/#zobrazeni=kniha&graf=vyvoj&rok=2021&stat=DE&porovnat=SK&ukazatel=ucel.GF07");
   await page.locator("#trend-drawing path").first().waitFor();
-  const menu = page.getByRole("navigation", { name: "Menu statistik" });
+  const menu = page.getByRole("navigation", { name: "Způsoby procházení statistik" });
   assert.equal(await menu.locator('[aria-current="page"]').textContent(), "Časové řady");
   assert.ok(await page.locator("#ledger").isHidden());
   assert.ok(await page.locator("#year-ranking").isHidden());
@@ -97,6 +97,99 @@ test("finance menu isolates views, preserves selections and opens legacy chart l
   await page.goBack();
   await page.locator("#ledger").waitFor();
   assert.equal(await page.locator("#year").inputValue(), "2021");
+});
+
+const statisticsModes = [
+  ["Úvod", "/statistiky/", null],
+  ["Rozpočtová kniha", "/statistiky/finance/", "kniha"],
+  ["Srovnání států", "/statistiky/finance/", "srovnani"],
+  ["Časové řady", "/statistiky/finance/", "vyvoj"],
+  ["Datové tabulky", "/statistiky/finance/", "tabulky"],
+  ["Karty států", "/statistiky/staty/", null]
+];
+
+function statisticsMenu(page) {
+  return page.getByRole("navigation", { name: "Způsoby procházení statistik" });
+}
+
+// The finance page rewrites its menu hrefs to keep the current selection, so read the view from either hash form.
+function menuEntries(menu) {
+  return menu.getByRole("link").evaluateAll(links => links.map(link => {
+    const url = new URL(link.href);
+    const hash = url.hash.slice(1);
+    const view = hash.includes("=") ? new URLSearchParams(hash).get("zobrazeni") : hash || null;
+    return [link.textContent.trim(), url.pathname, view];
+  }));
+}
+
+test("statistics menu lists only the six browsing modes on the overview, finance and country pages", async (t) => {
+  const page = await routedPage(t);
+  for (const [address, current, ready] of [
+    ["/statistiky/", "Úvod", "#rychly-start:visible"],
+    ["/statistiky/finance/#kniha", "Rozpočtová kniha", "#ledger:visible"],
+    ["/statistiky/staty/", "Karty států", "#sheet-rows tr"]
+  ]) {
+    await page.goto(origin + address);
+    await page.locator(ready).first().waitFor();
+    const menu = statisticsMenu(page);
+    assert.deepEqual(await menuEntries(menu), statisticsModes, address);
+    assert.equal(await menu.locator("[data-topic], h2, h3").count(), 0, address);
+    assert.deepEqual(await menu.locator('[aria-current="page"]').allTextContents(), [current], address);
+  }
+});
+
+test("finance menu marks the comparison mode while a topic indicator is open", async (t) => {
+  const page = await routedPage(t);
+  await page.goto(origin + "/statistiky/finance/#zobrazeni=srovnani&ukazatel=zdravi.doziti");
+  await page.locator("#compare-primary-value").waitFor();
+  await page.waitForFunction(() => document.querySelector("#compare-item").value === "doziti");
+  const menu = statisticsMenu(page);
+  assert.deepEqual(await menu.locator('[aria-current="page"]').allTextContents(), ["Srovnání států"]);
+  const topic = page.locator("#compare-section");
+  assert.equal(await topic.evaluate(select => select.closest("label").firstChild.textContent.trim()), "Téma");
+  assert.equal(await topic.inputValue(), "zdravi");
+  assert.equal(await menu.locator("[data-topic]").count(), 0);
+});
+
+test("statistics overview offers five browsing modes and a quick start that follows the chosen country", async (t) => {
+  const page = await routedPage(t);
+  await page.goto(origin + "/statistiky/");
+  const tiles = page.locator(".zpusoby .zpusob");
+  assert.equal(await tiles.count(), 5);
+  assert.deepEqual(await tiles.locator("h3").allTextContents(),
+    ["Rozpočtová kniha", "Srovnání států", "Časové řady", "Datové tabulky", "Karty států"]);
+  const quick = page.locator("#rychly-start");
+  await quick.waitFor({ state: "visible" });
+  const country = quick.getByLabel("Stát", { exact: true });
+  assert.equal(await country.inputValue(), "CZ");
+  const links = quick.locator("#rychly-start-odkazy a");
+  const countries = () => links.evaluateAll(as => as.map(a => new URLSearchParams(new URL(a.href).hash.slice(1)).get("stat")));
+  assert.equal(await links.count(), 5);
+  assert.deepEqual(await countries(), Array(5).fill("CZ"));
+  const address = page.url();
+  await country.selectOption({ label: "Japonsko" });
+  assert.equal(await country.inputValue(), "JP");
+  assert.equal(await links.count(), 5);
+  assert.deepEqual(await countries(), Array(5).fill("JP"));
+  assert.equal(page.url(), address);
+  await links.first().click();
+  await page.locator("#ledger:visible").waitFor();
+  assert.equal(await page.locator("#country").inputValue(), "JP");
+});
+
+test("statistics overview fits a 320 px screen with the menu closed and open", async (t) => {
+  const page = await routedPage(t);
+  await page.setViewportSize({ width: 320, height: 710 });
+  await page.goto(origin + "/statistiky/");
+  await page.locator("#rychly-start").waitFor({ state: "visible" });
+  await page.locator("#debt-chart").scrollIntoViewIfNeeded();
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+  assert.equal(await fits(), true);
+  const toggle = page.getByRole("button", { name: "Menu", exact: true });
+  await toggle.click();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  await statisticsMenu(page).getByRole("link", { name: "Karty států" }).waitFor();
+  assert.equal(await fits(), true);
 });
 
 test("all three sections open directly and the atlas keeps its image addresses", async (t) => {
