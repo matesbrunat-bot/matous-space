@@ -55,13 +55,21 @@ test('country sheets and chart drill-down use the same common observation and re
   const sheets = requests.filter((p) => p.includes('/data/v1/staty/'));
   assert.equal(sheets.length, 2);
   assert.ok(sheets.every((p) => /\/staty\/(CZ|IN)\/zdravi\./.test(p)));
+  // Cards now draw an EU27 median strip and lazily load the comparison file of each row
+  // the reader can see (IntersectionObserver). Those requests must stay within the topic.
+  const topicCodes = new Set(data.indicators.items.filter((i) => i.topic === 'zdravi').map((i) => i.code));
+  const cardComparisons = requests.filter((p) => p.includes('/data/v1/srovnani/'));
+  assert.ok(cardComparisons.every((p) => topicCodes.has(p.split('/').at(-1).replace(/\.[^.]+\.json$/, ''))), cardComparisons.join());
+  assert.ok(cardComparisons.length < topicCodes.size + 1);
   const link = row.getByRole('link');
   assert.ok((await link.getAttribute('href')).includes('rok=' + shared));
   await link.click();
   await page.locator('#view:visible').waitFor();
   assert.equal(await page.locator('#compare-year').inputValue(), shared);
   assert.equal(await page.locator('#compare-peer').inputValue(), 'IN');
-  assert.equal(requests.filter((p) => p.includes('/data/v1/srovnani/')).length, 1);
+  // The chart page starts with its own index.json; from there on only the chosen indicator is fetched.
+  const chartRequests = requests.slice(requests.findLastIndex((p) => p.endsWith('/data/v1/index.json')));
+  assert.equal(chartRequests.filter((p) => p.includes('/data/v1/srovnani/')).length, 1);
   assert.ok(requests.some((p) => p.includes('/srovnani/' + metric + '.')));
   assert.ok(!requests.some((p) => p.endsWith('/finance-eu.json')));
 });
@@ -75,27 +83,49 @@ test('population pyramids compare the same year and scale on cards and graphs', 
   const card = new URL('../staty/#tema=vek&' + params,base);
   const requests = [];
   page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+  const totalOf = (geo) => Object.entries(data.indicatorData[year][geo])
+    .filter(([code]) => code.startsWith('vek-muzi-') || code.startsWith('vek-zeny-')).reduce((sum,[,cell]) => sum + cell[0],0);
+  // Country card: HTML pyramids with a shared percentage scale.
+  await page.goto(card.href);
+  await page.locator('.pyramid[data-geo=IN] .pyramid-band').first().waitFor();
+  assert.deepEqual(await page.locator('.pyramid figcaption').allTextContents(), ['Česko · ' + year,'Indie · ' + year]);
+  const ticks = await page.locator('.pyramid-ticks').allTextContents();
+  assert.equal(ticks[0], ticks[1]);
   const shares = [];
-  for (const url of [card.href, base + '#zobrazeni=srovnani&ukazatel=vek.vek-muzi-25&typ=pyramida&' + params]) {
-    await page.goto(url);
-    await page.locator('.pyramid[data-geo=IN] .pyramid-band').first().waitFor();
-    assert.deepEqual(await page.locator('.pyramid figcaption').allTextContents(), ['Česko · ' + year,'Indie · ' + year]);
-    const ticks = await page.locator('.pyramid-ticks').allTextContents();
-    assert.equal(ticks[0], ticks[1]);
-    for (const geo of ['CZ','IN']) {
-      const figure = page.locator('.pyramid[data-geo=' + geo + ']');
-      assert.equal(await figure.locator('.pyramid-band').count(),21);
-      const row = figure.locator('[data-age="' + age + '"]');
-      await row.click();
-      const value = data.indicatorData[year][geo]['vek-muzi-' + age][0];
-      assert.ok((await figure.locator('output').textContent()).includes('muži ' + fmt.format(value)));
-      const counts = Object.entries(data.indicatorData[year][geo]).filter(([code]) => code.startsWith('vek-muzi-') || code.startsWith('vek-zeny-'));
-      const total = counts.reduce((sum,[,cell]) => sum + cell[0],0);
-      shares.push(await row.locator('.pyramid-male i').evaluate((i) => parseFloat(i.style.width)) / (value / total));
-    }
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  for (const geo of ['CZ','IN']) {
+    const figure = page.locator('.pyramid[data-geo=' + geo + ']');
+    assert.equal(await figure.locator('.pyramid-band').count(),21);
+    const row = figure.locator('[data-age="' + age + '"]');
+    await row.click();
+    const value = data.indicatorData[year][geo]['vek-muzi-' + age][0];
+    assert.ok((await figure.locator('output').textContent()).includes('muži ' + fmt.format(value)));
+    shares.push(await row.locator('.pyramid-male i').evaluate((i) => parseFloat(i.style.width)) / (value / totalOf(geo)));
   }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   assert.ok(Math.max(...shares) - Math.min(...shares) < .02);
+  // Chart page: the new SVG pyramid (grafy/vek.js). It keeps one scale for both countries and for all
+  // years of the slider, so its pixel scale differs from the card; what must hold is the same year,
+  // the same 21 age bands, the same tick labels and the same pixels per percentage point for both countries.
+  await page.goto(base + '#zobrazeni=srovnani&ukazatel=vek.vek-muzi-25&typ=pyramida&' + params);
+  const chart = page.locator('#annual-visual svg.vek-pyramida');
+  await chart.locator('.vek-radek[data-i="1"]').first().waitFor();
+  assert.deepEqual(await chart.locator('.vek-nadpis').allTextContents(), ['Česko · ' + year,'Indie · ' + year]);
+  assert.equal(await page.locator('#annual-visual .vek-rok').textContent(), year);
+  const groups = chart.locator(':scope > g');
+  const chartTicks = await groups.evaluateAll((gs) => gs.map((g) => [...g.querySelectorAll('.graf-mrizka text')].map((t) => t.textContent).join('|')));
+  assert.equal(chartTicks[0], chartTicks[1]);
+  const scales = [];
+  for (const [i,geo] of ['CZ','IN'].entries()) {
+    assert.equal(await chart.locator('.vek-radek[data-i="' + i + '"]').count(),21);
+    const row = chart.locator('.vek-radek[data-i="' + i + '"][data-vek="' + age + '"]');
+    const value = data.indicatorData[year][geo]['vek-muzi-' + age][0];
+    assert.ok((await row.getAttribute('aria-label')).includes('muži ' + fmt.format(value)));
+    // Bars come in male/female pairs from age 0 upwards; the male bar of age 25 is pair 25/5.
+    const width = await groups.nth(i).evaluate((g, k) => Number(g.querySelectorAll(':scope > g[aria-hidden="true"]:not(.graf-mrizka) rect')[k * 2].getAttribute('width')), age / 5);
+    scales.push(width / (value / totalOf(geo) * 100));
+  }
+  assert.ok(Math.abs(scales[0] / scales[1] - 1) < .001, scales.join());
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   assert.ok(requests.filter((p) => p.includes('/data/v1/srovnani/')).every((p) => p.includes('/vek-muzi-25.')));
   await page.goto(card.href.replace('rok=' + year, 'rok=' + data.years.at(-1)));
   if (Number(data.years.at(-1)) > Number(year)) {
@@ -127,47 +157,60 @@ test('world profiles show reported coverage and open the available budget year',
   const year = hasTotal(data.defaultYear) ? data.defaultYear : [...data.years].reverse().find(hasTotal) || data.defaultYear;
   assert.equal(await page.locator('#year').inputValue(), year);
   await page.goto(base + '#zobrazeni=srovnani&ukazatel=demografie.obyvatele&stat=BR&rok=2024&typ=poradi');
-  await page.locator('.visual-bar').first().waitFor();
-  assert.equal(await page.locator('.visual-bar').count(), Object.values(data.indicatorData['2024']).filter((s) => s.obyvatele).length);
+  // The ranking is now an SVG (grafy/zebricek.js): one link per country row.
+  const rows = page.locator('#annual-visual .zeb-graf a.zeb-radek[data-geo]');
+  await rows.first().waitFor();
+  assert.equal(await rows.count(), Object.values(data.indicatorData['2024']).filter((s) => s.obyvatele).length);
 });
 
 test('annual variants use shared filters and distinguish negative, missing and absolute values', async (t) => {
   const page = await open(t,'zobrazeni=srovnani&ukazatel=dluh.saldo-hdp&rok=2024&typ=poradi',390);
   const states = data.indicatorData['2024'];
   const available = data.countries.filter((c) => states[c.code]?.['saldo-hdp']);
-  const bars = page.locator('.visual-bar');
+  // The ranking, histogram and map are new SVG charts (grafy/zebricek.js, rozdeleni.js, mapa.js).
+  const bars = page.locator('#annual-visual .zeb-graf a.zeb-radek[data-geo]');
+  await bars.first().waitFor();
   assert.equal(await bars.count(),available.length);
-  assert.ok(await bars.locator('.is-negative').count() > 0);
+  // Negative balances extend left of the zero line (positive bars all start on it).
+  const starts = await bars.locator('.zeb-pruh').evaluateAll((rs) => rs.map((r) => Number(r.getAttribute('x'))));
+  const zero = Math.max(...starts);
+  assert.equal(starts.filter((x) => x < zero - .01).length,available.filter((c) => states[c.code]['saldo-hdp'][0] < 0).length);
+  assert.ok(starts.some((x) => x < zero - .01));
   await tools(page,'rank').getByLabel('Skupina států').selectOption('eu');
-  await page.waitForFunction(() => document.querySelectorAll('.visual-bar').length <= 27);
+  await page.waitForFunction(() => document.querySelectorAll('#annual-visual .zeb-graf a.zeb-radek').length <= 27);
+  assert.equal(await bars.count(),available.filter((c) => c.eu).length);
   await page.locator('#chart-types [data-type=histogram]').click();
-  await page.locator('.hist-bin').first().waitFor();
-  const counts = await page.locator('.hist-bin').evaluateAll((bs) => bs.map((b) => Number(b.dataset.count)));
+  const bins = page.locator('#annual-visual .roz-kos');
+  await bins.first().waitFor();
+  const counts = await bins.locator('.roz-pocet').evaluateAll((ts) => ts.map((t) => Number(t.textContent)));
   assert.equal(counts.reduce((sum,n) => sum+n,0),available.filter((c) => c.eu).length);
   const i = counts.findIndex((n) => n > 0);
-  await page.locator('.hist-bin').nth(i).click();
-  assert.equal(await page.locator('.hist-members a').count(),counts[i]);
+  await bins.nth(i).click();
+  assert.equal(await page.locator('#annual-visual .roz-staty a').count(),counts[i]);
   await page.locator('#chart-types [data-type=mapa]').click();
-  await page.locator('.map-sheet a[data-geo=CZ]').waitFor();
-  assert.equal(await page.locator('.map-sheet a[data-geo]').count(),27);
+  const shapes = page.locator('#annual-visual .mapa-svg a[data-geo]');
+  await shapes.and(page.locator('[data-geo=CZ]')).waitFor();
+  assert.equal(await shapes.count(),27);
   await page.locator('#compare-item').selectOption('prijmy-hdp');
-  await page.waitForFunction(() => document.querySelector('#compare-metric [data-term-code=prijmy-hdp]') && document.querySelector('.map-sheet svg'));
+  await page.waitForFunction(() => document.querySelector('#compare-metric [data-term-code=prijmy-hdp]') && document.querySelector('#annual-visual .mapa-svg'));
   const missing = data.countries.filter((c) => c.eu && states[c.code]?.['prijmy-hdp'] == null);
-  assert.equal(await page.locator('.map-sheet [data-geo] path[fill="url(#map-missing)"]').count(),missing.length);
-  await page.locator('.map-controls a').last().click();
-  await page.locator('.map-sheet a[data-geo=EL][href*="vyrez=evropa"]').focus();
+  assert.equal(await page.locator('#annual-visual .mapa-svg a.mapa-chybi[data-geo]').count(),missing.length);
+  await page.locator('#annual-visual nav[aria-label="Výřez"] a').filter({hasText:'Evropa'}).click();
+  await page.locator('#annual-visual .mapa-svg a[data-geo=EL][href*="vyrez=evropa"]').focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelector('#compare-peer').value === 'EL');
   assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('vyrez'),'evropa');
   await page.goto(base+'#zobrazeni=srovnani&rok=2024&ukazatel=demografie.obyvatele&typ=mapa');
-  await page.locator('.map-bubble').first().waitFor();
-  const radii = await page.locator('.map-bubble').evaluateAll((cs) => Object.fromEntries(cs.map((c) =>
-    [new URLSearchParams(c.parentNode.getAttribute('href').slice(1)).get('porovnat'),c.r.baseVal.value])));
-  assert.ok(Math.abs((radii.IN/radii.DE)**2 - states.IN.obyvatele[0]/states.DE.obyvatele[0]) < .0001);
+  await page.locator('.mapa-kruh').first().waitFor();
+  const radii = await page.locator('.mapa-kruh').evaluateAll((cs) => Object.fromEntries(cs.map((c) =>
+    [c.parentNode.dataset.kod,c.r.baseVal.value])));
+  // Circle area is proportional to population; radii are now rounded to 0.1 px, hence the rounding tolerance.
+  const ratio = radii.IN/radii.DE, exact = Math.sqrt(states.IN.obyvatele[0]/states.DE.obyvatele[0]);
+  assert.ok(Math.abs(ratio - exact) <= ratio * (.05/radii.IN + .05/radii.DE), radii.IN + '/' + radii.DE);
   await page.goto(base+'#zobrazeni=srovnani&rok=2026&ukazatel=dluh.dluh-hdp&typ=histogram');
-  await page.locator('.hist-bin').first().waitFor();
+  await page.locator('#annual-visual .roz-kos').first().waitFor();
   const count2026 = Object.values(data.indicatorData['2026']).filter((r) => r['dluh-hdp']).length;
-  assert.equal(await page.locator('.hist-bin').evaluateAll((bs) => bs.reduce((sum,b) => sum+Number(b.dataset.count),0)),count2026);
+  assert.equal(await page.locator('#annual-visual .roz-kos .roz-pocet').evaluateAll((ts) => ts.reduce((sum,t) => sum+Number(t.textContent),0)),count2026);
 });
 
 test('scatter chooses a jointly reported year and grouped columns keep individual observations', async (t) => {
@@ -178,43 +221,69 @@ test('scatter chooses a jointly reported year and grouped columns keep individua
   await page.locator('.scatter-values summary').click();
   const pairs = await csv(page,'scatter-csv');
   assert.equal(pairs.length,Object.values(data.indicatorData[year]).filter((r) => r.doziti && r['hdp-obyvatele']).length);
-  const india = pairs.find((r) => JSON.parse(r[1]) === 'Indie');
-  assert.ok(Math.abs(Number(india[3].replace(',','.'))-data.indicatorData[year].IN.doziti[0]) < 1e-8);
+  // The scatter CSV now has the columns Rok; Kód; Stát; x; y; Oblast.
+  const india = pairs.find((r) => JSON.parse(r[1]) === 'IN');
+  assert.equal(JSON.parse(india[2]),'Indie');
+  assert.ok(Math.abs(Number(india[4].replace(',','.'))-data.indicatorData[year].IN.doziti[0]) < 1e-8);
   await page.locator('#scatter-item').selectOption('plodnost');
-  await page.locator('#scatter-y-name [data-term-code=plodnost]').click();
+  // The axis term buttons moved from the axis title to the sources under „Jak číst graf · zdroje“.
+  await page.locator('#debt-scatter details').filter({has:page.locator('#scatter-sources')}).locator('summary').click();
+  await page.locator('#scatter-sources [data-term-code=plodnost]').click();
   assert.match(await page.locator('#term-title').textContent(),/plodnost/i);
   await page.keyboard.press('Escape');
   await page.goto(base+'#zobrazeni=vyvoj&stat=CZ&porovnat=IN&od=2019&do=2021&ukazatel=ekonomika.rust-hdp&rada=sloupce');
-  const series = page.locator('#trend-drawing rect.year-bar');
+  // Grouped columns are now rect.trend-bar[data-kind]; the year is in each bar's <title>.
+  const series = page.locator('#trend-drawing rect.trend-bar');
   await series.first().waitFor();
   assert.equal(await series.count(),6);
-  const value = async (year,key) => series.and(page.locator('.'+key+'[data-year="'+year+'"]')).getAttribute('y');
+  const value = async (year,key) => series.and(page.locator('[data-kind="'+key+'"]')).filter({has:page.locator('title', {hasText:' · '+year+' · '})}).getAttribute('y');
   assert.ok(Number(await value('2020','primary')) > Number(await value('2021','primary')));
   await page.locator('#trend-year').selectOption('2020');
-  assert.match(await page.locator('#trend-primary-value').textContent(),/^[-−]/);
+  assert.match(await page.locator('#trend-stats .trend-stat:first-child strong').textContent(),/^[-−]/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));
 });
 
 test('population and COFOG compositions preserve their totals and expose the underlying values', async (t) => {
   const page = await open(t,'zobrazeni=srovnani&rok=2024&stat=CZ&ukazatel=demografie.seniori&typ=skladba');
-  const groups = await page.locator('.age-row[data-geo=CZ] .age-track span').evaluateAll((nodes) => nodes.map((n) => parseFloat(n.style.width)));
+  // Age composition is now an SVG stacked bar per country (grafy/vek.js); segment widths share one 0–100 % axis.
+  const czech = page.locator('#annual-visual svg.vek-skladba a[data-geo=CZ]');
+  await czech.waitFor();
+  const groups = await czech.evaluate((a) => {
+    const ticks = [...a.ownerSVGElement.querySelectorAll('.graf-mrizka line')].map((l) => Number(l.getAttribute('x1')));
+    const x0 = Math.min(...ticks), x100 = Math.max(...ticks);
+    const starts = [...a.querySelectorAll('rect[fill^="rgb"]')].map((r) => Number(r.getAttribute('x')));
+    return starts.map((x, i) => ((starts[i + 1] ?? x100) - x) / (x100 - x0) * 100);
+  });
+  assert.equal(groups.length,3);
   for (const [i,key] of ['deti','vek-15-64','seniori'].entries()) assert.ok(Math.abs(groups[i]-data.indicatorData['2024'].CZ[key][0]) < .0001);
+  // COFOG composition (grafy/vydaje.js): by design six named functions plus one "Ostatní účely" slice
+  // per ring (the old ring had five circles), and a table with all ten functions instead of the details list.
   await page.goto(base+'#zobrazeni=srovnani&rok=2024&stat=CZ&ukazatel=ucel.GF07&typ=prstenec');
-  await page.locator('.ring-keys button').first().waitFor();
-  assert.equal(await page.locator('.ring-layout circle').count(),5);
-  await page.locator('.ring-keys button').last().click();
-  assert.equal(await page.locator('.ring-code').textContent(),await page.locator('.ring-keys button:last-child strong').textContent());
-  await page.locator('#annual-visual details summary').click();
-  assert.equal(await page.locator('.ring-detail a').count(),10);
+  const slices = page.locator('#annual-visual svg.vyd-slozeni a.vyd-znacka[aria-label^="Česko · "]');
+  await slices.first().waitFor();
+  assert.equal(await slices.count(),7);
+  const percent = (s) => Number(s.replace(/[^\d,]/g,'').replace(',','.'));
+  const shares = (await slices.evaluateAll((as) => as.map((a) => a.getAttribute('aria-label')))).map(percent);
+  assert.ok(Math.abs(shares.reduce((a,b) => a+b,0) - 100) < .05);
+  const highlighted = await page.locator('#annual-visual svg.vyd-slozeni a.vyd-znacka.je-zvyrazneny[aria-label^="Česko · "]').getAttribute('aria-label');
+  assert.match(highlighted,/Zdravotnictví/);
+  const rows = page.locator('#annual-visual .vyd-tabulka tbody tr');
+  assert.equal(await rows.count(),10);
+  const table = await rows.evaluateAll((trs) => trs.map((tr) => [tr.classList.contains('je-ostatni'), tr.cells[1].textContent, tr.cells[0].textContent]));
+  assert.ok(Math.abs(table.reduce((sum,[,v]) => sum+percent(v),0) - 100) < .05);
+  assert.equal(percent(table.find(([,,name]) => name.includes('Zdravotnictví'))[1]),percent(highlighted));
+  const rest = table.filter(([other]) => other).reduce((sum,[,v]) => sum+percent(v),0);
+  assert.ok(Math.abs(rest - shares.at(-1)) < .02);
   await page.locator('#compare-country').selectOption('IN');
   await page.locator('#annual-visual p').filter({hasText:'chybí'}).waitFor();
-  assert.equal(await page.locator('.ring-layout').count(),0);
+  assert.equal(await page.locator('#annual-visual .vyd-znacka').count(),0);
 });
 
 async function csv(page, id = 'csv') {
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#' + id).click()]);
   const text = await fs.readFile(await file.path(), 'utf8');
-  return text.trim().split('\r\n').slice(1).map((line) => line.split(';'));
+  const [head, ...lines] = text.trim().split('\r\n');
+  return Object.assign(lines.map((line) => line.split(';')), {header:head.split(';').map((cell) => JSON.parse(cell))});
 }
 
 test('all country indicators keep their own scale, unit, period, EU median and source in both views', async (t) => {
@@ -250,7 +319,8 @@ test('all country indicators keep their own scale, unit, period, EU median and s
     assert.equal(await page.locator('#trend-columns th').last().textContent(),'Rozdíl (' + (unit === '%' ? 'p. b.' : unit) + ')');
     assert.deepEqual(await page.locator('#trend-from option').evaluateAll((opts) => [opts[0].value,opts.at(-1).value]),
       [item.years[0],item.years.at(-1)]);
-    assert.equal(clean(await page.locator('#trend-primary-value').textContent()),shown(value('CZ')),key);
+    // The trend readout is now generated per series inside #trend-stats (first = selected country).
+    assert.equal(clean(await page.locator('#trend-stats .trend-stat:first-child strong').textContent()),shown(value('CZ')),key);
   }
 });
 
@@ -258,12 +328,15 @@ test('debt pairs, country trails and fiscal periods reflect the underlying obser
   const page = await open(t, 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=dluh.dluh-hdp',390);
   const hasPair = (record) => record?.['dluh-hdp'] && record?.['uroky-prijmy'];
   const points = data.countries.filter((c) => c.eu && hasPair(data.indicatorData['2024'][c.code]));
-  assert.equal(await page.locator('#scatter-plot a').count(),points.length);
+  // The rebuilt scatter keeps hidden (display:none) marks for countries without a pair in the shown year,
+  // so that the marks can move between years; only the visible marks are observations.
+  assert.equal(await page.locator('#scatter-plot a.bod:visible').count(),points.length);
   await page.locator('#scatter-DE').focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelector('#compare-country').value === 'DE');
   assert.match(await page.locator('#scatter-readout').textContent(),/Německo.*2024/);
-  assert.equal(await page.locator('.scatter-history').count(),Object.entries(data.indicatorData)
+  // The country trail is now a path with one dot per earlier year; the shown year is the country's own mark.
+  assert.equal(await page.locator('#scatter-plot .draha-hlavni circle').count() + 1,Object.entries(data.indicatorData)
     .filter(([y,c]) => y <= '2024' && hasPair(c.DE)).length);
   await page.locator('#scatter-scope').selectOption('svet');
   await page.locator('#scatter-US').waitFor();
@@ -294,7 +367,10 @@ test('nonpercentage indicators export selected countries and time series with th
   await page.locator('#trend-panel:visible').waitFor();
   assert.ok(await page.locator('#gfs-note').isHidden());
   const times = await csv(page,'chart-csv');
-  assert.ok(times.every((r) => JSON.parse(r[6]) === 'let'));
+  // The time-series CSV now carries status and source columns per series; look the unit columns up by name.
+  const unitColumns = ['Jednotka','Jednotka rozdílu'].map((name) => times.header.indexOf(name));
+  assert.ok(unitColumns.every((i) => i >= 0));
+  assert.ok(times.every((r) => unitColumns.every((i) => JSON.parse(r[i]) === 'let')));
   assert.equal(JSON.parse(times.at(-1)[0]),data.indicators.items.find((i) => i.code === 'doziti').years.at(-1));
   await page.locator('#indicator-table-mode').click();
   await page.locator('#return-budget a').click();
