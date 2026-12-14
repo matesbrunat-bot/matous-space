@@ -133,14 +133,28 @@
             </div>
           </figure>
           <figure id="debt-scatter" class="debt-scatter" hidden>
-            <figcaption><div><h2 id="scatter-heading">Dluh a úrokové výdaje</h2><p id="scatter-count"></p></div><div class="scatter-controls"><label>Ukazatel na svislé ose <span class="pick"><select id="scatter-item"></select></span></label><label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27</option><option value="svet">Všechny zdroje</option></select></span></label></div></figcaption>
-            <p id="scatter-scope-note" hidden>U zemí mimo EU se může lišit vykazované období i rozsah institucí pro dluh a úroky. Bod spojuje hodnoty označené stejným rokem.</p>
-            <p class="scatter-axis-title" id="scatter-y-name">Úroky v % veřejných příjmů</p>
-            <svg id="scatter-plot" class="graf-hlavni" role="group" aria-labelledby="scatter-title"><title id="scatter-title">Dluh vůči HDP a úroky vůči příjmům</title><g id="scatter-drawing"></g></svg>
-            <p class="scatter-x-title" id="scatter-x-name">Hrubý dluh v % HDP</p>
-            <p class="scatter-readout" id="scatter-readout"></p>
-            <details class="scatter-values"><summary>Hodnoty obou os</summary><div class="scroll"><table aria-label="Dvojice hodnot ve zvoleném roce"><thead id="scatter-columns"></thead><tbody id="scatter-rows"></tbody></table></div><button id="scatter-csv" class="visual-download" type="button">CSV grafu</button></details>
-            <details><summary>Období a zdroje obou os</summary><p>Každý bod představuje stát se zveřejněnými údaji pro obě osy ve zvoleném roce. Výběrem bodu zobrazíš dráhu státu z předchozích let. Přerušení řady ponechává v dráze mezeru.</p><p id="scatter-method"></p><p id="scatter-sources"></p></details>
+            <figcaption><div><h2 id="scatter-heading">Dluh a úrokové výdaje</h2><p id="scatter-count"></p></div></figcaption>
+            <div class="scatter-controls">
+              <label>Vodorovná osa <span class="pick"><select id="scatter-x"></select></span></label>
+              <button id="scatter-swap" class="scatter-button" type="button">⇄ Prohodit osy</button>
+              <label>Svislá osa <span class="pick"><select id="scatter-item"></select></span></label>
+              <label>Velikost bodu <span class="pick"><select id="scatter-size"></select></span></label>
+              <label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27</option><option value="svet">Všechny zdroje</option></select></span></label>
+            </div>
+            <details id="scatter-more" class="scatter-more" open><summary>Další volby grafu</summary><div id="scatter-options" class="graf-lista"></div></details>
+            <p id="scatter-scope-note" hidden></p>
+            <div class="scatter-time" id="scatter-time">
+              <button id="scatter-play" class="scatter-button" type="button">▶ Přehrát</button>
+              <label class="scatter-range">Rok <input id="scatter-year-range" type="range" min="0" max="0" step="1" value="0"></label>
+              <output id="scatter-year-value" class="scatter-year" for="scatter-year-range"></output>
+              <button id="scatter-unzoom" class="scatter-button" type="button" hidden>Zrušit přiblížení</button>
+            </div>
+            <div id="scatter-stage" class="scatter-stage">
+              <svg id="scatter-plot" class="graf-hlavni" role="group" aria-labelledby="scatter-title"><title id="scatter-title">Dluh vůči HDP a úroky vůči příjmům</title><g id="scatter-drawing"></g></svg>
+            </div>
+            <p class="scatter-readout" id="scatter-readout" aria-live="polite"></p>
+            <details class="scatter-values"><summary>Hodnoty v grafu</summary><div class="scroll"><table aria-label="Hodnoty států ve zvoleném roce"><thead id="scatter-columns"></thead><tbody id="scatter-rows"></tbody></table></div><button id="scatter-csv" class="visual-download" type="button">CSV grafu</button></details>
+            <details><summary>Jak číst graf · zdroje</summary><p>Každý bod představuje stát se zveřejněnými údaji pro obě osy ve zvoleném roce. Při volbě velikosti odpovídá plocha bodu třetímu ukazateli. Posuvníkem nebo tlačítkem Přehrát projdeš roky, čára ukazuje dráhu vybraných států a přerušení řady v ní ponechává mezeru. Tažením obdélníku v grafu přiblížíš výřez. Šipkami přecházíš mezi body.</p><p id="scatter-method"></p><p id="scatter-sources"></p></details>
           </figure>
           <div class="comparison-foot">
             <details class="comparison-ranking" id="year-ranking" open>

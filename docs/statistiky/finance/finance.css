@@ -138,18 +138,50 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 .debt-scatter p, .debt-scatter details { margin: .4rem 0; color: var(--quiet); font-size: .85rem; }
 .debt-scatter label { display: grid; gap: .2rem; align-self: start; font-size: .85rem; }
 .debt-scatter select { color: var(--ink); background: #edf5ff; border: 1px solid var(--line); }
+.debt-scatter .scatter-readout { min-height: 2.9em; padding: .65rem 0; color: var(--cover); font-weight: 600; border-top: 1px solid var(--line); }
+/* Bodový graf: ovládání, čas, plocha grafu. */
+.scatter-button { min-height: 2rem; padding: .3rem .65rem; border: 1px solid #afc7e5; background: #f8fbff; color: var(--cover); font: 550 .8rem/1.2 var(--sans,system-ui); cursor: pointer; }
+.scatter-button:hover:not(:disabled) { background: #c6ddfa; }
+.scatter-button:disabled { opacity: .45; cursor: default; }
+.scatter-button[aria-pressed="true"] { color: white; background: #173981; border-color: #173981; }
+.scatter-more { margin: .5rem 0 .2rem; }
+.scatter-more > summary { width: fit-content; color: var(--cover); cursor: pointer; font-size: .85rem; }
+.scatter-more .graf-lista { margin: .55rem 0 .2rem; }
+.scatter-time { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .5rem 0 .2rem; }
+.debt-scatter .scatter-range { display: flex; flex: 1 1 8rem; align-items: center; gap: .5rem; min-width: 0; color: var(--quiet); font: .78rem/1.2 var(--mono); }
+.scatter-range input { flex: 1; min-width: 6rem; accent-color: var(--blue); }
+.scatter-year { min-width: 3rem; color: var(--cover); font: 600 1.05rem/1 var(--mono); }
+.scatter-stage { margin-top: .3rem; }
 .debt-scatter svg { display: block; width: 100%; }
-.debt-scatter svg text { fill: var(--quiet); font: 12px var(--mono); }
-.debt-scatter .scatter-axis-title, .debt-scatter .scatter-x-title { color: var(--ink); font: .81rem/1.3 var(--mono); }
-.scatter-axis-title { padding-top: .75rem; }
-.scatter-x-title { text-align: right; }
-.debt-scatter .scatter-readout { padding: .65rem 0; color: var(--cover); font-weight: 600; border-top: 1px solid var(--line); }
-.scatter-mark { fill: #5077ab; stroke: #f0f7ff; stroke-width: 1.2; }
-.scatter-hit { fill: transparent; }
-.scatter-current .scatter-mark { fill: var(--blue); stroke-width: 2; }
-.debt-scatter a:hover .scatter-mark, .debt-scatter a:focus-visible .scatter-mark { stroke: #182b59; stroke-width: 2.6; }
-.scatter-trail { fill: none; stroke: var(--blue); stroke-width: 1.9; stroke-linejoin: round; }
-.scatter-history { fill: #fff; stroke: var(--blue); }
+#scatter-plot { overflow: visible; user-select: none; -webkit-user-select: none; }
+#scatter-plot text { fill: var(--quiet); font: 12px var(--mono); }
+#scatter-plot .scatter-osa-nazev { fill: var(--ink); font: 12.5px var(--mono); }
+#scatter-plot .scatter-legenda text { fill: var(--ink); }
+#scatter-plot .scatter-popisek { fill: var(--ink); font: 600 11.5px var(--sans,system-ui); paint-order: stroke; stroke: #d7e7fa; stroke-width: 3.5px; stroke-linejoin: round; }
+#scatter-plot .scatter-median-text { font-size: 11px; paint-order: stroke; stroke: #d7e7fa; stroke-width: 3px; }
+.scatter-pozadi { fill: transparent; cursor: crosshair; }
+.scatter-vyrez { fill: rgb(22 73 204 / .08); stroke: #1649cc; stroke-dasharray: 4 3; pointer-events: none; }
+.scatter-regrese { stroke: #0e2b63; stroke-width: 1.6; stroke-dasharray: 8 5; }
+.scatter-median { stroke: #6a86ad; stroke-width: 1.2; stroke-dasharray: 3 4; }
+.scatter-velikost { fill: #5d7fae; fill-opacity: .25; stroke: #3c5f8f; }
+.bod { cursor: pointer; }
+#scatter-plot .bod:focus, #scatter-plot .bod:focus-visible { outline: none; }
+.bod-zasah { fill: transparent; }
+.bod-znacka { fill: #5d7fae; fill-opacity: .88; stroke: #eef6ff; stroke-width: 1; }
+.ma-velikost .bod-znacka { fill-opacity: .55; stroke: #2e4f80; stroke-opacity: .55; }
+.bod-tlumeny .bod-znacka { fill: #9db1cc; fill-opacity: .45; stroke-opacity: .35; }
+.bod-oblast .bod-znacka { fill: #14967a; fill-opacity: .8; }
+.bod-hlavni .bod-znacka { fill: #1649cc; fill-opacity: .92; stroke: #0b1f4d; stroke-width: 2; stroke-opacity: 1; }
+.bod-porovnani .bod-znacka { fill: #d75f1a; fill-opacity: .9; stroke: #4a1d05; stroke-width: 1.6; stroke-opacity: 1; }
+.bod:hover .bod-znacka, .bod:focus-visible .bod-znacka { stroke: #0b1f4d; stroke-width: 2.6; stroke-opacity: 1; }
+.bod:focus-visible .bod-zasah { stroke: #244fa6; stroke-width: 2; stroke-dasharray: 3 2; }
+.scatter-draha path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.scatter-draha circle { fill: #f3f8ff; stroke-width: 1.4; }
+.draha-hlavni path, .draha-hlavni circle { stroke: #1649cc; }
+.draha-porovnani path, .draha-porovnani circle { stroke: #d75f1a; }
+.draha-najeti path, .draha-najeti circle { stroke: #304f75; }
+.draha-najeti path { stroke-dasharray: 4 3; }
+#scatter-plot .scatter-draha-rok { font-size: 10.5px; paint-order: stroke; stroke: #d7e7fa; stroke-width: 3px; }
 .menu-toggle { display: none; }
 .book { min-width: 0; display: flex; flex-direction: column; overflow-wrap: break-word; background: var(--paper); }
 .book:is([data-page="srovnani"],[data-page="vyvoj"]) { background: #e4efff; }
