@@ -1,1 +1,33 @@
-/* Styly grafů ze souboru grafy/zmena.js */
+/* Změna mezi dvěma roky (pruhy a činky) */
+.zm-plocha { position:relative; }
+.zm-posuv { overflow:auto; overscroll-behavior-y:contain; scrollbar-color:#91afd2 transparent; }
+.zm-svg { display:block; width:100%; height:auto; }
+svg.graf-hlavni .zm-znacka { font-size:10.5px; fill:#7189a8; }
+svg.graf-hlavni .zm-jmeno { fill:var(--ink); font:12.5px var(--sans,system-ui); }
+svg.graf-hlavni .zm-hodnota { fill:var(--ink); font-size:11px; }
+.zm-pas { fill:transparent; }
+.zm-radek { cursor:pointer; }
+.zm-radek:focus { outline:none; }
+.zm-radek:hover .zm-pas, .zm-radek:focus-visible .zm-pas { fill:#e2eeff; }
+.zm-radek:focus-visible .zm-pas { stroke:#244fa6; stroke-width:1.5; }
+.zm-radek.prvni .zm-pas { fill:#d9e7fb; }
+svg.graf-hlavni .zm-radek.prvni .zm-jmeno { font-weight:700; }
+svg.graf-hlavni .zm-radek.druhy .zm-jmeno { font-weight:600; text-decoration:underline; }
+.zm-radek.tlumeny .zm-znacky { opacity:.28; }
+svg.graf-hlavni .zm-radek.tlumeny .zm-jmeno { fill:#8ea2bd; }
+svg.graf-hlavni .zm-radek.v-oblasti .zm-jmeno { font-weight:600; }
+.zm-pruh.zlom { stroke:#33465f; stroke-width:1; stroke-dasharray:3 2; }
+.zm-cinka { stroke-width:2.2; }
+.zm-cinka.zlom { stroke-dasharray:4 3; }
+.zm-od { fill:#f3f8ff; stroke:#4f6584; stroke-width:1.6; }
+.zm-do { stroke:#f3f8ff; stroke-width:1.2; }
+.zm-median { stroke:#33465f; stroke-width:1.2; stroke-dasharray:5 4; }
+.zm-legenda { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin:.7rem 0 0; padding:0; list-style:none; font:.78rem/1.4 var(--mono); color:var(--ink); }
+.zm-legenda li { display:inline-flex; align-items:center; gap:.4rem; }
+.zm-vzorek { display:inline-block; width:.9rem; height:.7rem; }
+.zm-vzorek.kruh, .zm-vzorek.bod { width:.6rem; height:.6rem; border-radius:50%; }
+.zm-vzorek.kruh { border:1.6px solid #4f6584; }
+.zm-vzorek.median { width:0; height:.9rem; border-left:1.5px dashed #33465f; }
+.zm-vzorek.prvni { background:#d9e7fb; outline:1px solid #afc7e5; }
+.zm-vzorek.oblast { width:1.2rem; height:.55rem; background:linear-gradient(90deg,#4d7ab7 50%,rgb(77 122 183 / .28) 50%); }
+.zm-predel { stroke:#7f99bb; stroke-width:1; stroke-dasharray:2 3; }

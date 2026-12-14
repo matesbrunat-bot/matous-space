@@ -1,1 +1,24 @@
-/* Styly grafů ze souboru grafy/svah.js */
+/* Svahový graf */
+.svah-plocha { position:relative; }
+.svah-svg { display:block; width:100%; height:auto; overflow:visible; }
+svg.graf-hlavni .svah-znacka { font-size:10px; fill:#8094ad; stroke:#f3f8ff; stroke-width:3px; paint-order:stroke; }
+svg.graf-hlavni .svah-rok { font-size:13px; font-weight:600; fill:var(--ink); }
+.svah-osy line { stroke:#7f99bb; }
+.svah-zasah { fill:none; stroke:transparent; stroke-width:10; pointer-events:stroke; }
+.svah-cara { fill:none; stroke-width:1.2; stroke-opacity:.55; stroke-linecap:round; pointer-events:none; }
+.svah-vyrazne .svah-cara { stroke-width:2.4; stroke-opacity:1; }
+.svah-cara.zlom { stroke-dasharray:4 3; }
+.svah-bod { stroke:#f3f8ff; stroke-width:1.5; pointer-events:none; }
+.svah-median { fill:none; stroke:#4f6584; stroke-width:1.8; stroke-dasharray:6 4; }
+.svah-stat { cursor:pointer; }
+.svah-stat:focus { outline:none; }
+.svah-stat:focus-visible .svah-zasah { stroke:#244fa6; stroke-opacity:.25; }
+.svah-hover { pointer-events:none; }
+svg.graf-hlavni .svah-popisek { fill:var(--ink); font-size:12px; }
+svg.graf-hlavni .svah-popisek.median { fill:var(--quiet); }
+.svah-voditko { fill:none; stroke:#9fb3cf; stroke-width:1; }
+.svah-legenda { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin:.7rem 0 0; padding:0; list-style:none; font:.78rem/1.4 var(--mono); color:var(--ink); }
+.svah-legenda li { display:inline-flex; align-items:center; gap:.4rem; }
+.svah-vzorek { display:inline-block; width:1.3rem; height:3px; }
+.svah-legenda .median .svah-vzorek { border-top:2px dashed #4f6584; height:0; }
+.svah-legenda .zlom .svah-vzorek { border-top:2px dashed #7f93ad; height:0; }
