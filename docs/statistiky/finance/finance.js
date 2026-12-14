@@ -2309,8 +2309,9 @@
         await fetchView(store, page);
       }
       if (ticket !== requestNumber) return;
-      drawPage(page);
+      // Zobrazit plochu před kreslením, aby grafy znaly svou šířku.
       el('view').hidden = false;
+      drawPage(page);
       el('status').hidden = el('local-file').hidden = true;
     } catch (error) {
       if (ticket === requestNumber) loadFailed(error);

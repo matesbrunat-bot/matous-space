@@ -227,10 +227,17 @@ def portable_view(target, snapshot):
     page = re.sub(r'<link rel="stylesheet" href="grafy\.css(?:\?[^"]*)?">', lambda _: '<style>' + chart_styles + '</style>', page, count=1)
     map_data = (OUTPUT.parent / 'mapa.json').read_text(encoding='utf-8').replace('<', '\\u003c')
     page = page.replace('</head>', '<script type="application/json" id="map-snapshot">' + map_data + '</script></head>', 1)
-    for filename in ('pohledy.js', 'pojmy.js', 'tabulky.js', 'uloziste.js', 'ukazatele.js', 'pyramida.js', 'grafy.js', 'finance.js'):
-        script = (OUTPUT.parent / filename).read_text(encoding='utf-8')
-        pattern = rf'<script src="{re.escape(filename)}(?:\?[^"]*)?" defer></script>'
-        page = re.sub(pattern, lambda _: '<script>' + script + '</script>', page, count=1)
+    # Další styly grafů (grafy-zaklad.css, grafy/*.css) a všechny místní skripty se vloží přímo do stránky.
+    def embed_style(match):
+        return '<style>' + (OUTPUT.parent / match[1]).read_text(encoding='utf-8') + '</style>'
+    page = re.sub(r'<link rel="stylesheet" href="((?:grafy/)?[\w-]+\.css)(?:\?[^"]*)?">',
+                  lambda m: embed_style(m) if (OUTPUT.parent / m[1]).exists() else m[0], page)
+
+    def embed_script(match):
+        script = (OUTPUT.parent / match[1]).read_text(encoding='utf-8').replace('</script', '<\\/script')
+        return '<script>' + script + '</script>'
+    page = re.sub(r'<script src="((?:grafy/)?[\w-]+\.js)(?:\?[^"]*)?" defer></script>',
+                  lambda m: embed_script(m) if (OUTPUT.parent / m[1]).exists() else m[0], page)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(page, encoding='utf-8')
 

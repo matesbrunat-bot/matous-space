@@ -74,13 +74,19 @@ const StatGrafy = (() => {
   // Logaritmické měřítko (jen kladné hodnoty). Značky 1-2-5 v každém řádu.
   function logaritmicka(min, max, rozsah) {
     const lo = Math.max(min, 1e-12), hi = Math.max(max, lo * 1.0001);
-    const a = Math.floor(Math.log10(lo)), b = Math.ceil(Math.log10(hi));
+    // Konce osy na nejbližší hodnotu řady 1-2-5, ne na celé řády (úzký rozsah tak nezůstane stlačený).
+    const dolu = (v) => { const e = 10 ** Math.floor(Math.log10(v)); return [5, 2, 1].map((m) => m * e).find((x) => x <= v * (1 + 1e-9)); };
+    const nahoru = (v) => { const e = 10 ** Math.floor(Math.log10(v)); return [1, 2, 5, 10].map((m) => m * e).find((x) => x >= v * (1 - 1e-9)); };
+    const d0 = dolu(lo), d1 = nahoru(hi), a = Math.log10(d0), b = Math.log10(d1);
     const [r0, r1] = rozsah;
     const f = (v) => r0 + (Math.log10(Math.max(v, 1e-12)) - a) / ((b - a) || 1) * (r1 - r0);
-    const rady = b - a, nasobky = rady > 4 ? [1] : rady > 2 ? [1, 3] : [1, 2, 5];
+    const rady = b - a, nasobky = rady > 4 ? [1] : rady > 2 ? [1, 3] : rady > 1 ? [1, 2, 5] : [1, 1.5, 2, 3, 5, 7];
     f.znacky = [];
-    for (let e = a; e <= b; e++) for (const m of nasobky) { const v = m * 10 ** e; if (v >= 10 ** a && v <= 10 ** b) f.znacky.push(Number(v.toPrecision(12))); }
-    f.domena = [10 ** a, 10 ** b]; f.inverze = (p) => 10 ** (a + (p - r0) / ((r1 - r0) || 1) * (b - a)); f.log = true;
+    for (let e = Math.floor(a); e <= Math.ceil(b); e++) for (const m of nasobky) {
+      const v = Number((m * 10 ** e).toPrecision(12));
+      if (v >= d0 * (1 - 1e-9) && v <= d1 * (1 + 1e-9)) f.znacky.push(v);
+    }
+    f.domena = [d0, d1]; f.inverze = (p) => 10 ** (a + (p - r0) / ((r1 - r0) || 1) * (b - a)); f.log = true;
     return f;
   }
   const meritko = (log, min, max, rozsah, volby) => log && min > 0 ? logaritmicka(min, max, rozsah) : linearni(min, max, rozsah, volby);
@@ -299,7 +305,7 @@ const StatGrafy = (() => {
 
   const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:4});
   const kompaktni = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3, notation:'compact'});
-  const popisOsy = (v) => Math.abs(v) >= 10000 ? kompaktni.format(v) : cislo.format(v);
+  const popisOsy = (v) => (Math.abs(v) >= 10000 ? kompaktni.format(v) : cislo.format(v)).replace(/^-/, '−');
 
   return {registruj, typ, nabidka, typy,
     oblast, oblastiNazvy, oblastiStaty,
@@ -308,3 +314,4 @@ const StatGrafy = (() => {
     svg, html, bublina, prepinac, vyber, lista,
     vyska, prekresli, nastroje, ulozPng, ulozSvg, prehravej, popisOsy};
 })();
+window.StatGrafy = StatGrafy;
