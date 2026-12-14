@@ -1,1 +1,38 @@
-/* Styly grafů ze souboru grafy/zebricek.js */
+/* Styly grafů ze souboru grafy/zebricek.js – žebříček států (SVG). */
+.zeb-lista { margin-block:.1rem .55rem; }
+.zeb-lista + .zeb-lista { margin-block-end:.9rem; }
+.zeb-seznam { position:relative; max-height:none; }
+.zeb-hlava, .zeb-graf { display:block; max-width:100%; height:auto; overflow:visible; }
+.zeb-hlava { background:#f3f8ff; }
+.zeb-hlava.je-lepkava { position:sticky; top:0; z-index:2; }
+.zeb-hlava text { fill:var(--quiet); font:12px var(--mono); }
+.zeb-hlava-cara { stroke:var(--line); }
+.zeb-hlava .zeb-jednotka, svg.graf-hlavni .zeb-jednotka { font-size:11.5px; }
+svg.graf-hlavni .zeb-jmeno { fill:var(--ink); font:13px var(--sans,system-ui); }
+svg.graf-hlavni .zeb-hodnota { fill:var(--ink); font:500 12px var(--mono); }
+.zeb-zasah { fill:transparent; }
+.zeb-radek { cursor:pointer; outline:none; }
+.zeb-radek:hover .zeb-zasah, .zeb-radek:focus-visible .zeb-zasah { fill:#e2eeff; }
+.zeb-radek:focus-visible .zeb-zasah { stroke:#244fa6; stroke-width:2; }
+.zeb-radek.je-prvni .zeb-zasah { fill:#e2eeff; }
+svg.graf-hlavni .je-prvni .zeb-jmeno, svg.graf-hlavni .je-peer .zeb-jmeno, svg.graf-hlavni .je-prvni .zeb-hodnota { font-weight:700; }
+.zeb-radek.je-tlumeny .zeb-pruh, .zeb-radek.je-tlumeny .zeb-cinka, .zeb-radek.je-tlumeny .zeb-bod, .zeb-radek.je-tlumeny .zeb-bod-stary, .zeb-radek.je-tlumeny .zeb-hrot { opacity:.28; }
+svg.graf-hlavni .je-tlumeny .zeb-jmeno, svg.graf-hlavni .je-tlumeny .zeb-hodnota { fill:#6f86a6; }
+.zeb-cinka { stroke-width:2; }
+.zeb-bod-stary { fill:#f3f8ff; stroke-width:1.8; }
+.zeb-ref { stroke:#102d53; stroke-width:1.2; stroke-dasharray:4 3; opacity:.75; }
+svg.graf-hlavni .zeb-ref-popis { fill:var(--ink); font:600 11px var(--mono); }
+.zeb-median-oblasti { stroke:#102d53; stroke-width:1.5; opacity:.45; }
+.zeb-titulek-pozadi { fill:#dde9f8; }
+svg.graf-hlavni .zeb-titulek-text { fill:var(--cover); font:650 12.5px var(--sans,system-ui); }
+svg.graf-hlavni .zeb-titulek-median { fill:var(--quiet); font:11px var(--mono); }
+svg.graf-hlavni .zeb-legenda-text { fill:var(--ink); font:12px var(--sans,system-ui); }
+.zeb-poznamka { color:var(--quiet); font:.8rem/1.4 var(--mono); }
+@media (max-width:520px) {
+  svg.graf-hlavni .zeb-jmeno { font-size:12px; }
+  svg.graf-hlavni .zeb-hodnota { font-size:11px; }
+}
+.zeb-ref-svet { stroke-dasharray:1.5 2.5; stroke-width:1.6; }
+.zeb-ref-prumer { stroke-dasharray:7 3 1.5 3; }
+svg.graf-hlavni[data-hustota="husta"] .zeb-jmeno { font-size:11px; }
+svg.graf-hlavni[data-hustota="husta"] .zeb-hodnota { font-size:10.5px; }
