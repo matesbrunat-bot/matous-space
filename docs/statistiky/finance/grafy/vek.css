@@ -1,1 +1,59 @@
-/* Styly grafů ze souboru grafy/vek.js */
+/* Styly grafů ze souboru grafy/vek.js (věková pyramida a skladba) */
+.vek-roky { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem; margin:0 0 .7rem; }
+.vek-roky input[type=range] { flex:1 1 12rem; max-width:24rem; accent-color:#173981; }
+.vek-prehrat { min-height:1.9rem; padding:.3rem .7rem; border:1px solid #173981; background:#173981; color:white; font:550 .78rem/1 var(--sans,system-ui); cursor:pointer; }
+.vek-prehrat:hover { background:#0e2b63; }
+.vek-rok { min-width:3.2rem; color:var(--ink); font:600 1rem/1 var(--mono); }
+.vek-meze { color:var(--quiet); font:.72rem/1.3 var(--mono); }
+
+.vek-legenda { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin:0 0 .5rem; color:var(--ink); font-size:.84rem; }
+.vek-klic { display:inline-flex; align-items:center; gap:.45rem; }
+.vek-klic::before { content:""; flex:none; width:.9rem; height:.7rem; box-sizing:border-box; }
+.vek-klic.is-plocha::before { background:var(--barva); }
+.vek-klic.is-obrys::before { border:2px solid var(--barva); }
+.vek-klic.is-carkovane::before { border:1.6px dashed var(--barva); }
+.vek-klic.is-bod::before { width:.6rem; height:.6rem; border-radius:50%; background:var(--barva); }
+
+.vek-plocha { min-width:0; }
+.vek-plocha svg { display:block; max-width:100%; height:auto; overflow:visible; }
+svg.graf-hlavni .vek-nadpis { fill:var(--ink); font:600 13px var(--sans,system-ui); }
+svg.graf-hlavni .vek-popis { font-size:10.5px; }
+svg.graf-hlavni .vek-popis.is-zvyrazneny { fill:var(--ink); font-weight:700; }
+svg.graf-hlavni .vek-chybi { fill:var(--ink); font-size:12px; }
+.vek-zvyrazneni { fill:#dce9fb; }
+.vek-radek { fill:transparent; cursor:pointer; outline:none; }
+.vek-radek:hover { fill:rgb(22 73 204 / .07); }
+.vek-radek:focus-visible { stroke:#1649cc; stroke-width:2; }
+
+.vek-souhrn { margin-top:.8rem; overflow-x:auto; }
+.vek-tabulka { width:100%; border-collapse:collapse; font:.8rem/1.4 var(--mono); color:var(--ink); }
+.vek-tabulka th, .vek-tabulka td { padding:.35rem .5rem; border-block-end:1px solid #dae6f5; text-align:end; white-space:nowrap; }
+.vek-tabulka thead th { color:var(--quiet); font-weight:500; font-size:.72rem; }
+.vek-tabulka th:first-child { text-align:start; font-family:var(--sans,system-ui); font-weight:550; }
+.vek-poznamka { margin:.45rem 0 0; color:var(--quiet); font-size:.76rem; }
+
+.vek-svitek { overflow:auto; overscroll-behavior-y:contain; scrollbar-color:#91afd2 transparent; border-block:1px solid #dae6f5; }
+.vek-svitek:focus-visible { outline:2px solid #1854aa; outline-offset:2px; }
+.vek-zasah { fill:transparent; }
+.vek-radek-skladby:hover .vek-zasah, .vek-radek-skladby:focus .vek-zasah { fill:#e2eeff; }
+.vek-radek-skladby:focus { outline:none; }
+.vek-radek-skladby:focus-visible .vek-zasah { stroke:#1649cc; stroke-width:2; }
+.vek-radek-skladby.is-tlumeny { opacity:.3; }
+svg.graf-hlavni .vek-jmeno { fill:var(--ink); font:12px var(--sans,system-ui); }
+svg.graf-hlavni .vek-jmeno.is-vybrany { font-weight:700; }
+svg.graf-hlavni .vek-segment { font-size:10.5px; pointer-events:none; }
+svg.graf-hlavni text.vek-segment[fill="#ffffff"] { fill:#ffffff; }
+svg.graf-hlavni text.vek-segment[fill="#102d53"] { fill:#102d53; }
+svg.graf-hlavni .vek-oblast-nadpis { fill:var(--ink); font:600 12px var(--sans,system-ui); }
+.vek-median { stroke:var(--ink); stroke-width:1.2; stroke-dasharray:3 3; opacity:.7; }
+svg.graf-hlavni .vek-median-popis { fill:var(--ink); font-size:10px; }
+
+.vek-troj-plocha { fill:#f8fbff; }
+.vek-troj-obrys { stroke:#7f99bb; stroke-width:1.2; }
+svg.graf-hlavni .vek-troj-znacka { font-size:10.5px; }
+svg.graf-hlavni .vek-troj-vrchol { fill:var(--ink); font:600 12.5px var(--sans,system-ui); }
+svg.graf-hlavni .vek-troj-max { fill:var(--quiet); font:400 10.5px var(--mono); }
+svg.graf-hlavni .vek-troj-stat { fill:var(--ink); font:600 12px var(--sans,system-ui); paint-order:stroke; stroke:#f3f8ff; stroke-width:3px; stroke-linejoin:round; }
+.vek-body a { outline:none; }
+.vek-body a:focus-visible circle:last-child { stroke:#0e2b63; stroke-width:2.5; }
+.vek-klic.is-median::before { width:0; height:.9rem; border-inline-start:1.4px dashed var(--ink); }
