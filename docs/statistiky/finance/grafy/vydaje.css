@@ -1,1 +1,39 @@
 /* Styly grafů ze souboru grafy/vydaje.js */
+.vyd-plocha { margin:.2rem 0 .4rem; }
+.vyd-plocha svg { display:block; max-width:100%; height:auto; overflow:visible; }
+.vyd-znacka { cursor:pointer; }
+.vyd-znacka:focus { outline:none; }
+.vyd-znacka:focus-visible > path, .vyd-znacka:focus-visible > rect, .vyd-znacka:focus-visible > g > rect:first-child { stroke:#244fa6; stroke-width:3px; stroke-dasharray:none; }
+.vyd-znacka:hover > path, .vyd-znacka:hover > rect:first-child { filter:brightness(1.08); }
+svg.graf-hlavni .vyd-stred { font-family:var(--serif); }
+.vyd-rok { outline:none; cursor:crosshair; }
+.vyd-rok:focus-visible { stroke:#244fa6; stroke-width:2px; }
+.vyd-poznamka { margin:.35rem 0; color:var(--quiet); font:.76rem/1.45 var(--mono); }
+
+.vyd-legenda { margin-top:.6rem; overflow-x:auto; }
+.vyd-tabulka { width:100%; border-collapse:collapse; font-size:.86rem; }
+.vyd-tabulka th { padding:.3rem .4rem; border-bottom:1px solid #94b2d8; color:var(--quiet); font:500 .74rem/1.3 var(--mono); text-align:left; }
+.vyd-tabulka td { padding:.32rem .4rem; border-bottom:1px solid #d5e2f2; vertical-align:baseline; }
+.vyd-tabulka .cislo { text-align:right; font:500 .8rem/1.3 var(--mono); white-space:nowrap; }
+.vyd-tabulka .cislo small { color:var(--quiet); font-weight:400; }
+.vyd-tabulka tr.je-zvyrazneny { background:#deeafb; }
+.vyd-tabulka tr.je-zvyrazneny a { font-weight:650; }
+.vyd-tabulka tr.je-ostatni .vyd-nazev { color:var(--quiet); }
+.vyd-nazev-in { display:flex; align-items:baseline; gap:.45rem; }
+.vyd-kratky { display:none; }
+.vyd-nazev-in a { white-space:normal; min-width:0;  color:var(--cover); text-decoration-color:#9fb6d6; }
+.vyd-klic { display:inline-block; flex:none; width:.8rem; height:.8rem; align-self:center; background:var(--barva); border:1px solid #30558450; }
+
+.vyd-klice { display:flex; flex-wrap:wrap; gap:.3rem .9rem; margin:.5rem 0 .2rem; font-size:.84rem; }
+.vyd-klic-odkaz { display:inline-flex; align-items:center; gap:.4rem; color:var(--cover); text-decoration:none; padding:.1rem .15rem; }
+.vyd-klic-odkaz:hover { text-decoration:underline; }
+.vyd-klic-odkaz[aria-current] { font-weight:650; outline:1px solid #8daaca; background:#deeafb; }
+
+@media (max-width:40rem) {
+  .vyd-tabulka { font-size:.8rem; }
+  .vyd-tabulka .cislo { white-space:normal; }
+  .vyd-tabulka .cislo small { display:block; }
+  .vyd-dlouhy { display:none; }
+  .vyd-kratky { display:inline; }
+  .vyd-tabulka td, .vyd-tabulka th { padding-inline:.25rem; }
+}
