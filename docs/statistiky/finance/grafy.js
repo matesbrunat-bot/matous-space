@@ -22,21 +22,25 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     if (!time && section.id === 'ucel') choices.unshift('prstenec');
     for (const t of StatGrafy.nabidka({section,row,time})) if (!choices.includes(t.id)) choices.push(t.id);
     let standard = time ? 'cara' : !row.unit ? 'osa' : 'poradi';
-    if (!time && ['dluh-hdp','uroky-prijmy'].includes(row.code)) standard = 'body';
+    if (!time && row.code === 'uroky-prijmy') standard = 'body';
     if (!time && age) standard = 'skladba';
     if (!time && section.id === 'zdravi') standard = 'mapa';
     if (!time && section.id === 'vek') standard = 'pyramida';
     const key = time ? 'rada' : 'typ';
     const selected = choices.includes(params.get(key)) ? params.get(key) : standard;
-    return {selected, choices, key};
+    return {selected, choices, key, standard};
   }
 
   function choose(section, row, params, time, table) {
     const nav = el('chart-types');
     nav.hidden = table;
     if (table) return '';
-    const {selected, choices, key} = selection(section,row,params,time);
+    const {selected, choices, key, standard} = selection(section,row,params,time);
     const focused = nav.contains(document.activeElement) && document.activeElement.closest('a')?.dataset.type;
+    // Hlavní nabídka ukáže tři základní grafy (výchozí, žebříček/čáry, mapu), ostatní jsou pod „Další grafy“.
+    const main = [...new Set([standard, ...(time ? ['cara','sloupce'] : ['poradi','mapa'])])]
+      .filter((type) => choices.includes(type)).slice(0, 3);
+    if (!main.includes(selected)) main.push(selected);
     const buttons = choices.map((type) => {
       const a = link(href({[key]:type, ukazatel:section.id + '.' + row.code}), '');
       a.dataset.type = type;
@@ -47,7 +51,17 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
       if (type === selected) a.setAttribute('aria-current','true');
       return a;
     });
-    nav.replaceChildren(...buttons);
+    const extra = buttons.filter((a) => !main.includes(a.dataset.type));
+    const shown = main.map((type) => buttons.find((a) => a.dataset.type === type));
+    if (extra.length) {
+      const more = styled('details','chart-more');
+      const summary = node('summary','Další grafy (' + extra.length + ')');
+      const list = styled('div','chart-more-list');
+      list.append(...extra);
+      more.append(summary, list);
+      more.open = nav.querySelector('.chart-more')?.open || Boolean(focused && extra.some((a) => a.dataset.type === focused));
+      nav.replaceChildren(...shown, more);
+    } else nav.replaceChildren(...shown);
     if (focused) buttons.find((a) => a.dataset.type === focused)?.focus({preventScroll:true});
     return selected;
   }

@@ -35,6 +35,11 @@ async function open(t, fragment, width = 1280) {
   return page;
 }
 
+// Srovnání, časové řady a tabulky se přepínají jen hlavním menu (odkazy si nesou zvolený ukazatel).
+async function mode(page, view) {
+  await page.evaluate((v) => { location.hash = new URL(document.querySelector('#finance-nav [data-view=' + v + ']').href).hash; }, view);
+}
+
 function tools(page, id) {
   return page.locator('#' + id + '-tools');
 }
@@ -179,6 +184,7 @@ test('annual variants use shared filters and distinguish negative, missing and a
   await tools(page,'rank').getByLabel('Skupina států').selectOption('eu');
   await page.waitForFunction(() => document.querySelectorAll('#annual-visual .zeb-graf a.zeb-radek').length <= 27);
   assert.equal(await bars.count(),available.filter((c) => c.eu).length);
+  await page.locator('#chart-types .chart-more summary').click();
   await page.locator('#chart-types [data-type=histogram]').click();
   const bins = page.locator('#annual-visual .roz-kos');
   await bins.first().waitFor();
@@ -195,6 +201,8 @@ test('annual variants use shared filters and distinguish negative, missing and a
   await page.waitForFunction(() => document.querySelector('#compare-metric [data-term-code=prijmy-hdp]') && document.querySelector('#annual-visual .mapa-svg'));
   const missing = data.countries.filter((c) => c.eu && states[c.code]?.['prijmy-hdp'] == null);
   assert.equal(await page.locator('#annual-visual .mapa-svg a.mapa-chybi[data-geo]').count(),missing.length);
+  // Na úzkém displeji je nastavení grafu sbalené.
+  await page.locator('#annual-visual details.graf-nastaveni:not([open]) > summary').first().click();
   await page.locator('#annual-visual nav[aria-label="Výřez"] a').filter({hasText:'Evropa'}).click();
   await page.locator('#annual-visual .mapa-svg a[data-geo=EL][href*="vyrez=evropa"]').focus();
   await page.keyboard.press('Enter');
@@ -314,7 +322,7 @@ test('all country indicators keep their own scale, unit, period, EU median and s
     assert.equal(await page.locator('#term-detail').textContent(),item.detail);
     assert.match(await page.locator('#term-guide').getAttribute('href'),/^https:\/\//);
     await page.keyboard.press('Escape');
-    await page.locator('#trend-mode').click();
+    await mode(page,'vyvoj');
     await page.locator('#trend-panel:visible').waitFor();
     assert.equal(await page.locator('#trend-columns th').last().textContent(),'Rozdíl (' + (unit === '%' ? 'p. b.' : unit) + ')');
     assert.deepEqual(await page.locator('#trend-from option').evaluateAll((opts) => [opts[0].value,opts.at(-1).value]),
@@ -325,7 +333,7 @@ test('all country indicators keep their own scale, unit, period, EU median and s
 });
 
 test('debt pairs, country trails and fiscal periods reflect the underlying observations', async (t) => {
-  const page = await open(t, 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=dluh.dluh-hdp',390);
+  const page = await open(t, 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=dluh.dluh-hdp&typ=body',390);
   const hasPair = (record) => record?.['dluh-hdp'] && record?.['uroky-prijmy'];
   const points = data.countries.filter((c) => c.eu && hasPair(data.indicatorData['2024'][c.code]));
   // The rebuilt scatter keeps hidden (display:none) marks for countries without a pair in the shown year,
@@ -353,7 +361,7 @@ test('debt pairs, country trails and fiscal periods reflect the underlying obser
 
 test('nonpercentage indicators export selected countries and time series with the correct units and missing values', async (t) => {
   const page = await open(t, 'zobrazeni=srovnani&stat=IN&rok=2024&ukazatel=zdravi.doziti',320);
-  await page.locator('#indicator-table-mode').click();
+  await mode(page,'tabulky');
   await page.locator('.comparison.table-mode:visible').waitFor();
   assert.ok(await page.locator('#compare-scale').isHidden());
   assert.equal(await page.locator('#compare-section option').count(),Object.keys(data.indicators.topics).length);
@@ -363,7 +371,7 @@ test('nonpercentage indicators export selected countries and time series with th
   assert.equal(JSON.parse(record[6]),'let');
   assert.equal(Number(record[5].replace(',','.')),Number(data.indicatorData['2024'].IN.doziti[0].toFixed(8)));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  await page.locator('#trend-mode').click();
+  await mode(page,'vyvoj');
   await page.locator('#trend-panel:visible').waitFor();
   assert.ok(await page.locator('#gfs-note').isHidden());
   const times = await csv(page,'chart-csv');
@@ -372,7 +380,7 @@ test('nonpercentage indicators export selected countries and time series with th
   assert.ok(unitColumns.every((i) => i >= 0));
   assert.ok(times.every((r) => unitColumns.every((i) => JSON.parse(r[i]) === 'let')));
   assert.equal(JSON.parse(times.at(-1)[0]),data.indicators.items.find((i) => i.code === 'doziti').years.at(-1));
-  await page.locator('#indicator-table-mode').click();
+  await mode(page,'tabulky');
   await page.locator('#return-budget a').click();
   await page.locator('#tables:visible').waitFor();
   await page.locator('#table-topics a').click();

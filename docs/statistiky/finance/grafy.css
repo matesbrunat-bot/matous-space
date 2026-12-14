@@ -1,6 +1,13 @@
 .chart-types { display:flex; flex-wrap:wrap; gap:.3rem; padding:.6rem 0; margin:.1rem 0 .75rem; border-block:1px solid var(--line); }
 .chart-types a, .map-controls a { display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .7rem; border:1px solid transparent; color:var(--cover); font:550 .84rem/1.3 var(--sans,system-ui); text-decoration:none; }
 .chart-types svg { width:1.08rem; height:1rem; stroke:currentColor; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.chart-more { position:relative; align-self:center; }
+.chart-more > summary { display:inline-flex; align-items:center; min-height:2.2rem; padding:.45rem .7rem; color:var(--cover); font:550 .84rem/1.3 var(--sans,system-ui); cursor:pointer; list-style:none; border:1px dashed #9ab8e4; }
+.chart-more > summary::-webkit-details-marker { display:none; }
+.chart-more > summary::after { content:'▾'; margin-left:.4rem; font-size:.75em; }
+.chart-more[open] > summary::after { content:'▴'; }
+.chart-more-list { display:flex; flex-wrap:wrap; gap:.3rem; padding-top:.35rem; }
+.chart-more[open] { flex-basis:100%; }
 .chart-types a:hover, .map-controls a:hover { background:#c6ddfa; }
 .chart-types a[aria-current], .map-controls a[aria-current] { color:white; background:#173981; border-color:#173981; }
 .chart-types a:focus-visible, .visual-panel :focus-visible, .debt-scatter :focus-visible { outline:2px solid #244fa6; outline-offset:2px; }

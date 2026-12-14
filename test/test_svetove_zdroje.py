@@ -11,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'statistiky'))
 from ukazatele_katalog import AGE_BANDS
 from wpp import population_pyramids
+from weo import redenomination
 from weo_makro import last_actual, weo_macro
 from zivotni_podminky import ILO_FILTERS, labour_surveys
 
@@ -24,6 +25,13 @@ def csv_bytes(rows):
 
 
 class InternationalSourcesTest(unittest.TestCase):
+    def test_weo_sierra_leone_old_leones_are_rescaled_only_at_old_scale(self):
+        def row(value):
+            return {'COUNTRY':'SLE', 'INDICATOR':'NGDP_FY', 'OBS_VALUE':value}
+        self.assertEqual(redenomination([row('157220517159000000'), row('')]), {'SLE':1000})
+        self.assertEqual(redenomination([row('157220517159')]), {})
+        self.assertEqual(redenomination([]), {})
+
     def test_population_release_uses_catalogue_cutoff_and_interim_correction(self):
         prefix = 'WPP2028_PopulationByAge5GroupSex_'
         member = prefix + 'Medium_Update.csv'

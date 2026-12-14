@@ -62,6 +62,23 @@ CURRENCY_NAMES = {
 }
 
 
+# Sierra Leone redenominated on 1 July 2022 (1 SLE = 1 000 SLL). WEO labels the series
+# in new leones but still transmits amounts of old leones: GDP in the order of 10^14
+# instead of 10^11 units, which made the budget the ninth largest in the world in euros.
+# The factor is applied only while the transmitted GDP is still at the old scale.
+REDENOMINATED = {'SLE':(1000, 1e13)}
+
+
+def redenomination(rows):
+    factors = {}
+    for iso, (factor, old_scale) in REDENOMINATED.items():
+        gdp = [float(r['OBS_VALUE']) for r in rows
+               if r['COUNTRY'] == iso and r['INDICATOR'] == 'NGDP_FY' and r['OBS_VALUE']]
+        if gdp and max(gdp) > old_scale:
+            factors[iso] = factor
+    return factors
+
+
 def reporting_period(iso, months):
     expected, _, label = FISCAL.get(iso, ('January/December', 0, 'calendar'))
     if months != expected:
@@ -102,7 +119,9 @@ def add_weo(meta, data, read, rates, observation):
     meta['countries'].extend(countries.values())
     raw = read('WEO.csv', QUERY, accept='application/vnd.sdmx.data+csv;version=2.0.0')
     releases = set()
-    for row in csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))):
+    rows = list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
+    factors = redenomination(rows)
+    for row in rows:
         if not row['OBS_VALUE']:
             continue
         iso, indicator, year = row['COUNTRY'], row['INDICATOR'], row['TIME_PERIOD']
@@ -137,7 +156,8 @@ def add_weo(meta, data, read, rates, observation):
         # WEO transmits full currency units. SCALE is a presentation attribute.
         # India's general-government series combines state and central returns using IMF staff estimates.
         flags = 'e' if (iso == 'IND' and indicator != 'NGDP_FY') or row['HISTORICAL_DATA_SOURCE'].strip() == 'IMF Staff Estimates' else ''
-        cells[code] = observation(float(row['OBS_VALUE']) / 1_000_000, country['currency'], year, rates, flags)
+        value = float(row['OBS_VALUE']) / factors.get(iso, 1) / 1_000_000
+        cells[code] = observation(value, country['currency'], year, rates, flags)
         releases.add(row['PUBLICATION_DATE'][:10])
     if len(releases) != 1:
         raise ValueError(f'Inconsistent WEO release dates {releases}')

@@ -83,7 +83,9 @@
   }
   function load(code) {
     if (!files.has(code)) {
-      indexRequest ||= json(new URL('index.json', base), {cache:'no-cache'}).catch((e) => { indexRequest = null; throw e; });
+      // Úvodní stránka čte stejný index (uvod.js), proto se sdílí jedna žádost.
+      indexRequest ||= (window.statistikyIndex ||= json(new URL('index.json', base), {cache:'no-cache'}))
+        .catch((e) => { indexRequest = window.statistikyIndex = null; throw e; });
       files.set(code, indexRequest.then((index) => {
         if (!index.indicators?.[code]) throw new Error('Chybí ukazatel ' + code);
         return json(new URL(index.indicators[code], base));

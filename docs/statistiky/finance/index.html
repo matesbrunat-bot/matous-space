@@ -7,24 +7,25 @@
   <meta name="theme-color" content="#103085">
   <meta name="description" content="Rozpočty, ekonomika, zdraví, životní podmínky, práce a věková struktura států světa. Grafy, časové řady a tabulky s definicemi a zdroji.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="pohledy.css?v=uvod-1">
-  <link rel="stylesheet" href="finance.css?v=uvod-1">
-  <link rel="stylesheet" href="grafy.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy-zaklad.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/zebricek.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/mapa.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/rozdeleni.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/heatmapa.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/bump.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/svah.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/zmena.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/nasobky.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/vydaje.css?v=grafy-2">
-  <link rel="stylesheet" href="grafy/vek.css?v=grafy-2">
+  <link rel="stylesheet" href="pohledy.css?v=ux-1">
+  <link rel="stylesheet" href="finance.css?v=ux-1">
+  <link rel="stylesheet" href="grafy.css?v=ux-1">
+  <link rel="stylesheet" href="grafy-zaklad.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/zebricek.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/mapa.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/rozdeleni.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/heatmapa.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/bump.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/svah.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/zmena.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/nasobky.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/vydaje.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/vek.css?v=ux-1">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
   <script src="../../assets/site-menu.js?v=2" defer></script>
 </head>
 <body class="finance-layout">
+  <a class="skip-link" href="#workspace">Přeskočit na obsah</a>
   <aside class="nav-rail" id="nav-rail">
     <div class="rail-inner">
       <div class="rail-head">
@@ -43,9 +44,9 @@
       </nav>
     </div>
   </aside>
-  <main class="book" id="workspace">
+  <main class="book" id="workspace" tabindex="-1">
     <header class="book-head">
-      <h1 id="view-title" tabindex="-1"><span id="title-first">Rozpočtová</span> <span id="title-last">kniha</span></h1>
+      <div class="head-text"><h1 id="view-title" tabindex="-1"><span id="title-first">Rozpočtová</span> <span id="title-last">kniha</span></h1><p class="view-lead" id="view-lead"></p></div>
       <div class="head-tools">
         <div class="filters" id="filters" hidden>
           <label>Stát <span class="pick"><select id="country"></select></span></label>
@@ -79,11 +80,12 @@
         <a id="book-chart" class="book-chart-link" href="#zobrazeni=srovnani&amp;ukazatel=ucel.GF07&amp;typ=prstenec" hidden>Složení výdajů podle účelu →</a>
       </article>
         <section id="comparison" class="comparison" aria-labelledby="view-title" hidden>
-          <nav id="chart-modes" class="chart-modes" aria-label="Zobrazení ukazatele"><a id="annual-mode" href="#srovnani">Jeden rok</a><a id="trend-mode" href="#vyvoj">Vývoj v čase</a><a id="indicator-table-mode" href="#tabulky" hidden>Tabulka</a></nav>
+          <nav id="chart-modes" class="chart-modes" aria-label="Zobrazení ukazatele" hidden><a id="annual-mode" href="#srovnani">Jeden rok</a><a id="trend-mode" href="#vyvoj">Vývoj v čase</a><a id="indicator-table-mode" href="#tabulky" hidden>Tabulka</a></nav>
           <p id="return-budget" class="topic-table-link" hidden><a href="#tabulky">Rozpočtové tabulky →</a></p>
           <div class="comparison-filters">
             <label>Téma <span class="pick"><select id="compare-section"></select></span></label>
             <label>Položka <span class="pick"><select id="compare-item"></select></span></label>
+            <label id="basis-label" hidden>Vyjádřit jako <span class="pick"><select id="compare-basis"><option value="celek">Podíl na celku</option><option value="hdp">Procento HDP</option></select></span></label>
             <label>První stát <span class="pick"><select id="compare-country"></select></span></label>
             <label>Porovnat s <span class="pick"><select id="compare-peer"></select></span></label>
           </div>
@@ -145,7 +147,7 @@
               <label>Velikost bodu <span class="pick"><select id="scatter-size"></select></span></label>
               <label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27</option><option value="svet">Všechny zdroje</option></select></span></label>
             </div>
-            <details id="scatter-more" class="scatter-more" open><summary>Další volby grafu</summary><div id="scatter-options" class="graf-lista"></div></details>
+            <details id="scatter-more" class="scatter-more"><summary>Další volby grafu</summary><div id="scatter-options" class="graf-lista"></div></details>
             <p id="scatter-scope-note" hidden></p>
             <div class="scatter-time" id="scatter-time">
               <button id="scatter-play" class="scatter-button" type="button">▶ Přehrát</button>
@@ -261,25 +263,25 @@
     </div>
   </template>
   <!-- OFFLINE_DATA -->
-  <script src="pohledy.js?v=uvod-1" defer></script>
-  <script src="pojmy.js?v=grafy-2" defer></script>
-  <script src="tabulky.js?v=grafy-2" defer></script>
-  <script src="uloziste.js?v=grafy-2" defer></script>
-  <script src="ukazatele.js?v=grafy-2" defer></script>
-  <script src="pyramida.js?v=grafy-2" defer></script>
-  <script src="grafy-zaklad.js?v=grafy-2" defer></script>
-  <script src="grafy.js?v=grafy-2" defer></script>
+  <script src="pohledy.js?v=ux-1" defer></script>
+  <script src="pojmy.js?v=ux-1" defer></script>
+  <script src="tabulky.js?v=ux-1" defer></script>
+  <script src="uloziste.js?v=ux-1" defer></script>
+  <script src="ukazatele.js?v=ux-1" defer></script>
+  <script src="pyramida.js?v=ux-1" defer></script>
+  <script src="grafy-zaklad.js?v=ux-1" defer></script>
+  <script src="grafy.js?v=ux-1" defer></script>
   <!-- Každý typ grafu ve vlastním souboru, přihlásí se přes StatGrafy.registruj() -->
-  <script src="grafy/zebricek.js?v=grafy-2" defer></script>
-  <script src="grafy/mapa.js?v=grafy-2" defer></script>
-  <script src="grafy/rozdeleni.js?v=grafy-2" defer></script>
-  <script src="grafy/heatmapa.js?v=grafy-2" defer></script>
-  <script src="grafy/bump.js?v=grafy-2" defer></script>
-  <script src="grafy/svah.js?v=grafy-2" defer></script>
-  <script src="grafy/zmena.js?v=grafy-2" defer></script>
-  <script src="grafy/nasobky.js?v=grafy-2" defer></script>
-  <script src="grafy/vydaje.js?v=grafy-2" defer></script>
-  <script src="grafy/vek.js?v=grafy-2" defer></script>
-  <script src="finance.js?v=grafy-2" defer></script>
+  <script src="grafy/zebricek.js?v=ux-1" defer></script>
+  <script src="grafy/mapa.js?v=ux-1" defer></script>
+  <script src="grafy/rozdeleni.js?v=ux-1" defer></script>
+  <script src="grafy/heatmapa.js?v=ux-1" defer></script>
+  <script src="grafy/bump.js?v=ux-1" defer></script>
+  <script src="grafy/svah.js?v=ux-1" defer></script>
+  <script src="grafy/zmena.js?v=ux-1" defer></script>
+  <script src="grafy/nasobky.js?v=ux-1" defer></script>
+  <script src="grafy/vydaje.js?v=ux-1" defer></script>
+  <script src="grafy/vek.js?v=ux-1" defer></script>
+  <script src="finance.js?v=ux-1" defer></script>
 </body>
 </html>

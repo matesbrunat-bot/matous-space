@@ -240,7 +240,7 @@
     const countries = second ? [first, second] : [first];
     const topics = Object.entries(data.indicators.topics).filter(([id]) => countries.some((c) => store.index.countries[c.code][id]));
     const validTopic = (id) => topics.some(([key]) => key === id);
-    const topic = [params.get('tema'), 'zdravi'].find(validTopic) || topics[0]?.[0];
+    const topic = [params.get('tema')].find(validTopic) || topics[0]?.[0];
     const year = data.years.includes(params.get('rok')) ? params.get('rok') : '';
     el('stat').value = first.code;
     el('porovnat').value = second?.code || '';
@@ -396,7 +396,7 @@
         const result = [c.hasBudget === false ? node('span', c.name + ' · historické rozpočtové souhrny nedostupné') :
           link('Rozpočtová kniha · ' + c.name, '../finance/#' + params)];
         const path = store.index.countries[c.code][topic];
-        if (path) result.push(link('Datový list ' + c.code + ' (JSON)', new URL(path,store.base)));
+        if (path) result.push(link('Stáhnout data · ' + c.name + ' (JSON)', new URL(path,store.base)));
         return result;
       });
       el('sheet-links').replaceChildren(...links);

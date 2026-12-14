@@ -32,16 +32,16 @@
       href:(c) => 'finance/' + hash({zobrazeni:'kniha', stat:c.code})
     },
     {
-      title:'Časové řady',
-      text:'Vývoj hrubého veřejného dluhu v\u00a0%\u00a0HDP od roku 2015 ve srovnání s mediánem EU27.',
-      missing:(c) => !c.topics.dluh && 'Pro tento stát chybí řada veřejného dluhu.',
-      href:(c) => 'finance/' + hash({zobrazeni:'vyvoj', ukazatel:'dluh.dluh-hdp', stat:c.code})
-    },
-    {
       title:'Srovnání států',
       text:'Žebříček států podle hrubého veřejného dluhu v\u00a0%\u00a0HDP s vyznačeným vybraným státem.',
       missing:(c) => !c.topics.dluh && 'Pro tento stát chybí údaj o veřejném dluhu.',
       href:(c) => 'finance/' + hash({zobrazeni:'srovnani', ukazatel:'dluh.dluh-hdp', stat:c.code, typ:'poradi'})
+    },
+    {
+      title:'Časové řady',
+      text:'Vývoj hrubého veřejného dluhu v\u00a0%\u00a0HDP od roku 2015 ve srovnání s mediánem EU27.',
+      missing:(c) => !c.topics.dluh && 'Pro tento stát chybí řada veřejného dluhu.',
+      href:(c) => 'finance/' + hash({zobrazeni:'vyvoj', ukazatel:'dluh.dluh-hdp', stat:c.code})
     },
     {
       title:'Datové tabulky',
@@ -74,7 +74,9 @@
   }
 
   async function init() {
-    const index = await json('index.json');
+    const shared = window.statistikyIndex ||= fetch(new URL('index.json', base), {cache:'no-cache'})
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    const index = await shared.catch((e) => { window.statistikyIndex = null; throw e; });
     if (!index.countries || !index.catalog) throw new Error('Neplatný index dat');
     const catalog = await json(index.catalog);
     const countries = catalog.countries
@@ -105,6 +107,8 @@
     head.append(title, node('p', 'Vyber stát a otevři jeho data ve způsobu procházení, který potřebuješ.'), field);
     section.replaceChildren(head, list);
     update();
+    // Na telefonu je rychlý start hned pod úvodem, ne až po pěti kartách.
+    if (window.matchMedia('(max-width: 44rem)').matches) document.querySelector('.zpusoby')?.before(section);
     section.hidden = false;
   }
 

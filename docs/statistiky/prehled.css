@@ -81,8 +81,8 @@
 @media (max-width: 44rem) {
   .zpusoby-mrizka { grid-template-columns: minmax(0, 1fr); }
   .zpusob-hlavni { grid-template-columns: minmax(0, 1fr); }
-  .zpusob-hlavni .zpusob-ilustrace { order: -1; max-width: 14rem; justify-self: start; }
-  .zpusob > .zpusob-ilustrace { max-width: 12rem; padding: .4rem .5rem; }
+  /* Na telefonu jsou ilustrace jen ozdoba, karty bez nich jsou o třetinu kratší. */
+  .zpusob-hlavni .zpusob-ilustrace, .zpusob > .zpusob-ilustrace { display: none; }
   .uvod-metriky { width: 100%; padding-top: .8rem; border-top: 1px solid rgb(203 230 255 / 45%); }
   .uvod-metriky div { flex: 1; min-width: 0; }
   .uvod-metriky div:first-child { border: 0; padding-inline-start: 0; }

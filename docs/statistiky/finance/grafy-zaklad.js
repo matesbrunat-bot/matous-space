@@ -315,3 +315,31 @@ const StatGrafy = (() => {
     vyska, prekresli, nastroje, ulozPng, ulozSvg, prehravej, popisOsy};
 })();
 window.StatGrafy = StatGrafy;
+
+// Ovládací řádky grafů (.graf-lista) se sbalí pod „Nastavení grafu“, aby na mobilu
+// byl graf hned pod výběrem ukazatele. Na širokém displeji je nastavení otevřené,
+// poslední volba čtenáře platí pro další grafy až do obnovení stránky.
+(function sbalitNastaveni() {
+  let otevreno = window.matchMedia('(min-width: 900px)').matches;
+  function zabal(koren) {
+    for (const lista of koren.querySelectorAll('.graf-lista')) {
+      if (lista.closest('details')) continue;
+      const rada = [lista];
+      for (let dalsi = lista.nextElementSibling; dalsi?.classList.contains('graf-lista'); dalsi = dalsi.nextElementSibling) rada.push(dalsi);
+      const obal = document.createElement('details');
+      obal.className = 'graf-nastaveni';
+      obal.open = otevreno;
+      const nadpis = document.createElement('summary');
+      nadpis.textContent = 'Nastavení grafu';
+      lista.before(obal);
+      obal.append(nadpis, ...rada);
+      obal.addEventListener('toggle', () => { otevreno = obal.open; });
+    }
+  }
+  const start = () => {
+    zabal(document);
+    new MutationObserver(() => zabal(document)).observe(document.body, {childList:true, subtree:true});
+  };
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start);
+})();

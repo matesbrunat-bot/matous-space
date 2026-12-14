@@ -493,3 +493,35 @@ td.list-empty, .comparison-ranking td.list-empty { text-align: center; padding: 
   .pick select, .mobile-sides a { min-height: 44px; }
   .pick select { font-size: 1rem; }
 }
+
+/* Široké tabulky: první sloupec (stát nebo položka) zůstává při posunu vidět,
+   stín na okraji napovídá, že tabulka pokračuje. */
+.scroll {
+  background:
+    linear-gradient(to right, var(--paper), var(--paper)) left / 1.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--paper), var(--paper)) right / 1.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%, rgb(16 48 133 / .22), transparent) right / .75rem 100% no-repeat scroll;
+}
+.scroll:focus-visible { outline: 3px solid #ad580f; outline-offset: 2px; }
+.scroll :is(#summary-head, #summary-body, #detail-head, #detail-body, #trend-columns, #trend-rows) tr > :first-child {
+  position: sticky; left: 0; z-index: 1; background: var(--paper); box-shadow: 1px 0 0 var(--line);
+}
+.scroll :is(#summary-head, #detail-head, #trend-columns) tr > :first-child { background: #c3daf7; z-index: 2; }
+
+.view-lead { max-width: 60ch; margin: .6rem 0 0; color: #e3eeff; font-size: .98rem; line-height: 1.45; }
+.view-lead:empty { display: none; }
+
+/* Odkaz pro klávesnici a čtečky: objeví se po prvním stisku Tab. */
+.skip-link { position: fixed; z-index: 100; top: .5rem; left: .5rem; padding: .7rem 1rem; background: #fff; color: var(--cover); font-weight: 650; transform: translateY(-200%); }
+.skip-link:focus { transform: none; outline: 3px solid #ad580f; }
+main#workspace:focus { outline: none; }
+
+/* Dotykové displeje: malé ovládací prvky dostanou klikací plochu aspoň 44 px. */
+@media (pointer: coarse) {
+  .term-trigger:has(.term-mark), .column-unit .term-trigger { position: relative; }
+  .term-mark { position: relative; }
+  .term-mark::after { content: ''; position: absolute; inset: -.85rem; }
+  .graf-nastroje button { min-width: 2.75rem; min-height: 2.75rem; }
+  .chart-types a, .graf-prepinac a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  #compare-source a, #book-sources a, .meta a { display: inline-block; padding-block: .6rem; }
+}

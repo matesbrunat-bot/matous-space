@@ -1,7 +1,8 @@
 .card-controls, .country-sheet { padding: clamp(1rem, 3vw, 2rem) var(--edge); }
 .card-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem 1rem; border-bottom: 1px solid var(--line); }
 .card-controls label, .country-sheet small { display: block; color: var(--quiet); font-size: .82rem; }
-.card-controls select { display: block; width: 100%; margin-top: .3rem; padding: .5rem; border: 1px solid var(--line); color: var(--ink); background: var(--paper); font: inherit; }
+.card-controls .pick { display: grid; margin-top: .3rem; color: var(--ink); }
+.card-controls .pick select { min-height: 2.75rem; padding: .45rem 1.9rem .45rem .65rem; color: var(--ink); background: #eef6ff; border: 1px solid #829fc5; font: inherit; font-size: 1rem; text-overflow: ellipsis; }
 .country-sheet h2 { margin: 0 0 1rem; color: var(--cover); font: 400 clamp(2.1rem, 4vw, 3rem)/1.1 var(--serif); }
 .country-sheet table { table-layout: fixed; }
 .country-sheet th, .country-sheet td { padding: .75rem .5rem; vertical-align: top; overflow-wrap: anywhere; }

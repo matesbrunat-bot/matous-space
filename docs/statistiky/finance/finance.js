@@ -12,6 +12,8 @@
   const coverageSection = {id:'kryti', name:'Rozpočtová bilance', source:main, root:'TE', chartOnly:true,
     rows:[{code:'TE', parent:null, name:'Výdaje celkem'}, {code:'TR', parent:'TE', name:'Krytí veřejných výdajů příjmy'}]};
   const money = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 2 });
+  // Částky v souhrnné tabulce mají vždy dvě desetinná místa, aby se sloupec dal číst pod sebou.
+  const billionsFixed = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const share = new Intl.NumberFormat('cs-CZ', { style: 'percent', maximumFractionDigits: 2 });
   const tenths = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const narrowScale = window.matchMedia('(max-width: 40rem)');
@@ -243,10 +245,10 @@
   const defaultIndicators = { prijmy:'D211REC', vydaje:'D1PAY', gfs_prijmy:'G11_T', gfs_vydaje:'G27_T', ucel:'GF07', dane:'D211' };
   const chartBases = {
     kryti:'Příjmy v procentech celkových výdajů',
-    prijmy:'Podíl na celkových veřejných příjmech',
-    vydaje:'Podíl na celkových veřejných výdajích',
-    ucel:'Podíl na celkových veřejných výdajích podle COFOG',
-    dane:'Podíl na daních a čistých sociálních příspěvcích po odpočtu nedobytných částek'
+    prijmy:'Podíl na celkových veřejných příjmech (pro velikost vůči ekonomice zvol Procento HDP)',
+    vydaje:'Podíl na celkových veřejných výdajích (pro velikost vůči ekonomice zvol Procento HDP)',
+    ucel:'Podíl na celkových veřejných výdajích podle účelu (pro velikost vůči ekonomice zvol Procento HDP)',
+    dane:'Podíl na všech daních a sociálních příspěvcích, nejde o daňovou zátěž (tu ukáže volba Procento HDP)'
   };
   const chartPercent = (value) => value == null ? '—' : percentage(value / 100);
   const percentUnit = (row) => !row.unit || row.unit.startsWith('%');
@@ -291,13 +293,38 @@
     select.dataset.section = section.id;
   }
 
+  // Rozpočtové položky lze místo podílu na celku tabulky vyjádřit v procentech HDP:
+  // podíl na celkových výdajích (příjmech) × výdaje (příjmy) vládních institucí v % HDP.
+  let shareBasis = 'celek';
+  const gdpBases = {vydaje:'vydaje-hdp', ucel:'vydaje-hdp', prijmy:'prijmy-hdp', dane:'prijmy-hdp'};
+  const gdpBasis = (section) => !section.indicatorTopic && gdpBases[section.bookSide || section.id];
+  const gdpShare = (section) => shareBasis === 'hdp' && Boolean(gdpBasis(section));
+
+  function gdpScale(year, country, section, total) {
+    const key = gdpBasis(section);
+    const level = db.indicatorData[year]?.[country.code]?.[key]?.[0];
+    if (!Number.isFinite(level)) return [null, 'Chybí ' + (key === 'vydaje-hdp' ? 'výdaje' : 'příjmy') + ' v % HDP'];
+    if ((section.bookSide || section.id) !== 'dane') return [level / 100, ''];
+    // Daně a příspěvky se nejdřív převedou na podíl celkových příjmů stejné země a roku.
+    const taxes = total?.[1];
+    const revenue = accounts(year, country, {id:'prijmy', source:main}).TR?.[1];
+    const toRevenue = ratio(taxes, revenue);
+    return toRevenue == null ? [null, 'Chybí celkové příjmy'] : [toRevenue * level / 100, ''];
+  }
+
   function countryShares(year, section, item) {
+    const perGdp = gdpShare(section);
     return db.countries.map((country) => {
       if (section.indicatorTopic) return countryIndicators.entry(db, country, year, item, flag);
       const cells = accounts(year, country, comparableSection(country, section, item.code));
       const part = cells[item.code], total = cells[section.root];
-      const fraction = nationalRatio(part, total);
-      const reason = part?.[1] == null ? 'Chybí částka položky' : total?.[1] == null ? 'Chybí celková částka' : total[1] === 0 ? 'Nulový základ' : '';
+      let fraction = nationalRatio(part, total);
+      let reason = part?.[1] == null ? 'Chybí částka položky' : total?.[1] == null ? 'Chybí celková částka' : total[1] === 0 ? 'Nulový základ' : '';
+      if (perGdp && fraction != null) {
+        const [scale, missing] = gdpScale(year, country, section, total);
+        fraction = scale == null ? null : fraction * scale;
+        reason = missing;
+      }
       const basis = country.accountingBasis?.[year]?.[section.root];
       const notes = new Set([reason, flag(part?.[3]), flag(total?.[3]), basisNames[basis]].filter(Boolean));
       const breakBefore = [part?.[3], total?.[3]].some((s) => s?.includes('b'));
@@ -402,12 +429,14 @@
     });
     const selected = rankList.select(records, params, [
       {key:'poradi', label:'Celkové pořadí', numeric:true, first:'asc'}, {key:'nazev', label:'Stát'},
-      {key:'podil', label:item.unit ? 'Hodnota' : 'Podíl', numeric:true, range:item.unit ? 'Hodnota (' + item.unit + ')' : 'Podíl (%)'}, {key:'stav', label:'Stav údajů'}
+      {key:'podil', label:item.unit ? 'Hodnota' : gdpShare(section) ? 'Procento HDP' : 'Podíl', numeric:true,
+        range:item.unit ? 'Hodnota (' + item.unit + ')' : gdpShare(section) ? 'Procento HDP (%)' : 'Podíl (%)'}, {key:'stav', label:'Stav údajů'}
     ]);
     exportName = ['srovnani', section.id, item.code, year].join('-');
     exportRows = [['Rok','Kód státu','Stát','Pořadí','Ukazatel','Hodnota','Jednotka','Stav','Zdroj'],
       ...selected.map((r) => [year,r.code,r.nazev,r.poradi,item.name,r.podil,item.unit || '%',r.stav,
         sourcesFor(r.country, section, item.code).filter(Boolean).join(' + ')])];
+    if (gdpShare(section)) for (const line of exportRows.slice(1)) line[6] = '% HDP';
     el('chart-csv').disabled = !selected.length;
     for (const {country, podil, poradi, stav} of selected) {
       const tr = node('tr');
@@ -749,9 +778,37 @@
     inspectYear(trend.active);
   }
 
-  function trendRange(params, years = db.years) {
+  // Bez vybraného ukazatele a bez kontextu z knihy začíná srovnání veřejným dluhem v % HDP.
+  function startsWithDebt(params) {
+    return !params.get('ukazatel') && !['strana', 'prijmy', 'vydaje'].some((key) => params.has(key));
+  }
+
+  // Výchozí konec časové řady je poslední rok, za který má údaj aspoň čtvrtina států
+  // nejlépe pokrytého roku (např. rok 2026 se třemi fiskálními roky se nenabízí jako konec).
+  function denseEnd(years, section, row, params, year) {
+    // Rok, který čtenář výslovně zvolil (např. ve Srovnání), zůstává v rozsahu vždy.
+    const end = coveredEnd(years, section, row);
+    return params?.has('rok') && years.includes(year) && year > end ? year : end;
+  }
+
+  function coveredEnd(years, section, row) {
+    const counts = years.map((y) => countryShares(y, section, row).filter((e) => e.value != null).length);
+    const best = Math.max(0, ...counts);
+    for (let i = years.length - 1; i >= 0; i--) if (counts[i] >= best / 4) return years[i];
+    return years.at(-1);
+  }
+
+  const viewLeads = {
+    kniha:'Rozpočet vládních institucí jednoho státu: vlevo příjmy, vpravo výdaje. Klepnutím na položku ji rozpadneš na části.',
+    srovnani:'Jeden ukazatel ve všech státech za vybraný rok. Téma a položku zvolíš níže, druhý stát přidáš v poli Porovnat s.',
+    vyvoj:'Jak se ukazatel měnil od roku 2015. Vybraný stát se srovnává s mediánem EU27 nebo s druhým státem.',
+    tabulky:'Příjmy, výdaje a saldo všech států v jedné tabulce. Po výběru státu uvidíš rozpis všech položek.',
+    ukazatele:'Hodnoty vybraného ukazatele pro všechny státy v tabulce, se stažením do CSV.'
+  };
+
+  function trendRange(params, years = db.years, end = years.at(-1)) {
     const from = years.includes(params.get('od')) ? params.get('od') : years[0];
-    const to = years.includes(params.get('do')) ? params.get('do') : years.at(-1);
+    const to = years.includes(params.get('do')) ? params.get('do') : end;
     return from <= to ? [from, to] : [to, from];
   }
 
@@ -906,7 +963,7 @@
   function renderTrend(year, country, peer, section, row, params, type) {
     bindTrend();
     const years = row.unit ? countryIndicators.years(row) : db.years;
-    const [start, end] = trendRange(params, years);
+    const [start, end] = trendRange(params, years, denseEnd(years, section, row, params, year));
     const period = years.filter((y) => y >= start && y <= end);
     el('trend-from').value = start;
     el('trend-to').value = end;
@@ -1643,7 +1700,8 @@
     let defaultSide = params.has('vydaje') && !params.has('prijmy') ? 'vydaje' : activeSide;
     if (country.profile === 'gfs') defaultSide = accounts(year, country, {id:'ucel'}).TOTAL ? 'ucel' : 'kryti';
     if (country.profile === 'weo' || peer?.profile === 'weo') defaultSide = 'kryti';
-    if (tableMode) defaultSide = 'dluh';
+    if (tableMode || startsWithDebt(params)) defaultSide = 'dluh';
+    shareBasis = params.get('zaklad') === 'hdp' ? 'hdp' : 'celek';
     const section = db.sections.find((s) => s.id === requestedSection && !s.country && (!tableMode || s.indicatorTopic)) ||
       db.sections.find((s) => s.id === defaultSide);
     const selectedCode = requestedSection === section.id ? requestedItem : params.get(section.id);
@@ -1687,12 +1745,17 @@
     el('compare-item').value = row.code;
     el('compare-metric').replaceChildren(termButton(indicatorName(section, row), section.id, row.code));
     el('compare-meaning').textContent = explanation(section, row.code)[0];
-    el('compare-unit').textContent = row.unit ? 'Jednotka · ' + row.unit : chartBases[section.bookSide || section.id] || 'Podíl na všech dávkách a službách v oblasti „' + section.name + '“ (ESSPROS)';
+    el('basis-label').hidden = !gdpBasis(section);
+    el('compare-basis').value = shareBasis;
+    el('compare-unit').textContent = row.unit ? 'Jednotka · ' + row.unit : gdpShare(section) ?
+      'Procento HDP · ' + (gdpBasis(section) === 'vydaje-hdp' ? 'podíl na celkových výdajích × výdaje vládních institucí v % HDP' :
+        'podíl na celkových příjmech × příjmy vládních institucí v % HDP') :
+      chartBases[section.bookSide || section.id] || 'Podíl na všech dávkách a službách v oblasti „' + section.name + '“ (ESSPROS)';
     el('method-metric').textContent = row.unit ? row.detail :
       'Podíl se počítá z částek v národní měně za stejné období. U rozpisů je základem celek ze stejné tabulky. U krytí výdajů dělíme příjmy země jejími výdaji.';
     const standard = section.indicatorTopic ? section.name : section.id === 'ucel' ? 'COFOG' : section.profile === 'gfs' ? 'GFSM 2014' :
       section.source.startsWith('spr_') ? 'ESSPROS' : 'Veřejné finance';
-    const [start, end] = timeSeries ? trendRange(params, years) : [year, year];
+    const [start, end] = timeSeries ? trendRange(params, years, denseEnd(years, section, row, params, year)) : [year, year];
     el('edition').textContent = standard + ' · ' + (start === end ? start : start + '–' + end);
     el('debt-scatter').hidden = type !== 'body';
     el('compare-scale').classList.toggle('compact-readout',type !== 'osa');
@@ -1704,7 +1767,7 @@
       trend = null;
       el('trend-panel').hidden = el('trend-table').hidden = true;
       el('chart-csv').disabled = true;
-      const [from, to] = trendRange(params, years);
+      const [from, to] = trendRange(params, years, denseEnd(years, section, row, params, year));
       const period = years.filter((y) => y >= from && y <= to);
       const series = new Map(period.map((y) => [y, annualComparison(y, section, row, country, peer)]));
       const current = series.get(period.includes(year) ? year : period.at(-1)) || annualComparison(year, section, row, country, peer);
@@ -2127,7 +2190,7 @@
       for (const [index, obs] of observations.entries()) {
         const value = obs?.[unit];
         const [label, section, code] = columns[index];
-        const valueButton = termButton(number(value, 1000), section, code, c.code);
+        const valueButton = termButton(value == null ? '—' : billionsFixed.format(value / 1000), section, code, c.code);
         valueButton.classList.add('term-value');
         valueButton.setAttribute('aria-label', [c.name, label, value == null ? 'Údaj nedostupný' : number(value, 1000) + ' mld. ' + currency].join(' · '));
         valueButton.title = 'Vysvětlit ukazatel · ' + c.name + ' · ' + label;
@@ -2271,7 +2334,7 @@
     if (inChart) {
       const [id, code] = (params.get('ukazatel') || '').split('.');
       const topic = db.sections.find((s) => s.indicatorTopic && s.id === id) ||
-        (topicTable && db.sections.find((s) => s.id === 'dluh'));
+        ((topicTable || startsWithDebt(params)) && db.sections.find((s) => s.id === 'dluh'));
       if (topic) {
         const row = indicator(topic, topic.id === id ? code : params.get(topic.id));
         const keys = new Set([row.code]);
@@ -2289,6 +2352,7 @@
       }
     }
     if (country) await source.profile(country.code, 'rozpocet');
+    if (inChart && params.get('zaklad') === 'hdp') await Promise.all(['vydaje-hdp', 'prijmy-hdp'].map((key) => source.indicator(key)));
     const chartType = inChart && !topicTable && params.get(view === 'vyvoj' ? 'rada' : 'typ');
     if (view === 'vyvoj' || (chartType && charts.needsAllYears(chartType))) await Promise.all(db.years.map((year) => source.budgetYear(year)));
     else if (inChart || !country) await source.budgetYear(budgetYear(view, params, country));
@@ -2330,6 +2394,7 @@
       bookSection(country, expenseRequested ? 'vydaje' : 'prijmy');
     const unit = country && (!inTables || params.get('mena') !== 'eur') ? 1 : 0;
     showView(view);
+    el('view-lead').textContent = viewLeads[topicTable ? 'ukazatele' : view] || '';
     el('filters').hidden = inChart;
     el('country').options[0].hidden = el('country').options[0].disabled = !inTables;
     el('year').value = year;
@@ -2421,19 +2486,23 @@
     return !section.country || section.country === country?.code;
   }
 
+  // Zkratky metodik (COFOG, ESSPROS…) patří do vysvětlivek, ne do nabídky témat.
+  const plainName = (name) => name.replace(/\s*\((?:COFOG|ESSPROS)\)/g, '');
+
   function sectionOptions(select, country, topicsOnly = false) {
     const benefits = node('optgroup');
     const topics = node('optgroup');
+    const budget = node('optgroup');
     topics.label = 'Ukazatele států';
-    benefits.label = 'Sociální dávky a služby (ESSPROS)';
+    budget.label = 'Veřejné rozpočty';
+    benefits.label = 'Sociální dávky a služby';
     select.replaceChildren();
     for (const section of db.sections) {
       if (select.id === 'compare-section' ? section.country : !tableSection(country, section)) continue;
       if (topicsOnly && !section.indicatorTopic) continue;
-      (section.indicatorTopic ? topics : section.source.startsWith('spr_') ? benefits : select).append(option(section.id, section.name));
+      (section.indicatorTopic ? topics : section.source.startsWith('spr_') ? benefits : budget).append(option(section.id, plainName(section.name)));
     }
-    if (benefits.children.length) select.append(benefits);
-    if (topics.children.length) select.prepend(topics);
+    for (const group of [topics, budget, benefits]) if (group.children.length) select.append(group);
   }
 
   function focusTitle() {
@@ -2441,9 +2510,22 @@
     window.scrollTo(0, 0);
   }
 
+  // Posuvné obaly tabulek jdou posouvat i klávesnicí a čtečka je ohlásí jako oblast.
+  function scrollRegions() {
+    for (const box of document.querySelectorAll('.scroll')) {
+      if (box.hasAttribute('tabindex')) continue;
+      const table = box.querySelector('table');
+      const name = table?.getAttribute('aria-label') || (table?.getAttribute('aria-labelledby') && el(table.getAttribute('aria-labelledby'))?.textContent) || 'Tabulka';
+      box.tabIndex = 0;
+      box.setAttribute('role', 'region');
+      box.setAttribute('aria-label', name.trim() + ' (posuvná)');
+    }
+  }
+
   function init(data, dataStore = null) {
     if (data.schemaVersion !== 1 || !data.data?.[data.defaultYear]) throw new Error('Neplatný soubor dat');
     const topics = countryIndicators.sections(data);
+    scrollRegions();
     store = dataStore;
     db = {...data, sections:[...data.sections, coverageSection, ...topics], sources:{...data.sources,...data.indicators?.sources}};
     el('table-topics').hidden = !topics.length;
@@ -2458,12 +2540,12 @@
       el(id).onchange = () => {
         const section = db.sections.find((s) => s.id === el('compare-section').value);
         const item = indicator(section, id === 'compare-item' ? el(id).value : null);
-        const changes = {ukazatel:chartKey(section, item.code), 'poradi-od':null, 'poradi-do':null};
+        const changes = {ukazatel:chartKey(section, item.code), 'poradi-od':null, 'poradi-do':null, 'poradi-hledat':null};
         location.hash = href(changes);
       };
     }
     const fields = { year:'rok', country:'stat', unit:'mena', section:'cleneni', group:'skupina',
-      'compare-year':'rok', 'compare-country':'stat', 'compare-peer':'porovnat', 'trend-year':'rok' };
+      'compare-year':'rok', 'compare-country':'stat', 'compare-peer':'porovnat', 'trend-year':'rok', 'compare-basis':'zaklad' };
     for (const [id, key] of Object.entries(fields)) {
       el(id).onchange = () => {
         const changes = { [key]:el(id).value };

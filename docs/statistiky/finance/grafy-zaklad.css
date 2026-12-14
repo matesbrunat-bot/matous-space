@@ -29,3 +29,6 @@ svg.graf-hlavni text { fill:var(--quiet); font:12px var(--mono); }
 /* Celá obrazovka: graf dostane celé okno a vlastní posuv. */
 .visual-panel:fullscreen, #trend-panel:fullscreen, #debt-scatter:fullscreen { overflow:auto; padding:1.2rem 2rem; background:#f3f8ff; }
 .visual-panel:fullscreen .visual-list { max-height:calc(100vh - 14rem); }
+.graf-nastaveni { margin:.2rem 0 .8rem; }
+.graf-nastaveni > summary { display:inline-flex; align-items:center; gap:.4rem; min-height:2.75rem; padding:.3rem .2rem; color:var(--cover, #173981); font:600 .86rem/1.3 var(--sans, system-ui); cursor:pointer; }
+.graf-nastaveni[open] > summary { margin-bottom:.35rem; }
