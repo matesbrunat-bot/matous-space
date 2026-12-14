@@ -21,6 +21,216 @@
     return anchor;
   }
 
+  // ---------- Grafy vývoje v kartách ----------
+  // Řady jednoho státu jsou v datovém listu tématu (už stažený). Medián EU27 potřebuje
+  // srovnávací soubor ukazatele: ten se načte líně, až když je řádek vidět nebo rozbalený.
+  const G = typeof StatGrafy === 'undefined' ? null : StatGrafy;
+  const COLORS = G ? G.barvyRad : ['#1649cc', '#d75f1a'];
+  const MIN_MEDIAN = 14;
+  const svgNode = (tag, attrs = {}, text) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const percentUnit = (metric) => metric.unit?.startsWith('%');
+  const zero = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0}), one = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:1});
+  const short = (v) => Math.abs(v) >= 1000 ? zero.format(v) : Math.abs(v) >= 100 ? one.format(v) : format.format(v);
+  const shown = (v, metric) => v == null ? '—' : short(v) + (percentUnit(metric) ? ' %' : '');
+  const withUnit = (v, metric) => v == null ? '—' : percentUnit(metric) ? short(v) + ' %' :
+    short(v) + (metric.unit && !metric.unit.startsWith('bezrozměrný') ? ' ' + metric.unit : '');
+  const metricYears = (metric) => metric.years.map(Number).sort((a, b) => a - b);
+  function seriesOf(geo, metric) {
+    return metricYears(metric).map((year) => {
+      const [value, flags = ''] = store.data.indicatorData[year]?.[geo]?.[metric.code] || [];
+      return Number.isFinite(value) ? {year, value, flags} : null;
+    }).filter(Boolean);
+  }
+  const joined = (points, i) => i > 0 && points[i - 1].year === points[i].year - 1 && !points[i].flags?.includes('b');
+  const pathOf = (points, x, y) => points.map((p, i) => (joined(points, i) ? 'L' : 'M') + x(p.year).toFixed(1) + ' ' + y(p.value).toFixed(1)).join(' ');
+  const euMembers = () => store.data.countries.filter((c) => c.eu).map((c) => c.code);
+  function euValues(year, metric) {
+    return euMembers().map((geo) => store.data.indicatorData[year]?.[geo]?.[metric.code]?.[0]).filter(Number.isFinite).sort((a, b) => a - b);
+  }
+  function medianOf(sorted) {
+    const n = sorted.length;
+    return n >= MIN_MEDIAN ? (sorted[Math.floor(n / 2)] + sorted[Math.floor((n - 1) / 2)]) / 2 : null;
+  }
+  const medianSeries = (metric) => metricYears(metric).map((year) => {
+    const values = euValues(year, metric), value = medianOf(values);
+    return value == null ? null : {year, value, n:values.length};
+  }).filter(Boolean);
+  const comparable = (topic) => topic !== 'vek';
+  const medians = new Map();
+  function loadMedian(metric) {
+    if (!medians.has(metric.code)) {
+      medians.set(metric.code, store.indicator(metric.code).catch((error) => { medians.delete(metric.code); throw error; }));
+    }
+    return medians.get(metric.code);
+  }
+
+  // Malý spojnicový graf: celé období ukazatele, poslední bod, minimum a maximum.
+  function sparkline(points, metric, color, country) {
+    const years = metricYears(metric), w = 132, h = 38, pad = 5;
+    const box = document.createElement('div');
+    box.className = 'karta-spark';
+    if (points.length < 2) return box;
+    const values = points.map((p) => p.value);
+    const lo = Math.min(...values), hi = Math.max(...values);
+    const x = (year) => pad + (year - years[0]) / Math.max(1, years.at(-1) - years[0]) * (w - 2 * pad);
+    const y = (v) => hi === lo ? h / 2 : h - pad - (v - lo) / (hi - lo) * (h - 2 * pad);
+    const last = points.at(-1);
+    const min = points.reduce((a, b) => b.value < a.value ? b : a), max = points.reduce((a, b) => b.value > a.value ? b : a);
+    const svg = svgNode('svg', {viewBox:'0 0 ' + w + ' ' + h, width:w, height:h, role:'img',
+      'aria-label':country.name + ' · vývoj ' + points[0].year + '–' + last.year + ': od ' + withUnit(points[0].value, metric) + ' do ' + withUnit(last.value, metric) +
+        ' · minimum ' + withUnit(min.value, metric) + ' (' + min.year + ') · maximum ' + withUnit(max.value, metric) + ' (' + max.year + ')'});
+    svg.append(svgNode('path', {d:pathOf(points, x, y), stroke:color, class:'karta-spark-cara'}));
+    for (const p of [min, max]) if (p !== last && hi !== lo) svg.append(svgNode('circle', {cx:x(p.year), cy:y(p.value), r:2.6, class:'karta-spark-extrem', stroke:color}));
+    svg.append(svgNode('circle', {cx:x(last.year), cy:y(last.value), r:3.4, fill:color}));
+    box.append(svg);
+    return box;
+  }
+
+  // Proužek EU27: rozpětí členů, prostřední polovina, medián a hodnota státu.
+  function strip(cell, metric, year, value, color, country) {
+    const values = euValues(year, metric), median = medianOf(values);
+    if (median == null || !Number.isFinite(value)) { cell.replaceChildren(); return; }
+    const q = (p) => { const i = (values.length - 1) * p, d = Math.floor(i); return values[d] + (values[Math.ceil(i)] - values[d]) * (i - d); };
+    const lo = Math.min(values[0], value), hi = Math.max(values.at(-1), value);
+    const w = 132, h = 16, pad = 5;
+    const x = (v) => hi === lo ? w / 2 : pad + (v - lo) / (hi - lo) * (w - 2 * pad);
+    const svg = svgNode('svg', {viewBox:'0 0 ' + w + ' ' + h, width:w, height:h, role:'img',
+      'aria-label':country.name + ' ' + withUnit(value, metric) + ' · medián EU27 ' + withUnit(median, metric) + ' (' + values.length + ' z 27, ' + year + ') · rozpětí EU ' + shown(values[0], metric) + ' až ' + shown(values.at(-1), metric)});
+    svg.append(svgNode('title', {}, 'Medián EU27 ' + year + ': ' + withUnit(median, metric) + ' · rozpětí ' + shown(values[0], metric) + ' až ' + shown(values.at(-1), metric)));
+    svg.append(svgNode('line', {x1:x(values[0]), x2:x(values.at(-1)), y1:h / 2, y2:h / 2, class:'karta-pas-rozpeti'}));
+    svg.append(svgNode('line', {x1:x(q(.25)), x2:x(q(.75)), y1:h / 2, y2:h / 2, class:'karta-pas-stred'}));
+    svg.append(svgNode('line', {x1:x(median), x2:x(median), y1:2, y2:h - 2, class:'karta-pas-median'}));
+    svg.append(svgNode('circle', {cx:x(value), cy:h / 2, r:4.2, fill:color, class:'karta-pas-bod'}));
+    const label = node('small', 'Medián EU27 ' + shown(median, metric));
+    cell.replaceChildren(svg, label);
+  }
+
+  // Rozbalený graf vývoje s osou, mediánem EU27, nitkovým křížem a bublinou.
+  function bigChart(panel, metric, countries) {
+    const lines = countries.map((c, i) => ({name:c.name, color:COLORS[i], points:seriesOf(c.code, metric)}));
+    const median = comparable(metric.topic) ? medianSeries(metric) : [];
+    if (median.length) lines.push({name:'Medián EU27', color:'#304f75', dash:true, points:median, median:true});
+    const used = lines.filter((l) => l.points.length);
+    const plot = panel.querySelector('.karta-plocha');
+    if (!used.length) { plot.replaceChildren(node('p', 'Údaje chybějí.')); return; }
+    const width = Math.max(260, Math.round(plot.clientWidth || 600)), compact = width < 520;
+    const height = compact ? 220 : 260;
+    const all = used.flatMap((l) => l.points), years = metricYears(metric);
+    const y0 = Math.min(...all.map((p) => p.year)), y1 = Math.max(...all.map((p) => p.year));
+    const values = all.map((p) => p.value), top = 14, bottom = height - 28;
+    const y = G.linearni(Math.min(...values), Math.max(...values), [bottom, top], {pocet:compact ? 4 : 5, rezerva:.06});
+    const labels = y.znacky.map((v) => G.popisOsy(v));
+    const left = Math.round(Math.max(...labels.map((t) => t.length)) * 7.4 + 12), right = width - 12;
+    const x = (year) => y0 === y1 ? (left + right) / 2 : left + (year - y0) / (y1 - y0) * (right - left);
+    const svg = svgNode('svg', {viewBox:'0 0 ' + width + ' ' + height, width, height, class:'graf-hlavni karta-velky', tabindex:'0', role:'img',
+      'aria-label':metric.name + (metric.unit ? ' (' + metric.unit + ')' : '') + ' · ' + used.map((l) => l.name).join(', ') + '. Šipkami vlevo a vpravo procházejte roky.'});
+    const grid = svgNode('g', {class:'graf-mrizka', 'aria-hidden':'true'});
+    y.znacky.forEach((v, i) => {
+      grid.append(svgNode('line', {x1:left, x2:right, y1:y(v), y2:y(v), class:v === 0 && y.znacky[0] < 0 ? 'nula' : null}),
+        svgNode('text', {x:left - 6, y:y(v) + 4, 'text-anchor':'end'}, labels[i]));
+    });
+    const room = (right - left) / Math.max(1, y1 - y0), step = [1, 2, 3, 5].find((s) => room * s >= 44) || 5;
+    for (let year = y0; year <= y1; year++) {
+      if ((year - y0) % step && year !== y1) continue;
+      if (year !== y1 && year !== y0 && (y1 - year) * room < 40) continue;
+      grid.append(svgNode('text', {x:x(year), y:bottom + 19, 'text-anchor':year === y0 && y1 > y0 ? 'start' : year === y1 && y1 > y0 ? 'end' : 'middle'}, year));
+    }
+    svg.append(grid);
+    for (const l of [...used].reverse()) {
+      svg.append(svgNode('path', {d:pathOf(l.points, x, y), stroke:l.color, class:'karta-cara' + (l.dash ? ' median' : ''), 'aria-hidden':'true'}));
+      l.points.forEach((p, i) => {
+        const next = l.points[i + 1];
+        if (!joined(l.points, i) && !(next && joined(l.points, i + 1))) svg.append(svgNode('circle', {cx:x(p.year), cy:y(p.value), r:3.5, fill:l.color}));
+      });
+      const last = l.points.at(-1);
+      if (!l.median) svg.append(svgNode('circle', {cx:x(last.year), cy:y(last.value), r:4, fill:l.color, 'aria-hidden':'true'}));
+    }
+    const cross = svgNode('g', {visibility:'hidden', class:'karta-kriz', 'aria-hidden':'true'});
+    const crossLine = svgNode('line', {y1:top, y2:bottom});
+    const dots = used.map((l) => svgNode('circle', {r:5, fill:l.color}));
+    cross.append(crossLine, ...dots);
+    svg.append(cross, svgNode('rect', {x:left - 6, y:top, width:right - left + 12, height:bottom - top, fill:'transparent'}));
+    plot.replaceChildren(svg);
+    const tip = G.bublina(plot);
+    const list = [...new Set(all.map((p) => p.year))].sort((a, b) => a - b);
+    let active = null;
+    const show = (year) => {
+      active = year;
+      crossLine.setAttribute('x1', x(year)); crossLine.setAttribute('x2', x(year));
+      cross.setAttribute('visibility', 'visible');
+      const rows = [node('strong', String(year))];
+      const ys = [];
+      used.forEach((l, i) => {
+        const p = l.points.find((q) => q.year === year);
+        dots[i].setAttribute('visibility', p ? 'visible' : 'hidden');
+        if (p) { dots[i].setAttribute('cx', x(year)); dots[i].setAttribute('cy', y(p.value)); ys.push(y(p.value)); }
+        const row = node('span', '');
+        row.className = 'karta-bublina-radek';
+        const sw = node('i', '');
+        sw.className = 'karta-vzorek' + (l.dash ? ' median' : '');
+        sw.style.borderColor = l.color;
+        row.append(sw, l.name + (l.median && p ? ' (' + p.n + ' z 27)' : '') + ': ', node('b', p ? withUnit(p.value, metric) : 'bez údaje'));
+        if (p?.flags?.includes('b')) row.append(' · zlom řady');
+        rows.push(row);
+      });
+      tip.ukaz(rows, x(year) * plot.clientWidth / width, (ys.length ? Math.min(...ys) : top) * plot.clientWidth / width);
+    };
+    const hide = () => { active = null; cross.setAttribute('visibility', 'hidden'); tip.skryj(); };
+    const nearest = (clientX) => {
+      const b = svg.getBoundingClientRect(), px = (clientX - b.left) / b.width * width;
+      return list.reduce((a, c) => Math.abs(x(c) - px) < Math.abs(x(a) - px) ? c : a);
+    };
+    svg.addEventListener('pointermove', (e) => show(nearest(e.clientX)));
+    svg.addEventListener('pointerdown', (e) => show(nearest(e.clientX)));
+    svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && document.activeElement !== svg) hide(); });
+    svg.addEventListener('focus', () => show(active ?? list.at(-1)));
+    svg.addEventListener('blur', hide);
+    svg.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { hide(); return; }
+      const i = list.indexOf(active ?? list.at(-1));
+      const next = {ArrowLeft:i - 1, ArrowRight:i + 1, Home:0, End:list.length - 1}[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      show(list[Math.max(0, Math.min(list.length - 1, next))]);
+    });
+    const legend = panel.querySelector('.karta-legenda');
+    legend.replaceChildren(...used.map((l) => {
+      const s = node('span', ''), sw = node('i', '');
+      sw.className = 'karta-vzorek' + (l.dash ? ' median' : '');
+      sw.style.borderColor = l.color;
+      s.append(sw, l.name);
+      return s;
+    }));
+    legend.hidden = used.length < 2;
+  }
+
+  function detailRow(metric, countries, span) {
+    const tr = document.createElement('tr');
+    tr.className = 'karta-detail';
+    tr.id = 'karta-detail-' + metric.code;
+    const td = document.createElement('td');
+    td.colSpan = span;
+    const panel = node('div', '');
+    panel.className = 'karta-panel';
+    const legend = node('div', ''); legend.className = 'karta-legenda'; legend.hidden = true;
+    const plot = node('div', ''); plot.className = 'karta-plocha';
+    plot.append(node('p', 'Načítání…'));
+    const params = new URLSearchParams({zobrazeni:'vyvoj', ukazatel:metric.topic + '.' + metric.code, stat:countries[0].code});
+    if (countries[1]) params.set('porovnat', countries[1].code);
+    const foot = node('p', '');
+    foot.className = 'karta-pata';
+    foot.append(node('span', (metric.unit ? metric.unit + ' · ' : '') + 'Prázdné místo na čáře = chybějící údaj nebo zlom řady.'), link('Otevřít v časových řadách', '../finance/#' + params));
+    panel.append(legend, plot, foot);
+    td.append(panel);
+    tr.append(td);
+    return tr;
+  }
+
   function controls(params) {
     const data = store.data;
     const country = (code) => data.countries.find((c) => c.code === code);
@@ -54,6 +264,21 @@
     const name = document.createElement('th');
     name.scope = 'row';
     name.append(link(metric.name, '../finance/#' + params), node('small', metric.unit));
+    if (G) {
+      const toggle = node('button', 'Vývoj');
+      toggle.type = 'button';
+      toggle.className = 'karta-rozbalit';
+      toggle.dataset.code = metric.code;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-controls', 'karta-detail-' + metric.code);
+      toggle.setAttribute('aria-label', 'Graf vývoje · ' + metric.name);
+      toggle.onclick = () => {
+        const p = new URLSearchParams(location.hash.slice(1));
+        if (p.get('karta-graf') === metric.code) p.delete('karta-graf'); else p.set('karta-graf', metric.code);
+        location.hash = p.toString();
+      };
+      name.append(toggle);
+    }
     tr.append(name);
     const entries = year ? countries.map((c) => countryIndicators.entry(store.data, c, year, metric, observationNote)) : [];
     if (entries.length === 2 && entries[0].period !== entries[1].period) name.append(node('small','Odlišná účetní období'));
@@ -67,9 +292,78 @@
       } else {
         td.append(node('strong','—'), node('small', countries.length > 1 ? 'Bez společného roku' : 'Údaj nedostupný'));
       }
+      td.append(sparkline(seriesOf(countries[i].code, metric), metric, COLORS[i], countries[i]));
+      if (year && comparable(metric.topic) && entries[i].value != null) {
+        const pas = node('div', '');
+        pas.className = 'karta-pas';
+        pas.dataset.year = year;
+        pas.dataset.value = entries[i].value;
+        pas.dataset.index = i;
+        td.append(pas);
+      }
       tr.append(td);
     }
     return tr;
+  }
+
+  let rendered = null, observer = null;
+  const hashParams = () => new URLSearchParams(location.hash.slice(1));
+  const renderKey = () => ['stat', 'tema', 'porovnat', 'rok'].map((k) => hashParams().get(k) || '').join('|');
+
+  function fillStrips(tr, metric, countries) {
+    for (const cell of tr.querySelectorAll('.karta-pas')) {
+      const i = Number(cell.dataset.index);
+      strip(cell, metric, cell.dataset.year, Number(cell.dataset.value), COLORS[i], countries[i]);
+    }
+  }
+  // Medián EU27 se dočte až pro řádky, které čtenář uvidí.
+  function watchStrips(rows, countries) {
+    observer?.disconnect();
+    if (!('IntersectionObserver' in window)) return;
+    observer = new IntersectionObserver((seen) => {
+      for (const entry of seen) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        const metric = rows.find((m) => m.code === entry.target.dataset.code);
+        if (!metric) continue;
+        loadMedian(metric).then(() => {
+          if (entry.target.isConnected) fillStrips(entry.target, metric, countries);
+        }).catch(() => {});
+      }
+    }, {rootMargin:'150px 0px'});
+    for (const tr of el('sheet-rows').querySelectorAll('tr[data-code]')) if (tr.querySelector('.karta-pas')) observer.observe(tr);
+  }
+
+  function syncExpanded() {
+    if (!rendered || !G) return;
+    const code = hashParams().get('karta-graf');
+    for (const row of el('sheet-rows').querySelectorAll('.karta-detail')) if (row.id !== 'karta-detail-' + code) row.remove();
+    for (const b of el('sheet-rows').querySelectorAll('.karta-rozbalit')) {
+      b.setAttribute('aria-expanded', String(b.dataset.code === code));
+      b.textContent = b.dataset.code === code ? 'Skrýt vývoj' : 'Vývoj';
+    }
+    const metric = rendered.rows.find((m) => m.code === code);
+    const tr = metric && el('sheet-rows').querySelector('tr[data-code="' + CSS.escape(code) + '"]');
+    if (!tr || el('karta-detail-' + code)) return;
+    const detail = detailRow(metric, rendered.countries, rendered.countries.length + 1);
+    tr.after(detail);
+    const panel = detail.querySelector('.karta-panel'), countries = rendered.countries;
+    const draw = () => { if (detail.isConnected) bigChart(panel, metric, countries); };
+    draw();
+    if (comparable(metric.topic)) loadMedian(metric).then(() => { draw(); fillStrips(tr, metric, countries); }).catch(() => {});
+  }
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const detail = document.querySelector('.karta-detail');
+      const metric = detail && rendered?.rows.find((m) => 'karta-detail-' + m.code === detail.id);
+      if (metric) bigChart(detail.querySelector('.karta-panel'), metric, rendered.countries);
+    }, 150);
+  });
+  function onHash() {
+    if (rendered && renderKey() === rendered.key && !el('country-sheet').hidden) syncExpanded();
+    else render();
   }
 
   async function render() {
@@ -93,6 +387,9 @@
         const th = node('th', s); th.scope = 'col'; return th;
       }));
       el('sheet-rows').replaceChildren(...rows.map((metric) => metricRow(metric, countries, sheets, year)));
+      rendered = {key:renderKey(), rows, countries};
+      watchStrips(rows, countries);
+      syncExpanded();
       const links = countries.flatMap((c) => {
         const params = new URLSearchParams({zobrazeni:'kniha', stat:c.code});
         if (year) params.set('rok', year);
@@ -135,7 +432,7 @@
       }
       location.hash = params.toString();
     };
-    window.addEventListener('hashchange', render);
+    window.addEventListener('hashchange', onHash);
     await render();
   }
   init().catch(failed);

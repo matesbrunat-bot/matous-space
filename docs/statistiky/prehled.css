@@ -26,16 +26,67 @@
 .debt-heading, .debt-references { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1.25rem; }
 .debt-heading p, .debt-period { color: #dceaff; }
 .overview-debt picture, .overview-debt img, #debt-chart svg { display: block; width: 100%; }
-#debt-chart { margin-block: 1.35rem 1rem; }
-#debt-chart svg { height: auto; overflow: visible; }
+#debt-chart { position: relative; margin-block: 1rem 1rem; }
+#debt-chart svg { height: auto; overflow: visible; touch-action: pan-y; }
+#debt-chart svg:focus-visible { outline: 3px solid #ecae41; outline-offset: 4px; }
 #debt-chart .grid { stroke: #5174b9; stroke-width: .7; }
-#debt-chart .series { fill: none; stroke: #88e9ff; stroke-width: 3.5; stroke-linejoin: round; }
-#debt-chart circle { fill: #e6fbff; }
-#debt-chart text { font: 15px var(--mono); fill: #e6f3ff; }
-#debt-chart .value { font: 600 20px var(--sans, sans-serif); fill: #fff; }
+#debt-chart .grid.zero { stroke: #a9c1ec; stroke-width: 1.2; }
+#debt-chart text { font: 13px var(--mono); fill: #e6f3ff; }
+#debt-chart .value { font: 600 18px var(--sans, sans-serif); fill: #fff; paint-order: stroke; stroke: #123ca6; stroke-width: 4px; stroke-linejoin: round; }
+#debt-chart .value.small { font-size: 14px; font-weight: 550; fill: #e6f3ff; }
+.pr-rada path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pr-rada.primary path { stroke: #88e9ff; stroke-width: 3; }
+.pr-rada.peer path { stroke: #ffb27a; }
+.pr-rada.median path { stroke: #dce8ff; stroke-dasharray: 6 5; stroke-width: 1.8; }
+.pr-rada.primary circle { fill: #88e9ff; }
+.pr-rada.peer circle { fill: #ffb27a; }
+.pr-rada.median circle { fill: #dce8ff; }
+#debt-chart .pr-posledni { fill: #e6fbff; }
+#debt-chart .pr-extrem { fill: #123ca6; stroke: #e6fbff; stroke-width: 2; }
+.pr-kriz line { stroke: #fff; stroke-width: 1; stroke-dasharray: 3 3; }
+.pr-kriz circle { stroke: #123ca6; stroke-width: 2; }
+.pr-kriz .primary { fill: #88e9ff; }
+.pr-kriz .peer { fill: #ffb27a; }
+.pr-kriz .median { fill: #dce8ff; }
+#debt-chart .graf-bublina { background: #fff; color: var(--ink); box-shadow: 0 6px 18px rgb(4 18 60 / .4); }
+#debt-chart .graf-bublina strong { font: 650 .95rem/1.3 var(--mono); }
+#debt-chart .graf-bublina small { display: block; margin-top: .15rem; color: var(--quiet); }
+.pr-bublina-radek { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.pr-bublina-radek b { font-weight: 650; }
+.pr-vzorek { flex: none; display: inline-block; width: 1.3rem; height: 0; border-top: 3px solid; }
+.pr-vzorek.primary { border-color: #88e9ff; }
+.pr-vzorek.peer { border-color: #ffb27a; }
+.pr-vzorek.median { border-top: 2px dashed #dce8ff; }
+.graf-bublina .pr-vzorek.primary { border-color: #1aa6d6; }
+.graf-bublina .pr-vzorek.peer { border-color: #d75f1a; }
+.graf-bublina .pr-vzorek.median { border-color: #304f75; }
+.pr-ovladani { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .7rem 1rem; margin-top: 1.1rem; }
+.pr-pole { display: grid; gap: .3rem; color: #dceaff; font: .78rem/1.3 var(--mono); }
+.pr-pole select { min-height: 2.5rem; max-width: 100%; padding: .4rem .5rem; border: 1px solid #7295db; color: #fff; background: #0e2f86; font: 500 .95rem/1.2 var(--sans, system-ui); }
+.pr-pole select:focus-visible, .pr-osa button:focus-visible, .pr-zprava button:focus-visible { outline: 3px solid #ecae41; outline-offset: 2px; }
+#pr-ukazatel { width: 21rem; }
+#pr-stat, #pr-porovnat { width: 13rem; }
+.pr-osa { grid-template-columns: auto auto; }
+.pr-osa span { grid-column: 1 / -1; }
+.pr-osa button { min-height: 2.5rem; padding: .4rem .75rem; border: 1px solid #7295db; color: #e6f3ff; background: transparent; font: 550 .88rem/1 var(--sans, system-ui); cursor: pointer; }
+.pr-osa button + button { border-inline-start: 0; }
+.pr-osa button[aria-pressed="true"] { color: var(--cover); background: #e6f3ff; border-color: #e6f3ff; }
+.pr-osa button:hover:not([aria-pressed="true"]) { background: #1b4bbf; }
+.pr-legenda { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: 1rem; color: #e6f3ff; font-size: .9rem; }
+.pr-legenda span { display: inline-flex; align-items: center; gap: .5rem; }
+.pr-zprava { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; min-height: 14rem; margin: 0; color: #dceaff; }
+.pr-zprava button { padding: .45rem .8rem; border: 1px solid #e6f3ff; color: #fff; background: transparent; font: inherit; cursor: pointer; }
+.pr-tabulka-obal { max-width: 34rem; overflow-x: auto; }
+.pr-tabulka-obal table { width: 100%; margin: .7rem 0; border-collapse: collapse; font: .85rem/1.35 var(--mono); }
+.pr-tabulka-obal :is(th, td) { padding: .3rem .6rem; border-top: 0; border-bottom: 1px solid #4e6fb6; text-align: end; }
+.pr-tabulka-obal th:first-child { text-align: start; }
+.pr-tabulka-obal thead th { position: static; color: #dceaff; background: transparent; font-weight: 500; }
+.pr-tabulka-obal tbody th { color: #fff; background: transparent; font-weight: 500; }
+.pr-tabulka-obal td { color: #fff; background: transparent; }
 .overview-debt img { height: auto; }
 .debt-references { padding-top: .8rem; border-top: 1px solid #7295db; color: #e6f3ff; font-size: .9rem; }
 .debt-references details { flex: 1 1 13rem; }
+.debt-references details[open] { flex-basis: 100%; }
 .debt-references summary { width: fit-content; }
 .debt-references :is(summary, a), .collection-links > a:not(.open-book) { text-decoration: underline dotted 1px; text-underline-offset: .23em; }
 .debt-references :is(summary, a):hover, .collection-links > a:not(.open-book):hover { text-decoration-style: solid; }
@@ -50,4 +101,8 @@
   .collection-metrics dd { font-size: 2.6rem; }
   .debt-heading { align-items: start; }
   #debt-chart { margin-block: .8rem; }
+  .pr-ovladani { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pr-ovladani > :first-child { grid-column: 1 / -1; }
+  #pr-ukazatel, #pr-stat, #pr-porovnat { width: 100%; }
+  .pr-osa { grid-column: 1 / -1; justify-self: start; }
 }

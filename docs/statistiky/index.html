@@ -9,9 +9,11 @@
   <title>Přehled statistik · matous.space</title>
   <link rel="stylesheet" href="finance/pohledy.css?v=karty-1">
   <link rel="stylesheet" href="finance/finance.css?v=ukazatele-1">
-  <link rel="stylesheet" href="prehled.css?v=3">
+  <link rel="stylesheet" href="prehled.css?v=4">
   <script src="finance/pohledy.js?v=svet-osn-1" defer></script>
-  <script src="dluh.js?v=1" defer></script>
+  <link rel="stylesheet" href="finance/grafy-zaklad.css?v=1">
+  <script src="finance/grafy-zaklad.js?v=1" defer></script>
+  <script src="dluh.js?v=2" defer></script>
   <link rel="stylesheet" href="../assets/site-menu.css?v=2">
   <script src="../assets/site-menu.js?v=2" defer></script>
 </head>
@@ -70,23 +72,31 @@
       <figcaption class="debt-heading">
         <div>
           <h2 id="debt-title">Veřejný dluh Česka</h2>
-          <p>Dluh vládních institucí na konci roku v procentech HDP.</p>
+          <p id="debt-lead">Dluh vládních institucí na konci roku v procentech HDP.</p>
         </div>
         <span class="debt-period">2015–2025</span>
       </figcaption>
+      <div class="pr-ovladani" id="pr-ovladani" hidden></div>
+      <div class="pr-legenda" id="pr-legenda" hidden></div>
       <div id="debt-chart"><picture>
         <source media="(max-width: 40rem)" srcset="../assets/dluh-ceska-kompakt.webp" width="740" height="450">
         <img src="../assets/dluh-ceska.webp" width="1640" height="580" alt="V roce 2015 činil veřejný dluh 39,5 % HDP. Do roku 2019 klesl na 29,6 %. V roce 2025 dosáhl 44,2 %.">
       </picture></div>
       <div class="debt-references">
-        <details>
+        <details id="pr-definice">
           <summary>Definice ukazatele</summary>
-          <p>Eurostat sčítá půjčky, dluhové cenné papíry a závazky z oběživa a vkladů v jejich jmenovité hodnotě k 31. prosinci. Zahrnuje také obce a další instituce vládního sektoru. Jejich vzájemné dluhy se při součtu vyloučí.</p>
-          <p>Dluh na konci roku se vydělí hrubým domácím produktem za celý rok v běžných cenách. <span id="debt-example">V roce 2025 připadlo na každých 100 Kč ročního HDP 44,2 Kč dluhu.</span></p>
-          <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10dd_esms.htm">Metodika dluhu · Eurostat</a>
+          <div id="pr-definice-text">
+            <p>Eurostat sčítá půjčky, dluhové cenné papíry a závazky z oběživa a vkladů v jejich jmenovité hodnotě k 31. prosinci. Zahrnuje také obce a další instituce vládního sektoru. Jejich vzájemné dluhy se při součtu vyloučí.</p>
+            <p>Dluh na konci roku se vydělí hrubým domácím produktem za celý rok v běžných cenách. <span id="debt-example">V roce 2025 připadlo na každých 100 Kč ročního HDP 44,2 Kč dluhu.</span></p>
+            <a id="pr-metodika" href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10dd_esms.htm">Metodika dluhu · Eurostat</a>
+          </div>
         </details>
-        <a href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=dluh.dluh-hdp">Porovnat časové řady</a>
-        <a href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en">Zdroj dat · Eurostat</a>
+        <details id="pr-tabulka" hidden>
+          <summary>Tabulka hodnot</summary>
+          <div class="pr-tabulka-obal"></div>
+        </details>
+        <a id="pr-rady" href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=dluh.dluh-hdp">Otevřít v časových řadách</a>
+        <a id="pr-zdroj" href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en">Zdroj dat · Eurostat</a>
       </div>
     </figure>
     <footer class="book-foot overview-foot">
