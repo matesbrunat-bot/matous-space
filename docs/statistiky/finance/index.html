@@ -10,6 +10,17 @@
   <link rel="stylesheet" href="pohledy.css?v=karty-1">
   <link rel="stylesheet" href="finance.css?v=pyramida-1">
   <link rel="stylesheet" href="grafy.css?v=1">
+  <link rel="stylesheet" href="grafy-zaklad.css?v=1">
+  <link rel="stylesheet" href="grafy/zebricek.css?v=1">
+  <link rel="stylesheet" href="grafy/mapa.css?v=1">
+  <link rel="stylesheet" href="grafy/rozdeleni.css?v=1">
+  <link rel="stylesheet" href="grafy/heatmapa.css?v=1">
+  <link rel="stylesheet" href="grafy/bump.css?v=1">
+  <link rel="stylesheet" href="grafy/svah.css?v=1">
+  <link rel="stylesheet" href="grafy/zmena.css?v=1">
+  <link rel="stylesheet" href="grafy/nasobky.css?v=1">
+  <link rel="stylesheet" href="grafy/vydaje.css?v=1">
+  <link rel="stylesheet" href="grafy/vek.css?v=1">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
   <script src="../../assets/site-menu.js?v=2" defer></script>
 </head>
@@ -111,7 +122,7 @@
                 <div class="trend-stat"><span class="trend-label"><i class="trend-key peer-key" aria-hidden="true"></i><span id="trend-peer-name"></span></span><strong id="trend-peer-value"></strong></div>
                 <div class="trend-stat trend-gap"><span class="trend-label" id="trend-gap-label">Rozdíl</span><strong id="trend-gap-value"></strong></div>
               </div>
-              <svg id="trend-plot" role="img" aria-labelledby="trend-title">
+              <svg id="trend-plot" class="graf-hlavni" role="img" aria-labelledby="trend-title">
                 <title id="trend-title"></title><g id="trend-drawing"></g><g id="trend-cursor"></g>
               </svg>
               <p class="comparison-note" id="trend-empty" hidden>Ve vybraném období chybějí údaje pro obě řady.</p>
@@ -121,7 +132,7 @@
             <figcaption><div><h2 id="scatter-heading">Dluh a úrokové výdaje</h2><p id="scatter-count"></p></div><div class="scatter-controls"><label>Ukazatel na svislé ose <span class="pick"><select id="scatter-item"></select></span></label><label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27</option><option value="svet">Všechny zdroje</option></select></span></label></div></figcaption>
             <p id="scatter-scope-note" hidden>U zemí mimo EU se může lišit vykazované období i rozsah institucí pro dluh a úroky. Bod spojuje hodnoty označené stejným rokem.</p>
             <p class="scatter-axis-title" id="scatter-y-name">Úroky v % veřejných příjmů</p>
-            <svg id="scatter-plot" role="group" aria-labelledby="scatter-title"><title id="scatter-title">Dluh vůči HDP a úroky vůči příjmům</title><g id="scatter-drawing"></g></svg>
+            <svg id="scatter-plot" class="graf-hlavni" role="group" aria-labelledby="scatter-title"><title id="scatter-title">Dluh vůči HDP a úroky vůči příjmům</title><g id="scatter-drawing"></g></svg>
             <p class="scatter-x-title" id="scatter-x-name">Hrubý dluh v % HDP</p>
             <p class="scatter-readout" id="scatter-readout"></p>
             <details class="scatter-values"><summary>Hodnoty obou os</summary><div class="scroll"><table aria-label="Dvojice hodnot ve zvoleném roce"><thead id="scatter-columns"></thead><tbody id="scatter-rows"></tbody></table></div><button id="scatter-csv" class="visual-download" type="button">CSV grafu</button></details>
@@ -233,7 +244,19 @@
   <script src="uloziste.js?v=1" defer></script>
   <script src="ukazatele.js?v=oecd-saldo-1" defer></script>
   <script src="pyramida.js?v=1" defer></script>
+  <script src="grafy-zaklad.js?v=1" defer></script>
   <script src="grafy.js?v=pyramida-1" defer></script>
+  <!-- Každý typ grafu ve vlastním souboru, přihlásí se přes StatGrafy.registruj() -->
+  <script src="grafy/zebricek.js?v=1" defer></script>
+  <script src="grafy/mapa.js?v=1" defer></script>
+  <script src="grafy/rozdeleni.js?v=1" defer></script>
+  <script src="grafy/heatmapa.js?v=1" defer></script>
+  <script src="grafy/bump.js?v=1" defer></script>
+  <script src="grafy/svah.js?v=1" defer></script>
+  <script src="grafy/zmena.js?v=1" defer></script>
+  <script src="grafy/nasobky.js?v=1" defer></script>
+  <script src="grafy/vydaje.js?v=1" defer></script>
+  <script src="grafy/vek.js?v=1" defer></script>
   <script src="finance.js?v=svet-osn-1" defer></script>
 </body>
 </html>

@@ -26,6 +26,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     if (!time && age) choices.unshift('skladba');
     if (!time && section.id === 'vek') choices.unshift('pyramida');
     if (!time && section.id === 'ucel') choices.unshift('prstenec');
+    for (const t of StatGrafy.nabidka({section,row,time})) if (!choices.includes(t.id)) choices.push(t.id);
     let standard = time ? 'cara' : !row.unit ? 'osa' : 'poradi';
     if (!time && ['dluh-hdp','uroky-prijmy'].includes(row.code)) standard = 'body';
     if (!time && age) standard = 'skladba';
@@ -46,8 +47,9 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
       const a = link(href({[key]:type, ukazatel:section.id + '.' + row.code}), '');
       a.dataset.type = type;
       const icon = svgNode('svg',{viewBox:'0 0 22 19','aria-hidden':'true'});
-      icon.append(svgNode('path',{d:icons[type],'stroke-width':type === 'body' ? 3.6 : 1.65}));
-      a.append(icon, node('span',labels[type]));
+      const extra = StatGrafy.typ(type);
+      icon.append(svgNode('path',{d:extra?.ikona || icons[type],'stroke-width':type === 'body' || extra?.tecky ? 3.6 : 1.65}));
+      a.append(icon, node('span',extra?.nazev || labels[type]));
       if (type === selected) a.setAttribute('aria-current','true');
       return a;
     });
@@ -415,7 +417,9 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     cara:el('method-trend').textContent, osa:el('method-year').textContent
   };
   function render(type,ctx) {
-    const panel = el('annual-visual'), draw = {poradi:bars,histogram,mapa:map,skladba:ageComposition,pyramida,prstenec:ring}[type];
+    const extra = StatGrafy.typ(type);
+    const panel = el('annual-visual'), draw = extra ? (p, c) => extra.kresli(p, c) :
+      {poradi:bars,histogram,mapa:map,skladba:ageComposition,pyramida,prstenec:ring}[type];
     const previous = panel.querySelector('.visual-list');
     const scroll = panel.dataset.type === type ? previous?.scrollTop : 0;
     const focused = panel.contains(document.activeElement) && document.activeElement?.dataset.geo;
@@ -427,7 +431,12 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     const byCode = new Map(ctx.available.map((r) => [r.country.code,r]));
     ctx.entries = [...ctx.visible].map((c) => byCode.get(c)).filter(Boolean);
     ctx.focusedGeo = focused;
-    draw(panel,ctx);
+    Object.assign(ctx, {type, deps:{el,node,styled,svgNode,link,href,chartValue,chartPercent,number,tickStep,download}, countryLink:(e) => countryLink(e,ctx),
+      heading:(title,caption) => heading(panel,title,caption), csvButton:(rows,name) => csvButton(panel,rows,name)});
+    const result = draw(panel,ctx);
+    StatGrafy.nastroje(panel, {nazev:ctx.item.name + ' · ' + ctx.year, soubor:[type, ctx.item.code, ctx.year].join('-')});
+    Promise.resolve(result).then(() => { if (panel.isConnected && panel.dataset.type === type)
+      StatGrafy.nastroje(panel, {nazev:ctx.item.name + ' · ' + ctx.year, soubor:[type, ctx.item.code, ctx.year].join('-')}); });
     if (!ctx.entries.length && ['poradi','histogram'].includes(type)) panel.append(node('p','Ve výběru není žádná číselná hodnota.'));
     const list = panel.querySelector('.visual-list');
     if (list && scroll) list.scrollTop = scroll;
@@ -437,5 +446,10 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     renderPopulationPyramids(panel, [ctx.primary.country, ctx.peer].filter(Boolean), ctx.db.indicatorData[ctx.year],
       ctx.year, ctx.db.indicators.sources.WPP_AGE5, Number(ctx.item.code.split('-').at(-1)));
   }
-  return {choose,selection,ageKeys,render,methods,spendingParts};
+  const method = (type) => StatGrafy.typ(type)?.metoda || methods[type] || '';
+  const extraKeys = (type, params, row) => StatGrafy.typ(type)?.klice?.(params, row) || [];
+  const needsAllYears = (type) => Boolean(StatGrafy.typ(type)?.vsechnyRoky);
+  const isExtra = (type) => typy.has(type);
+  const typy = StatGrafy.typy;
+  return {choose,selection,ageKeys,render,methods,method,extraKeys,needsAllYears,isExtra,spendingParts};
 }

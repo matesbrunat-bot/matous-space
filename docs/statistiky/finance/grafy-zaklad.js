@@ -1,0 +1,310 @@
+'use strict';
+
+// Společný základ všech grafů ve Statistikách: registr typů grafů, měřítka,
+// oblasti světa, barvy řad, bublina s hodnotou a nástroje grafu
+// (celá obrazovka, výška, uložení PNG a SVG). Každý typ grafu může žít ve
+// vlastním souboru grafy/<typ>.js a přihlásí se přes StatGrafy.registruj().
+const StatGrafy = (() => {
+  const SVG = 'http://www.w3.org/2000/svg';
+  const typy = new Map();
+
+  // Typ grafu:
+  //   id       krátký název do adresy (typ=… nebo rada=…)
+  //   nazev    popisek tlačítka
+  //   ikona    cesta SVG ve viewBoxu 0 0 22 19
+  //   rada     true = patří do zobrazení „Vývoj v čase“, jinak do „Jeden rok“
+  //   kdy      ({section,row,time}) => bool, kdy se typ nabízí
+  //   poradi   číslo pro řazení tlačítek (nižší dřív, výchozí 50)
+  //   klice    (params,row) => [kódy dalších ukazatelů], které graf potřebuje načíst
+  //   vsechnyRoky  true = potřebuje rozpočtová data všech let i v zobrazení jednoho roku
+  //   filtr    true = nabídne odkaz „Filtrovat státy ↓“ (graf respektuje výběr států)
+  //   kresli   (panel, ctx) => void | Promise
+  //   metoda   text do „Jak číst graf“
+  function registruj(def) {
+    if (!def?.id || typeof def.kresli !== 'function') throw new Error('Graf potřebuje id a kresli()');
+    typy.set(def.id, {poradi:50, rada:false, kdy:() => true, ...def});
+  }
+  const typ = (id) => typy.get(id);
+  const nabidka = (podminky) => [...typy.values()].filter((t) => Boolean(t.rada) === Boolean(podminky.time) && t.kdy(podminky))
+    .sort((a, b) => a.poradi - b.poradi);
+
+  // ---------- Oblasti světa ----------
+  const oblastiStaty = {
+    evropa:'AD AL AT BA BE BG BY CH CY CZ DE DK EE EL ES FI FR GB HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM UA',
+    asie:'AE AF AM AZ BD BT CN GE ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB MM MN MY NP OM PH PK QA SA SY TH TJ TM TR UZ VN YE',
+    afrika:'AO BF BI BJ BW CD CF CG CI CM DJ DZ EG ER ET GA GH GM GN GQ GW KE LR LS LY MA ML MR MW MZ NA NE NG RW SD SL SN SO SS SZ TD TG TN TZ UG ZA ZM ZW',
+    amerika:'AR BO BR BZ CA CL CO CR EC GT GY HN MX NI PA PE PY SR SV US UY VE',
+    oceanie:'AU NZ'
+  };
+  const oblastiNazvy = {evropa:'Evropa', asie:'Asie', afrika:'Afrika', amerika:'Amerika', oceanie:'Oceánie'};
+  const oblastStatu = new Map(Object.entries(oblastiStaty).flatMap(([o, s]) => s.split(' ').map((c) => [c, o])));
+  const oblast = (kod) => oblastStatu.get(kod) || 'jine';
+
+  // ---------- Barvy ----------
+  // Ověřeno validátorem palety (všechny dvojice, povrch #f3f8ff): nejvýš čtyři
+  // pojmenované řady. Další státy kreslete šedě jako kontext, ne další barvou.
+  const barvyRad = ['#1649cc', '#d75f1a', '#14967a', '#8f1f5c'];
+  const kontext = '#9db1cc';
+  const sekvencni = [[208,225,249], [18,62,151]];       // světle → tmavě modrá
+  const divergentni = {zaporne:[160,78,42], stred:[239,242,245], kladne:[18,62,151]};
+  const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, t)))).join(',') + ')';
+
+  // ---------- Měřítka a značky os ----------
+  function krok(hruby) {
+    if (!(hruby > 0)) return 1;
+    const rad = 10 ** Math.floor(Math.log10(hruby));
+    return [1, 2, 2.5, 5, 10].find((n) => n * rad >= hruby) * rad;
+  }
+  // Lineární měřítko s „hezkými“ konci. nula=true vždy zahrne nulu.
+  function linearni(min, max, rozsah, {pocet = 5, nula = false, rezerva = 0} = {}) {
+    let lo = nula ? Math.min(0, min) : min, hi = nula ? Math.max(0, max) : max;
+    if (lo === hi) { lo -= Math.abs(lo) * .1 || 1; hi += Math.abs(hi) * .1 || 1; }
+    const pad = (hi - lo) * rezerva;
+    if (!(nula && lo === 0)) lo -= pad;
+    if (!(nula && hi === 0)) hi += pad;
+    const k = krok((hi - lo) / pocet);
+    const a = Math.floor(lo / k + 1e-9) * k, b = Math.ceil(hi / k - 1e-9) * k;
+    const znacky = [];
+    for (let v = a; v <= b + k / 2; v += k) znacky.push(Number(v.toPrecision(12)));
+    const [r0, r1] = rozsah;
+    const f = (v) => r0 + (v - a) / ((b - a) || 1) * (r1 - r0);
+    f.znacky = znacky; f.domena = [a, b]; f.inverze = (p) => a + (p - r0) / ((r1 - r0) || 1) * (b - a); f.log = false;
+    return f;
+  }
+  // Logaritmické měřítko (jen kladné hodnoty). Značky 1-2-5 v každém řádu.
+  function logaritmicka(min, max, rozsah) {
+    const lo = Math.max(min, 1e-12), hi = Math.max(max, lo * 1.0001);
+    const a = Math.floor(Math.log10(lo)), b = Math.ceil(Math.log10(hi));
+    const [r0, r1] = rozsah;
+    const f = (v) => r0 + (Math.log10(Math.max(v, 1e-12)) - a) / ((b - a) || 1) * (r1 - r0);
+    const rady = b - a, nasobky = rady > 4 ? [1] : rady > 2 ? [1, 3] : [1, 2, 5];
+    f.znacky = [];
+    for (let e = a; e <= b; e++) for (const m of nasobky) { const v = m * 10 ** e; if (v >= 10 ** a && v <= 10 ** b) f.znacky.push(Number(v.toPrecision(12))); }
+    f.domena = [10 ** a, 10 ** b]; f.inverze = (p) => 10 ** (a + (p - r0) / ((r1 - r0) || 1) * (b - a)); f.log = true;
+    return f;
+  }
+  const meritko = (log, min, max, rozsah, volby) => log && min > 0 ? logaritmicka(min, max, rozsah) : linearni(min, max, rozsah, volby);
+
+  // ---------- Statistika ----------
+  function kvantil(serazene, p) {
+    if (!serazene.length) return null;
+    const i = (serazene.length - 1) * p, d = Math.floor(i), h = Math.ceil(i);
+    return serazene[d] + (serazene[h] - serazene[d]) * (i - d);
+  }
+  function souhrn(hodnoty) {
+    const s = hodnoty.filter(Number.isFinite).sort((a, b) => a - b);
+    if (!s.length) return null;
+    const prumer = s.reduce((a, b) => a + b, 0) / s.length;
+    return {n:s.length, min:s[0], q1:kvantil(s, .25), median:kvantil(s, .5), q3:kvantil(s, .75), max:s.at(-1), prumer};
+  }
+  // Lineární regrese y = a + b·x, vrací i Pearsonovo r.
+  function regrese(body) {
+    const n = body.length;
+    if (n < 3) return null;
+    const mx = body.reduce((s, p) => s + p.x, 0) / n, my = body.reduce((s, p) => s + p.y, 0) / n;
+    let sxy = 0, sxx = 0, syy = 0;
+    for (const {x, y} of body) { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; syy += (y - my) ** 2; }
+    if (!sxx || !syy) return null;
+    const b = sxy / sxx;
+    return {a:my - b * mx, b, r:sxy / Math.sqrt(sxx * syy), n};
+  }
+
+  // ---------- Prvky ----------
+  function svg(tag, atributy = {}, text) {
+    const e = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(atributy)) if (v != null) e.setAttribute(k, v);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function html(tag, trida, text) {
+    const e = document.createElement(tag);
+    if (trida) e.className = trida;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // Bublina s hodnotou, která sleduje ukazatel. kontejner musí mít position:relative.
+  function bublina(kontejner) {
+    const b = html('div', 'graf-bublina');
+    b.setAttribute('role', 'status');
+    b.hidden = true;
+    kontejner.classList.add('ma-bublinu');
+    kontejner.append(b);
+    return {
+      ukaz(obsah, x, y) {
+        b.replaceChildren(...[].concat(obsah).map((c) => typeof c === 'string' ? document.createTextNode(c) : c));
+        b.hidden = false;
+        const k = kontejner.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
+        const left = Math.max(4, Math.min(k.width - w - 4, x - w / 2));
+        const top = y - h - 12 < 0 ? y + 16 : y - h - 12;
+        b.style.transform = 'translate(' + left + 'px,' + top + 'px)';
+      },
+      ukazU(obsah, udalost) {
+        const k = kontejner.getBoundingClientRect();
+        this.ukaz(obsah, udalost.clientX - k.left, udalost.clientY - k.top);
+      },
+      skryj() { b.hidden = true; }
+    };
+  }
+
+  // Přepínač voleb zapsaných v adrese (sdílitelný stav grafu).
+  // volby: [[hodnota, popisek], …]; hodnota null = výchozí (parametr se z adresy odstraní).
+  function prepinac(nazev, klic, volby, aktualni, href, extra = {}) {
+    const nav = html('nav', 'graf-prepinac');
+    nav.setAttribute('aria-label', nazev);
+    nav.append(html('span', 'graf-prepinac-nazev', nazev));
+    for (const [hodnota, popisek] of volby) {
+      const a = document.createElement('a');
+      a.href = href({[klic]:hodnota, ...extra});
+      a.textContent = popisek;
+      if ((hodnota ?? null) === (aktualni ?? null)) a.setAttribute('aria-current', 'true');
+      nav.append(a);
+    }
+    return nav;
+  }
+  // Řádek ovládacích prvků nad grafem.
+  function lista(...prvky) {
+    const d = html('div', 'graf-lista');
+    d.append(...prvky.filter(Boolean));
+    return d;
+  }
+  // Rozbalovací výběr zapsaný v adrese.
+  function vyber(nazev, klic, volby, aktualni, href) {
+    const label = html('label', 'graf-vyber');
+    const pick = html('span', 'pick'), select = document.createElement('select');
+    for (const [hodnota, popisek, skupina] of volby) {
+      const o = new Option(popisek, hodnota ?? '');
+      if (skupina) o.dataset.skupina = skupina;
+      select.append(o);
+    }
+    select.value = aktualni ?? '';
+    select.onchange = () => { location.hash = href({[klic]:select.value || null}); };
+    pick.append(select);
+    label.append(nazev + ' ', pick);
+    return label;
+  }
+
+  // ---------- Výška grafu ----------
+  const vysky = [['kompaktni', 'Nízký', .72], ['standard', 'Střední', 1], ['vysoka', 'Vysoký', 1.4], ['velka', 'Velmi vysoký', 1.9]];
+  let vyskaIndex = Math.max(0, vysky.findIndex(([k]) => k === (localStorage.getItem('stat-vyska') || 'standard')));
+  // Výška kreslicí plochy: zaklad (px) × zvolený násobek; na celé obrazovce se roztáhne do okna.
+  function vyska(zaklad, prvek) {
+    const cela = prvek && document.fullscreenElement && document.fullscreenElement.contains(prvek);
+    if (cela) return Math.max(zaklad, window.innerHeight - 190);
+    return Math.round(zaklad * vysky[vyskaIndex][2]);
+  }
+  function zmenVysku(smer) {
+    vyskaIndex = Math.max(0, Math.min(vysky.length - 1, vyskaIndex + smer));
+    try { localStorage.setItem('stat-vyska', vysky[vyskaIndex][0]); } catch {}
+    prekresli();
+  }
+  function prekresli() { window.dispatchEvent(new CustomEvent('statgrafy:prekresli')); }
+  document.addEventListener('fullscreenchange', () => requestAnimationFrame(prekresli));
+
+  // ---------- Export ----------
+  const styly = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin',
+    'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'paint-order', 'visibility', 'display'];
+  function samostatneSvg(original, nazev) {
+    const kopie = original.cloneNode(true);
+    const zdroj = [original, ...original.querySelectorAll('*')], cil = [kopie, ...kopie.querySelectorAll('*')];
+    zdroj.forEach((e, i) => {
+      const cs = getComputedStyle(e);
+      cil[i].setAttribute('style', styly.map((p) => p + ':' + cs.getPropertyValue(p)).join(';'));
+      cil[i].removeAttribute('class');
+    });
+    const box = original.getBoundingClientRect();
+    const sirka = Math.round(box.width) || 800, vyska = Math.round(box.height) || 500;
+    kopie.setAttribute('xmlns', SVG);
+    kopie.setAttribute('width', sirka);
+    kopie.setAttribute('height', vyska);
+    if (!kopie.getAttribute('viewBox')) kopie.setAttribute('viewBox', '0 0 ' + sirka + ' ' + vyska);
+    const pozadi = svg('rect', {x:'-100000', y:'-100000', width:'200000', height:'200000', fill:'#f3f8ff'});
+    kopie.insertBefore(pozadi, kopie.firstChild);
+    if (nazev) kopie.insertBefore(svg('title', {}, nazev), kopie.firstChild);
+    return {text:new XMLSerializer().serializeToString(kopie), sirka, vyska};
+  }
+  function stahni(blob, soubor) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = soubor;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  function ulozSvg(prvek, soubor, nazev) {
+    const {text} = samostatneSvg(prvek, nazev);
+    stahni(new Blob([text], {type:'image/svg+xml'}), soubor + '.svg');
+  }
+  function ulozPng(prvek, soubor, nazev) {
+    const {text, sirka, vyska} = samostatneSvg(prvek, nazev);
+    const img = new Image(), meritko = 2;
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = sirka * meritko; c.height = vyska * meritko;
+      const g = c.getContext('2d');
+      g.fillStyle = '#f3f8ff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((b) => b && stahni(b, soubor + '.png'), 'image/png');
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);
+  }
+
+  // ---------- Nástroje grafu ----------
+  // Připojí k rámu grafu lištu: celá obrazovka, nižší / vyšší graf, PNG, SVG.
+  // svgGrafu: () => hlavní <svg> grafu nebo null (pak se export nenabízí).
+  function nastroje(ram, {nazev = 'graf', soubor = 'graf', svgGrafu = () => ram.querySelector('svg.graf-hlavni') || null} = {}) {
+    ram.querySelector(':scope > .graf-nastroje')?.remove();
+    const bar = html('div', 'graf-nastroje');
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'Nástroje grafu');
+    const tlacitko = (text, titulek, akce) => {
+      const b = html('button', '', text);
+      b.type = 'button'; b.title = titulek; b.setAttribute('aria-label', titulek);
+      b.onclick = akce;
+      bar.append(b);
+      return b;
+    };
+    const cela = () => document.fullscreenElement === ram;
+    if (document.fullscreenEnabled) {
+      const fs = tlacitko(cela() ? 'Zavřít' : 'Celá obrazovka', cela() ? 'Ukončit celou obrazovku' : 'Zobrazit graf na celou obrazovku', () => {
+        if (cela()) document.exitFullscreen(); else ram.requestFullscreen?.().catch(() => {});
+      });
+      fs.classList.add('graf-cela');
+    }
+    const nizsi = tlacitko('−', 'Nižší graf', () => zmenVysku(-1));
+    const vyssi = tlacitko('+', 'Vyšší graf', () => zmenVysku(1));
+    nizsi.disabled = vyskaIndex === 0; vyssi.disabled = vyskaIndex === vysky.length - 1;
+    const stav = html('span', 'graf-vyska', vysky[vyskaIndex][1]);
+    stav.setAttribute('aria-live', 'polite');
+    vyssi.before(stav);
+    if (svgGrafu()) {
+      tlacitko('PNG', 'Uložit graf jako obrázek PNG', () => { const s = svgGrafu(); if (s) ulozPng(s, soubor, nazev); });
+      tlacitko('SVG', 'Uložit graf jako vektorový obrázek SVG', () => { const s = svgGrafu(); if (s) ulozSvg(s, soubor, nazev); });
+    }
+    ram.prepend(bar);
+    return bar;
+  }
+
+  // Plynulá animace mezi roky (např. přehrávání vývoje). Vrátí funkci zastav().
+  function prehravej(roky, zacatek, krokMs, naRok, konec) {
+    let i = Math.max(0, roky.indexOf(zacatek));
+    if (i >= roky.length - 1) i = 0;
+    naRok(roky[i]);
+    const t = setInterval(() => {
+      i += 1;
+      if (i >= roky.length) { clearInterval(t); konec?.(); return; }
+      naRok(roky[i]);
+    }, krokMs);
+    return () => clearInterval(t);
+  }
+
+  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:4});
+  const kompaktni = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3, notation:'compact'});
+  const popisOsy = (v) => Math.abs(v) >= 10000 ? kompaktni.format(v) : cislo.format(v);
+
+  return {registruj, typ, nabidka, typy,
+    oblast, oblastiNazvy, oblastiStaty,
+    barvyRad, kontext, sekvencni, divergentni, mix,
+    krok, linearni, logaritmicka, meritko, kvantil, souhrn, regrese,
+    svg, html, bublina, prepinac, vyber, lista,
+    vyska, prekresli, nastroje, ulozPng, ulozSvg, prehravej, popisOsy};
+})();

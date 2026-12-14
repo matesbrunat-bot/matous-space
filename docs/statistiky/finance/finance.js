@@ -591,6 +591,9 @@
     }
     el('trend-rows').replaceChildren(body);
     el('trend-empty').hidden = values.length > 0;
+    const base = narrowScale.matches ? 250 : Math.min(480, Math.max(272, innerHeight * .39));
+    el('trend-plot').style.height = StatGrafy.vyska(base, el('trend-plot')) + 'px';
+    StatGrafy.nastroje(el('trend-panel'), {nazev:el('trend-title').textContent, soubor:exportName});
     el('trend-plot').toggleAttribute('hidden', !values.length);
     el('trend-drawing').replaceChildren();
     el('trend-cursor').replaceChildren();
@@ -687,7 +690,9 @@
     const values = [...points.map((p) => p.point), ...trail];
     plot.toggleAttribute('hidden', !values.length);
     if (!values.length) return;
-    const width = Math.max(200,plot.clientWidth), height = narrowScale.matches ? 220 : Math.min(340,width*.42);
+    const width = Math.max(200,plot.clientWidth), height = StatGrafy.vyska(narrowScale.matches ? 220 : Math.min(340,width*.42), plot);
+    plot.style.height = height + 'px';
+    StatGrafy.nastroje(el('debt-scatter'), {nazev:xMetric.name + ' × ' + yMetric.name + ' · ' + year, soubor:'body-'+xMetric.code+'-'+yMetric.code+'-'+year});
     const yWidth = Math.max(...values.map((p) => scaleNumber.format(Math.trunc(p.y)).length));
     const left = Math.max(34,Math.min(83,yWidth*7.5+16)), right = width-29, top = 14, bottom = height-27;
     plot.setAttribute('viewBox','0 0 ' + width + ' ' + height);
@@ -775,7 +780,7 @@
     const years = row.unit ? countryIndicators.years(row) : db.years;
     if (row.unit) year = years.includes(params.get('rok')) ? params.get('rok') : countryIndicators.defaultYear(db, row, country, peer);
     const type = charts.choose(section,row,params,timeSeries,tableMode);
-    el('filter-chart').hidden = tableMode || ['prstenec','pyramida'].includes(type);
+    el('filter-chart').hidden = tableMode || timeSeries || ['prstenec','pyramida'].includes(type) || (charts.isExtra(type) && !StatGrafy.typ(type).filtr);
     const axes = type === 'body' && scatterPair(row,params,country);
     if (axes && !years.includes(params.get('rok'))) year = pairedYear(axes,country,peer,year);
     selectYears('compare-year', [...years].reverse());
@@ -812,8 +817,23 @@
     el('debt-scatter').hidden = type !== 'body';
     el('compare-scale').classList.toggle('compact-readout',type !== 'osa');
     el('annual-visual').hidden = true;
-    if (timeSeries) el('method-trend').textContent = charts.methods[type];
-    else if (!tableMode) el('method-year').textContent = charts.methods[type];
+    if (timeSeries) el('method-trend').textContent = charts.method(type);
+    else if (!tableMode) el('method-year').textContent = charts.method(type);
+    if (timeSeries && charts.isExtra(type)) {
+      // Další grafy časových řad kreslí do společného panelu a dostanou data všech let.
+      trend = null;
+      el('trend-panel').hidden = el('trend-table').hidden = true;
+      el('chart-csv').disabled = true;
+      const [from, to] = trendRange(params, years);
+      const period = years.filter((y) => y >= from && y <= to);
+      const series = new Map(period.map((y) => [y, annualComparison(y, section, row, country, peer)]));
+      const current = series.get(period.includes(year) ? year : period.at(-1)) || annualComparison(year, section, row, country, peer);
+      sourceLinks(el('compare-source'), [...series.values()].flatMap((c) => c.available).flatMap((entry) => sourcesFor(entry.country, section, row.code)));
+      const visible = new Set(db.countries.map((c) => c.code));
+      charts.render(type,{db,params,year:period.at(-1) || year,section,item:row,primary:current.primary,peer,rows:current.rows,
+        available:current.available,visible,accounts,period,series,country,timeSeries:true});
+      return;
+    }
     if (timeSeries) {
       renderTrend(year, country, peer, section, row, params,type);
       return;
@@ -840,7 +860,8 @@
     }
     el('compare-scale').hidden = tableMode || n === 0;
     const visible = ranking(rows, country.code, peer?.code, params, year, section, row);
-    charts.render(type,{db,params,year,section,item:row,primary,peer,rows,available,visible,accounts});
+    charts.render(type,{db,params,year,section,item:row,primary,peer,rows,available,visible,accounts,country,
+      years, series:charts.needsAllYears(type) ? new Map(years.map((y) => [y, annualComparison(y, section, row, country, peer)])) : null});
     el('distribution-label').textContent = rankList.filtered ? 'Státy ve výběru' : 'Všechny státy';
     if (axes) renderScatter(year, country, visible,axes);
     if (n && type === 'osa') drawScale(available, primary, reference.value, peer?.code, median, visible, row);
@@ -1377,6 +1398,7 @@
         const type = !topicTable && charts.selection(topic, row, params, view === 'vyvoj').selected;
         if (type === 'body') keys.add(scatterPair(row, params, country).yMetric.code);
         if (type === 'skladba') charts.ageKeys.forEach((key) => keys.add(key));
+        for (const key of charts.extraKeys(type, params, row)) if (db.indicators.items.some((i) => i.code === key)) keys.add(key);
         const files = [...keys].map((key) => source.indicator(key));
         if (type === 'pyramida') {
           const peer = db.countries.find((c) => c.code === params.get('porovnat') && c.code !== country.code);
@@ -1387,7 +1409,8 @@
       }
     }
     if (country) await source.profile(country.code, 'rozpocet');
-    if (view === 'vyvoj') await Promise.all(db.years.map((year) => source.budgetYear(year)));
+    const chartType = inChart && !topicTable && params.get(view === 'vyvoj' ? 'rada' : 'typ');
+    if (view === 'vyvoj' || (chartType && charts.needsAllYears(chartType))) await Promise.all(db.years.map((year) => source.budgetYear(year)));
     else if (inChart || !country) await source.budgetYear(budgetYear(view, params, country));
   }
 
@@ -1646,6 +1669,7 @@
     if (trend?.layout) location.hash = href({ rok:pointAtPointer(event).year });
   });
   new ResizeObserver(drawTrend).observe(el('trend-plot'));
+  window.addEventListener('statgrafy:prekresli', () => { if (db && (activeView === 'srovnani' || activeView === 'vyvoj')) render(); });
   narrowScale.addEventListener('change', () => { if (db && activeView === 'srovnani') render(); });
 
   async function load() {

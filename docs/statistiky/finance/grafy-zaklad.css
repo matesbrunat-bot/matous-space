@@ -1,0 +1,31 @@
+/* Společné prvky grafů: nástroje, přepínače voleb, bublina, celá obrazovka. */
+.graf-nastroje { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:.25rem; margin:0 0 .5rem; font:.74rem/1.2 var(--mono); color:var(--quiet); }
+.graf-nastroje button { min-width:2rem; min-height:1.9rem; padding:.3rem .55rem; border:1px solid #afc7e5; background:#f8fbff; color:var(--cover); font:550 .76rem/1 var(--sans,system-ui); cursor:pointer; }
+.graf-nastroje button:hover:not(:disabled) { background:#c6ddfa; }
+.graf-nastroje button:disabled { opacity:.45; cursor:default; }
+.graf-nastroje .graf-cela { margin-inline-end:auto; }
+.graf-vyska { min-width:5.6rem; text-align:center; }
+#trend-panel > .graf-nastroje, #debt-scatter > .graf-nastroje { margin-top:.4rem; }
+
+.graf-lista { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.55rem 1.1rem; margin:.2rem 0 .8rem; }
+.graf-prepinac { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.15rem; }
+.graf-prepinac-nazev { margin-inline-end:.35rem; color:var(--quiet); font:.72rem/1.3 var(--mono); }
+.graf-prepinac a { padding:.32rem .55rem; border:1px solid #afc7e5; color:var(--cover); background:#f8fbff; font:550 .78rem/1.2 var(--sans,system-ui); text-decoration:none; }
+.graf-prepinac a:hover { background:#c6ddfa; }
+.graf-prepinac a[aria-current] { color:white; background:#173981; border-color:#173981; }
+.graf-vyber { display:inline-flex; flex-direction:column; gap:.2rem; color:var(--quiet); font:.72rem/1.3 var(--mono); }
+.graf-vyber select { max-width:16rem; }
+
+.ma-bublinu { position:relative; }
+.graf-bublina { position:absolute; left:0; top:0; z-index:5; max-width:min(19rem,80vw); padding:.45rem .6rem; pointer-events:none;
+  background:#0e2b63; color:#f4f8ff; font:.8rem/1.4 var(--sans,system-ui); box-shadow:0 4px 14px rgb(14 43 99 / .25); }
+.graf-bublina strong { display:block; font-weight:650; }
+.graf-bublina .mono, .graf-bublina small { font-family:var(--mono); font-size:.74rem; color:#c5daf7; }
+
+svg.graf-hlavni text { fill:var(--quiet); font:12px var(--mono); }
+.graf-osa line, .graf-mrizka line { stroke:#c4d5ea; }
+.graf-mrizka .nula { stroke:#7f99bb; }
+
+/* Celá obrazovka: graf dostane celé okno a vlastní posuv. */
+.visual-panel:fullscreen, #trend-panel:fullscreen, #debt-scatter:fullscreen { overflow:auto; padding:1.2rem 2rem; background:#f3f8ff; }
+.visual-panel:fullscreen .visual-list { max-height:calc(100vh - 14rem); }
