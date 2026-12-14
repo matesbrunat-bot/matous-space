@@ -1,1 +1,32 @@
 /* Styly grafů ze souboru grafy/heatmapa.js */
+.tep-ram { position:relative; }
+.tep-posuv { overflow:auto; overscroll-behavior:contain; border-top:1px solid #c4d5ea; border-bottom:1px solid #c4d5ea; }
+.tep-posuv svg { display:block; }
+.tep-pevna { position:sticky; top:0; z-index:2; margin-bottom:-30px; background:#f3f8ff; pointer-events:none; }
+svg.tep-pevna text, svg.graf-hlavni .tep-roky text { fill:var(--quiet); font:11px var(--mono); }
+.tep-zasah { fill:transparent; }
+.tep-radek:hover .tep-zasah, .tep-radek:focus .tep-zasah { fill:#dce8f8; }
+.tep-radek { outline:none; }
+.tep-radek:focus-visible .tep-nazev { text-decoration:underline; }
+.tep-radek:focus-visible .tep-zasah { stroke:#244fa6; stroke-width:2; }
+svg.graf-hlavni .tep-nazev { fill:var(--ink); font:12px var(--sans,system-ui); }
+svg.graf-hlavni .je-prvni .tep-nazev, svg.graf-hlavni .je-druhy .tep-nazev { font-weight:700; }
+svg.graf-hlavni .tep-posledni, svg.graf-hlavni .tep-posledni-hlava { fill:var(--quiet); font:11px var(--mono); }
+svg.graf-hlavni .tep-oddil { fill:var(--ink); font:600 11px var(--mono); letter-spacing:.04em; text-transform:uppercase; }
+.tep-bunka.aktivni { stroke:#0e2b63; stroke-width:2; }
+.tep-zlom { fill:#0e2b63; }
+.tep-obrys { fill:none; stroke-width:2; pointer-events:none; }
+
+.tep-legenda { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1rem; margin:.7rem 0 0; color:var(--quiet); font:.74rem/1.3 var(--mono); }
+.tep-legenda-nazev { color:var(--ink); font-weight:600; }
+.tep-trida { display:inline-flex; align-items:center; gap:.35rem; }
+.tep-trida i { display:inline-block; width:1.1rem; height:.8rem; border:1px solid #c4d5ea; }
+.tep-spojita { display:inline-flex; flex-direction:column; gap:.15rem; min-width:12rem; }
+.tep-prechod { display:block; height:.7rem; border:1px solid #c4d5ea; }
+.tep-meze { display:flex; justify-content:space-between; }
+.tep-sraf-vzorek { background:repeating-linear-gradient(45deg,#eef3f9 0 2px,#a9bad0 2px 3.5px); }
+i.tep-zlom-vzorek { background:linear-gradient(90deg,#0e2b63 0 2px,#e3e9f1 2px); }
+i.tep-obrys-vzorek { background:transparent; border:2px solid; }
+.tep-poznamka { margin:.4rem 0 0; color:var(--quiet); font:.72rem/1.4 var(--mono) !important; }
+.tep-ram .graf-bublina span { display:block; }
+i.tep-bez-srovnani { background:#fbfdff; }
