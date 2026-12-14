@@ -116,16 +116,20 @@
             <p class="comparison-note" id="compare-note" hidden></p>
             <div class="visual-panel" id="annual-visual" hidden></div>
             <div id="trend-panel" hidden>
+              <div id="trend-controls" class="trend-controls"></div>
               <div class="trend-readout">
                 <label class="trend-year">Rok <span class="pick"><select id="trend-year" aria-label="Rok odečtu v grafu"></select></span></label>
-                <div class="trend-stat"><span class="trend-label"><i class="trend-key" aria-hidden="true"></i><span id="trend-primary-name"></span></span><strong id="trend-primary-value"></strong></div>
-                <div class="trend-stat"><span class="trend-label"><i class="trend-key peer-key" aria-hidden="true"></i><span id="trend-peer-name"></span></span><strong id="trend-peer-value"></strong></div>
-                <div class="trend-stat trend-gap"><span class="trend-label" id="trend-gap-label">Rozdíl</span><strong id="trend-gap-value"></strong></div>
+                <div class="trend-stats" id="trend-stats"></div>
               </div>
-              <svg id="trend-plot" class="graf-hlavni" role="img" aria-labelledby="trend-title">
-                <title id="trend-title"></title><g id="trend-drawing"></g><g id="trend-cursor"></g>
-              </svg>
-              <p class="comparison-note" id="trend-empty" hidden>Ve vybraném období chybějí údaje pro obě řady.</p>
+              <div class="trend-frame" id="trend-frame">
+                <svg id="trend-plot" class="graf-hlavni" role="group" tabindex="0" aria-labelledby="trend-title" aria-describedby="trend-keys">
+                  <title id="trend-title"></title><g id="trend-drawing"></g><g id="trend-cursor"></g>
+                </svg>
+              </div>
+              <p class="trend-keys" id="trend-keys">Šipky mění rok v odečtu, Enter rok vybere.</p>
+              <div class="trend-legend" id="trend-legend" hidden></div>
+              <p class="comparison-note" id="trend-note" hidden></p>
+              <p class="comparison-note" id="trend-empty" hidden>Ve vybraném období chybějí údaje pro zobrazené řady.</p>
             </div>
           </figure>
           <figure id="debt-scatter" class="debt-scatter" hidden>
@@ -152,6 +156,7 @@
               <div class="scroll"><table aria-label="Roční hodnoty vybraných časových řad">
                 <thead id="trend-columns"></thead><tbody id="trend-rows"></tbody>
               </table></div>
+              <p class="trend-table-note" id="trend-table-note" hidden></p>
             </details>
             <details class="comparison-method">
               <summary>Jak číst graf</summary>

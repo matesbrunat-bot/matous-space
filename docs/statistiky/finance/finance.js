@@ -439,73 +439,224 @@
     return element;
   }
 
-  function diamond(x, y, size) {
-    return svgNode('path', {class:'trend-diamond', d:`M ${x} ${y-size} l ${size} ${size} -${size} ${size} -${size} -${size} Z`});
+  // ---------- Vývoj v čase ----------
+  // Volby grafu v adrese: cas-staty (až 2 další státy), cas-pozadi (ostatní státy šedě),
+  // cas-pasmo (rozptyl EU27 / světa), cas-meritko (nula / log), cas-prepocet (index / změna od vybraného roku).
+  const trendKeys = {staty:'cas-staty', pozadi:'cas-pozadi', pasmo:'cas-pasmo', meritko:'cas-meritko', prepocet:'cas-prepocet'};
+  const trendScopes = {eu:'EU27', svet:'světa'};
+  const trendUi = {pointer:false, hover:null, tap:null, bound:false, bubble:null};
+  const indexNumber = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:1, maximumFractionDigits:1});
+  const trendEmpty = {value:null, note:'', breakBefore:false};
+
+  function trendOptions(params, country, peer) {
+    const taken = new Set([country.code, peer?.code]);
+    const extras = [];
+    for (const code of (params.get(trendKeys.staty) || '').split(',')) {
+      const found = db.countries.find((c) => c.code === code);
+      if (found && !taken.has(code) && extras.length < 2) {
+        extras.push(found);
+        taken.add(code);
+      }
+    }
+    const pick = (key, allowed) => allowed.includes(params.get(key)) ? params.get(key) : null;
+    return {extras, pozadi:pick(trendKeys.pozadi, ['eu', 'svet']), pasmo:pick(trendKeys.pasmo, ['eu', 'svet']),
+      meritko:pick(trendKeys.meritko, ['nula', 'log']), prepocet:pick(trendKeys.prepocet, ['index', 'zmena'])};
+  }
+
+  // Hodnota pojmenované řady v jednom roce (stát nebo medián EU27).
+  function trendEntry(series, point) {
+    if (series.kind === 'median') return {value:point.median, note:point.memberCount + ' z 27 států EU', breakBefore:false};
+    return point.byCode.get(series.code) || trendEmpty;
+  }
+
+  // Přepočet na index (vybraný rok = 100) nebo na změnu oproti vybranému roku.
+  function trendTransform(mode, base) {
+    if (!mode) return (v) => v;
+    if (base == null || (mode === 'index' && !(base > 0))) return () => null;
+    return mode === 'index' ? (v) => v == null ? null : v / base * 100 : (v) => v == null ? null : v - base;
+  }
+
+  function trendFormat(value) {
+    if (value == null) return '—';
+    if (trend.opts.prepocet === 'index') return indexNumber.format(value).replace('-', '−');
+    if (trend.opts.prepocet === 'zmena') return difference(value, 0) + ' ' + gapUnit(trend.row);
+    return chartValue(value, trend.row);
+  }
+
+  function trendAxis(value) {
+    if (trend.opts.prepocet === 'index') return StatGrafy.popisOsy(value);
+    if (trend.opts.prepocet === 'zmena') return (value > 0 ? '+' : '') + StatGrafy.popisOsy(value).replace('-', '−');
+    return axisValue(value, trend.row);
+  }
+
+  // Řada jednoho státu přepočtená podle zvolených hodnot: Map rok → {value, raw, note, breakBefore}.
+  function trendTrack(series) {
+    const base = trendEntry(series, trend.selected).value;
+    const transform = trendTransform(trend.opts.prepocet, base);
+    const track = new Map();
+    for (const point of trend.points) {
+      const entry = trendEntry(series, point);
+      let value = transform(entry.value);
+      if (trend.logScale && !(value > 0)) value = null;
+      track.set(point.year, {value, raw:entry.value, note:entry.note, breakBefore:entry.breakBefore});
+    }
+    track.base = base;
+    return track;
+  }
+
+  function trendPath(track, x, y) {
+    const parts = [], isolated = [];
+    let previous;
+    const years = [...track.keys()];
+    years.forEach((year, i) => {
+      const {value, breakBefore} = track.get(year);
+      if (value == null) return;
+      const joined = previous === Number(year) - 1 && !breakBefore;
+      const next = track.get(years[i + 1]);
+      if (!joined && (next?.value == null || next.breakBefore)) isolated.push([year, value]);
+      parts.push((joined ? 'L' : 'M') + x(year).toFixed(1) + ' ' + y(value).toFixed(1));
+      previous = Number(year);
+    });
+    return {d:parts.join(' '), isolated};
+  }
+
+  // Plocha pásma po souvislých úsecích let.
+  function trendBand(x, y, low, high) {
+    const shapes = [];
+    let run = [];
+    const flush = () => {
+      if (!run.length) return;
+      if (run.length === 1) {
+        const [year, s] = run[0], cx = x(year);
+        shapes.push(`M${cx - 3} ${y(s[high])} H${cx + 3} V${y(s[low])} H${cx - 3} Z`);
+      } else {
+        const top = run.map(([year, s]) => x(year).toFixed(1) + ' ' + y(s[high]).toFixed(1));
+        const under = run.reverse().map(([year, s]) => x(year).toFixed(1) + ' ' + y(s[low]).toFixed(1));
+        shapes.push('M' + top.join(' L') + ' L' + under.join(' L') + ' Z');
+      }
+      run = [];
+    };
+    for (const point of trend.points) {
+      const summary = trend.band.get(point.year);
+      if (summary) run.push([point.year, summary]);
+      else flush();
+    }
+    flush();
+    return shapes.join(' ');
+  }
+
+  function trendBubble(point) {
+    const rows = [styled('strong', '', point.year + (trend.opts.prepocet && point === trend.selected ? ' · základ' : ''))];
+    const row = (color, name, value, kind) => {
+      const line = styled('span', 'trend-tip-row');
+      const key = styled('i', 'trend-swatch');
+      key.style.setProperty('--c', color);
+      if (kind) key.dataset.kind = kind;
+      line.append(key, styled('span', 'trend-tip-name', name), styled('b', 'mono', value));
+      return line;
+    };
+    const hovered = trendUi.hover && trend.context.find((c) => c.country.code === trendUi.hover);
+    if (hovered) rows.push(row('#415a7d', hovered.country.name, trendFormat(hovered.track.get(point.year)?.value), 'context'));
+    for (const s of trend.series) rows.push(row(s.color, s.name, trendFormat(s.track.get(point.year).value), s.kind));
+    const band = trend.band.get(point.year);
+    if (band) rows.push(styled('small', '', (trend.opts.pasmo === 'eu' ? 'EU27' : 'Svět') + ' · Q1–Q3 ' + trendFormat(band.q1) + ' až ' +
+      trendFormat(band.q3) + ' · ' + band.n + ' států'));
+    if (hovered && trend.opts.extras.length < 2) rows.push(styled('small', '', 'Klepnutím přidáš stát do grafu'));
+    return rows;
+  }
+
+  function placeTrendBubble(point) {
+    const plot = el('trend-plot'), frame = el('trend-frame');
+    const show = trendUi.pointer || document.activeElement === plot || trendUi.tap === point.year;
+    if (!show || !trend.layout) return trendUi.bubble.skryj();
+    const content = trendBubble(point);
+    trendUi.bubble.ukaz(content, 0, 0);
+    const box = frame.querySelector('.graf-bublina'), w = box.offsetWidth, h = box.offsetHeight;
+    const p = plot.getBoundingClientRect(), f = frame.getBoundingClientRect();
+    const {x, y, top, bottom} = trend.layout;
+    const at = p.left - f.left + x(point.year);
+    const marks = trend.series.map((s) => s.track.get(point.year).value).filter((v) => v != null).map(y);
+    const middle = p.top - f.top + (marks.length ? (Math.min(...marks) + Math.max(...marks)) / 2 : (top + bottom) / 2);
+    const side = at + 16 + w < f.width ? at + 16 + w / 2 : at - 16 - w / 2;
+    trendUi.bubble.ukaz(content, side, Math.max(h + 12, middle + h / 2 + 12));
   }
 
   function inspectYear(point) {
     trend.active = point;
     if (trend.notedYear !== point.year) {
-      comparisonNotes(point.year, [trend.country, trend.peer], trend.section, trend.row);
+      comparisonNotes(point.year, [trend.country, trend.peer, ...trend.opts.extras], trend.section, trend.row);
       trend.notedYear = point.year;
     }
     el('trend-year').value = point.year;
-    el('trend-primary-value').textContent = chartValue(point.primary.value, trend.row);
-    el('trend-primary-value').title = point.primary.note;
-    el('trend-peer-value').textContent = chartValue(point.reference.value, trend.row);
-    el('trend-peer-value').title = point.reference.note;
-    const peerName = el('trend-peer-name');
-    if (trend.isMedian) {
-      peerName.replaceChildren(termButton(trend.peerName + ' (' + point.memberCount + '/27)', 'graf', 'MEDIAN'));
-    } else peerName.textContent = trend.peerName;
-    const gap = difference(point.primary.value, point.reference.value);
+    for (const s of trend.series) {
+      const {value, raw, note} = s.track.get(point.year);
+      s.readout.textContent = trendFormat(value);
+      s.readout.title = [trend.opts.prepocet ? chartValue(raw, trend.row) : '', note].filter(Boolean).join(' · ');
+      if (s.kind === 'median') s.label.replaceChildren(termButton(s.name + ' (' + point.memberCount + '/27)', 'graf', 'MEDIAN'));
+    }
+    const gap = difference(trendEntry(trend.series[0], point).value, trendEntry(trend.series[1], point).value);
     el('trend-gap-value').textContent = gap == null ? '—' : gap + ' ' + gapUnit(trend.row);
     el('trend-rows').querySelector('[aria-current]')?.removeAttribute('aria-current');
-    el('trend-row-' + point.year).setAttribute('aria-current', 'true');
+    el('trend-row-' + point.year)?.setAttribute('aria-current', 'true');
     if (!trend.layout) return;
     const {x, y, top, bottom} = trend.layout;
     const at = x(point.year);
     const marks = [svgNode('line', {class:'trend-guide', x1:at, x2:at, y1:top, y2:bottom})];
-    if (trend.columns) {
-      el('trend-cursor').replaceChildren(...marks);
-      return;
-    }
-    if (point.reference.value != null) marks.push(diamond(at, y(point.reference.value), 6.5));
-    if (point.primary.value != null) {
-      const cy = y(point.primary.value);
-      marks.push(svgNode('circle', {class:'trend-halo', cx:at, cy, r:7}), svgNode('circle', {class:'trend-dot', cx:at, cy, r:3.3}));
+    const hovered = trendUi.hover && trend.contextPaths.get(trendUi.hover);
+    if (hovered) marks.push(svgNode('path', {class:'trend-context-hover', d:hovered}));
+    if (!trend.columns) {
+      if (hovered) {
+        const value = trend.context.find((c) => c.country.code === trendUi.hover)?.track.get(point.year)?.value;
+        if (value != null) marks.push(svgNode('circle', {class:'trend-context-dot', cx:at, cy:y(value), r:3.5}));
+      }
+      for (const s of [...trend.series].reverse()) {
+        const {value} = s.track.get(point.year);
+        if (value == null) continue;
+        const mark = svgNode('circle', {class:'trend-marker', cx:at, cy:y(value), r:s.kind === 'primary' ? 5 : 4.2});
+        mark.style.stroke = s.color;
+        marks.push(mark);
+      }
     }
     el('trend-cursor').replaceChildren(...marks);
+    placeTrendBubble(point);
   }
 
   function drawTrend() {
     const plot = el('trend-plot');
     if (!trend || plot.hasAttribute('hidden') || !plot.clientWidth) return;
-    const {points, values} = trend;
-    const width = plot.clientWidth, height = plot.clientHeight;
-    const min = trend.columns ? Math.min(0,...values) : Math.min(...values);
-    const max = trend.columns ? Math.max(0,...values) : Math.max(...values);
-    const padding = Math.max((max - min) * .06, Math.max(Math.abs(min), Math.abs(max)) * .003) || .05;
-    const lo = min >= 0 ? Math.max(0, min - padding) : min - padding;
-    const hi = max <= 0 && min < 0 ? Math.min(0, max + padding) : max + padding;
-    const step = tickStep((hi - lo) / 4);
-    const firstTick = Math.floor(lo / step), lastTick = Math.ceil(hi / step);
-    const ticks = Array.from({length:lastTick - firstTick + 1}, (_, i) => firstTick + i);
-    const tickText = (i) => axisValue(i * step, trend.row);
-    const left = Math.max(43, ...ticks.map((i) => tickText(i).length * 7.4 + 12));
-    const right = width - 18, top = 14, bottom = height - 31;
+    const {points, series, context, band, columns, opts} = trend;
+    const width = plot.clientWidth, height = plot.clientHeight, narrow = width < 560;
+    const values = [...series, ...context].flatMap((s) => [...s.track.values()].map((e) => e.value));
+    for (const s of band.values()) if (s) values.push(s.min, s.max);
+    if (opts.prepocet === 'index') values.push(100);
+    const shown = values.filter((v) => v != null);
+    if (!shown.length) return;
+    let min = Math.min(...shown), max = Math.max(...shown);
+    const pad = (max - min) * .04;
+    const nula = columns || opts.meritko === 'nula' || (min >= 0 && min - pad < 0) || (max <= 0 && max + pad > 0);
+    const top = 14, bottom = height - 31;
+    const y = StatGrafy.meritko(trend.logScale, min, max, [bottom, top], {nula, rezerva:.04, pocet:height < 300 ? 4 : 5});
+    const ticks = y.znacky;
+    const left = Math.max(40, ...ticks.map((v) => trendAxis(v).length * 7.4 + 12));
+    const labelText = (s) => narrow ? s.short : s.name;
+    const labelWidth = columns ? 0 : Math.max(...series.map((s) => labelText(s).length * 7.3)) + 24;
+    const right = width - (columns ? 14 : Math.min(labelWidth, width * .32));
     const firstYear = Number(points[0].year), span = Number(points.at(-1).year) - firstYear;
-    const slot = (right-left)/(span+1), barWidth = Math.min(26,slot*.34);
-    const x = (year) => trend.columns ? left+(year-firstYear+.5)*slot :
+    const slot = (right - left) / (span + 1);
+    const x = (year) => columns ? left + (year - firstYear + .5) * slot :
       span ? left + (year - firstYear) / span * (right - left) : (left + right) / 2;
-    const y = (value) => bottom - (value / step - firstTick) / (lastTick - firstTick) * (bottom - top);
     trend.layout = {x, y, left, right, top, bottom};
     plot.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     const drawing = document.createDocumentFragment();
-    for (const i of ticks) {
-      const cy = y(i * step);
-      drawing.append(svgNode('line', {class:i === 0 ? 'trend-grid trend-zero' : 'trend-grid', x1:left, x2:right, y1:cy, y2:cy}),
-        svgNode('text', {x:left - 9, y:cy + 4, 'text-anchor':'end'}, tickText(i)));
+    for (const v of ticks) {
+      const cy = y(v);
+      if (cy < top - 1 || cy > bottom + 1) continue;
+      drawing.append(svgNode('line', {class:v === 0 ? 'trend-grid trend-zero' : 'trend-grid', x1:left, x2:right, y1:cy, y2:cy}),
+        svgNode('text', {x:left - 9, y:cy + 4, 'text-anchor':'end'}, trendAxis(v)));
+    }
+    if (opts.prepocet === 'index') {
+      const cy = y(100);
+      drawing.append(svgNode('line', {class:'trend-grid trend-zero', x1:left, x2:right, y1:cy, y2:cy}));
     }
     const intervals = Math.min(span, Math.max(1, Math.floor((right - left) / 59)));
     for (let i = 0; i <= intervals; i++) {
@@ -514,27 +665,85 @@
       drawing.append(svgNode('line', {class:'trend-tick', x1:cx, x2:cx, y1:bottom, y2:bottom + 4}),
         svgNode('text', {x:cx, y:bottom + 20, 'text-anchor':'middle'}, year));
     }
-    for (const key of ['reference', 'primary']) {
-      const isPrimary = key === 'primary', path = [], dots = [];
-      let previousYear;
-      for (const point of points) {
-        const {value, breakBefore} = point[key];
-        if (value == null) continue;
-        const cx = x(point.year), cy = y(value), year = Number(point.year);
-        if (trend.columns) {
-          const zero = y(0);
-          const bar = svgNode('rect',{class:'year-bar ' + key, 'data-year':point.year,
-            x:cx + (isPrimary ? -barWidth-1 : 1), y:Math.min(cy,zero), width:barWidth, height:Math.max(1,Math.abs(zero-cy))});
-          bar.append(svgNode('title',{},[isPrimary ? trend.country.name : trend.peerName,point.year,chartValue(value,trend.row),point[key].note].filter(Boolean).join(' · ')));
-          dots.push(bar);
-          continue;
-        }
-        path.push((previousYear === year - 1 && !breakBefore ? 'L' : 'M') + cx + ' ' + cy);
-        dots.push(isPrimary ? svgNode('circle', {class:'trend-dot', cx, cy, r:3.3}) : diamond(cx, cy, 4.2));
-        previousYear = year;
+    if (opts.prepocet) {
+      const cx = x(trend.selected.year);
+      drawing.append(svgNode('line', {class:'trend-base', x1:cx, x2:cx, y1:top, y2:bottom}));
+    }
+    if (band.size) {
+      drawing.append(svgNode('path', {class:'trend-band outer', d:trendBand(x, y, 'min', 'max')}),
+        svgNode('path', {class:'trend-band inner', d:trendBand(x, y, 'q1', 'q3')}));
+    }
+    trend.contextPaths = new Map();
+    if (context.length) {
+      const lines = svgNode('g', {class:'trend-context'}), hits = svgNode('g', {class:'trend-context-hits'});
+      for (const c of context) {
+        const {d, isolated} = trendPath(c.track, x, y);
+        trend.contextPaths.set(c.country.code, d + isolated.map(([year, v]) => ` M${x(year) - 2} ${y(v)} h4`).join(''));
+        lines.append(svgNode('path', {d}));
+        const hit = svgNode('path', {d:trend.contextPaths.get(c.country.code), 'data-code':c.country.code});
+        hit.append(svgNode('title', {}, c.country.name));
+        hits.append(hit);
       }
-      if (!trend.columns) drawing.append(svgNode('path', {class:isPrimary ? 'trend-line' : 'trend-line peer', d:path.join(' ')}));
-      drawing.append(...dots);
+      hits.addEventListener('pointerover', (event) => {
+        const code = event.target.dataset?.code;
+        if (!code || trendUi.hover === code) return;
+        trendUi.hover = code;
+        inspectYear(trend.active);
+      });
+      hits.addEventListener('pointerout', (event) => {
+        if (event.relatedTarget?.dataset?.code) return;
+        trendUi.hover = null;
+        inspectYear(trend.active);
+      });
+      hits.addEventListener('click', (event) => {
+        const code = event.target.dataset?.code;
+        if (!code || opts.extras.length >= 2) return;
+        location.hash = href({[trendKeys.staty]:[...opts.extras.map((c) => c.code), code].join(',')});
+      });
+      drawing.append(lines, hits);
+    }
+    if (columns) {
+      const zero = y(Math.max(y.domena[0], Math.min(y.domena[1], 0)));
+      const group = Math.min(slot * .82, series.length * 22), barWidth = group / series.length;
+      for (const point of points) {
+        const cx = x(point.year);
+        series.forEach((s, i) => {
+          const {value, note} = s.track.get(point.year);
+          if (value == null) return;
+          const cy = y(value);
+          const bar = svgNode('rect', {class:'trend-bar', 'data-kind':s.kind, x:cx - group / 2 + i * barWidth + .5, y:Math.min(cy, zero),
+            width:Math.max(1, barWidth - 1), height:Math.max(1, Math.abs(zero - cy))});
+          bar.style.setProperty('--c', s.color);
+          bar.append(svgNode('title', {}, [s.name, point.year, trendFormat(value), note].filter(Boolean).join(' · ')));
+          drawing.append(bar);
+        });
+      }
+    } else {
+      const dots = points.length <= 16;
+      const labels = [];
+      for (const s of [...series].reverse()) {
+        const {d, isolated} = trendPath(s.track, x, y);
+        const line = svgNode('path', {class:'trend-line', 'data-kind':s.kind, d});
+        line.style.stroke = s.color;
+        drawing.append(line);
+        const marks = dots ? [...s.track].filter(([, e]) => e.value != null).map(([year, e]) => [year, e.value]) : isolated;
+        for (const [year, value] of marks) {
+          const dot = svgNode('circle', {class:'trend-point', cx:x(year), cy:y(value), r:s.kind === 'primary' ? 3.3 : 2.8});
+          dot.style.fill = s.color;
+          drawing.append(dot);
+        }
+        const last = [...s.track].reverse().find(([, e]) => e.value != null);
+        if (last) labels.push({s, x:x(last[0]) + 6, y:y(last[1].value) + 4});
+      }
+      labels.sort((a, b) => a.y - b.y);
+      for (let i = 1; i < labels.length; i++) labels[i].y = Math.max(labels[i].y, labels[i - 1].y + 14);
+      const overflow = labels.length ? labels.at(-1).y - (bottom + 4) : 0;
+      if (overflow > 0) labels.forEach((l) => { l.y -= overflow; });
+      for (const label of labels) {
+        const key = svgNode('line', {class:'trend-label-key', x1:label.x, x2:label.x + 8, y1:label.y - 4, y2:label.y - 4});
+        key.style.stroke = label.s.color;
+        drawing.append(key, svgNode('text', {class:'trend-end-label', x:label.x + 11, y:label.y}, labelText(label.s)));
+      }
     }
     el('trend-drawing').replaceChildren(drawing);
     inspectYear(trend.active);
@@ -546,7 +755,156 @@
     return from <= to ? [from, to] : [to, from];
   }
 
+  // Ovládání klávesnicí a dotykem; přidá se jednou k pevnému <svg id="trend-plot">.
+  function bindTrend() {
+    if (trendUi.bound) return;
+    trendUi.bound = true;
+    const plot = el('trend-plot');
+    trendUi.bubble = StatGrafy.bublina(el('trend-frame'));
+    plot.addEventListener('pointerenter', (event) => { if (event.pointerType !== 'touch') trendUi.pointer = true; });
+    plot.addEventListener('pointerleave', () => {
+      trendUi.pointer = false;
+      trendUi.hover = null;
+      if (trend?.layout) inspectYear(trend.selected);
+    });
+    plot.addEventListener('click', (event) => {
+      if (!trend?.layout || event.pointerType === 'mouse') return;
+      trendUi.tap = pointAtPointer(event).year;
+      clearTimeout(trendUi.tapTimer);
+      trendUi.tapTimer = setTimeout(() => {
+        trendUi.tap = null;
+        if (trend?.layout) inspectYear(trend.active);
+      }, 5000);
+      if (trend.selected.year === trendUi.tap) inspectYear(trend.selected);
+    });
+    plot.addEventListener('keydown', (event) => {
+      if (!trend?.layout) return;
+      const i = trend.points.indexOf(trend.active), last = trend.points.length - 1;
+      const target = {ArrowLeft:i - 1, ArrowRight:i + 1, Home:0, End:last, PageUp:i - 5, PageDown:i + 5}[event.key];
+      if (target != null) {
+        event.preventDefault();
+        inspectYear(trend.points[Math.max(0, Math.min(last, target))]);
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        location.hash = href({rok:trend.active.year});
+      } else if (event.key === 'Escape') {
+        inspectYear(trend.selected);
+      }
+    });
+    plot.addEventListener('focus', () => { if (trend?.layout) inspectYear(trend.active); });
+    plot.addEventListener('blur', () => { if (trend?.layout) inspectYear(trend.selected); });
+  }
+
+  function trendControls(opts, country, peer, columns) {
+    const picker = styled('div', 'trend-picker');
+    picker.append(styled('span', 'graf-prepinac-nazev', 'Další státy'));
+    const codes = opts.extras.map((c) => c.code);
+    opts.extras.forEach((c, i) => {
+      const chip = link(href({[trendKeys.staty]:codes.filter((code) => code !== c.code).join(',') || null}), '');
+      chip.className = 'trend-chip';
+      chip.setAttribute('aria-label', 'Odebrat stát ' + c.name);
+      const key = styled('i', 'trend-swatch');
+      key.style.setProperty('--c', StatGrafy.barvyRad[2 + i]);
+      if (columns) key.dataset.kind = 'bar';
+      const cross = styled('span', 'trend-chip-x', '×');
+      cross.setAttribute('aria-hidden', 'true');
+      chip.append(key, c.name, cross);
+      picker.append(chip);
+    });
+    if (opts.extras.length < 2) {
+      const select = styled('select', 'trend-add');
+      select.setAttribute('aria-label', 'Přidat stát do grafu');
+      select.append(option('', 'Přidat stát…'));
+      const taken = new Set([country.code, peer?.code, ...codes]);
+      for (const [label, eu] of [['EU27', true], ['Ostatní státy', false]]) {
+        const group = node('optgroup');
+        group.label = label;
+        group.append(...db.countries.filter((c) => (c.eu !== false) === eu && !taken.has(c.code))
+          .sort((a, b) => a.name.localeCompare(b.name, 'cs')).map((c) => option(c.code, c.name)));
+        select.append(group);
+      }
+      select.onchange = () => {
+        if (select.value) location.hash = href({[trendKeys.staty]:[...codes, select.value].join(',')});
+      };
+      const pick = styled('span', 'pick');
+      pick.append(select);
+      picker.append(pick);
+    }
+    const base = trend.selected.year;
+    return StatGrafy.lista(picker,
+      columns ? null : StatGrafy.prepinac('Ostatní státy', trendKeys.pozadi, [[null, 'Skrýt'], ['eu', 'EU27'], ['svet', 'Svět']], opts.pozadi, href),
+      columns ? null : StatGrafy.prepinac('Pásmo rozptylu', trendKeys.pasmo, [[null, 'Žádné'], ['eu', 'EU27'], ['svet', 'Svět']], opts.pasmo, href),
+      columns ? null : StatGrafy.prepinac('Měřítko', trendKeys.meritko, [[null, 'Přizpůsobit'], ['nula', 'Od nuly'], ['log', 'Logaritmické']], opts.meritko, href),
+      StatGrafy.prepinac('Hodnoty', trendKeys.prepocet, [[null, 'Skutečné'], ['index', 'Index (' + base + ' = 100)'], ['zmena', 'Změna od ' + base]], opts.prepocet, href));
+  }
+
+  function trendLegend() {
+    const items = [];
+    const item = (kind, text) => {
+      const entry = styled('span', 'trend-legend-item');
+      entry.append(styled('i', 'trend-legend-key ' + kind), text);
+      items.push(entry);
+    };
+    if (trend.band.size) {
+      const scope = trendScopes[trend.opts.pasmo];
+      item('inner', 'Prostřední polovina států ' + scope + ' (Q1–Q3)');
+      item('outer', 'Rozpětí min–max ' + scope);
+    }
+    if (trend.context.length) item('context', 'Ostatní státy ' + (trend.opts.pozadi === 'eu' ? 'EU27' : 'světa') + ' · ' +
+      (trend.opts.extras.length < 2 ? 'najetím zobrazíš název, klepnutím stát přidáš' : 'najetím zobrazíš název'));
+    el('trend-legend').replaceChildren(...items);
+    el('trend-legend').hidden = !items.length;
+  }
+
+  function trendTable(row, section, columns) {
+    const {series, band, context, opts, points} = trend;
+    const scope = trendScopes[opts.pasmo];
+    const reference = series[1];
+    header('trend-columns', ['Rok', ...series.map((s) => s.name), 'Rozdíl (' + gapUnit(row) + ')',
+      ...(band.size ? ['Pásmo ' + scope + ' · Q1–Q3', 'Min–max ' + scope] : [])]);
+    const mode = opts.prepocet === 'index' ? ' · index (' + trend.selected.year + ' = 100)' : opts.prepocet === 'zmena' ? ' · změna od ' + trend.selected.year : '';
+    const head = ['Rok', 'Ukazatel', 'Jednotka'];
+    for (const s of series) head.push(s.name, ...(mode ? [s.name + mode] : []), s.name + ' · stav', s.name + ' · zdroj');
+    head.push('Rozdíl ' + series[0].name + ' − ' + reference.name, 'Jednotka rozdílu');
+    if (band.size) head.push(...['min', 'Q1', 'medián', 'Q3', 'max', 'počet států'].map((k) => 'Pásmo ' + scope + mode + ' · ' + k));
+    head.push(...context.map((c) => c.country.name + mode));
+    exportRows = [head];
+    const body = document.createDocumentFragment();
+    const sources = (codes) => [...new Set(codes.flatMap((c) => sourcesFor(c, section, row.code)))].filter(Boolean).join(' + ');
+    for (const point of points) {
+      const tr = node('tr'), label = node('th', point.year);
+      tr.id = 'trend-row-' + point.year;
+      label.scope = 'row';
+      tr.append(label);
+      const line = [point.year, row.name, row.unit || '%'];
+      for (const s of series) {
+        const {value, raw, note} = s.track.get(point.year);
+        const cell = node('td', trendFormat(value));
+        if (mode && raw != null) cell.append(node('small', chartValue(raw, row)));
+        if (note) cell.append(node('small', note));
+        tr.append(cell);
+        line.push(raw, ...(mode ? [value] : []), note, sources(s.kind === 'median' ? point.members.map((m) => m.country) : [point.byCode.get(s.code)?.country].filter(Boolean)));
+      }
+      const first = trendEntry(series[0], point).value, second = trendEntry(reference, point).value;
+      tr.append(node('td', difference(first, second) ?? '—'));
+      line.push(first == null || second == null ? null : first - second, gapUnit(row));
+      const summary = band.get(point.year);
+      if (band.size) {
+        tr.append(node('td', summary ? trendFormat(summary.q1) + ' až ' + trendFormat(summary.q3) : '—'),
+          node('td', summary ? trendFormat(summary.min) + ' až ' + trendFormat(summary.max) : '—'));
+        line.push(...(summary ? [summary.min, summary.q1, summary.median, summary.q3, summary.max, summary.n] : [null, null, null, null, null, 0]));
+      }
+      line.push(...context.map((c) => c.track.get(point.year)?.value ?? null));
+      exportRows.push(line);
+      body.append(tr);
+    }
+    el('trend-rows').replaceChildren(body);
+    el('trend-table-note').textContent = context.length ? 'Hodnoty šedých čar ostatních států obsahuje soubor CSV.' : '';
+    el('trend-table-note').hidden = !context.length;
+  }
+
   function renderTrend(year, country, peer, section, row, params, type) {
+    bindTrend();
     const years = row.unit ? countryIndicators.years(row) : db.years;
     const [start, end] = trendRange(params, years);
     const period = years.filter((y) => y >= start && y <= end);
@@ -556,47 +914,103 @@
     for (const o of el('trend-to').options) o.disabled = o.value < start;
     el('trend-year').replaceChildren(...period.map((y) => option(y, y)));
     const points = period.map((y) => annualComparison(y, section, row, country, peer));
-    const contributors = new Set(points.flatMap((point) => comparedEntries(point, peer).map((entry) => entry.country)));
-    sourceLinks(el('compare-source'), [...contributors].flatMap((c) => sourcesFor(c, section, row.code)));
-    const values = points.flatMap((p) => [p.primary.value, p.reference.value]).filter((v) => v != null);
+    for (const point of points) point.byCode = new Map(point.rows.map((entry) => [entry.country.code, entry]));
     const selected = points.find((p) => p.year >= year) || points.at(-1);
-    const peerName = peer?.name || medianName;
-    trend = {points, values, active:selected, selected, country, peer, peerName, row, section, years, isMedian:!peer, columns:type === 'sloupce'};
-    el('trend-panel').classList.toggle('has-columns',trend.columns);
-    el('trend-primary-name').textContent = country.name;
-    el('trend-gap-label').replaceChildren(termButton('Rozdíl', 'graf', 'ROZDIL'));
-    el('trend-title').textContent = [indicatorName(section, row), country.name, peerName, start === end ? start : start + '–' + end].join(' · ');
-    header('trend-columns', ['Rok', country.name, peerName, 'Rozdíl (' + gapUnit(row) + ')']);
-    exportName = ['vyvoj', section.id, row.code, country.code, peer?.code || 'EU27-median', start, end].join('-');
-    exportRows = [['Rok','Ukazatel','Jednotka',country.name,peerName,'Rozdíl','Jednotka rozdílu','Stav prvního státu','Stav reference','Zdroj prvního státu','Zdroj reference']];
-    el('chart-csv').disabled = false;
-    const body = document.createDocumentFragment();
-    for (const point of points) {
-      const tr = node('tr'), label = node('th', point.year);
-      tr.id = 'trend-row-' + point.year;
-      label.scope = 'row';
-      tr.append(label);
-      for (const entry of [point.primary, point.reference]) {
-        const cell = node('td', chartValue(entry.value, row));
-        if (entry.note) cell.append(node('small', entry.note));
-        tr.append(cell);
+    const opts = trendOptions(params, country, peer);
+    const columns = type === 'sloupce';
+    const colors = StatGrafy.barvyRad;
+    const series = [{code:country.code, name:country.name, short:country.code, color:colors[0], kind:'primary'},
+      peer ? {code:peer.code, name:peer.name, short:peer.code, color:colors[1], kind:'peer'} :
+        {code:null, name:medianName, short:'EU27', color:colors[1], kind:'median'},
+      ...opts.extras.map((c, i) => ({code:c.code, name:c.name, short:c.code, color:colors[2 + i], kind:'extra'}))];
+    const peerName = series[1].name;
+    trend = {points, active:selected, selected, country, peer, peerName, row, section, years, isMedian:!peer, columns, opts, series,
+      context:[], band:new Map(), contextPaths:new Map(), logScale:false};
+    const notes = [];
+    // Logaritmické měřítko jen pro kladné hodnoty (ne pro změnu oproti roku a ne pro sloupce).
+    if (opts.meritko === 'log' && !columns) {
+      if (opts.prepocet === 'zmena') notes.push('Logaritmické měřítko nelze použít pro změnu oproti roku, graf má lineární osu.');
+      else {
+        const scope = [opts.pozadi, opts.pasmo].includes('svet') ? db.countries : opts.pozadi || opts.pasmo ? db.countries.filter((c) => c.eu !== false) : [];
+        const all = [...series.flatMap((s) => points.map((p) => trendEntry(s, p).value)),
+          ...scope.flatMap((c) => points.map((p) => p.byCode.get(c.code)?.value))].filter((v) => v != null);
+        trend.logScale = all.length > 0 && all.every((v) => v > 0);
+        if (!trend.logScale) notes.push('Logaritmické měřítko vyžaduje jen kladné hodnoty, graf má proto lineární osu.');
       }
-      tr.append(node('td', difference(point.primary.value, point.reference.value) ?? '—'));
-      const {primary, reference} = point;
-      const delta = primary.value == null || reference.value == null ? null : primary.value - reference.value;
-      const refSources = (peer ? [peer] : point.members.map((m) => m.country)).flatMap((c) => sourcesFor(c, section, row.code));
-      exportRows.push([point.year,row.name,row.unit || '%',primary.value,reference.value,delta,gapUnit(row),primary.note,
-        reference.note,[...new Set(sourcesFor(country, section, row.code))].filter(Boolean).join(' + '),[...new Set(refSources)].filter(Boolean).join(' + ')]);
-      body.append(tr);
     }
-    el('trend-rows').replaceChildren(body);
-    el('trend-empty').hidden = values.length > 0;
-    const base = narrowScale.matches ? 250 : Math.min(480, Math.max(272, innerHeight * .39));
+    for (const s of series) s.track = trendTrack(s);
+    if (opts.prepocet) {
+      const missing = series.filter((s) => s.track.base == null || (opts.prepocet === 'index' && !(s.track.base > 0)));
+      if (missing.length) notes.push((opts.prepocet === 'index' ? 'Index' : 'Změnu') + ' nelze spočítat pro ' + missing.map((s) => s.name).join(', ') +
+        ' · ' + (opts.prepocet === 'index' ? 'v roce ' + selected.year + ' chybí kladná hodnota.' : 'v roce ' + selected.year + ' chybí údaj.') + ' Zvol jiný rok.');
+    }
+    const named = new Set(series.map((s) => s.code));
+    const inScope = (scope) => (c) => scope === 'svet' || c.eu !== false;
+    const tracks = new Map();
+    const countryTrack = (c) => {
+      if (!tracks.has(c.code)) tracks.set(c.code, trendTrack({code:c.code, kind:'context'}));
+      return tracks.get(c.code);
+    };
+    if (opts.pozadi && !columns) {
+      trend.context = db.countries.filter((c) => inScope(opts.pozadi)(c) && !named.has(c.code))
+        .map((c) => ({country:c, track:countryTrack(c)})).filter((c) => [...c.track.values()].some((e) => e.value != null));
+    }
+    if (opts.pasmo && !columns) {
+      const members = db.countries.filter(inScope(opts.pasmo)).map(countryTrack);
+      for (const point of points) {
+        const summary = StatGrafy.souhrn(members.map((t) => t.get(point.year).value).filter((v) => v != null));
+        if (summary && summary.n >= 4) trend.band.set(point.year, summary);
+      }
+    }
+    const contributors = new Set([...series.flatMap((s) => s.kind === 'median' ? points.flatMap((p) => p.members.map((m) => m.country)) : [db.countries.find((c) => c.code === s.code)]),
+      ...trend.context.map((c) => c.country),
+      ...(trend.band.size ? db.countries.filter(inScope(opts.pasmo)) : [])]);
+    sourceLinks(el('compare-source'), [...contributors].filter(Boolean).flatMap((c) => sourcesFor(c, section, row.code)));
+
+    el('trend-controls').replaceChildren(trendControls(opts, country, peer, columns));
+    const stats = el('trend-stats');
+    stats.replaceChildren(...series.map((s) => {
+      const box = styled('div', 'trend-stat'), labelBox = styled('span', 'trend-label');
+      const key = styled('i', 'trend-swatch');
+      key.style.setProperty('--c', s.color);
+      key.dataset.kind = columns ? 'bar' : s.kind;
+      key.setAttribute('aria-hidden', 'true');
+      s.label = node('span', s.name);
+      s.readout = node('strong');
+      labelBox.append(key, s.label);
+      box.append(labelBox, s.readout);
+      return box;
+    }));
+    const gapBox = styled('div', 'trend-stat trend-gap'), gapLabel = styled('span', 'trend-label');
+    gapLabel.id = 'trend-gap-label';
+    gapLabel.append(termButton('Rozdíl', 'graf', 'ROZDIL'));
+    const gapValue = node('strong');
+    gapValue.id = 'trend-gap-value';
+    gapBox.title = series[0].name + ' − ' + peerName;
+    gapBox.append(gapLabel, gapValue);
+    stats.append(gapBox);
+    el('trend-title').textContent = [indicatorName(section, row), series.map((s) => s.name).join(', '), start === end ? start : start + '–' + end].join(' · ');
+    exportName = ['vyvoj', section.id, row.code, country.code, peer?.code || 'EU27-median', ...opts.extras.map((c) => c.code), start, end].join('-');
+    el('chart-csv').disabled = false;
+    trendTable(row, section, columns);
+    trendLegend();
+    const shown = series.some((s) => [...s.track.values()].some((e) => e.value != null));
+    el('trend-empty').hidden = shown;
+    el('trend-note').textContent = notes.join(' ');
+    el('trend-note').hidden = !notes.length;
+    el('method-trend').textContent = (columns ?
+      'Skupina sloupců patří jednomu roku, každý stát má vlastní barvu a všechny sloupce mají společnou nulovou základnu.' :
+      'Každá barevná čára je jeden stát nebo medián EU27, popisek je na jejím konci. Šedé čáry ukazují ostatní státy, modré pásmo prostřední polovinu států (Q1–Q3) a světlejší pásmo rozpětí od minima po maximum.') +
+      ' Ukázáním na graf zobrazíš hodnoty všech řad v daném roce, kliknutím nebo klávesou Enter rok vybereš. Na klávesnici mění rok šipky, Home a End. ' +
+      'Index přepočítá každou řadu tak, aby vybraný rok měl hodnotu 100. Změna ukazuje rozdíl oproti vybranému roku. Logaritmické měřítko zobrazí stejné relativní změny stejně velké. ' +
+      'Čára se přeruší při chybějícím údaji a u státu také při zlomu řady označeném zdrojem.';
+    const base = narrowScale.matches ? 270 : Math.min(500, Math.max(290, innerHeight * .42));
     el('trend-plot').style.height = StatGrafy.vyska(base, el('trend-plot')) + 'px';
     StatGrafy.nastroje(el('trend-panel'), {nazev:el('trend-title').textContent, soubor:exportName});
-    el('trend-plot').toggleAttribute('hidden', !values.length);
+    el('trend-plot').toggleAttribute('hidden', !shown);
     el('trend-drawing').replaceChildren();
     el('trend-cursor').replaceChildren();
+    trend.layout = null;
     inspectYear(selected);
     drawTrend();
   }
