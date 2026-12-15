@@ -26,6 +26,8 @@
   <script src="finance/grafy-zaklad.js?v=mapa-1" defer></script>
   <script src="dluh.js?v=ux-1" defer></script>
   <script src="uvod.js?v=mapa-1" defer></script>
+  <link rel="stylesheet" href="finance/navigace.css?v=nav-1">
+  <script src="finance/hledani.js?v=nav-1" defer></script>
   <link rel="stylesheet" href="../assets/site-menu.css?v=2">
   <script src="../assets/site-menu.js?v=2" defer></script>
 </head>
@@ -55,6 +57,7 @@
       <div class="uvod-hero-text">
         <h1 id="view-title" tabindex="-1">Statistiky</h1>
         <p>Veřejné finance a tematické ukazatele států světa z Eurostatu, MMF, OECD, Světové banky a OSN. Rozpočet jednoho státu si přečteš jako knihu, státy porovnáš v grafech nebo na mapě světa a vývoj sleduješ v časových řadách.</p>
+        <div class="uvod-hledani" id="uvod-hledani" hidden></div>
       </div>
       <dl class="uvod-metriky">
         <div><dt>Sledované státy</dt><dd>156</dd></div>
@@ -222,6 +225,69 @@
         <li><a href="staty/#stat=CZ&amp;tema=vek">Věková pyramida</a></li>
       </ul>
     </nav>
+
+    <section class="ukazky-grafu" id="ukazky-grafu" aria-labelledby="ukazky-title">
+      <div class="ukazky-head">
+        <h2 id="ukazky-title">Ukázky grafů</h2>
+        <p>Data se dají zobrazit v 34 typech grafů. Tady jsou seřazené podle otázky, na kterou odpovídají. Každá ukázka otevře graf s vyplněným ukazatelem a státem, obojí pak můžeš změnit.</p>
+      </div>
+      <div class="ukazky-skupiny">
+        <section class="ukazky-skupina" aria-labelledby="ukazky-porovnat">
+          <h3 id="ukazky-porovnat">Jak si státy stojí v jednom roce</h3>
+          <ul>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.hdp-obyvatele&amp;typ=poradi" data-typ="poradi"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 4h15 M3 9h11 M3 14h6" stroke-width="1.65"/></svg><span><strong>Žebříček</strong><small>HDP na obyvatele</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=zdravi.doziti" data-typ="mapa"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M7 2v12 M13 5v12" stroke-width="1.65"/></svg><span><strong>Mapa</strong><small>Naděje dožití</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=prace.nezamestnanost-mladych&amp;typ=histogram" data-typ="histogram"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 16h18 M4 15v-5h4v5 M8 15V4h4v11 M12 15V7h4v8" stroke-width="1.65"/></svg><span><strong>Histogram</strong><small>Nezaměstnanost mladých</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.inflace&amp;rok=2022&amp;typ=roj" data-typ="roj"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 10h.1 M6 10h.1 M6 6.5h.1 M9 10h.1 M9 13.5h.1 M9 6.5h.1 M12 10h.1 M12 13.5h.1 M15 10h.1 M18 10h.1" stroke-width="3.6"/></svg><span><strong>Roj států</strong><small>Inflace v roce 2022</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=krabice" data-typ="krabice"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 5h4 M4 3v4 M6 3h8v4H6z M10 3v4 M14 5h5 M19 3v4 M2 14h3 M5 12h6v4H5z M8 12v4 M11 14h7" stroke-width="1.65"/></svg><span><strong>Krabicové grafy</strong><small>Naděje dožití podle oblastí</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;typ=osa" data-typ="osa"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 10h18 M5 7v6 M9 5v10 M16 6v8" stroke-width="1.65"/></svg><span><strong>Srovnávací osa</strong><small>Dluh Česka mezi ostatními</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=dluh.dluh-hdp&amp;typ=mapa-dlazdice" data-typ="mapa-dlazdice"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M6 2l3 1.75v3.5L6 9 3 7.25v-3.5z M12 2l3 1.75v3.5L12 9 9 7.25v-3.5z M9 7.25l3 1.75v3.5l-3 1.75-3-1.75v-3.5z M15 7.25l3 1.75v3.5l-3 1.75-3-1.75v-3.5z" stroke-width="1.65"/></svg><span><strong>Dlaždicová mapa</strong><small>Veřejný dluh</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=prostredi.co2&amp;typ=mapa-globus" data-typ="mapa-globus"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M11 1.5a8 8 0 1 0 .01 0 M3 9.5h16 M11 1.5c-3 2.4-3 13.6 0 16 M11 1.5c3 2.4 3 13.6 0 16" stroke-width="1.65"/></svg><span><strong>Glóbus</strong><small>Emise CO₂ na obyvatele</small></span></a></li>
+          </ul>
+        </section>
+        <section class="ukazky-skupina" aria-labelledby="ukazky-vyvoj">
+          <h3 id="ukazky-vyvoj">Jak se to měnilo v čase</h3>
+          <ul>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ" data-typ="cara"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 14l5-6 5 3 7-8" stroke-width="1.65"/></svg><span><strong>Čáry</strong><small>Veřejný dluh Česka</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ekonomika.inflace&amp;stat=CZ&amp;rada=sloupce" data-typ="sloupce"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 16V9h3v7 M9 16V3h3v13 M15 16V6h3v10" stroke-width="1.65"/></svg><span><strong>Sloupce</strong><small>Inflace v Česku</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ekonomika.inflace&amp;stat=CZ&amp;cas-staty=SK,PL,DE,AT&amp;rada=nasobky" data-typ="nasobky"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 2h8v7H2z M12 2h8v7h-8z M2 11h8v7H2z M12 11h8v7h-8z M3 7l3-2 3 1 M13 7l3-2 3 1" stroke-width="1.65"/></svg><span><strong>Malé násobky</strong><small>Inflace v Česku a sousedních státech</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;rada=poradi-cas" data-typ="poradi-cas"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 4l6 5 6-5 6 3 M2 14l6-5 6 5 6-3" stroke-width="1.65"/></svg><span><strong>Pořadí v čase</strong><small>Kdo měl nejvyšší dluh</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ekonomika.inflace&amp;stat=CZ&amp;rada=teplo" data-typ="teplo"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 2h5v4H2z M8 2h5v4H8z M14 2h5v4h-5z M2 7h5v4H2z M8 7h5v4H8z M14 7h5v4h-5z M2 12h5v4H2z M8 12h5v4H8z M14 12h5v4h-5z" stroke-width="1.65"/></svg><span><strong>Teplotní mapa</strong><small>Inflace po letech</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;rada=vejir" data-typ="vejir"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 14l4-3 4 1 4-4 M14 8l6-4 M14 8l6 0 M14 8l6 4" stroke-width="1.65"/></svg><span><strong>Vývoj s prognózou</strong><small>Dluh Česka podle MMF</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;rada=rozklad" data-typ="rozklad"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 10h18 M5 10V4h3v6 M5 10v3h3v-3 M11 10V6h3v4 M11 10v5h3v-5 M17 10V7h3v3" stroke-width="1.65"/></svg><span><strong>Rozklad změny dluhu</strong><small>Proč dluh Česka rostl</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=zmena" data-typ="zmena"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M10 2v15 M10 4h8 M4 8h6 M10 12h5 M7 16h3" stroke-width="1.65"/></svg><span><strong>Změna</strong><small>Jak se změnil dluh</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=svah" data-typ="svah"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M4 3v14 M18 3v14 M4 6l14 7 M4 14l14-9" stroke-width="1.65"/></svg><span><strong>Svahový graf</strong><small>Naděje dožití mezi dvěma roky</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=ekonomika.inflace&amp;typ=mapa-zmena" data-typ="mapa-zmena"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M10 6v6 M7 9h6" stroke-width="1.65"/></svg><span><strong>Mapa změny</strong><small>Změna inflace na mapě</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=zdravi.doziti&amp;typ=mapa-dva-roky" data-typ="mapa-dva-roky"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M1 5l3-2 3 2 3-1v10l-3 1-3-2-3 1z M12 5l3-2 3 2 3-1v10l-3 1-3-2-3 1z" stroke-width="1.65"/></svg><span><strong>Dvě mapy vedle sebe</strong><small>Naděje dožití ve dvou letech</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=ekonomika.inflace&amp;typ=mapa-po-letech" data-typ="mapa-po-letech"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M1 2h9v7H1z M12 2h9v7h-9z M1 11h9v7H1z M12 11h9v7h-9z" stroke-width="1.65"/></svg><span><strong>Mapy po letech</strong><small>Inflace rok po roce</small></span></a></li>
+          </ul>
+        </section>
+        <section class="ukazky-skupina" aria-labelledby="ukazky-slozeni">
+          <h3 id="ukazky-slozeni">Z čeho se to skládá</h3>
+          <ul>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ucel.GF07&amp;stat=CZ&amp;typ=prstenec" data-typ="prstenec"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M10 2a7.5 7.5 0 1 0 .1 0 M10 6a3.5 3.5 0 1 0 .1 0 M10 2v4 M14 10h3.5" stroke-width="1.65"/></svg><span><strong>Složení výdajů</strong><small>Výdaje Česka podle účelu</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ucel.GF07&amp;stat=CZ&amp;rada=skladba-cas" data-typ="skladba-cas"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 16h18 M2 16l5-4 5 1 8-5v8z M2 11l5-4 5 1 8-5" stroke-width="1.65"/></svg><span><strong>Složení v čase</strong><small>Výdaje Česka podle účelu v čase</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=vydaje.D1PAY&amp;stat=CZ&amp;typ=vodopad" data-typ="vodopad"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 16h18 M3 15V11h3v4 M7 11V6h3v5 M11 6h3v6 M15 12h3v3" stroke-width="1.65"/></svg><span><strong>Saldo jako vodopád</strong><small>Od příjmů k saldu Česka</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=vek&amp;stat=CZ&amp;typ=pyramida" data-typ="pyramida"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M8 3h6 M6 7h10 M4 11h14 M2 15h18 M11 2v14" stroke-width="1.65"/></svg><span><strong>Věková pyramida</strong><small>Obyvatelé Česka podle věku</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=demografie.seniori&amp;typ=skladba" data-typ="skladba"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 4h18v4H2z M7 4v4 M14 4v4 M2 11h18v4H2z M10 11v4 M16 11v4" stroke-width="1.65"/></svg><span><strong>Věková skladba</strong><small>Děti, dospělí a senioři</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=demografie.seniori&amp;typ=trojuhelnik" data-typ="trojuhelnik"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M11 2L20 17H2Z M8 12h.1 M12 10h.1 M13 14h.1" stroke-width="3.6"/></svg><span><strong>Trojúhelník</strong><small>Tři věkové skupiny v jednom bodě</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.hdp-obyvatele&amp;typ=marimekko" data-typ="marimekko"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 17V6h7v11 M9 17V9h4v8 M13 17v-5h3v5 M16 17v-3h4v3" stroke-width="1.65"/></svg><span><strong>Proměnná šířka</strong><small>HDP na obyvatele a počet lidí</small></span></a></li>
+          </ul>
+        </section>
+        <section class="ukazky-skupina" aria-labelledby="ukazky-vztah">
+          <h3 id="ukazky-vztah">Více ukazatelů najednou</h3>
+          <ul>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=body" data-typ="body"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M4 13h.1 M7 9h.1 M12 12h.1 M13 6h.1 M18 3h.1" stroke-width="3.6"/></svg><span><strong>Bublinový graf</strong><small>Dluh a úroky</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ekonomika.hdp-obyvatele&amp;stat=CZ&amp;rada=trajektorie" data-typ="trajektorie"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 15l4-5 5 2 3-6 4-3 M3 15h.1 M19 3h.1" stroke-width="1.65"/></svg><span><strong>Trajektorie</strong><small>Dva ukazatele v čase</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=matice" data-typ="matice"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 3h.1 M8 3h.1 M3 9h.1 M8 8h.1 M14 9h.1 M3 15h.1 M8 15h.1 M14 14h.1 M19 15h.1" stroke-width="3.6"/></svg><span><strong>Matice grafů</strong><small>Každý ukazatel s každým</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=paralelni" data-typ="paralelni"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 2v15 M11 2v15 M19 2v15 M3 5l8 7 8-8 M3 13l8-6 8 9" stroke-width="1.65"/></svg><span><strong>Paralelní souřadnice</strong><small>Pět ukazatelů zdraví vedle sebe</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=zdravi.doziti&amp;typ=bivariat" data-typ="bivariat"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 3h5v5H2z M8 3h5v5H8z M14 3h5v5h-5z M2 9h5v5H2z M8 9h5v5H8z M14 9h5v5h-5z" stroke-width="1.65"/></svg><span><strong>Mapa dvou ukazatelů</strong><small>Dva ukazatele v jedné barvě</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;stat=CZ&amp;typ=profil" data-typ="profil"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 4h18 M2 9.5h18 M2 15h18 M6 4h.1 M14 9.5h.1 M9 15h.1" stroke-width="1.65"/></svg><span><strong>Profil státu</strong><small>Česko ve všech ukazatelích zdraví</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;typ=cile" data-typ="cile"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 10h12 M15 4v12 M2 7h18v6H2z M4 16l2-3 3 1 3-4" stroke-width="1.65"/></svg><span><strong>Vzdálenost od cíle</strong><small>Česko a dohodnuté hranice</small></span></a></li>
+          </ul>
+        </section>
+      </div>
+    </section>
 
     <figure class="overview-debt" aria-labelledby="debt-title">
       <figcaption class="debt-heading">

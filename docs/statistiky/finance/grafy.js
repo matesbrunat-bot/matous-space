@@ -44,6 +44,12 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     return {selected, choices, key, standard};
   }
 
+  const moreGroups = [
+    ['Porovnat státy', ['poradi','mapa','histogram','roj','krabice','osa','mapa-dlazdice','mapa-globus']],
+    ['Vývoj a změna', ['cara','sloupce','nasobky','poradi-cas','teplo','vejir','rozklad','zmena','svah','mapa-zmena','mapa-dva-roky','mapa-po-letech']],
+    ['Složení', ['prstenec','skladba-cas','vodopad','pyramida','skladba','trojuhelnik','marimekko']],
+    ['Více ukazatelů najednou', ['body','trajektorie','matice','paralelni','bivariat','profil','cile']]
+  ];
   function choose(section, row, params, time, table, mapy) {
     const nav = el('chart-types');
     nav.hidden = table;
@@ -72,7 +78,12 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
       const more = styled('details','chart-more');
       const summary = node('summary','Další grafy (' + extra.length + ')');
       const list = styled('div','chart-more-list');
-      list.append(...extra);
+      // Další grafy seskupené podle otázky, na kterou odpovídají; neznámý typ spadne do poslední skupiny.
+      const group = (a) => moreGroups.findIndex(([, types]) => types.includes(a.dataset.type));
+      for (const [i, [title]] of moreGroups.entries()) {
+        const members = extra.filter((a) => (group(a) < 0 ? moreGroups.length - 1 : group(a)) === i);
+        if (members.length) list.append(styled('p','chart-more-group',title), ...members);
+      }
       more.append(summary, list);
       more.open = nav.querySelector('.chart-more')?.open || Boolean(focused && extra.some((a) => a.dataset.type === focused));
       nav.replaceChildren(...shown, more);

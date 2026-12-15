@@ -24,3 +24,48 @@
 .country-sheet .karta-dalsi a { color: var(--cover); }
 /* Na telefonu má mapa přednost: řádek Kam dál se v pohledu Mapa nezobrazuje. */
 @media (max-width: 40rem) { [data-page="mapa"] .country-next { display: none; } }
+/* Řádek „kde jsem“ (kde-jsem.js) a hledání ukazatele a státu (hledani.js). */
+
+/* ---------- Řádek „kde jsem“ v modrém záhlaví ---------- */
+.kde-jsem { margin: .7rem 0 0; color: #e3eeff; font-size: .95rem; line-height: 1.45; }
+.kde-jsem ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem 0; margin: 0; padding: 0; list-style: none; }
+.kde-jsem li { display: inline; }
+.kde-jsem li + li::before { content: "›"; display: inline-block; margin-inline: .45rem; color: #b9d3ff; }
+.kde-jsem a { color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / 45%); text-underline-offset: .2em; }
+.kde-jsem a:hover { text-decoration-color: currentColor; }
+.kde-jsem a:focus-visible { outline: 2px solid #ecae41; outline-offset: 2px; }
+.kde-jsem [aria-current] { color: #fff; font-weight: 600; }
+.kde-jsem-tecka { color: #b9d3ff; }
+/* Popis pohledu po první návštěvě nahradí řádek „kde jsem“. */
+.view-lead.view-lead-videno { display: none; }
+
+/* ---------- Pole s našeptávačem ---------- */
+.hledani { position: relative; display: grid; gap: .24rem; min-width: 0; }
+.hledani[hidden] { display: none; }
+.hledani-misto { position: relative; }
+.hledani-popisek { color: var(--quiet, #304f75); font-size: .875rem; }
+.hledani-pole { width: 100%; min-width: 0; box-sizing: border-box; padding: .5rem .7rem .5rem 2.1rem; border: 1px solid #829fc5; border-radius: 0; background: #f8fbff no-repeat .65rem 50% / 1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23304f75' stroke-width='2'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='M13 13l5 5'/%3E%3C/svg%3E");
+  color: var(--ink, #102d53); font: inherit; font-size: 1rem; }
+.hledani-pole::placeholder { color: #5b7397; }
+.hledani-pole:focus-visible { outline: 3px solid #244fa6; outline-offset: 1px; }
+.hledani-nabidka { position: absolute; z-index: 30; top: 100%; left: 0; right: 0; max-height: min(24rem, 60vh); overflow-y: auto; margin: .2rem 0 0; padding: .25rem 0; list-style: none;
+  border: 1px solid #829fc5; background: #f8fbff; box-shadow: 0 .6rem 1.6rem rgb(16 45 83 / 22%); color: var(--ink, #102d53); }
+.hledani-nabidka[hidden] { display: none; }
+.hledani-volba { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .8rem; padding: .5rem .75rem; cursor: pointer; }
+.hledani-volba[aria-selected="true"] { background: #dbe9ff; box-shadow: inset 3px 0 0 #1649cc; }
+.hledani-nazev { font-weight: 550; }
+.hledani-kde { color: #43608a; font-size: .82rem; }
+.hledani-stat .hledani-nazev::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .45rem; border: 2px solid #1649cc; border-radius: 50%; vertical-align: .05em; }
+.hledani-stav { margin: 0; min-height: 0; color: var(--quiet, #304f75); font-size: .8rem; }
+.hledani-stav:empty { display: none; }
+
+/* Ve Srovnání, na Mapě a v Časových řadách nad poli Téma a Položka. */
+.hledani-srovnani { max-width: 34rem; margin: 0 0 .9rem; }
+
+/* Na úvodu v modrém pásu. */
+.uvod-hledani { max-width: 34rem; margin-top: 1.2rem; }
+.uvod-hledani .hledani-popisek { color: #e0edff; font-size: .9rem; }
+.uvod-hledani .hledani-pole { border-color: #8eafe0; }
+.uvod-hledani .hledani-pole:focus-visible { outline-color: #ecae41; }
+.uvod-hledani .hledani-stav { color: #e0edff; }

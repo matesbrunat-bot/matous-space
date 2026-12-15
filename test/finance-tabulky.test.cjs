@@ -643,3 +643,34 @@ test('map story captions quote numbers computed from the comparison data', async
     'v Kuvajtu jen o ' + cislo(rust.get('KW')) + ' %', 've ' + nejvic.filter((e) => e[1] > 2.5).length + ' ze ' + rust.size + ' států');
   assert.ok(!/Čad/.test(pribehy.get('populace-zaliv-2024').text));
 });
+
+// Řádek „kde jsem“ (kde-jsem.js) a hledání ukazatele a státu (hledani.js) jen mění parametry adresy.
+test('breadcrumb names the shown indicator and the search picks an indicator or a state by keyboard', async (t) => {
+  const page = await open(t, 'zobrazeni=srovnani&ukazatel=zdravi.doziti&stat=DE&rok=2024');
+  const crumbs = page.locator('#kde-jsem li');
+  await page.waitForFunction(() => /Německo/.test(document.querySelector('#kde-jsem')?.textContent || ''));
+  assert.deepEqual((await crumbs.allTextContents()).map((s) => s.trim()),
+    ['Statistiky', 'Srovnání států', 'Zdraví', 'Naděje dožití při narození · Německo · 2024']);
+  assert.match(await page.locator('#kde-jsem a', {hasText:'Německo'}).getAttribute('href'), /staty\/#stat=DE&tema=zdravi$/);
+  assert.equal(await page.locator('#kde-jsem [aria-current=page]').textContent(), 'Naděje dožití při narození');
+  // Hledání bez diakritiky, výběr šipkou a Enterem.
+  const field = page.getByRole('combobox', {name:'Najít ukazatel nebo stát'});
+  await field.fill('nezamestnanost mladych');
+  await page.locator('.hledani-volba').first().waitFor();
+  assert.match(await page.locator('.hledani-volba').first().textContent(), /Míra nezaměstnanosti mladých/);
+  await field.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#compare-item').value === 'nezamestnanost-mladych');
+  let params = new URLSearchParams(new URL(page.url()).hash.slice(1));
+  assert.deepEqual([params.get('zobrazeni'), params.get('ukazatel'), params.get('stat')], ['srovnani', 'prace.nezamestnanost-mladych', 'DE']);
+  await field.fill('SVYCAR');
+  await page.locator('.hledani-volba', {hasText:'Švýcarsko'}).waitFor();
+  await field.press('ArrowDown');
+  await field.press('ArrowUp');
+  await field.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#compare-country').value === 'CH');
+  params = new URLSearchParams(new URL(page.url()).hash.slice(1));
+  assert.equal(params.get('ukazatel'), 'prace.nezamestnanost-mladych');
+  await field.fill('xyzxyz');
+  await page.getByText('Nic nenalezeno', {exact:false}).waitFor();
+  assert.equal(await field.getAttribute('aria-expanded'), 'false');
+});

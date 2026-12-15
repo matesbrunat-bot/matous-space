@@ -2551,6 +2551,8 @@
       else target?.scrollIntoView({block:'nearest'});
       nextFocus = null;
     }
+    // Doplňky stránky (řádek „kde jsem“, hledání) se obnoví po každém vykreslení.
+    window.dispatchEvent(new CustomEvent('statistiky:vykresleno', {detail:{view, db}}));
   }
 
   // ---------- Navigace mezi pohledy (návrhy úvod a navigace) ----------

@@ -24,3 +24,21 @@
   .rs-field { grid-column: 1; grid-row: auto; margin-top: .45rem; }
   .rs-field .pick { width: 100%; }
 }
+
+/* Ukázky grafů: všechny typy grafů seskupené podle otázky, každý s předvyplněným odkazem. */
+.ukazky-grafu { padding: clamp(1.3rem, 2.6vw, 2.2rem) var(--edge); color: var(--ink); background: #eef6ff; border-bottom: 1px solid var(--line); }
+.ukazky-head h2 { margin: 0; color: var(--ink); font: 400 clamp(1.65rem, 2.6vw, 2.15rem)/1.1 var(--serif); letter-spacing: -.02em; }
+.ukazky-head p { max-width: 70ch; margin: .4rem 0 1rem; color: var(--quiet); font-size: .9rem; }
+.ukazky-skupiny { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: 1.2rem 1.4rem; }
+.ukazky-skupina h3 { margin: 0 0 .5rem; padding-bottom: .35rem; border-bottom: 2px solid var(--blue); color: var(--cover); font-size: .98rem; font-weight: 650; }
+.ukazky-skupina ul { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.ukazky-skupina a { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; padding: .35rem .55rem; border: 1px solid transparent; color: var(--ink); text-decoration: none; }
+.ukazky-skupina a:hover { border-color: var(--line); background: #dbe9ff; }
+.ukazky-skupina a:focus-visible { outline: 3px solid #244fa6; outline-offset: 1px; }
+.ukazky-skupina svg { flex: 0 0 auto; width: 2.1rem; height: 1.8rem; padding: .25rem; box-sizing: border-box; border: 1px solid #a9c2e3; background: #f8fbff; fill: none; stroke: var(--blue); stroke-linecap: round; stroke-linejoin: round; }
+.ukazky-skupina strong { display: block; color: var(--cover); font-size: .92rem; font-weight: 600; line-height: 1.25; }
+.ukazky-skupina small { display: block; color: var(--quiet); font-size: .8rem; line-height: 1.3; }
+@media (max-width: 44rem) {
+  .ukazky-skupina ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
+  .ukazky-skupina a { align-items: flex-start; padding-inline: .3rem; }
+}
