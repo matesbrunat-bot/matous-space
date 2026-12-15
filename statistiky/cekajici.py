@@ -28,7 +28,7 @@ PENDING = [
      'Eurostat a OECD počítají čistý výdělek z hrubé průměrné mzdy po odečtení daně z příjmů a sociálních příspěvků zaměstnance a po připočtení dávek, na které má nárok. '
      'Částka v eurech ovlivňuje i směnný kurz, ceny v zemi nezohledňuje.'),
     ('ceny-bydleni', 'ekonomika', 'Meziroční změna cen bydlení', '%', 'prc_hpi_a',
-     {'purchase':'TOTAL', 'unit':'RCH_A_AVG'}, (-50, 100), 1,
+     {'purchase':'TOTAL', 'unit':'RCH_A_AVG'}, (-60, 250), 1,
      'O kolik procent se za rok změnily průměrné ceny bytů a domů, které kupují domácnosti.',
      'Index cen bydlení zahrnuje nové i starší byty a rodinné domy za tržní ceny včetně pozemku. Porovnává se průměr roku s průměrem předchozího roku. '
      'Nájemné index nesleduje.'),
