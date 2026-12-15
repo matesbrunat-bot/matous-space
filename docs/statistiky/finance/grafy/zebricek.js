@@ -14,7 +14,7 @@
   const radky = {husta:15, volna:32};
   const oblasti = [...Object.entries(G.oblastiNazvy), ['jine', 'Ostatní']];
   const nazevOblasti = Object.fromEntries(oblasti);
-  const barvaKladna = '#5b84bd', barvaZaporna = '#b0704f';
+  const barvaKladna = G.slovnik.rustTlumena, barvaZaporna = G.slovnik.poklesTlumena;
   const cesky = new Intl.Collator('cs');
   let sledovani = null;
   // Posun seznamu si pamatujeme sami: překreslení stránky ho jinak ztratí.

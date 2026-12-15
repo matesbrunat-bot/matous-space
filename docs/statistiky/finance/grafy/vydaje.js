@@ -8,16 +8,18 @@
   const POVRCH = '#f3f8ff', INKOUST = '#102d53';
 
   // Pevné pořadí a barvy účelů COFOG ve všech grafech. Barva patří účelu, ne pořadí:
-  // čtyři typicky největší účely mají kroky modré řady (tmavě → světle), ostatní
-  // šest odstíny šedé, které se v pořadí střídají světlá/tmavá. Ověřeno validátorem
-  // palety (sousední dvojice, povrch #f3f8ff): běžné vidění ΔE ≥ 16,5, barvoslepost ≥ 13,9.
-  // Světlé odstíny mají kontrast pod 3 : 1, proto mají vždy popisek, bublinu a tabulku.
+  // pět typicky největších účelů má skutečně odlišné odstíny ze slovníku barev
+  // (kategorie 1–5, barvy.css: modrá, okrová, tyrkysová, vínová, fialová), ostatních pět
+  // odstíny šedé, které se v pořadí střídají světlá/tmavá. Ověřeno validátorem palety
+  // (sousední dvojice, povrch #f3f8ff): barvoslepost ΔE ≥ 10,5, běžné vidění ≥ 17,7.
+  // Šedé mají kontrast pod 3 : 1, proto mají vždy popisek, bublinu a tabulku.
+  const K = S.barvyKategorii;
   const UCELY = [
-    ['GF10', 'Sociální ochrana', '#0c2b70'],
-    ['GF07', 'Zdravotnictví', '#2458c0'],
-    ['GF09', 'Vzdělávání', '#5f8ede'],
-    ['GF01', 'Veřejné služby', '#a9c7f1'],
-    ['GF04', 'Ekonomika', '#4f5b6c'],
+    ['GF10', 'Sociální ochrana', K[0]],
+    ['GF07', 'Zdravotnictví', K[1]],
+    ['GF09', 'Vzdělávání', K[2]],
+    ['GF01', 'Veřejné služby', K[3]],
+    ['GF04', 'Ekonomika', K[4]],
     ['GF02', 'Obrana', '#b0b9c5'],
     ['GF03', 'Pořádek a bezpečnost', '#6b7788'],
     ['GF06', 'Bydlení a obce', '#d3d9e0'],
@@ -332,7 +334,7 @@
           const uvnitr = [el('rect', {x, y, width:w, height:vyskaPruhu, fill:g.barva, stroke:g.obrys || POVRCH, 'stroke-width':g.obrys ? 1 : 2,
             'stroke-dasharray':g.obrys ? '3 2' : null})];
           const popis = vnitrni(p, g.hodnota);
-          if (w >= popis.length * 7.2 + 8) uvnitr.push(textSvg(x + w / 2, y + vyskaPruhu / 2 + 4, popis, {kotva:'middle', barva:textNa(g.barva), velikost:11.5}));
+          if (w >= popis.length * 7.2 + 8) uvnitr.push(textSvg(x + w / 2, y + vyskaPruhu / 2 + 4, popis, {kotva:'middle', barva:textNa(g.barva), velikost:11.5, trida:'vyd-uvnitr'}));
           svg.append(znacka(g, p, uvnitr));
           if (g.code === zvyrazneny) svg.append(el('rect', {x:x + 1, y:y + 1, width:Math.max(0, w - 2), height:vyskaPruhu - 2, fill:'none', stroke:INKOUST, 'stroke-width':2, 'pointer-events':'none'}));
           x += w;
@@ -678,7 +680,8 @@
       const a = S.html('a', 'vyd-klic-odkaz');
       a.href = href({ukazatel:'ucel.' + u.code});
       const k = S.html('span', 'vyd-klic');
-      k.style.setProperty('--barva', u.barva);
+      // Legenda tlumí stejně jako plochy v grafu, aby barvy seděly.
+      k.style.setProperty('--barva', zvyrazneny && u.code !== zvyrazneny ? rgbHex(S.mix(hexRgb(u.barva), hexRgb(POVRCH), .5)) : u.barva);
       a.append(k, u.kratce);
       if (u.code === zvyrazneny) a.setAttribute('aria-current', 'true');
       leg.append(a);
@@ -770,7 +773,7 @@
         textSvg(xs(v), H - 10, S.popisOsy(v), {kotva:'middle', velikost:11}));
     }
     svg.append(mrizka);
-    const barvy = {prijem:'#2458c0', soucet:'#0c2b70', vydaj:'#c0612b', 'soucet-vydaje':'#7a3a17', saldo:saldo >= 0 ? '#0c2b70' : '#a04e2a'};
+    const B = S.slovnik, barvy = {prijem:B.prijmy, soucet:B.prijmySoucet, vydaj:B.vydaje, 'soucet-vydaje':B.vydajeSoucet, saldo:saldo >= 0 ? B.prijmySoucet : B.pokles};
     kroky.forEach((k, i) => {
       const y = 4 + i * radekH, vys = uzke ? radekH * .45 : radekH * .66, yBar = uzke ? y + radekH - vys - 4 : y + (radekH - vys) / 2;
       const xa = X(Math.min(k.a, k.b)), xb = X(Math.max(k.a, k.b));

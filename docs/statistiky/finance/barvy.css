@@ -1,0 +1,45 @@
+/* Slovník barev grafů Statistik. Jedna barva má všude stejný význam.
+   JS grafů čte tytéž hodnoty přes StatGrafy.slovnik (grafy-zaklad.js), takže
+   barvu stačí změnit tady. Povrch grafu je #f3f8ff.
+
+   Ověřeno validátorem palety (skill dataviz, scripts/validate_palette.js):
+   - stát 1–4 (všechny dvojice): barvoslepost ΔE ≥ 12,1, běžné vidění ≥ 23,3, kontrast ≥ 3 : 1;
+   - druhý stát × pokles: ΔE 17,4 / 17,5, aby se oranžová a cihlová nepletly;
+   - druhý stát × tlumený pokles: ΔE 14,5 / 16,8;
+   - příjmy × výdaje (= růst × pokles): ΔE 24,0 / 27,8;
+   - muži × ženy: ΔE 19,8 / 20,7;
+   - kategorie 1–5 (sousední dvojice): barvoslepost ΔE ≥ 10,5, běžné vidění ≥ 17,7, kontrast ≥ 3 : 1.
+   Medián a kontext jsou záměrně šedé, nejsou to další řady. */
+:root {
+  /* Státy: vybraný, porovnávaný, další dva zvýrazněné. */
+  --barva-stat: #1649cc;
+  --barva-stat-2: #d75f1a;
+  --barva-stat-3: #14967a;
+  --barva-stat-4: #8f1f5c;
+  /* Medián EU27 (a jiné mediány): vždy tmavě šedá čárkovaná čára, nikdy barevná. */
+  --barva-median: #46536a;
+  /* Ostatní státy jako kontext: aspoň 3 : 1 proti povrchu. Slabší jen pro husté pozadí. */
+  --barva-kontext: #6b84ab;
+  --barva-kontext-slaba: #9db1cc;
+  /* Příjmy a výdaje, růst a pokles, kladné a záporné hodnoty. */
+  --barva-prijmy: #2458c0;
+  --barva-prijmy-soucet: #0c2b70;
+  --barva-vydaje: #9b2a2a;
+  --barva-vydaje-soucet: #6a1b1b;
+  --barva-rust: #2458c0;
+  --barva-pokles: #9b2a2a;
+  /* Tlumené varianty pro pruhy ostatních států (vybraný a druhý stát zůstávají sytě). */
+  --barva-rust-tlumena: #5b84bd;
+  --barva-pokles-tlumena: #8e4545;
+  /* Věková pyramida. */
+  --barva-muzi: #2f5fb3;
+  --barva-zeny: #14967a;
+  /* Kategorie uvnitř jednoho státu (účely výdajů, složky změny dluhu). Oranžová
+     tu záměrně chybí, patří druhému státu. Šestá a další kategorie jsou šedé. */
+  --barva-kat-1: #2458c0;
+  --barva-kat-2: #b07d00;
+  --barva-kat-3: #14967a;
+  --barva-kat-4: #8f1f5c;
+  --barva-kat-5: #6a4ce2;
+  --barva-kat-zbytek: #9aa7b8;
+}

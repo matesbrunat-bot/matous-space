@@ -1006,7 +1006,7 @@
     const colors = StatGrafy.barvyRad;
     const series = [{code:country.code, name:country.name, short:country.code, color:colors[0], kind:'primary'},
       peer ? {code:peer.code, name:peer.name, short:peer.code, color:colors[1], kind:'peer'} :
-        {code:null, name:medianName, short:'EU27', color:colors[1], kind:'median'},
+        {code:null, name:medianName, short:'EU27', color:StatGrafy.slovnik.median, kind:'median'},
       ...opts.extras.map((c, i) => ({code:c.code, name:c.name, short:c.code, color:colors[2 + i], kind:'extra'}))];
     const peerName = series[1].name;
     trend = {points, active:selected, selected, country, peer, peerName, row, section, years, isMedian:!peer, columns, opts, series,

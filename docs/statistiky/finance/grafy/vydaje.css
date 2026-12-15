@@ -37,3 +37,5 @@ svg.graf-hlavni .vyd-stred { font-family:var(--serif); }
   .vyd-kratky { display:inline; }
   .vyd-tabulka td, .vyd-tabulka th { padding-inline:.25rem; }
 }
+/* Popisky uvnitř výsečí a pruhů: tučně a bezpatkově, barva textu podle světlosti podkladu (textNa). */
+svg.graf-hlavni .vyd-uvnitr { font-family:var(--sans, system-ui); font-weight:700; }

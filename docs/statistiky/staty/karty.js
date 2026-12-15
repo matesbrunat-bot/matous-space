@@ -114,7 +114,7 @@
   function bigChart(panel, metric, countries) {
     const lines = countries.map((c, i) => ({name:c.name, color:COLORS[i], points:seriesOf(c.code, metric)}));
     const median = comparable(metric.topic) ? medianSeries(metric) : [];
-    if (median.length) lines.push({name:'Medián EU27', color:'#304f75', dash:true, points:median, median:true});
+    if (median.length) lines.push({name:'Medián EU27', color:G ? G.slovnik.median : '#46536a', dash:true, points:median, median:true});
     const used = lines.filter((l) => l.points.length);
     const plot = panel.querySelector('.karta-plocha');
     if (!used.length) { plot.replaceChildren(node('p', 'Údaje chybějí.')); return; }

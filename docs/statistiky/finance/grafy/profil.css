@@ -19,7 +19,7 @@ svg.graf-hlavni .profil-chybi { fill:#7f93ad; font-size:11px; font-style:italic;
 .profil-tik.nula { stroke:#8ea4c1; }
 .profil-rozsah { fill:#d6e2f2; }
 .profil-tecky circle { fill:#9db1cc; fill-opacity:.55; }
-.profil-median { stroke:#33465f; stroke-width:2; }
+.profil-median { stroke:var(--barva-median); stroke-width:2; }
 .profil-stat { stroke:#f3f8ff; stroke-width:1.6; }
 .profil-mrizka line { stroke:#dbe5f2; }
 .profil-mrizka line.nula { stroke:#9fb3cf; stroke-dasharray:3 3; }
@@ -29,5 +29,5 @@ svg.graf-hlavni .profil-chybi { fill:#7f93ad; font-size:11px; font-style:italic;
 .profil-vzorek.bod { width:.7rem; height:.7rem; border-radius:50%; }
 .profil-vzorek.bod.maly { width:.45rem; height:.45rem; opacity:.75; }
 .profil-vzorek.rozsah { width:1.3rem; background:#d6e2f2; border-radius:2px; }
-.profil-vzorek.median { width:0; height:.9rem; border-left:2px solid #33465f; }
+.profil-vzorek.median { width:0; height:.9rem; border-left:2px solid var(--barva-median); }
 .profil-orez { fill:#7f93ad; }

@@ -180,13 +180,15 @@
         // Zvýrazněné věkové skupiny
         for (const vek of zv.veky) g.append(G.svg('rect', {x:4, y:yRadku(vek), width:sirkaP - 8, height:rh, class:'vek-zvyrazneni'}));
         // Pruhy
-        const barva = barvaStatu(dve ? i : 0), pruhy = G.svg('g', {'aria-hidden':'true'});
+        // Muži a ženy mají ve všech pyramidách stejnou dvojici barev (slovník barev).
+        // Státy se rozlišují nadpisem pyramidy, druhý stát v překryvu obrysem své barvy.
+        const pruhy = G.svg('g', {'aria-hidden':'true'});
         const vyska = Math.max(1, rh - (rh > 10 ? 2 : 1));
         for (const r of hlavni.radky) {
           const y = yRadku(r.vek) + (rh - vyska) / 2, op = zv.veky.size && !zv.veky.has(r.vek) ? .62 : 1;
           const vm = hodnota(r, hlavni, 'muzi'), vz = hodnota(r, hlavni, 'zeny');
-          pruhy.append(G.svg('rect', {x:xM(vm), y, width:Math.max(0, m(vm)), height:vyska, fill:barva, 'fill-opacity':op}));
-          pruhy.append(G.svg('rect', {x:xZ(0), y, width:Math.max(0, m(vz)), height:vyska, fill:barva, 'fill-opacity':op}));
+          pruhy.append(G.svg('rect', {x:xM(vm), y, width:Math.max(0, m(vm)), height:vyska, fill:G.slovnik.muzi, 'fill-opacity':op}));
+          pruhy.append(G.svg('rect', {x:xZ(0), y, width:Math.max(0, m(vz)), height:vyska, fill:G.slovnik.zeny, 'fill-opacity':op}));
         }
         g.append(pruhy);
         // Obrysy: druhý stát přes sebe, stejný stát v jiném roce.
@@ -255,11 +257,8 @@
       // Legenda
       const klic = (text, styl) => { const k = G.html('span', 'vek-klic ' + styl.trida, text); k.style.setProperty('--barva', styl.barva); return k; };
       const polozkyLegendy = [];
-      if (prekryv) {
-        polozkyLegendy.push(klic(staty[0].name + ' · ' + rok, {trida:'is-plocha', barva:barvaStatu(0)}), klic(staty[1].name + ' · ' + rok, {trida:'is-obrys', barva:barvaStatu(1)}));
-      } else {
-        staty.forEach((st, i) => polozkyLegendy.push(klic(st.name + ' · ' + rok, {trida:'is-plocha', barva:barvaStatu(dve ? i : 0)})));
-      }
+      polozkyLegendy.push(klic('Muži', {trida:'is-plocha', barva:G.slovnik.muzi}), klic('Ženy', {trida:'is-plocha', barva:G.slovnik.zeny}));
+      if (prekryv) polozkyLegendy.push(klic(staty[1].name + ' · ' + rok + ' (obrys)', {trida:'is-obrys', barva:barvaStatu(1)}));
       if (rok2) polozkyLegendy.push(klic((prekryv ? staty[0].name : staty.map((st) => st.name).join(', ')) + ' · ' + rok2, {trida:'is-carkovane', barva:OBRYS_ROKU}));
       legenda.replaceChildren(...polozkyLegendy);
       legenda.hidden = polozkyLegendy.length < 2;
@@ -276,7 +275,7 @@
         const tr = document.createElement('tr');
         const th = G.html('th', 'vek-stat'); th.scope = 'row';
         const z = G.html('span', 'vek-klic ' + (obrysovy ? 'is-carkovane' : prekryv && i === 1 ? 'is-obrys' : 'is-plocha'), st.name + ' · ' + x.rok);
-        z.style.setProperty('--barva', obrysovy ? OBRYS_ROKU : barvaStatu(dve || prekryv ? i : 0));
+        z.style.setProperty('--barva', obrysovy ? OBRYS_ROKU : prekryv && i === 1 ? barvaStatu(1) : G.slovnik.muzi);
         th.append(z);
         tr.append(th);
         for (const v of [pct(x.deti), pct(x.produktivni), pct(x.seniori), x.index == null ? '—' : cela.format(Math.round(x.index)),

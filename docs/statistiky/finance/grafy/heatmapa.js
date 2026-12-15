@@ -15,23 +15,27 @@
     const s = hodnoty.filter(Number.isFinite).sort((a, b) => a - b);
     if (!s.length) return null;
     if (divergentni) {
-      // Krajní 2 % neurčují rozsah, aby jeden extrém nevybělil celou mapu.
-      const m = Math.max(Math.abs(G.kvantil(s, .02)), Math.abs(G.kvantil(s, .98))) || 1;
+      // Krajních 5 % na každé straně neurčuje rozsah, aby jeden extrém nevybělil celou mapu.
+      const m = Math.max(Math.abs(G.kvantil(s, .05)), Math.abs(G.kvantil(s, .95))) || 1;
       const {zaporne, stred, kladne} = G.divergentni;
       const f = (v) => v < 0 ? G.mix(stred, zaporne, -v / m) : G.mix(stred, kladne, v / m);
       return Object.assign(f, {min:-m, max:m, div:true, serazene:s});
     }
-    const lo = G.kvantil(s, .02), hi = G.kvantil(s, .98), r = hi - lo || 1;
+    const lo = G.kvantil(s, .05), hi = G.kvantil(s, .95), r = hi - lo || 1;
     const [a, b] = G.sekvencni;
     const f = (v) => G.mix(a, b, obratit ? (hi - v) / r : (v - lo) / r);
     return Object.assign(f, {min:lo, max:hi, div:false, serazene:s, obratit});
   }
-  // Kvantilové třídy: barva třídy = barva mediánu hodnot ve třídě.
+  // Kvantilové třídy. Sekvenční škála: třídy mají rovnoměrné kroky od světlé po tmavou,
+  // aby se sousední třídy daly rozlišit i při šikmém rozdělení. Divergentní: barva mediánu
+  // hodnot ve třídě (znaménko a střed zůstanou zachované).
   function tridy(f) {
     const s = f.serazene, hranice = [];
     for (let i = 1; i < TRIDY; i++) hranice.push(G.kvantil(s, i / TRIDY));
     const trida = (v) => hranice.filter((h) => v > h).length;
+    const [a, b] = G.sekvencni;
     const barvy = [...Array(TRIDY)].map((_, i) => {
+      if (!f.div) return G.mix(a, b, (f.obratit ? TRIDY - 1 - i : i) / (TRIDY - 1));
       const cast = s.filter((v) => trida(v) === i);
       return f(cast.length ? G.kvantil(cast, .5) : (i < hranice.length ? hranice[i] : s.at(-1)));
     });
@@ -60,7 +64,8 @@
     const razeni = params.get('tep-razeni') || 'posledni';
     const vyberStatu = params.get('tep-staty') || 'vse';
     const rezim = params.get('tep-barva') || 'hodnota';
-    const kvantily = params.get('tep-skala') === 'kvantily';
+    // Výchozí jsou pětiny: spojitá škála u šikmých dat (dluh 9–155 %) zbarví většinu států skoro stejně.
+    const kvantily = params.get('tep-skala') !== 'spojita';
     const stredMedian = params.get('tep-stred') === 'median';
 
     // ---------- Data ----------
@@ -130,7 +135,7 @@
       G.vyber('Státy', 'tep-staty', vyberVolby, vyberStatu === 'vse' ? '' : vyberStatu, href),
       G.vyber('Řadit podle', 'tep-razeni', [['', 'Poslední hodnoty'], ['prumer', 'Průměru za období'], ['zmena', 'Změny za období'], ['abeceda', 'Abecedy'], ['oblast', 'Oblasti světa']], razeni === 'posledni' ? '' : razeni, href),
       G.prepinac('Barva', 'tep-barva', [[null, 'Hodnota'], ['zmena', 'Meziroční změna'], ['poradi', 'Pořadí v roce']], rezim === 'hodnota' ? null : rezim, href),
-      G.prepinac('Škála', 'tep-skala', [[null, 'Spojitá'], ['kvantily', 'Pětiny']], kvantily ? 'kvantily' : null, href),
+      G.prepinac('Škála', 'tep-skala', [[null, 'Pětiny'], ['spojita', 'Spojitá']], kvantily ? null : 'spojita', href),
       rezim === 'hodnota' ? G.prepinac('Střed', 'tep-stred', [[null, 'Nula'], ['median', 'Medián EU27']], stredMedian ? 'median' : null, href) : null
     ));
     const popisBarvy = {hodnota:stredMedian ? 'barva = odchylka od mediánu EU27' : 'barva = hodnota', zmena:'barva = změna proti předchozímu roku', poradi:'barva = pořadí ve výběru'}[rezim];
@@ -317,6 +322,6 @@
     ikona:'M2 2h5v4H2z M8 2h5v4H8z M14 2h5v4h-5z M2 7h5v4H2z M8 7h5v4H8z M14 7h5v4h-5z M2 12h5v4H2z M8 12h5v4H8z M14 12h5v4h-5z',
     kdy:({section}) => section.id !== 'vek',
     kresli,
-    metoda:'Každý řádek je jeden stát, každý sloupec jeden rok. Barva buňky udává hodnotu: u veličin, které mohou být záporné, nebo při středu v mediánu EU27 se škála dělí na dva odstíny kolem šedého středu. Barvu lze přepnout na meziroční změnu nebo pořadí státu ve výběru. Spojitá škála ořezává krajní 2 % hodnot; pětiny rozdělí buňky do pěti stejně početných tříd. Šrafovaná buňka nemá údaj, svislá tmavá čárka označuje zlom řady. Kliknutím na řádek stát vybereš.'
+    metoda:'Každý řádek je jeden stát, každý sloupec jeden rok. Barva buňky udává hodnotu: u veličin, které mohou být záporné, nebo při středu v mediánu EU27 se škála dělí na dva odstíny kolem šedého středu. Barvu lze přepnout na meziroční změnu nebo pořadí státu ve výběru. Výchozí pětiny rozdělí buňky do pěti stejně početných tříd, takže jsou vidět rozdíly i tam, kde je většina států blízko sebe. Spojitá škála ořezává krajních 5 % hodnot na každé straně. Šrafovaná buňka nemá údaj, svislá tmavá čárka označuje zlom řady. Kliknutím na řádek stát vybereš.'
   });
 })();

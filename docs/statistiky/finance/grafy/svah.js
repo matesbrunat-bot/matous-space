@@ -134,17 +134,20 @@
       y.znacky = [1, ...Array.from({length:Math.floor(n / G.krok(n / 5))}, (_, i) => (i + 1) * G.krok(n / 5)).filter((v) => v < n - 1), n];
     } else {
       const hodnoty = staty.flatMap((d) => [d.v0, d.v1]).concat(ukazMedian ? [median0, median1] : []);
-      y = G.linearni(Math.min(...hodnoty), Math.max(...hodnoty), [bottom, top], {pocet:5});
+      y = G.linearni(Math.min(...hodnoty), Math.max(...hodnoty), [bottom, top], {pocet:3});
     }
 
     const svg = G.svg('svg', {class:'graf-hlavni svah-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'img',
       'aria-label':'Svahový graf ' + item.name + ' mezi roky ' + od + ' a ' + year});
     plocha.append(svg);
+    // Mřížka: popisky hodnot u levého okraje mimo čáry. Kde je u levé osy popisek státu, hodnota mřížky se vynechá.
     const mrizka = G.svg('g', {class:'graf-mrizka'});
+    const obsazeno = zvyraznene.map((d) => y(d.y0)).concat(ukazMedian ? [y(median0)] : []);
     for (const t of y.znacky) {
       const yy = y(t);
       mrizka.append(G.svg('line', {x1:left, x2:right, y1:yy, y2:yy, class:t === 0 && !poradi ? 'nula' : null}));
-      mrizka.append(G.svg('text', {x:(left + right) / 2, y:yy - 3, 'text-anchor':'middle', class:'svah-znacka'}, poradi ? t + '.' : osa(t)));
+      if (obsazeno.some((o) => Math.abs(o - yy) < 11)) continue;
+      mrizka.append(G.svg('text', {x:left - 6, y:yy + 4, 'text-anchor':'end', class:'svah-znacka'}, poradi ? t + '.' : osa(t)));
     }
     svg.append(mrizka);
     const osy = G.svg('g', {class:'graf-osa svah-osy'});
@@ -169,12 +172,14 @@
     };
     const aktivuj = (d, udalost) => {
       const r = role.get(d);
-      hover.replaceChildren(G.svg('path', {d:cara(d), stroke:r?.barva || '#33507a', 'stroke-width':3.2, fill:'none'}),
-        G.svg('circle', {cx:left, cy:y(d.y0), r:4.5, fill:r?.barva || '#33507a'}), G.svg('circle', {cx:right, cy:y(d.y1), r:4.5, fill:r?.barva || '#33507a'}));
+      const barva = r?.barva || G.slovnik.median;
+      svg.classList.add('ma-aktivni');
+      hover.replaceChildren(G.svg('path', {d:cara(d), stroke:barva, 'stroke-width':3.2, fill:'none'}),
+        G.svg('circle', {cx:left, cy:y(d.y0), r:4.5, fill:barva}), G.svg('circle', {cx:right, cy:y(d.y1), r:4.5, fill:barva}));
       if (udalost?.clientX) bub.ukazU(obsah(d), udalost);
       else bub.ukaz(obsah(d), right, Math.min(y(d.y0), y(d.y1)));
     };
-    const zrus = () => { hover.replaceChildren(); bub.skryj(); };
+    const zrus = () => { svg.classList.remove('ma-aktivni'); hover.replaceChildren(); bub.skryj(); };
     const poradiKresleni = [...staty].sort((a, b) => Number(role.has(a)) - Number(role.has(b)));
     for (const d of poradiKresleni) {
       const r = role.get(d);

@@ -51,6 +51,10 @@
     const barvaStatu = new Map(zvyrazneni.map((c, i) => [c, G.barvyRad[i]]));
     const prvniVRoku = [...data.get(rokVyberu)?.mapa || []].sort((a, b) => a[1].rank - b[1].rank).slice(0, pocet).map(([c]) => c);
     const zobrazene = [...new Set([...prvniVRoku, ...zvyrazneni.filter((c) => roky.some((y) => data.get(y).mapa.has(c)))])];
+    // Tři státy na čele dostanou vlastní tlumenou barvu (jen odstíny, které tu nepatří
+    // vybranému, porovnávanému ani dalším státům), ostatní jsou šedé.
+    const volne = [G.slovnik.kat2, G.slovnik.kat5, G.barvyRad[2], G.barvyRad[3]].filter((b) => ![...barvaStatu.values()].includes(b));
+    const barvaCela = new Map(prvniVRoku.filter((c) => !barvaStatu.has(c)).slice(0, 3).map((c, i) => [c, volne[i]]).filter(([, b]) => b));
 
     // ---------- Ovládání ----------
     const skupiny = [['', 'Všechny státy'], ['eu', 'EU27'], ...Object.entries(G.oblastiNazvy)];
@@ -81,7 +85,12 @@
     const mimoPotreba = zobrazene.some((c) => roky.some((y) => (data.get(y).mapa.get(c)?.rank || 0) > pocet));
     // Pod hranicí prvních N je zhuštěné pásmo: pořadí > N v logaritmickém měřítku.
     const maxRank = Math.max(pocet + 1, ...zobrazene.flatMap((c) => roky.map((y) => data.get(y).mapa.get(c)?.rank || 0)));
-    const pasmo = mimoPotreba ? Math.max(66, zvyrazneni.length * 18 + 30) : 0, mezera = mimoPotreba ? 22 : 0;
+    // Popisky na začátku čar mají všechny státy, i ty, které začínají pod hranicí. Pásmo musí mít pro ně místo.
+    const podHranici = Math.max(...['zacatek', 'konec'].map((strana) => zobrazene.filter((c) => {
+      const z = (strana === 'zacatek' ? roky : [...roky].reverse()).map((y) => data.get(y).mapa.get(c)).find(Boolean);
+      return z && z.rank > pocet;
+    }).length));
+    const pasmo = mimoPotreba ? Math.max(66, zvyrazneni.length * 18 + 30, podHranici * 14 + 16) : 0, mezera = mimoPotreba ? 22 : 0;
     const H = G.vyska(Math.max(300, (pocet - 1) * 24 + nahore + dole + mezera + pasmo + 10), panel);
     const krokY = (H - nahore - dole - mezera - pasmo - 10) / (pocet - 1 || 1);
     const yHranice = nahore + (pocet - 1) * krokY + mezera / 2 + 2;
@@ -126,12 +135,13 @@
     const cary = G.svg('g', {class:'bump-cary'});
     const popisky = {zacatek:[], konec:[]};
     // Ostatní státy nejdřív, zvýrazněné navrch.
-    for (const c of [...vPoradi.filter((c) => !barvaStatu.has(c)), ...[...barvaStatu.keys()].reverse().filter((c) => zobrazene.includes(c))]) {
-      const barva = barvaStatu.get(c), body = roky.map((y, i) => ({i, z:data.get(y).mapa.get(c)}));
+    for (const c of [...vPoradi.filter((c) => !barvaStatu.has(c) && !barvaCela.has(c)), ...vPoradi.filter((c) => barvaCela.has(c)).reverse(),
+      ...[...barvaStatu.keys()].reverse().filter((c) => zobrazene.includes(c))]) {
+      const barva = barvaStatu.get(c), cela = barvaCela.get(c), body = roky.map((y, i) => ({i, z:data.get(y).mapa.get(c)}));
       const zmeny = {stat:c, ...(c === druhy ? {porovnat:null} : {})};
-      const a = G.svg('a', {href:href(zmeny), class:'bump-stat' + (barva ? ' zvyrazneny' : ''), 'data-geo':c,
+      const a = G.svg('a', {href:href(zmeny), class:'bump-stat' + (barva ? ' zvyrazneny' : cela ? ' na-cele' : ''), 'data-geo':c,
         'aria-label':nazvy.get(c).name + ' · ' + (data.get(rokVyberu).mapa.get(c)?.rank ?? '–') + '. místo v roce ' + rokVyberu + ' · vybrat stát'});
-      a.style.setProperty('--barva', barva || G.kontext);
+      a.style.setProperty('--barva', barva || cela || G.kontext);
       let d = '', dMimo = '';
       body.forEach(({i, z}) => {
         if (!z) return;
@@ -150,7 +160,6 @@
       for (const [strana, idx] of [['zacatek', body.findIndex((b) => b.z)], ['konec', body.findLastIndex((b) => b.z)]]) {
         if (idx < 0) continue;
         const z = body[idx].z;
-        if (z.rank > pocet && !barva) continue;
         const vlevo = strana === 'zacatek';
         const y = yPoradi(z.rank);
         const jmeno = zkrat(nazvy.get(c).name, uzky ? 11 : 20);
@@ -218,6 +227,19 @@
     posuv.append(svg);
     ram.append(posuv);
     panel.append(ram);
+    // Na úzkém displeji se graf posouvá do strany: ukázat nejnovější roky (podle nich se pořadí určuje)
+    // a upozornit, že starší roky jsou vlevo.
+    if (W > sirka) {
+      ram.classList.add('posuvny');
+      const nahled = G.html('p', 'bump-posun-napoveda', '← Starší roky jsou vlevo, graf posuneš do strany.');
+      ram.before(nahled);
+      const naKonec = () => { posuv.scrollLeft = posuv.scrollWidth; };
+      naKonec();
+      requestAnimationFrame(naKonec);
+      const stin = () => ram.classList.toggle('na-zacatku', posuv.scrollLeft < 4);
+      posuv.addEventListener('scroll', stin, {passive:true});
+      requestAnimationFrame(stin);
+    }
     if (ctx.focusedGeo && odkazy.get(ctx.focusedGeo)) requestAnimationFrame(() => odkazy.get(ctx.focusedGeo).focus({preventScroll:true}));
 
     // ---------- Legenda ----------
@@ -234,6 +256,12 @@
         x.setAttribute('aria-label', 'Zrušit zvýraznění · ' + nazvy.get(c).name);
         p.append(x);
       }
+      leg.append(p);
+    }
+    for (const [c, barva] of barvaCela) {
+      const p = G.html('span', 'bump-polozka');
+      const vz = G.html('i', 'na-cele'); vz.style.background = barva;
+      p.append(vz, nazvy.get(c).name + ' · ' + data.get(rokVyberu).mapa.get(c).rank + '. v roce ' + rokVyberu);
       leg.append(p);
     }
     const ost = G.html('span', 'bump-polozka'); const vz = G.html('i', 'ostatni'); vz.style.background = G.kontext;
@@ -256,6 +284,6 @@
     ikona:'M2 4l6 5 6-5 6 3 M2 14l6-5 6 5 6-3',
     kdy:({section}) => section.id !== 'vek',
     kresli,
-    metoda:'Každá čára sleduje pořadí jednoho státu ve zvolené skupině; nahoře je první místo. Zobrazí se státy, které byly v rozhodujícím roce (poslední rok s dostatkem údajů) mezi prvními, a navíc vybraný, porovnávaný a další zvýrazněné státy. Pod vodorovnou hranicí jsou roky, kdy stát z prvních míst vypadl. Chybějící rok nebo zlom řady čáru přeruší. Pořadí se počítá jen ze států s údajem v daném roce, takže se počet států mezi roky může lišit. Najetím nebo šipkami zobrazíš hodnotu a pořadí; kliknutím stát vybereš.'
+    metoda:'Každá čára sleduje pořadí jednoho státu ve zvolené skupině; nahoře je první místo. Zobrazí se státy, které byly v rozhodujícím roce (poslední rok s dostatkem údajů) mezi prvními, a navíc vybraný, porovnávaný a další zvýrazněné státy. Tři státy na čele mají vlastní barvu, ostatní jsou šedé; každá čára má na obou koncích název a pořadí. Pod vodorovnou hranicí jsou roky, kdy stát z prvních míst vypadl. Chybějící rok nebo zlom řady čáru přeruší. Pořadí se počítá jen ze států s údajem v daném roce, takže se počet států mezi roky může lišit. Najetím nebo šipkami zobrazíš hodnotu a pořadí; kliknutím stát vybereš.'
   });
 })();

@@ -11,12 +11,12 @@
   const proc = (v) => v == null ? '—' : cislo.format(v).replace('-', '−') + ' %';
   const osa = (v) => G.popisOsy(v).replace('-', '−');
 
-  // Složky v pořadí skládání. Zbytek je šedý: není to chování státu, ale účetní vyrovnání a chyba aproximace.
+  // Složky v pořadí skládání, barvy jsou kategorie ze slovníku barev (oranžová patří druhému státu). Zbytek je šedý: není to chování státu, ale účetní vyrovnání a chyba aproximace.
   const SLOZKY = [
-    {klic:'primarni', nazev:'Primární saldo', kratce:'primární saldo', barva:G.barvyRad[0]},
-    {klic:'uroky', nazev:'Úroky', kratce:'úroky', barva:G.barvyRad[1]},
-    {klic:'rust', nazev:'Nominální růst HDP', kratce:'růst HDP', barva:G.barvyRad[2]},
-    {klic:'zbytek', nazev:'Vyrovnání stavů a toků a nevysvětlené', kratce:'zbytek', barva:'#9aa7b8'}
+    {klic:'primarni', nazev:'Primární saldo', kratce:'primární saldo', barva:G.barvyKategorii[0]},
+    {klic:'uroky', nazev:'Úroky', kratce:'úroky', barva:G.barvyKategorii[1]},
+    {klic:'rust', nazev:'Nominální růst HDP', kratce:'růst HDP', barva:G.barvyKategorii[2]},
+    {klic:'zbytek', nazev:'Vyrovnání stavů a toků a nevysvětlené', kratce:'zbytek', barva:G.slovnik.katZbytek}
   ];
 
   let sledovac;

@@ -715,3 +715,30 @@ test('ranking shows the selected country, keeps values by the bars and shortens 
     await phone.waitForFunction(([sel, n]) => document.querySelectorAll('#annual-visual ' + sel).length === n, [rows, total]);
   }
 });
+
+test('color vocabulary: EU median is gray, heatmap defaults to quintiles and the mobile rank chart shows the latest year', async (t) => {
+  const page = await open(t, 'zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp&rada=cara');
+  await page.locator('#trend-drawing .trend-line[data-kind="median"]').first().waitFor();
+  const slovnik = await page.evaluate(() => StatGrafy.slovnik);
+  const css = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--barva-median').trim());
+  assert.equal(slovnik.median, css);
+  assert.notEqual(slovnik.median, slovnik.stat2);
+  assert.notEqual(slovnik.pokles, slovnik.stat2);
+  const median = await page.locator('#trend-drawing .trend-line[data-kind="median"]').first().evaluate((e) => getComputedStyle(e).stroke);
+  const hex = (rgb) => '#' + rgb.match(/\d+/g).slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('');
+  assert.equal(hex(median), slovnik.median);
+
+  await page.evaluate(() => { location.hash = '#zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp&rada=teplo'; });
+  await page.locator('.tep-trida').first().waitFor();
+  // Výchozí škála jsou pětiny: legenda má pět tříd „od až do“.
+  assert.equal(await page.locator('.tep-trida').filter({hasText:' až '}).count(), 5);
+
+  const mobile = await open(t, 'zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp&rada=poradi-cas', 375);
+  const posuv = mobile.locator('.bump-posuv');
+  await posuv.waitFor();
+  await mobile.waitForTimeout(100);
+  const stav = await posuv.evaluate((e) => ({left:e.scrollLeft, max:e.scrollWidth - e.clientWidth}));
+  assert.ok(stav.max > 0, 'graf je na telefonu širší než obrazovka');
+  assert.ok(stav.left >= stav.max - 2, 'graf začíná u nejnovějšího roku');
+  assert.equal(await mobile.locator('.bump-posun-napoveda').count(), 1);
+});

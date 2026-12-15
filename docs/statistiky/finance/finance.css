@@ -75,8 +75,8 @@ button:disabled { opacity: .4; cursor: default; }
 .pyramid-band i { display: block; height: .66rem; }
 .pyramid-male { border-right: 1px solid #85a8d1; }
 .pyramid-female { border-left: 1px solid #85a8d1; }
-.pyramid-male i { margin-left: auto; background: #224e9b; }
-.pyramid-female i { background: #338399; }
+.pyramid-male i { margin-left: auto; background: var(--barva-muzi, #2f5fb3); }
+.pyramid-female i { background: var(--barva-zeny, #14967a); }
 .pyramid-readout { display: block; min-height: 3em; padding: .45rem .35rem; border-top: 1px solid var(--line); font: .8rem/1.5 var(--mono); }
 #card-pyramid { margin: 0 0 1.8rem; }
 .term-value { text-decoration-color: #6484ac; }
@@ -159,7 +159,7 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 .scatter-pozadi { fill: transparent; cursor: crosshair; }
 .scatter-vyrez { fill: rgb(22 73 204 / .08); stroke: #1649cc; stroke-dasharray: 4 3; pointer-events: none; }
 .scatter-regrese { stroke: #0e2b63; stroke-width: 1.6; stroke-dasharray: 8 5; }
-.scatter-median { stroke: #6a86ad; stroke-width: 1.2; stroke-dasharray: 3 4; }
+.scatter-median { stroke: var(--barva-median); stroke-width: 1.2; stroke-dasharray: 3 4; }
 .scatter-velikost { fill: #5d7fae; fill-opacity: .25; stroke: #3c5f8f; }
 .bod { cursor: pointer; }
 #scatter-plot .bod:focus, #scatter-plot .bod:focus-visible { outline: none; }
@@ -285,7 +285,7 @@ a.scatter-kontinent:focus-visible .scatter-kontinent-zasah { stroke: #244fa6; st
 }
 .scale-track { grid-area: track; position: relative; height: 2.45rem; background: linear-gradient(90deg,var(--grid) 1px, transparent 1px) left / var(--step,20%) 100% repeat-x; border-right: 1px solid var(--grid); }
 .scale-track::before { content: ""; position: absolute; top: 50%; left: 0; right: 0; border-top: 1px solid var(--rule); }
-.scale-track::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--median); border-left: 1px dashed #516c91; pointer-events: none; }
+.scale-track::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--median); border-left: 1px dashed var(--barva-median); pointer-events: none; }
 .no-median .scale-track::after { display: none; }
 .scale-fill, .scale-mark { position: absolute; z-index: 1; top: 50%; }
 .scale-fill { left: var(--from); width: var(--length); height: .45rem; transform: translateY(-50%); background: var(--blue); }

@@ -20,7 +20,7 @@ svg.graf-hlavni .je-prvni .zeb-jmeno, svg.graf-hlavni .je-peer .zeb-jmeno, svg.g
 svg.graf-hlavni .je-tlumeny .zeb-jmeno, svg.graf-hlavni .je-tlumeny .zeb-hodnota { fill:#6f86a6; }
 .zeb-cinka { stroke-width:2; }
 .zeb-bod-stary { fill:#f3f8ff; stroke-width:1.8; }
-.zeb-ref { stroke:#102d53; stroke-width:1.2; stroke-dasharray:4 3; opacity:.75; }
+.zeb-ref { stroke:var(--barva-median); stroke-width:1.2; stroke-dasharray:4 3; opacity:.75; }
 svg.graf-hlavni .zeb-ref-popis { fill:var(--ink); font:600 11px var(--mono); }
 .zeb-median-oblasti { stroke:#102d53; stroke-width:1.5; opacity:.45; }
 .zeb-titulek-pozadi { fill:#dde9f8; }

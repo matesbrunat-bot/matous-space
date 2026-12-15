@@ -35,7 +35,7 @@
     const eu = ctx.available.filter((e) => e.country.eu === true).map((e) => e.value);
     const svet = ctx.available.map((e) => e.value);
     const out = [];
-    if (eu.length) out.push({id:'eu', nazev:'medián EU', kratky:'EU', value:median(eu), barva:INK, carkovane:true, pocet:eu.length});
+    if (eu.length) out.push({id:'eu', nazev:'medián EU', kratky:'EU', value:median(eu), barva:G.slovnik.median, carkovane:true, pocet:eu.length});
     if (svet.length) out.push({id:'svet', nazev:'medián světa', kratky:'svět', value:median(svet), barva:'#5d7ba3', carkovane:true, pocet:svet.length});
     const prvni = ctx.primary?.value != null ? ctx.primary : null;
     if (prvni) out.push({id:'prvni', nazev:prvni.country.name, kratky:prvni.country.code, value:prvni.value, barva:BARVA_PRVNI, entry:prvni});
@@ -326,7 +326,7 @@
       svg.append(ox);
 
       const sloupce = G.svg('g', {class:'roz-sloupce'});
-      const bublina = G.bublina(obal);
+      const bublina = G.bublina(obal), pocty = [];
       const prvky = [];
       for (const k of kose) {
         const xa = fx(k.od) + 1, xb = fx(k.do) - 1, w = Math.max(1, xb - xa);
@@ -346,6 +346,7 @@
         g.append(G.svg('rect', {x:xa - 1, y:fy(k.staty.length) - 1, width:w + 2, height:Math.max(0, y1 - fy(k.staty.length)) + 1, class:'roz-ram'}));
         const pocet = G.svg('text', {x:(xa + xb) / 2, y:fy(k.staty.length) - 5, 'text-anchor':'middle', class:'roz-pocet'}, String(k.staty.length));
         g.append(pocet);
+        pocty.push({pocet, stred:(xa + xb) / 2, sirka:String(k.staty.length).length * 7});
         const obsah = () => {
           const radky = [G.html('strong', '', kosText(k)), G.html('span', 'mono', 'počet států ' + k.staty.length)];
           if (skladat) radky.push(G.html('small', '', ' · ' + OBLASTI.map((o) => NAZVY[o] + ' ' + k.staty.filter((e) => G.oblast(e.country.code) === o).length).join(' · ')));
@@ -379,6 +380,14 @@
       if (ref.length) {
         const vrstva = G.svg('g', {class:'roz-reference'});
         for (const r of ref) r.x = fx(r.value);
+        // Počet nad sloupcem nesmí křížit svislou čáru: posune se vedle ní.
+        for (const p of pocty) {
+          const cara = ref.find((r) => Math.abs(r.x - p.stred) < p.sirka / 2 + 3);
+          if (!cara) continue;
+          const vlevo = p.stred <= cara.x;
+          p.pocet.setAttribute('x', cara.x + (vlevo ? -4 : 4));
+          p.pocet.setAttribute('text-anchor', vlevo ? 'end' : 'start');
+        }
         rozmistiPopisky(ref, W);
         for (const r of ref) {
           const ytext = 12 + r.radek * 15;

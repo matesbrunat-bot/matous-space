@@ -44,10 +44,28 @@ const StatGrafy = (() => {
   // ---------- Barvy ----------
   // Ověřeno validátorem palety (všechny dvojice, povrch #f3f8ff): nejvýš čtyři
   // pojmenované řady. Další státy kreslete šedě jako kontext, ne další barvou.
-  const barvyRad = ['#1649cc', '#d75f1a', '#14967a', '#8f1f5c'];
-  const kontext = '#9db1cc';
+  // Slovník barev (barvy.css): stejný význam ve všech grafech. Hodnoty čte z CSS
+  // proměnných, záložní hodnoty platí, když barvy.css na stránce chybí.
+  const slovnik = (() => {
+    const zaloha = {stat:'#1649cc', 'stat-2':'#d75f1a', 'stat-3':'#14967a', 'stat-4':'#8f1f5c', median:'#46536a',
+      kontext:'#6b84ab', 'kontext-slaba':'#9db1cc', prijmy:'#2458c0', 'prijmy-soucet':'#0c2b70', vydaje:'#9b2a2a',
+      'vydaje-soucet':'#6a1b1b', rust:'#2458c0', pokles:'#9b2a2a', 'rust-tlumena':'#5b84bd', 'pokles-tlumena':'#8e4545', muzi:'#2f5fb3', zeny:'#14967a',
+      'kat-1':'#2458c0', 'kat-2':'#b07d00', 'kat-3':'#14967a', 'kat-4':'#8f1f5c', 'kat-5':'#6a4ce2', 'kat-zbytek':'#9aa7b8'};
+    let cs = null;
+    try { cs = getComputedStyle(document.documentElement); } catch {}
+    const out = {};
+    for (const [k, v] of Object.entries(zaloha)) {
+      const css = cs?.getPropertyValue('--barva-' + k).trim();
+      out[k.replace(/-(\w)/g, (_, c) => c.toUpperCase())] = /^#[0-9a-f]{6}$/i.test(css || '') ? css : v;
+    }
+    return Object.freeze(out);
+  })();
+  const barvyRad = [slovnik.stat, slovnik.stat2, slovnik.stat3, slovnik.stat4];
+  const barvyKategorii = [slovnik.kat1, slovnik.kat2, slovnik.kat3, slovnik.kat4, slovnik.kat5];
+  const kontext = slovnik.kontext;
   const sekvencni = [[208,225,249], [18,62,151]];       // světle → tmavě modrá
-  const divergentni = {zaporne:[160,78,42], stred:[239,242,245], kladne:[18,62,151]};
+  const hexRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const divergentni = {zaporne:hexRgb(slovnik.pokles), stred:[239,242,245], kladne:[18,62,151]};
   const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, t)))).join(',') + ')';
 
   // ---------- Měřítka a značky os ----------
@@ -321,7 +339,7 @@ const StatGrafy = (() => {
 
   return {registruj, typ, nabidka, typy,
     oblast, oblastiNazvy, oblastiStaty,
-    barvyRad, kontext, sekvencni, divergentni, mix,
+    barvyRad, barvyKategorii, slovnik, kontext, sekvencni, divergentni, mix,
     krok, linearni, logaritmicka, meritko, kvantil, souhrn, regrese,
     svg, html, bublina, prepinac, vyber, lista,
     vyska, prekresli, nastroje, ulozPng, ulozSvg, samostatneSvg, stahni, exportyTypu, prehravej, popisOsy};
