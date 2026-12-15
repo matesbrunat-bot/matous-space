@@ -27,6 +27,9 @@ class CountryStorageTest(unittest.TestCase):
         country = json.loads(files[index['countries']['BR']['dluh']])
         comparison = json.loads(files[index['indicators']['dluh-hdp']])
         self.assertEqual(country['years']['2025']['dluh-hdp'], [72, 'p'])
+        # Úvod potřebuje jen malý seznam států, ne celý katalog.
+        self.assertEqual(json.loads(files[index['countryList']]), [{'code':'BR', 'name':'BR'}, {'code':'CZ', 'name':'CZ'}])
+        self.assertIn(index['countryList'], references(index))
         self.assertEqual(comparison['years']['2025'], {'BR':[72, 'p']})
 
     def test_world_fiscal_labels_and_historical_cutoffs(self):

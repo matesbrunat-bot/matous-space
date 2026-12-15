@@ -22,6 +22,7 @@ docs/statistiky/data/v1/
    ├─ index.json              rozcestník aktuálního vydání
    ├─ predchozi.json          rozcestník předchozího vydání
    ├─ katalog.<otisk>.json    společné definice
+   ├─ seznam-statu.<otisk>.json  jen kódy a názvy států (pro úvod)
    ├─ staty/<kód>/<téma>.<otisk>.json         po státech
    ├─ srovnani/<ukazatel>.<otisk>.json        po ukazatelích
    └─ srovnani/rozpocty/<rok>.<otisk>.json    rozpočty všech států za rok
@@ -55,9 +56,14 @@ Rozcestník s cestami relativními ke složce `data/v1/`:
 |---|---|---|
 | `schemaVersion` | Verze formátu, nyní 1. | `1` |
 | `catalog` | Název souboru katalogu. | `katalog.617ab6….json` |
+| `countryList` | Název malého seznamu států. Starší vydání ho nemají, stránky pak čtou katalog. | `seznam-statu.477d4a….json` |
 | `countries.<kód>.<téma>` | List jednoho státu a tématu. 156 států. | `countries.CZ.zdravi` → `staty/CZ/zdravi.6981….json` |
 | `indicators.<ukazatel>` | Srovnávací soubor jednoho ukazatele. 121 ukazatelů. | `indicators.doziti` → `srovnani/doziti.f9f7….json` |
 | `budgetYears.<rok>` | Rozpočty všech států za jeden rok. Roky 2015 až 2026. | `budgetYears.2024` → `srovnani/rozpocty/2024.cbcf….json` |
+
+### Seznam států `seznam-statu.<otisk>.json`
+
+Pole 156 států v pořadí katalogu: `code` (kód), `name` (český název) a `hasBudget: false` u států bez historických rozpočtových souhrnů. Má asi 5 kB. Úvod `/statistiky/` z něj plní výběr „Začít u státu“, takže nemusí stahovat celý katalog (asi 270 kB). Témata, ke kterým stát má data, se berou z `index.json` (`countries.<kód>`). Vzniká v `uloziste.py` (`build_files`) ze stejného exportu jako katalog.
 
 ### Katalog `katalog.<otisk>.json`
 
@@ -175,9 +181,11 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 
 | Stránka | Soubory | Co čte |
 |---|---|---|
-| Přehled `/statistiky/` | `index.html`, `prehled.css`, `dluh.js`, `uvod.js`, `finance/hledani.js` | Živou řadu českého dluhu přímo z API Eurostatu, při výpadku uložený graf. Pro hledání ukazatele a státu `index.json` a katalog, a to až při prvním použití pole. |
+| Přehled `/statistiky/` | `index.html`, `prehled.css`, `dluh.js`, `uvod.js`, `finance/hledani.js` | Živou řadu českého dluhu přímo z API Eurostatu, při výpadku uložený graf. Výběr „Začít u státu“ čte `index.json` a seznam států. Pro hledání ukazatele a státu katalog, a to až při prvním použití pole. |
 | Karty států `/statistiky/staty/` | `staty/index.html`, `karty.js`, `karty.css`, `finance/kde-jsem.js` | `index.json`, katalog a listy vybraných států. |
-| Veřejné finance `/statistiky/finance/` | `finance/index.html` a moduly `finance.js`, `grafy.js`, `tabulky.js`, `pohledy.js`, `pojmy.js`, `pyramida.js`, `ukazatele.js`, `uloziste.js`, `hledani.js`, `kde-jsem.js`, `pristupnost.js` (s `pristupnost.css`) | Katalog, srovnávací soubory, rozpočty za rok a listy států. `uloziste.js` načítá soubory podle indexu. Hledání a řádek „kde jsem“ nic nenačítají, data dostanou z události `statistiky:vykresleno` po každém vykreslení pohledu. |
+| Veřejné finance `/statistiky/finance/` | `finance/index.html` a moduly `finance.js`, `grafy.js`, `grafy-zaklad.js`, `grafy-moduly.js`, `tabulky.js`, `pohledy.js`, `pojmy.js`, `pyramida.js`, `ukazatele.js`, `uloziste.js`, `hledani.js`, `kde-jsem.js`, `pristupnost.js` (s `pristupnost.css`); typy grafů v `finance/grafy/` | Katalog, srovnávací soubory, rozpočty za rok a listy států. `uloziste.js` načítá soubory podle indexu. |
+
+Skripty a styly grafů ve složce `finance/grafy/` se nestahují se stránkou. Jejich seznam je v `finance/index.html` (JSON s `id="grafy-moduly"`): u každého modulu skripty, styly a typy grafů s druhem `rok` (Jeden rok), `rada` (Vývoj v čase) nebo `mapa` (rodina map). Moduly mapy tvoří jeden celek, protože se navzájem rozšiřují. `grafy-moduly.js` stáhne modul až pro graf, který se má zobrazit. Ostatní moduly téhož zobrazení stáhne na pozadí, aby nabídka „Další grafy“ byla úplná. Kniha a tabulky nestáhnou žádný. Nový typ grafu se přidává do tohoto seznamu, ne jako `<script>`. Test ve `finance-tabulky.test.cjs` hlídá, že seznam odpovídá přihlášeným typům. Přenosná verze (`import_finance.py --portable`) vloží všechny moduly přímo do stránky.
 
 Společnou navigaci všech tří stránek obsluhuje `finance/navigace.js` (s `navigace.css`): naposledy zvolený stát v prohlížeči (`localStorage`, klíč `stat-posledni`; stát v adrese má vždy přednost, při první návštěvě platí Česko), tlačítko Kopírovat odkaz a upozornění na neplatný odkaz. Neznámý stát, téma, ukazatel nebo pohled v adrese se nahradí výchozím a adresa se opraví bez nového kroku v historii. Obrázek pro náhled při sdílení odkazu (`og:image`) je `nahled.jpg`.
 

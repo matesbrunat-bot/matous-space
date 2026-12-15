@@ -19,40 +19,10 @@
   <link rel="stylesheet" href="pohledy.css?v=mapa-1">
   <link rel="stylesheet" href="barvy.css?v=barvy-1">
   <link rel="stylesheet" href="finance.css?v=ux-1">
-  <link rel="stylesheet" href="grafy.css?v=ux-1">
+  <link rel="stylesheet" href="grafy.css?v=lin-1">
   <link rel="stylesheet" href="grafy-zaklad.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/zebricek.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/mapa.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-vlozka.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-cas.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-legenda.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-detail.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-hledani.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-pristupnost.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-vrstvy.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-skupiny.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-roky.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-dlazdice.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-globus.css?v=mapa-1">
-  <link rel="stylesheet" href="grafy/mapa-pribehy.css?v=mapa-1">
+  <meta name="grafy-styly">
   <link rel="stylesheet" href="grafy/rozdeleni.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/heatmapa.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/bump.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/svah.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/zmena.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/nasobky.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/vydaje.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/vek.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/rozklad.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/vejir.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/trajektorie.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/marimekko.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/profil.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/cile.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/paralelni.css?v=vice-1">
-  <link rel="stylesheet" href="grafy/matice.css?v=vice-1">
-  <link rel="stylesheet" href="grafy/trojuhelnik.css?v=vice-1">
-  <link rel="stylesheet" href="grafy/bivariat.css?v=vice-1">
   <link rel="stylesheet" href="nad-grafem.css?v=g3-1">
   <link rel="stylesheet" href="grafy/mobil-vypis.css?v=g3-1">
   <link rel="stylesheet" href="grafy-jednotne.css?v=g5-1">
@@ -317,47 +287,35 @@
   <script src="ukazatele.js?v=ux-1" defer></script>
   <script src="pyramida.js?v=ux-1" defer></script>
   <script src="grafy-zaklad.js?v=mapa-1" defer></script>
-  <script src="grafy.js?v=mapa-1" defer></script>
+  <script src="grafy-moduly.js?v=lin-1" defer></script>
+  <script src="grafy.js?v=lin-1" defer></script>
   <script src="grafy/mobil-vypis.js?v=g3-1" defer></script>
-  <script src="grafy/mapa-zaklad.js?v=mapa-1" defer></script>
-  <!-- Každý typ grafu ve vlastním souboru, přihlásí se přes StatGrafy.registruj() -->
-  <script src="grafy/zebricek.js?v=ux-1" defer></script>
-  <script src="grafy/mapa.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-vlozka.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-rozvrzeni.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-cas.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-legenda.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-detail.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-hledani.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-pristupnost.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-vrstvy.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-skupiny.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-export.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-roky.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-dlazdice.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-globus.js?v=mapa-1" defer></script>
-  <script src="grafy/mapa-pribehy.js?v=mapa-1" defer></script>
-  <script src="grafy/rozdeleni.js?v=ux-1" defer></script>
-  <script src="grafy/heatmapa.js?v=ux-1" defer></script>
-  <script src="grafy/bump.js?v=ux-1" defer></script>
-  <script src="grafy/svah.js?v=ux-1" defer></script>
-  <script src="grafy/zmena.js?v=ux-1" defer></script>
-  <script src="grafy/nasobky.js?v=ux-1" defer></script>
-  <script src="grafy/vydaje.js?v=ux-1" defer></script>
-  <script src="grafy/vek.js?v=ux-1" defer></script>
-  <script src="grafy/rozklad.js?v=ux-1" defer></script>
-  <script src="grafy/vejir.js?v=ux-1" defer></script>
-  <script src="grafy/trajektorie.js?v=ux-1" defer></script>
-  <script src="grafy/marimekko.js?v=ux-1" defer></script>
-  <script src="grafy/profil.js?v=ux-1" defer></script>
-  <script src="grafy/cile.js?v=ux-1" defer></script>
-  <script src="grafy/paralelni.js?v=vice-1" defer></script>
-  <script src="grafy/matice.js?v=vice-1" defer></script>
-  <script src="grafy/trojuhelnik.js?v=vice-1" defer></script>
-  <script src="grafy/bivariat.js?v=mapa-1" defer></script>
+  <!-- Moduly grafů (grafy/*.js) se načítají až podle potřeby, viz grafy-moduly.js. Typ grafu: "rok" = Jeden rok,
+       "rada" = Vývoj v čase, "mapa" = rodina map (Jeden rok i pohled Mapa). Nový graf přidej sem, ne jako <script>. -->
+  <script type="application/json" id="grafy-moduly">{"moduly":[
+    {"skripty": ["grafy/zebricek.js?v=ux-1"], "styly": ["grafy/zebricek.css?v=ux-1"], "typy": {"poradi": "rok"}},
+    {"skripty": ["grafy/mapa-zaklad.js?v=mapa-1", "grafy/mapa.js?v=mapa-1", "grafy/mapa-vlozka.js?v=mapa-1", "grafy/mapa-rozvrzeni.js?v=mapa-1", "grafy/mapa-cas.js?v=mapa-1", "grafy/mapa-legenda.js?v=mapa-1", "grafy/mapa-detail.js?v=mapa-1", "grafy/mapa-hledani.js?v=mapa-1", "grafy/mapa-pristupnost.js?v=mapa-1", "grafy/mapa-vrstvy.js?v=mapa-1", "grafy/mapa-skupiny.js?v=mapa-1", "grafy/mapa-export.js?v=mapa-1", "grafy/mapa-roky.js?v=mapa-1", "grafy/mapa-dlazdice.js?v=mapa-1", "grafy/mapa-globus.js?v=mapa-1", "grafy/mapa-pribehy.js?v=mapa-1", "grafy/bivariat.js?v=mapa-1"], "styly": ["grafy/mapa.css?v=mapa-1", "grafy/mapa-vlozka.css?v=mapa-1", "grafy/mapa-cas.css?v=mapa-1", "grafy/mapa-legenda.css?v=mapa-1", "grafy/mapa-detail.css?v=mapa-1", "grafy/mapa-hledani.css?v=mapa-1", "grafy/mapa-pristupnost.css?v=mapa-1", "grafy/mapa-vrstvy.css?v=mapa-1", "grafy/mapa-skupiny.css?v=mapa-1", "grafy/mapa-roky.css?v=mapa-1", "grafy/mapa-dlazdice.css?v=mapa-1", "grafy/mapa-globus.css?v=mapa-1", "grafy/mapa-pribehy.css?v=mapa-1", "grafy/bivariat.css?v=vice-1"], "typy": {"mapa": "mapa", "mapa-dlazdice": "mapa", "mapa-globus": "mapa", "mapa-dva-roky": "mapa", "mapa-zmena": "mapa", "mapa-po-letech": "mapa", "bivariat": "mapa"}},
+    {"skripty": ["grafy/rozdeleni.js?v=ux-1"], "styly": [], "typy": {"histogram": "rok", "roj": "rok", "krabice": "rok"}},
+    {"skripty": ["grafy/heatmapa.js?v=ux-1"], "styly": ["grafy/heatmapa.css?v=ux-1"], "typy": {"teplo": "rada"}},
+    {"skripty": ["grafy/bump.js?v=ux-1"], "styly": ["grafy/bump.css?v=ux-1"], "typy": {"poradi-cas": "rada"}},
+    {"skripty": ["grafy/svah.js?v=ux-1"], "styly": ["grafy/svah.css?v=ux-1"], "typy": {"svah": "rok"}},
+    {"skripty": ["grafy/zmena.js?v=ux-1"], "styly": ["grafy/zmena.css?v=ux-1"], "typy": {"zmena": "rok"}},
+    {"skripty": ["grafy/nasobky.js?v=ux-1"], "styly": ["grafy/nasobky.css?v=ux-1"], "typy": {"nasobky": "rada"}},
+    {"skripty": ["grafy/vydaje.js?v=ux-1"], "styly": ["grafy/vydaje.css?v=ux-1"], "typy": {"prstenec": "rok", "skladba-cas": "rada", "vodopad": "rok"}},
+    {"skripty": ["grafy/vek.js?v=ux-1"], "styly": ["grafy/vek.css?v=ux-1"], "typy": {"pyramida": "rok", "skladba": "rok"}},
+    {"skripty": ["grafy/rozklad.js?v=ux-1"], "styly": ["grafy/rozklad.css?v=ux-1"], "typy": {"rozklad": "rada"}},
+    {"skripty": ["grafy/vejir.js?v=ux-1"], "styly": ["grafy/vejir.css?v=ux-1"], "typy": {"vejir": "rada"}},
+    {"skripty": ["grafy/trajektorie.js?v=ux-1"], "styly": ["grafy/trajektorie.css?v=ux-1"], "typy": {"trajektorie": "rada"}},
+    {"skripty": ["grafy/marimekko.js?v=ux-1"], "styly": ["grafy/marimekko.css?v=ux-1"], "typy": {"marimekko": "rok"}},
+    {"skripty": ["grafy/profil.js?v=ux-1"], "styly": ["grafy/profil.css?v=ux-1"], "typy": {"profil": "rok"}},
+    {"skripty": ["grafy/cile.js?v=ux-1"], "styly": ["grafy/cile.css?v=ux-1"], "typy": {"cile": "rok"}},
+    {"skripty": ["grafy/paralelni.js?v=vice-1"], "styly": ["grafy/paralelni.css?v=vice-1"], "typy": {"paralelni": "rok"}},
+    {"skripty": ["grafy/matice.js?v=vice-1"], "styly": ["grafy/matice.css?v=vice-1"], "typy": {"matice": "rok"}},
+    {"skripty": ["grafy/trojuhelnik.js?v=vice-1"], "styly": ["grafy/trojuhelnik.css?v=vice-1"], "typy": {"trojuhelnik": "rok"}}
+  ]}</script>
   <script src="hledani.js?v=nav-1" defer></script>
   <script src="kde-jsem.js?v=nav-1" defer></script>
-  <script src="finance.js?v=mapa-1" defer></script>
+  <script src="finance.js?v=lin-1" defer></script>
   <script src="pristupnost.js?v=pristupnost-1" defer></script>
 </body>
 </html>

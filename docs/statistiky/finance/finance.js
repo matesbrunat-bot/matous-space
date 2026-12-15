@@ -1821,7 +1821,7 @@
     const mapView = activeView === 'mapa';
     // Mapa bez roku v adrese: nejnovější rok s dostatečným pokrytím států (grafy/mapa-vrstvy.js).
     if (row.unit) year = years.includes(params.get('rok')) ? params.get('rok') :
-      (mapView && StatGrafy.mapa.rokPokryti?.(db, row)) || countryIndicators.defaultYear(db, row, country, peer);
+      (mapView && StatGrafy.mapa?.rokPokryti?.(db, row)) || countryIndicators.defaultYear(db, row, country, peer);
     const type = charts.choose(section,row,params,timeSeries,tableMode,mapView);
     el('filter-chart').hidden = tableMode || timeSeries || ['prstenec','pyramida'].includes(type) || (charts.isExtra(type) && !StatGrafy.typ(type).filtr);
     const axes = type === 'body' && scatterPair(row,params,country);
@@ -2517,7 +2517,7 @@
     return year;
   }
 
-  async function fetchView(source, {view, params, country, inChart, topicTable}) {
+  async function fetchView(source, {view, params, country, inChart, topicTable, modules}) {
     if (inChart) {
       const [id, code] = (params.get('ukazatel') || '').split('.');
       const topic = db.sections.find((s) => s.indicatorTopic && s.id === id) ||
@@ -2525,7 +2525,10 @@
       if (topic) {
         const row = indicator(topic, topic.id === id ? code : params.get(topic.id));
         const keys = new Set([row.code]);
+        // Modul grafu z adresy musí být načtený dřív, než se zvolí typ (grafy-moduly.js).
+        await modules;
         const type = !topicTable && charts.selection(topic, row, params, view === 'vyvoj', view === 'mapa').selected;
+        if (type) await StatGrafy.moduly?.nacti([type]);
         if (type === 'body') { const a = scatterPair(row, params, country); for (const m of [a.yMetric, a.sizeMetric, a.colorMetric]) if (m) keys.add(m.code); }
         if (type === 'skladba') charts.ageKeys.forEach((key) => keys.add(key));
         for (const key of charts.extraKeys(type, params, row)) if (db.indicators.items.some((i) => i.code === key)) keys.add(key);
@@ -2542,6 +2545,7 @@
     // Měřítko knihy (% HDP, na obyvatele) potřebuje podíl příjmů a výdajů na HDP a počet obyvatel.
     if (country && view === 'kniha') await Promise.all(['dluh', 'demografie'].map((topic) => source.profile(country.code, topic).catch(() => null)));
     if (inChart && params.get('zaklad') === 'hdp') await Promise.all(['vydaje-hdp', 'prijmy-hdp'].map((key) => source.indicator(key)));
+    await modules;
     const chartType = inChart && !topicTable && (view === 'mapa' ? charts.selection({id:''}, {code:''}, params, false, true).selected :
       params.get(view === 'vyvoj' ? 'rada' : 'typ'));
     // Rozpočtová mapa: vrstvy mapy (např. na obyvatele) potřebují další ukazatele; řádek ukazatele tu není (null).
@@ -2563,17 +2567,29 @@
     const country = selected || (inTables ? null : StatNavigace.vychoziStat(db.countries));
     if (selected) StatNavigace.ulozStat(selected.code);
     const page = {view, params, topicTable, inBook, inTables, inChart, country};
+    // Skripty grafů se stahují až pro zobrazený graf (grafy-moduly.js), souběžně s daty.
+    const modules = StatGrafy.moduly?.proPohled(view, params);
     try {
       if (store) {
         el('workspace').setAttribute('aria-busy','true');
-        await fetchView(store, page);
+        await fetchView(store, {...page, modules});
       }
+      await modules;
       if (ticket !== requestNumber) return;
       // Zobrazit plochu před kreslením, aby grafy znaly svou šířku.
       el('view').hidden = false;
       drawPage(page);
       el('status').hidden = el('local-file').hidden = true;
       el('status').classList.remove('stav-nacitani', 'stav-chyba');
+      const missing = inChart && charts.missingType();
+      // Výchozí graf zobrazení, jehož modul ještě nebyl stažený: načíst a pohled překreslit.
+      if (missing) StatGrafy.moduly.nacti([missing]).then((loaded) => {
+        if (ticket !== requestNumber) return;
+        if (loaded) render();
+        else el('annual-visual').querySelector('.visual-loading')?.replaceChildren('Graf se nepodařilo načíst. Zkus stránku obnovit.');
+      });
+      // Nabídku „Další grafy“ doplní ostatní moduly zobrazení, stažené na pozadí.
+      else if (inChart && !topicTable) StatGrafy.moduly?.doplnSkupinu(view).then((loaded) => { if (loaded) charts.refreshMenu(); });
     } catch (error) {
       if (ticket === requestNumber) loadFailed(error);
     } finally {

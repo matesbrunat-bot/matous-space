@@ -14,7 +14,7 @@ SITE = Path(__file__).resolve().parents[1] / 'docs' / 'statistiky'
 DATA_DIR = SITE / 'data' / 'v1'
 SNAPSHOT = SITE / 'finance' / 'finance-eu.json'
 KEY = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*')
-ASSET = re.compile(r'(?:katalog|staty/[\w-]+/[\w-]+|srovnani/(?:rozpocty/)?[\w-]+)\.[0-9a-f]{24}\.json', re.ASCII)
+ASSET = re.compile(r'(?:katalog|seznam-statu|staty/[\w-]+/[\w-]+|srovnani/(?:rozpocty/)?[\w-]+)\.[0-9a-f]{24}\.json', re.ASCII)
 
 
 def json_bytes(value):
@@ -96,15 +96,18 @@ def build_files(meta, budgets, observations):
     comparison_files = {
         code: asset(f'srovnani/{code}', {'indicator': code, 'years': values}) for code, values in series.items()
     }
-    index = {'schemaVersion': 1, 'catalog': asset('katalog', meta), 'countries': country_files,
-             'indicators': comparison_files, 'budgetYears': budget_years}
+    # Malý seznam států pro úvod a rychlý výběr státu, aby nemusely stahovat celý katalog.
+    country_list = [{'code': c['code'], 'name': c.get('name', c['code']),
+                     **({'hasBudget': False} if c.get('hasBudget') is False else {})} for c in meta['countries']]
+    index = {'schemaVersion': 1, 'catalog': asset('katalog', meta), 'countryList': asset('seznam-statu', country_list),
+             'countries': country_files, 'indicators': comparison_files, 'budgetYears': budget_years}
     return index, assets
 
 
 def references(index):
     if not index:
         return set()
-    return {index['catalog'], *index['indicators'].values(), *index['budgetYears'].values(),
+    return {index['catalog'], *([index['countryList']] if 'countryList' in index else []), *index['indicators'].values(), *index['budgetYears'].values(),
             *(path for topics in index['countries'].values() for path in topics.values())}
 
 

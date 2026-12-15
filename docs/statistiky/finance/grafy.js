@@ -50,11 +50,16 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     ['Složení', ['prstenec','skladba-cas','vodopad','pyramida','skladba','trojuhelnik','marimekko']],
     ['Více ukazatelů najednou', ['body','trajektorie','matice','paralelni','bivariat','profil','cile']]
   ];
+  // Poslední volba typu grafu: nabídka se po doběhnutí líně načtených modulů překreslí (refreshMenu).
+  let lastChoice = null, missing = null;
   function choose(section, row, params, time, table, mapy) {
+    lastChoice = [section, row, params, time, table, mapy];
+    missing = null;
     const nav = el('chart-types');
     nav.hidden = table;
     if (table) return '';
     const {selected, choices, key, standard} = selection(section,row,params,time,mapy);
+    missing = StatGrafy.moduly && !StatGrafy.moduly.pripraveno(selected) ? selected : null;
     const focused = nav.contains(document.activeElement) && document.activeElement.closest('a')?.dataset.type;
     // Hlavní nabídka ukáže tři základní grafy (výchozí, žebříček/čáry, mapu), ostatní jsou pod „Další grafy“.
     const main = mapy ? [...choices] : [...new Set([standard, ...(time ? ['cara','sloupce'] : ['poradi','mapa'])])]
@@ -149,8 +154,14 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     const scroll = panel.dataset.type === type ? previous?.scrollTop : 0;
     const focused = panel.contains(document.activeElement) && document.activeElement?.dataset.geo;
     panel.replaceChildren();
-    panel.hidden = !draw;
     panel.dataset.type = type;
+    // Modul grafu se ještě stahuje (grafy-moduly.js): finance.js po načtení pohled překreslí.
+    if (!draw && StatGrafy.moduly?.druh(type)) {
+      panel.hidden = false;
+      panel.append(styled('p','visual-loading','Načítání grafu…'));
+      return;
+    }
+    panel.hidden = !draw;
     if (!draw) return;
     const byCode = new Map(ctx.available.map((r) => [r.country.code,r]));
     ctx.entries = [...ctx.visible].map((c) => byCode.get(c)).filter(Boolean);
@@ -170,7 +181,9 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   const extraKeys = (type, params, row) => StatGrafy.typ(type)?.klice?.(params, row) || [];
   const needsAllYears = (type) => Boolean(StatGrafy.typ(type)?.vsechnyRoky);
   const isExtra = (type) => typy.has(type);
-  const isMap = (type) => StatGrafy.typ(type)?.rodina === 'mapa';
+  const isMap = (type) => StatGrafy.typ(type)?.rodina === 'mapa' || StatGrafy.moduly?.druh(type) === 'mapa';
+  const missingType = () => missing;
+  const refreshMenu = () => { if (lastChoice) choose(...lastChoice); };
   const typy = StatGrafy.typy;
-  return {choose,selection,ageKeys,render,methods,method,extraKeys,needsAllYears,isExtra,isMap,spendingParts};
+  return {choose,selection,ageKeys,render,methods,method,extraKeys,needsAllYears,isExtra,isMap,spendingParts,missingType,refreshMenu};
 }

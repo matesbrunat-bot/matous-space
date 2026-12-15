@@ -238,6 +238,19 @@ def portable_view(target, snapshot):
     def embed_script(match):
         script = (OUTPUT.parent / match[1]).read_text(encoding='utf-8').replace('</script', '<\\/script')
         return '<script>' + script + '</script>'
+    # Moduly grafů se online načítají líně (grafy-moduly.js); přenosná verze je má všechny vložené
+    # v pořadí seznamu: styly na místo <meta name="grafy-styly">, skripty hned za seznam.
+    def embed_modules(match):
+        manifest = json.loads(match[1])
+        files = lambda kind: [re.sub(r'\?.*', '', name) for module in manifest['moduly'] for name in module[kind]]
+        scripts = ''.join(embed_script([None, name]) for name in files('skripty'))
+        return ('<script type="application/json" id="grafy-moduly">' + json.dumps({**manifest, 'vlozeno': True}, ensure_ascii=False)
+                + '</script>' + scripts)
+    manifest = re.search(r'<script type="application/json" id="grafy-moduly">(.*?)</script>', page, re.S)
+    if manifest:
+        module_styles = [re.sub(r'\?.*', '', name) for module in json.loads(manifest[1])['moduly'] for name in module['styly']]
+        page = page.replace('<meta name="grafy-styly">', ''.join(embed_style([None, name]) for name in module_styles), 1)
+        page = re.sub(r'<script type="application/json" id="grafy-moduly">(.*?)</script>', embed_modules, page, count=1, flags=re.S)
     page = re.sub(r'<script src="((?:grafy/)?[\w-]+\.js)(?:\?[^"]*)?" defer></script>',
                   lambda m: embed_script(m) if (OUTPUT.parent / m[1]).exists() else m[0], page)
     # Rozcestník pod logem (assets/site-menu.*) leží mimo složku statistik: vložit ho také.

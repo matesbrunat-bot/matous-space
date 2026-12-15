@@ -128,3 +128,6 @@
 /* Nadpisy skupin v nabídce Další grafy (grafy.js, moreGroups). */
 .chart-more-group { flex-basis:100%; margin:.45rem 0 0; color:var(--quiet,#304f75); font:600 .74rem/1.3 var(--sans,system-ui); letter-spacing:.04em; text-transform:uppercase; }
 .chart-more-group:first-child { margin-top:.1rem; }
+
+/* Zástupný text, než se stáhne modul grafu (grafy-moduly.js). */
+.visual-loading { min-height:12rem; margin:0; padding:1rem 0; color:var(--quiet, #4a5f7d); font:.85rem/1.4 var(--mono, monospace); }

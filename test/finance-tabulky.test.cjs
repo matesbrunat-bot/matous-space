@@ -839,3 +839,32 @@ test('summary table values are plain text and a narrow screen offers one column 
   assert.equal(await page.locator('#summary-body tr:first-child td:visible').count(), 1);
   await page.locator('.posun-napoveda').waitFor({state:'detached'});
 });
+
+// ---------- Líné načítání modulů grafů (grafy-moduly.js) ----------
+
+test('chart modules load only when needed and the module list matches the registered chart types', async (t) => {
+  const page = await readerPage(t);
+  const requests = [];
+  page.on('request', (r) => requests.push(new URL(r.url()).pathname));
+  // Kniha nekreslí žádný z grafů: nestáhne žádný modul ani jeho styl.
+  await page.goto(base + '#zobrazeni=kniha&stat=CZ');
+  await page.locator('#view:visible').waitFor();
+  await page.waitForTimeout(600);
+  assert.deepEqual(requests.filter((p) => p.includes('/finance/grafy/') && !p.endsWith('/rozdeleni.css')), []);
+  // Pohled Mapa stáhne jen rodinu map, ne grafy časových řad ani žebříček.
+  await mode(page, 'mapa');
+  await page.locator('.mapa-svg a[data-kod]').first().waitFor();
+  await page.waitForTimeout(600);
+  const loaded = requests.filter((p) => p.includes('/finance/grafy/') && p.endsWith('.js')).map((p) => p.split('/').pop());
+  assert.ok(loaded.includes('mapa.js') && loaded.includes('mapa-zaklad.js'), loaded.join());
+  assert.ok(!loaded.some((f) => ['zebricek.js', 'heatmapa.js', 'vek.js', 'vydaje.js'].includes(f)), loaded.join());
+  // Seznam modulů v index.html odpovídá typům, které moduly opravdu přihlásí (id i druh).
+  const result = await page.evaluate(async () => {
+    const list = JSON.parse(document.getElementById('grafy-moduly').textContent).moduly;
+    const declared = Object.fromEntries(list.flatMap((m) => Object.entries(m.typy)));
+    await StatGrafy.moduly.nacti(Object.keys(declared));
+    const registered = Object.fromEntries([...StatGrafy.typy.values()].map((d) => [d.id, d.rada ? 'rada' : d.rodina === 'mapa' ? 'mapa' : 'rok']));
+    return {declared, registered};
+  });
+  assert.deepEqual(result.registered, result.declared);
+});

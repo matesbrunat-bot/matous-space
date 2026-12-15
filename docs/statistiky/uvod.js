@@ -95,9 +95,10 @@
     const shared = window.statistikyIndex ||= fetch(new URL('index.json', base), {cache:'no-cache'})
       .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
     const index = await shared.catch((e) => { window.statistikyIndex = null; throw e; });
-    if (!index.countries || !index.catalog) throw new Error('Neplatný index dat');
-    const catalog = await json(index.catalog);
-    const countries = catalog.countries
+    if (!index.countries || !(index.countryList || index.catalog)) throw new Error('Neplatný index dat');
+    // Malý seznam států (kód, název, rozpočet); starší vydání ho nemají, pak stačí katalog.
+    const names = index.countryList ? await json(index.countryList) : (await json(index.catalog)).countries;
+    const countries = names
       .filter((c) => index.countries[c.code])
       .map((c) => ({...c, topics:index.countries[c.code]}))
       .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
