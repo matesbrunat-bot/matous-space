@@ -310,7 +310,7 @@
     const pozn = [];
     if (bezUdaju) pozn.push(bezUdaju + ' států bez údaje v období není zobrazeno');
     if (top) pozn.push('vybraný a porovnávaný stát se zobrazí vždy');
-    pozn.push('šipkami ← → procházíš roky, ↑ ↓ státy');
+    pozn.push(matchMedia('(pointer: coarse)').matches ? 'klepnutím na řádek vybereš stát' : 'šipkami ← → procházíš roky, ↑ ↓ státy');
     panel.append(G.html('p', 'tep-poznamka', pozn.join(' · ')));
 
     ctx.csvButton([['Stát', 'Kód', ...roky], ...radky.map((s) => [s.country.name, s.country.code, ...roky.map((r) => s.bunky.get(r)?.value ?? null)])],

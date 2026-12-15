@@ -88,7 +88,8 @@
       const i = db.indicators.items.find((x) => x.code === s.klice[0]);
       return i ? {ukazatel:i.topic + '.' + i.code} : {};
     };
-    const sadyNav = G.html('nav', 'graf-prepinac');
+    const sadyNav = G.html('div', 'graf-prepinac');
+    sadyNav.setAttribute('role', 'group');
     sadyNav.setAttribute('aria-label', 'Sada');
     sadyNav.append(G.html('span', 'graf-prepinac-nazev', 'Sada'));
     for (const id of Object.keys(SADY)) {
@@ -96,6 +97,8 @@
       a.href = href({'troj-sada':id === sadaRadku(ctx.item.code) ? null : id, ...odkazSady(id)});
       a.textContent = SADY[id].popisek;
       if (id === sadaId) a.setAttribute('aria-current', 'true');
+      a.setAttribute('role', 'button');
+      a.setAttribute('aria-pressed', String(id === sadaId));
       sadyNav.append(a);
     }
 

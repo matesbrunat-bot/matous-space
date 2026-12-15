@@ -126,7 +126,7 @@
     function nastavZvyrazneni(vek) {
       zv = {klic:String(vek), veky:new Set([vek])};
       history.replaceState(null, '', href({'vek-skupina':String(vek)}));
-      for (const a of nastaveni.querySelectorAll('nav[aria-label="Zvýraznit"] a')) a.removeAttribute('aria-current');
+      for (const a of nastaveni.querySelectorAll('.graf-prepinac[aria-label="Zvýraznit"] a')) { a.removeAttribute('aria-current'); a.setAttribute('aria-pressed', 'false'); }
     }
 
     let sirkaPlochy = 0;

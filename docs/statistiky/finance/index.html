@@ -58,6 +58,7 @@
   <link rel="stylesheet" href="grafy-jednotne.css?v=g5-1">
   <link rel="stylesheet" href="mapa-pohled.css?v=mapa-1">
   <link rel="stylesheet" href="navigace.css?v=nav-1">
+  <link rel="stylesheet" href="pristupnost.css?v=pristupnost-1">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
   <script src="../../assets/site-menu.js?v=2" defer></script>
 </head>
@@ -256,7 +257,7 @@
         </section>
         <div class="actions">
           <button id="csv" type="button">Stáhnout zobrazenou tabulku (CSV)</button>
-          <a id="raw" href="finance-eu.json" download="finance-eu.json">Úplná data (JSON)</a>
+          <a id="raw" href="finance-eu.json" download="finance-eu.json" title="Všechny státy, roky a položky v jednom souboru, asi 8 MB">Úplná data (JSON, asi 8 MB)</a>
         </div>
       </section>
       <p class="notice" id="denmark" hidden>Eurostat pro Dánsko pozastavil zveřejnění celkových příjmů v hlavních účtech kvůli revizi daní. <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_main_esms.htm">Poznámka Eurostatu k Dánsku</a></p>
@@ -357,5 +358,6 @@
   <script src="hledani.js?v=nav-1" defer></script>
   <script src="kde-jsem.js?v=nav-1" defer></script>
   <script src="finance.js?v=mapa-1" defer></script>
+  <script src="pristupnost.js?v=pristupnost-1" defer></script>
 </body>
 </html>

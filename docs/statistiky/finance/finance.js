@@ -2372,12 +2372,9 @@
       for (const [index, obs] of observations.entries()) {
         const value = obs?.[unit];
         const [label, section, code] = columns[index];
-        const valueButton = termButton(value == null ? '—' : billionsFixed.format(value / 1000), section, code, c.code);
-        valueButton.classList.add('term-value');
-        valueButton.setAttribute('aria-label', [c.name, label, value == null ? 'Údaj nedostupný' : number(value, 1000) + ' mld. ' + currency].join(' · '));
-        valueButton.title = 'Vysvětlit ukazatel · ' + c.name + ' · ' + label;
-        const td = node('td');
-        td.append(valueButton);
+        // Hodnota je prostý text, ne tlačítko: definici nabízí „i“ v záhlaví sloupce (méně zastávek klávesy Tab).
+        const td = node('td', value == null ? '—' : billionsFixed.format(value / 1000));
+        if (value == null) td.title = 'Údaj nedostupný';
         if (value != null && obs?.[unit + 2]) {
           td.append(node('small', ' (' + flag(obs[unit + 2]) + ')'));
         }

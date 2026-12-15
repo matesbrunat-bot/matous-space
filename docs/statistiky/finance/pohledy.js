@@ -15,7 +15,7 @@ const financeViews = new Map([
   const menu = document.getElementById('finance-nav');
   const toggle = document.getElementById('menu-toggle');
   if (!rail || !menu || !toggle) return;
-  const compact = window.matchMedia('(max-width: 60rem)');
+  const compact = window.matchMedia('(max-width: 40rem)');
   function setOpen(open) {
     rail.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));

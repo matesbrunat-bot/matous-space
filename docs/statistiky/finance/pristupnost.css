@@ -1,0 +1,60 @@
+/* Přístupnost a mobil: fokus, široké tabulky, přepínače, menu na tabletu.
+   Načítá se za finance.css na úvodu, ve financích i na kartách států. */
+
+/* Rámeček fokusu: žlutá vnější linka je vidět na tmavém záhlaví a menu (6 : 1),
+   tmavě modrá vnitřní linka na světlém papíře a dlaždicích (9 : 1). */
+:is(a, button, select, summary, input):focus-visible { outline: 3px solid #ecae41; outline-offset: 3px; box-shadow: 0 0 0 3px #0e3085; }
+.zpusob a:focus-visible, .oblasti a:focus-visible, .pr-pole select:focus-visible, .pr-osa button:focus-visible,
+.pr-zprava button:focus-visible, .karta-rozbalit:focus-visible, .karta-velky:focus-visible { box-shadow: 0 0 0 2px #0e3085; }
+#debt-chart svg:focus-visible { box-shadow: 0 0 0 4px #0e3085; }
+.rs-links a:focus-visible { box-shadow: inset 0 0 0 6px #0e3085; }
+/* Grafy a mapa mají vlastní tmavě modrý fokus (5,9 : 1), dvojitá linka by tam překážela. */
+:is(.visual-panel, .debt-scatter, .chart-types, .skip-link) :focus-visible, .chart-types a:focus-visible, .skip-link:focus { box-shadow: none; }
+
+/* Široké tabulky: výrazný stín na okraji, který tabulka pokračuje. */
+.scroll {
+  background:
+    linear-gradient(to right, var(--paper), var(--paper)) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--paper), var(--paper)) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(16 48 133 / .45), transparent) left / 1.1rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(16 48 133 / .55), transparent) right / 1.4rem 100% no-repeat scroll;
+}
+/* Pokyn nad tabulkou, která se nevejde na šířku; zmizí po prvním posunu. */
+.posun-napoveda { display: flex; align-items: center; gap: .4rem; margin: .2rem 0 .45rem; color: var(--cover); font: 600 .8rem/1.35 var(--mono); }
+.posun-napoveda::before { content: ''; flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: #ad580f; }
+
+/* Přehled států na telefonu: volba jediného sloupce. */
+.sloupec-volba { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; margin: .1rem 0 .55rem; }
+.sloupec-volba .graf-prepinac-nazev { flex-basis: 100%; }
+.sloupec-volba button { min-height: 2.75rem; padding: .3rem .65rem; border: 1px solid #afc7e5; color: var(--cover); background: #f8fbff; font: 550 .86rem/1.2 var(--sans, system-ui); }
+.sloupec-volba button[aria-pressed="true"] { color: white; background: #173981; border-color: #173981; }
+table[data-jen] tr > :not(:first-child) { display: none; }
+table[data-jen="2"] tr > :nth-child(2), table[data-jen="3"] tr > :nth-child(3), table[data-jen="4"] tr > :nth-child(4),
+table[data-jen="5"] tr > :nth-child(5), table[data-jen="6"] tr > :nth-child(6) { display: table-cell; }
+
+/* Přepínače v Nastavení grafu jsou tlačítka: zvolené tlačítko má aria-pressed. */
+.graf-prepinac a[aria-pressed="true"] { color: white; background: #173981; border-color: #173981; }
+
+/* Obsah jen pro čtečky (popis ovládání grafu klávesnicí). */
+.jen-pro-ctecky { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Přeskočení dlouhého grafu: objeví se při fokusu klávesnicí. */
+.preskocit-graf { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.preskocit-graf:focus { position: static; display: inline-block; width: auto; height: auto; margin: 0 0 .5rem; padding: .5rem .8rem; clip-path: none; color: var(--cover); background: #fff; font-weight: 650; }
+
+/* Úzké displeje: dlouhé názvy ve výběrových polích dostanou celou šířku. */
+@media (max-width: 30rem) {
+  .comparison-filters > label:nth-child(-n+3) { grid-column: 1 / -1; }
+  .card-controls > label:nth-child(n+3) { grid-column: 1 / -1; }
+}
+
+/* Tablet (40–60 rem): místo tlačítka Menu vodorovná lišta všech způsobů procházení. */
+@media (min-width: 40.0625rem) and (max-width: 60rem) {
+  .nav-rail .menu-toggle { display: none; }
+  .finance-layout .nav-rail { position: static; }
+  .nav-rail .finance-nav { position: static; display: block; max-height: none; padding: 0 var(--edge) .35rem; overflow-x: auto; background: none; box-shadow: none; border-top: 0; }
+  .nav-rail .finance-nav .view-links { display: flex; flex-wrap: wrap; gap: .1rem .2rem; }
+  .nav-rail .finance-nav .view-links a { flex: none; gap: .45rem; min-height: 2.6rem; padding: .3rem .55rem; border-left: 0; border-bottom: 3px solid transparent; font-size: .86rem; }
+  .nav-rail .finance-nav .view-links a[aria-current] { border-bottom-color: #709eff; }
+  .nav-rail .finance-nav .view-symbol { width: 1rem; height: .9rem; }
+}

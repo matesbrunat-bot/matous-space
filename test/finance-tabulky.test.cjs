@@ -206,7 +206,7 @@ test('annual variants use shared filters and distinguish negative, missing and a
   assert.equal(await page.locator('#annual-visual .mapa-svg a.mapa-chybi[data-geo]').count(),missing.length);
   // Na úzkém displeji je nastavení grafu sbalené.
   await page.locator('#annual-visual details.graf-nastaveni:not([open]) > summary').first().click();
-  await page.locator('#annual-visual nav[aria-label="Výřez"] a').filter({hasText:'Evropa'}).click();
+  await page.locator('#annual-visual .graf-prepinac[aria-label="Výřez"] a').filter({hasText:'Evropa'}).click();
   await page.locator('#annual-visual .mapa-svg a[data-geo=EL][href*="vyrez=evropa"]').focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelector('#compare-peer').value === 'EL');
@@ -801,4 +801,41 @@ test('country card explains the EU27 strip once and keeps value, trend and strip
   const box = await row.boundingBox();
   assert.ok(box.height < 100, 'row height ' + box.height);
   assert.equal(await row.locator('.karta-spark text').count() >= 3, true);
+});
+
+test('graphs are one Tab stop with arrow keys, chart options are button groups and keep focus after redrawing', async (t) => {
+  const page = await open(t, 'zobrazeni=srovnani&ukazatel=dluh.dluh-hdp');
+  const graf = page.locator('#annual-visual svg.graf-hlavni');
+  await graf.locator('a[data-zastavka]').first().waitFor({state:'attached'});
+  assert.equal(await graf.locator('a[data-zastavka][tabindex="0"]').count(), 1);
+  assert.ok(await graf.locator('a[data-zastavka][tabindex="-1"]').count() > 100);
+  await graf.locator('a[tabindex="0"]').focus();
+  await page.keyboard.press('End');
+  assert.match(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), /pořadí 130\./);
+  assert.equal(await graf.locator('a[data-zastavka][tabindex="0"]').count(), 1);
+
+  // Volby grafu nejsou navigace: skupina tlačítek s aria-pressed, mezerník je přepne a fokus zůstane na volbě.
+  const cary = page.locator('#annual-visual [role=group][aria-label="Referenční čáry"]');
+  assert.equal(await page.locator('#annual-visual nav').count(), 0);
+  const svet = cary.locator('a', {hasText:'Medián světa'});
+  assert.equal(await svet.getAttribute('aria-pressed'), 'false');
+  await svet.focus();
+  await page.keyboard.press(' ');
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-pressed') === 'true');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Medián světa');
+  await page.locator('#annual-visual button[aria-label="Vyšší graf"]').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Vyšší graf');
+});
+
+test('summary table values are plain text and a narrow screen offers one column and a scroll hint', async (t) => {
+  const page = await open(t, 'zobrazeni=tabulky', 375);
+  await page.locator('#summary-body tr td').first().waitFor();
+  assert.equal(await page.locator('#summary-body button').count(), 0);
+  assert.ok(await page.locator('#summary-head [data-term-code]').count() >= 3);
+  await page.locator('.posun-napoveda').waitFor();
+  assert.match(await page.locator('.posun-napoveda').textContent(), /Výdaje, Saldo/);
+  await page.locator('.sloupec-volba button', {hasText:'Saldo'}).click();
+  assert.equal(await page.locator('#summary-body tr:first-child td:visible').count(), 1);
+  await page.locator('.posun-napoveda').waitFor({state:'detached'});
 });

@@ -55,13 +55,16 @@
       const text = ['eu', 'svet', 'prumer'].filter((x) => nove.has(x)).join(',');
       return href({'zeb-cary':text === 'eu' ? null : text || 'zadne'});
     };
-    const caryNav = G.html('nav', 'graf-prepinac');
+    const caryNav = G.html('div', 'graf-prepinac');
+    caryNav.setAttribute('role', 'group');
     caryNav.setAttribute('aria-label', 'Referenční čáry');
     caryNav.append(G.html('span', 'graf-prepinac-nazev', 'Čáry'));
     for (const [c, popisek] of [['eu', 'Medián EU27'], ['svet', 'Medián světa'], ['prumer', 'Průměr']]) {
       const a = deps.link(caryHref(c), popisek);
       if (cary.has(c)) a.setAttribute('aria-current', 'true');
-      a.setAttribute('aria-label', (cary.has(c) ? 'Skrýt čáru · ' : 'Zobrazit čáru · ') + popisek);
+      a.setAttribute('role', 'button');
+      a.setAttribute('aria-pressed', String(cary.has(c)));
+      a.setAttribute('aria-label', 'Čára · ' + popisek);
       caryNav.append(a);
     }
     ctx.heading('Pořadí států', 'Státy s údajem ve výběru · ' + ctx.entries.length);

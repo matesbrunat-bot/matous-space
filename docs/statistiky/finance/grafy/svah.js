@@ -137,7 +137,7 @@
       y = G.linearni(Math.min(...hodnoty), Math.max(...hodnoty), [bottom, top], {pocet:3});
     }
 
-    const svg = G.svg('svg', {class:'graf-hlavni svah-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'img',
+    const svg = G.svg('svg', {class:'graf-hlavni svah-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
       'aria-label':'Svahový graf ' + item.name + ' mezi roky ' + od + ' a ' + year});
     plocha.append(svg);
     // Mřížka: popisky hodnot u levého okraje mimo čáry. Kde je u levé osy popisek státu, hodnota mřížky se vynechá.
@@ -230,7 +230,8 @@
     if (staty.some((d) => d.zlom)) polozka('transparent', 'Přerušovaně · zlom v řadě', 'zlom');
     panel.append(legenda);
     const pozn = G.html('p', 'visual-unit', (poradi ? 'Pořadí mezi ' + staty.length + ' státy s údajem v obou letech (1 = nejvyšší hodnota)' : 'Jednotka · ' + (item.unit || '% podíl')) +
-      ' · Najeď na čáru nebo ji vyber klávesou Tab · klik nastaví porovnání');
+      (matchMedia('(pointer: coarse)').matches ? ' · Klepnutím na čáru zobrazíš hodnoty a nastavíš porovnání' :
+        ' · Najeď na čáru nebo ji vyber klávesou Tab, šipkami přejdeš na další stát · klik nastaví porovnání'));
     panel.append(pozn);
 
     ctx.csvButton([['Stát', 'Kód', 'Ukazatel', 'Jednotka', 'Hodnota ' + od, 'Hodnota ' + year, 'Změna', 'Jednotka změny', 'Změna %', 'Pořadí ' + od, 'Pořadí ' + year, 'Zlom v řadě'],

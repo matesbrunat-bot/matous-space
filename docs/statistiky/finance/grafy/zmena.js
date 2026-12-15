@@ -121,7 +121,7 @@
     const x0 = jmenoSirka + (narrow ? 30 : 48), x1 = W - (narrow ? 40 : 66);
     const hodnoty = cinka ? staty.flatMap((d) => [d.v0, d.v1]) : staty.map((d) => d.zmena);
     const x = G.linearni(Math.min(...hodnoty), Math.max(...hodnoty), [x0, x1], {nula:!cinka, pocet:narrow ? 3 : 6});
-    const svg = G.svg('svg', {class:'graf-hlavni zm-svg', viewBox:'0 0 ' + W + ' ' + vyskaSvg, width:W, height:vyskaSvg, role:'img',
+    const svg = G.svg('svg', {class:'graf-hlavni zm-svg', viewBox:'0 0 ' + W + ' ' + vyskaSvg, width:W, height:vyskaSvg, role:'group',
       'aria-label':(cinka ? 'Činkový graf' : 'Pruhový graf změny') + ' ' + item.name + ' mezi roky ' + od + ' a ' + year});
     posuv.append(svg);
 

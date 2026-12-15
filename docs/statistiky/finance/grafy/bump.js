@@ -271,7 +271,7 @@
     panel.append(leg);
     const pozn = [];
     if (rokVyberu !== roky.at(-1)) pozn.push('výběr podle roku ' + rokVyberu + ', pozdější roky mají méně údajů');
-    pozn.push('šipkami ← → procházíš roky, ↑ ↓ státy');
+    pozn.push(matchMedia('(pointer: coarse)').matches ? 'klepnutím na čáru vybereš stát' : 'šipkami ← → procházíš roky, ↑ ↓ státy');
     panel.append(G.html('p', 'bump-poznamka', pozn.join(' · ')));
 
     ctx.csvButton([['Stát', 'Kód', 'Rok', 'Hodnota', 'Pořadí', 'Počet států ve skupině'],

@@ -59,7 +59,7 @@
     const volby = ovladani.querySelector('.mapa-volby');
 
     // --- Lišta nad mapou: výřez, skupina, znázornění, ⚙ ---
-    const vyrezNav = lista.querySelector('nav[aria-label="Výřez"]');
+    const vyrezNav = lista.querySelector('.graf-prepinac[aria-label="Výřez"]');
     if (vyrezNav) {
       vyrezNav.classList.add('mapa-vyrez');
       vyrezNav.after(nabidkaZPrepinace(vyrezNav, 'Výřez', 'mapa-menu-vyrez'));

@@ -174,15 +174,21 @@ const StatGrafy = (() => {
 
   // Přepínač voleb zapsaných v adrese (sdílitelný stav grafu).
   // volby: [[hodnota, popisek], …]; hodnota null = výchozí (parametr se z adresy odstraní).
+  // Skupina přepínacích tlačítek (role="group", aria-pressed), ne navigace: odkaz zůstává kvůli sdílení adresy.
   function prepinac(nazev, klic, volby, aktualni, href, extra = {}) {
-    const nav = html('nav', 'graf-prepinac');
+    const nav = html('div', 'graf-prepinac');
+    nav.setAttribute('role', 'group');
     nav.setAttribute('aria-label', nazev);
     nav.append(html('span', 'graf-prepinac-nazev', nazev));
+    nav.lastChild.setAttribute('aria-hidden', 'true');
     for (const [hodnota, popisek] of volby) {
       const a = document.createElement('a');
       a.href = href({[klic]:hodnota, ...extra});
       a.textContent = popisek;
-      if ((hodnota ?? null) === (aktualni ?? null)) a.setAttribute('aria-current', 'true');
+      a.setAttribute('role', 'button');
+      const zvolena = (hodnota ?? null) === (aktualni ?? null);
+      a.setAttribute('aria-pressed', String(zvolena));
+      if (zvolena) a.setAttribute('aria-current', 'true');
       if (hodnota == null) a.dataset.vychozi = '';
       nav.append(a);
     }
