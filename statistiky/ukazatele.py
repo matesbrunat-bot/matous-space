@@ -8,7 +8,9 @@ import re
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 
+from cekajici import pending_indicators
 from eurostat import API, START_YEAR, Cube
+from polozky import TAX_TOTAL
 from ukazatele_katalog import CATALOG, TOPICS, UNIT_NOTES
 from ukazatele_presnost import annotate
 from weo_makro import SERIES as WEO_MACRO, weo_macro
@@ -175,6 +177,25 @@ def interest_burden(series, meta, data):
                     put(series, year, geo, 'uroky-prijmy', 100 * interest[1] / receipt[1], flags)
 
 
+def tax_burden(series, meta, data):
+    """Daňová kvóta: daně a čisté sociální příspěvky / celkové příjmy × příjmy v % HDP.
+    Stejný výpočet jako volba Procento HDP u daní na stránce. Jen státy s tabulkou daní (Eurostat, OECD)."""
+    for year, states in data.items():
+        for country in meta['countries']:
+            geo = country['code']
+            if country.get('profile') not in (None, 'oecd'):
+                continue
+            profile = meta['sourceProfiles'].get(country.get('profile'), {})
+            taxes = states.get(geo, {}).get(profile.get('dane', 'gov_10a_taxag'), {}).get(TAX_TOTAL)
+            receipt = states.get(geo, {}).get(profile.get('prijmy', 'gov_10a_main'), {}).get('TR')
+            level = series.get(year, {}).get(geo, {}).get('prijmy-hdp')
+            if not (taxes and taxes[1] is not None and receipt and receipt[1] is not None and receipt[1] > 0 and level):
+                continue
+            flags = {f for obs in (taxes, receipt) for f in (obs[3] if len(obs) > 3 else '')} | set(level[1] if len(level) > 1 else '')
+            if 'f' not in flags and 0 < taxes[1] <= receipt[1]:
+                put(series, year, geo, 'danova-kvota', round(level[0] * taxes[1] / receipt[1], 1), ''.join(sorted(flags)))
+
+
 def add_indicators(meta, data, read, reporters, population_rows):
     series, sources = {}, {}
     eu = {c['code'] for c in meta['countries'] if c['eu']}
@@ -195,9 +216,14 @@ def add_indicators(meta, data, read, reporters, population_rows):
         for cell in observations:
             put(series, *cell)
     interest_burden(series, meta, data)
+    tax_burden(series, meta, data)
+    # Mzdy, ceny bydlení a důchody: v katalogu jen tehdy, když je zdroj opravdu vrátil (viz cekajici.py).
+    pending, enabled = pending_indicators(sources, {c['code'] for c in meta['countries']}, read)
+    for cell in pending:
+        put(series, *cell)
     items = []
     for topic, rows in CATALOG.items():
-        for code, name, unit, source, definition, detail in rows:
+        for code, name, unit, source, definition, detail in rows + enabled.get(topic, []):
             years = sorted(year for year, countries in series.items() if any(code in cells for cells in countries.values()))
             if not years:
                 raise ValueError(f'No observations for {topic}/{code}')

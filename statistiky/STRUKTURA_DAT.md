@@ -1,6 +1,6 @@
 # Struktura dat statistik
 
-Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 15. 12. 2026 (doplněna přesnost ukazatelů, společné příznaky a datum sestavení; srozumitelnější názvy a jednotky, pole `unitNote`, stránka O datech). Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
+Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 15. 12. 2026 (doplněna přesnost ukazatelů, společné příznaky a datum sestavení; srozumitelnější názvy a jednotky, pole `unitNote`, stránka O datech; doplněna daňová kvóta, připraveny mzdy, ceny bydlení a důchody). Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
 
 ## Shrnutí
 
@@ -58,7 +58,7 @@ Rozcestník s cestami relativními ke složce `data/v1/`:
 | `catalog` | Název souboru katalogu. | `katalog.617ab6….json` |
 | `countryList` | Název malého seznamu států. Starší vydání ho nemají, stránky pak čtou katalog. | `seznam-statu.477d4a….json` |
 | `countries.<kód>.<téma>` | List jednoho státu a tématu. 156 států. | `countries.CZ.zdravi` → `staty/CZ/zdravi.6981….json` |
-| `indicators.<ukazatel>` | Srovnávací soubor jednoho ukazatele. 121 ukazatelů. | `indicators.doziti` → `srovnani/doziti.f9f7….json` |
+| `indicators.<ukazatel>` | Srovnávací soubor jednoho ukazatele. 122 ukazatelů. | `indicators.doziti` → `srovnani/doziti.f9f7….json` |
 | `budgetYears.<rok>` | Rozpočty všech států za jeden rok. Roky 2015 až 2026. | `budgetYears.2024` → `srovnani/rozpocty/2024.cbcf….json` |
 | `generated` | Datum sestavení vydání (stejné jako v katalogu). Úvod ho ukazuje jako „Data sestavena“. | `2026-12-14` |
 
@@ -80,7 +80,7 @@ Společné definice pro celé vydání. Obsahuje všechna metadata úplného exp
 | `sourceProfiles` | Která tabulka OECD, MMF GFS nebo WEO slouží pro příjmy, výdaje, saldo, daně a účel. |
 | `exchangeRates` | Kurzová tabulka Eurostatu použitá pro převod do eur. |
 | `populationCoverage` | Za každý rok počet obyvatel světa, sledovaných zemí a zemí s úplnými fiskálními souhrny. |
-| `indicators.items` | 121 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. Dále `decimals` (počet zobrazených desetinných míst, záporné číslo zaokrouhlí na desítky či stovky; CSV má plnou přesnost) a u řad, kde mají stejný příznak všechny hodnoty, `commonFlags` a `flagNote` (například modelový odhad MOP). Web takový příznak vysvětlí jednou u ukazatele, ne u každého státu. U jednotek, kterým laik nemusí rozumět (indexy, parita kupní síly, úroky v % příjmů), také `unitNote` s vysvětlením jednotky ze `UNIT_NOTES` v `ukazatele_katalog.py`. |
+| `indicators.items` | 122 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. Dále `decimals` (počet zobrazených desetinných míst, záporné číslo zaokrouhlí na desítky či stovky; CSV má plnou přesnost) a u řad, kde mají stejný příznak všechny hodnoty, `commonFlags` a `flagNote` (například modelový odhad MOP). Web takový příznak vysvětlí jednou u ukazatele, ne u každého státu. U jednotek, kterým laik nemusí rozumět (indexy, parita kupní síly, úroky v % příjmů), také `unitNote` s vysvětlením jednotky ze `UNIT_NOTES` v `ukazatele_katalog.py`. |
 | `generated` | Datum sestavení vydání v pražském čase. Mění se jen tehdy, když se data změnila. Stránky ho ukazují u zdrojů jako „Data sestavena“. |
 | `indicators.sources` | Zdroje ukazatelů: vydavatel, sada, odkaz, dotaz, datum vydání. |
 | `indicators.topics` | Deset témat a jejich české názvy. |
@@ -99,7 +99,7 @@ Témata a jejich ukazatele:
 
 | Téma (soubor) | Ukazatele | Počet |
 |---|---|---|
-| `dluh` – Dluh a veřejné finance | dluh, saldo, příjmy a výdaje v % HDP, úroky placené státem v % příjmů; z MMF WEO pro všechny státy primární saldo a čistý dluh v % HDP a strukturální saldo v % potenciálního HDP | 8 |
+| `dluh` – Dluh a veřejné finance | dluh, saldo, příjmy a výdaje v % HDP, úroky placené státem v % příjmů; z MMF WEO pro všechny státy primární saldo a čistý dluh v % HDP a strukturální saldo v % potenciálního HDP; daňová kvóta v % HDP dopočtená z daní a příjmů Eurostatu nebo OECD pro 40 států (EU, Island, Norsko, Švýcarsko a 10 zemí OECD) | 9 |
 | `ekonomika` – Ekonomika | HDP na obyvatele v mezinárodních $ (jednotka `mezinárodní $`), HDP v mld. USD, růst HDP v %, inflace v %, nezaměstnanost v % pracovní síly, investice, vývoz, dovoz a zpracovatelský průmysl v % HDP; z MMF WEO HDP na obyvatele v USD, saldo běžného účtu a hrubé národní úspory v % HDP | 12 |
 | `demografie` – Demografie | počet obyvatel v mil., růst v %, podíly věkových skupin v % obyvatel, senioři na 100 osob 15–64 let, plodnost v dětech na ženu, městské obyvatelstvo v %, hustota v os./km²; z OSN WPP medián věku a průměrný věk matky při porodu v letech, hrubá míra porodnosti a úmrtnosti, přirozený přírůstek a čistá migrace na 1 000 obyvatel | 15 |
 | `zdravi` – Zdraví | naděje dožití celkem, žen a mužů v letech, úmrtnost do 5 let a kojenecká na 1 000 narozených, výdaje na zdraví v % HDP, přímé platby domácností v % výdajů na zdraví, očkování v % dětí; z OSN WPP naděje dožití v 65 letech | 9 |
@@ -124,7 +124,7 @@ Buňka rozpočtu má pole v pořadí `observationFields`: částka v milionech E
 
 ### Srovnání `srovnani/<ukazatel>.<otisk>.json`
 
-Jeden soubor na ukazatel s hodnotami všech států, celkem 121 souborů. Buňka má stejný tvar jako v listu státu a obsahuje totožné pozorování.
+Jeden soubor na ukazatel s hodnotami všech států, celkem 122 souborů. Buňka má stejný tvar jako v listu státu a obsahuje totožné pozorování.
 
 ```json
 {"indicator": "doziti",
@@ -142,7 +142,7 @@ Z těchto souborů čtou žebříčky, mapy, histogramy, bodové grafy a časov�
 Jeden soubor o velikosti přibližně 6,7 MB se všemi daty a metadaty. Vedle katalogových klíčů obsahuje:
 
 - `data[rok][stát][sada][kód]`: rozpočtové částky. Například české příjmy z DPH za rok 2025 jsou v `data["2025"]["CZ"]["gov_10a_taxag"]["D211"]`.
-- `indicatorData[rok][stát][ukazatel]`: hodnoty 121 ukazatelů.
+- `indicatorData[rok][stát][ukazatel]`: hodnoty 122 ukazatelů.
 
 Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na stránce Veřejné finance, pro přenosný prohlížeč a jako vstup pro `uloziste.py`.
 
@@ -173,9 +173,10 @@ Směr ukazatelů („vyšší hodnota je obvykle lepší / horší“) a referen
 | `kanada.py` | Statistics Canada, účel výdajů. |
 | `svet.py` | Seznam 156 sledovaných států a převod kódů. |
 | `pokryti.py` | Populační pokrytí. |
-| `ukazatele_katalog.py` | Definice 121 ukazatelů: názvy, jednotky, témata, zdrojové kódy. |
-| `ukazatele.py` | Načtení řad ukazatelů a výpočet odvozených. |
+| `ukazatele_katalog.py` | Definice 122 ukazatelů: názvy, jednotky, témata, zdrojové kódy. |
+| `ukazatele.py` | Načtení řad ukazatelů a výpočet odvozených (úroky v % příjmů, daňová kvóta). |
 | `ukazatele_presnost.py` | Zobrazená přesnost (`decimals`) a příznaky společné celé řadě (`commonFlags`, `flagNote`). |
+| `cekajici.py` | Čekající ukazatele Eurostatu: čistý výdělek (`earn_nt_net`), meziroční změna cen bydlení (`prc_hpi_a`) a náhradový poměr důchodů (`ilc_pnp3`). Do katalogu se zapnou samy, až je denní import stáhne a ověří. Viz [Čekající ukazatele](#čekající-ukazatele). |
 | `zivotni_podminky.py` | Životní podmínky (WDI) a trh práce (ILOSTAT). U každé tabulky ILOSTAT určuje `ILO_OPTIONS` přijaté typy zdrojů, jednotku a poznámky. |
 | `weo_makro.py` | Další historické řady MMF WEO pro všech 156 států: běžný účet, úspory, HDP na obyvatele v USD, primární a strukturální saldo, čistý dluh. |
 | `wpp.py` | Věkové pyramidy a demografické ukazatele OSN WPP (tabulka `Demographic_Indicators`). |
@@ -238,6 +239,18 @@ Import čte 36 datových sad nebo tabulek od sedmi vydavatelů (pod OSN patří 
 | OSN | [World Population Prospects 2024](https://population.un.org/wpp/), tabulka `Demographic_Indicators` | Medián věku, porodnost, úmrtnost, přirozený přírůstek, čistá migrace, průměrný věk matky, naděje dožití v 65 letech; historické odhady do roku 2023 |
 | OSN (UNDP) | [Zpráva o lidském rozvoji](https://hdr.undp.org/data-center/documentation-and-downloads), soubor `HDR*_Composite_indices_complete_time_series.csv` | Index lidského rozvoje, index upravený o nerovnosti, index genderové nerovnosti, očekávaná a průměrná délka vzdělávání |
 
-Dluh, saldo, příjmy a výdaje v % HDP u členů EU pocházejí z Eurostatu (EDP a národní účty), u ostatních států z MMF WEO. Úroky v % příjmů se počítají jako \(\frac{\text{úroky}}{\text{celkové příjmy}} \cdot 100\ \%\) ze dvou položek ve stejné národní měně.
+Dluh, saldo, příjmy a výdaje v % HDP u členů EU pocházejí z Eurostatu (EDP a národní účty), u ostatních států z MMF WEO. Úroky v % příjmů se počítají jako \(\frac{\text{úroky}}{\text{celkové příjmy}} \cdot 100\ \%\) ze dvou položek ve stejné národní měně. Daňová kvóta se počítá jako \(\frac{\text{daně a sociální příspěvky}}{\text{celkové příjmy}} \cdot \text{příjmy v \% HDP}\). Čitatel i jmenovatel jsou z rozpočtových tabulek Eurostatu (`gov_10a_taxag`, `gov_10a_main`) nebo OECD (`DF_TABLE10`, `DF_TABLE12_REV`), příjmy v % HDP z Eurostatu, mimo EU z MMF WEO. Žádná nová sada se kvůli ní nestahuje.
 
 Mimo denní import čte přehled `/statistiky/` při otevření živou řadu dluhu Česka z [API Eurostatu](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en) a mapy používají obrysy z Natural Earth.
+
+### Čekající ukazatele
+
+Tyto ukazatele jsou připravené v [cekajici.py](cekajici.py), ale v datech zatím nejsou. Při přípravě 15. 12. 2026 nebyl Eurostat z pracovního prostředí dostupný. Denní import je zkusí stáhnout. Ukazatel se objeví v katalogu, srovnáních i na kartách států sám, jakmile sada projde kontrolou dimenzí a rozsahu hodnot a obsahuje data aspoň za deset států. Do té doby import jen vypíše varování a ostatní data zveřejní beze změny.
+
+| Ukazatel | Téma | Sada Eurostatu | Výběr | Jednotka |
+|---|---|---|---|---|
+| `mzda-cista` Čistý roční výdělek při průměrné mzdě | `ekonomika` | [earn_nt_net](https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table?lang=en) | `currency=EUR`, `estruct=NET`, `ecase=P1_NCH_AW100` (svobodný bez dětí, 100 % průměrné mzdy) | EUR/rok |
+| `ceny-bydleni` Meziroční změna cen bydlení | `ekonomika` | [prc_hpi_a](https://ec.europa.eu/eurostat/databrowser/view/prc_hpi_a/default/table?lang=en) | `purchase=TOTAL`, `unit=RCH_A_AVG` | % |
+| `nahradovy-pomer` Náhradový poměr důchodů | `prace` | [ilc_pnp3](https://ec.europa.eu/eurostat/databrowser/view/ilc_pnp3/default/table?lang=en) | `sex=T`, poměr převeden na procenta | % výdělku |
+
+Kódy výběru nebyly ověřeny na živém rozhraní. Když Eurostat vrátí jiné dimenze, varování v protokolu úlohy je vypíše a stačí upravit výběr v `PENDING`. Mimo Evropu tyto sady data nemají. Pro ostatní státy by bylo potřeba doplnit OECD (Average annual wages, Analytical house prices, Pensions at a Glance).

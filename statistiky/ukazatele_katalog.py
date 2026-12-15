@@ -48,6 +48,11 @@ CATALOG = {
         ('strukturalni-saldo', 'Strukturální saldo veřejných financí', '% potenciálního HDP', 'GGSB_NPGDP',
          'Saldo očištěné o vliv hospodářského cyklu a jednorázových operací jako procento potenciálního HDP.',
          'Jde o odhad MMF, který závisí na modelovém potenciálním produktu. Ukazuje, jaké by bylo saldo, kdyby ekonomika rostla svým dlouhodobým tempem. Řada je dostupná hlavně pro vyspělé a velké ekonomiky.'),
+        ('danova-kvota', 'Daňová kvóta', '% HDP', 'D2_D5_D91_D61_M_D995',
+         'Daně a povinné sociální příspěvky, které stát za rok vybere, jako procento HDP.',
+         'Zahrnuje daně z výroby a dovozu, daně z příjmů a majetku, kapitálové daně a čisté sociální příspěvky. Odečítají se částky, které se pravděpodobně nevyberou. '
+         'Kvótu počítáme jako podíl daní a příspěvků na celkových veřejných příjmech vynásobený veřejnými příjmy v % HDP. '
+         'Pro členy EU, Island, Norsko a Švýcarsko vychází z Eurostatu, pro další země OECD z tabulek OECD. Příjmy v % HDP jsou mimo EU od MMF. Státy bez podrobné tabulky daní kvótu nemají.'),
     ],
     'ekonomika': [
         ('hdp-obyvatele', 'HDP na obyvatele v paritě kupní síly', 'mezinárodní $', 'NY.GDP.PCAP.PP.KD',

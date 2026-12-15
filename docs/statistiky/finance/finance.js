@@ -2202,7 +2202,7 @@
     sourceLinks(el('term-source'), sourceKeys);
     el('term-code').textContent = code === 'KRYTI' || (!calculated && section.id === 'kryti') ? 'Výpočet z TR a TE' :
       code === 'B9' && country?.balanceSource === 'GFS_SSUC' ? 'Výpočet z hotovostních příjmů a výdajů' : calculated ? 'Výpočet z položky ' + row.code :
-      section.indicatorTopic ? 'Řada · ' + (row.topic === 'dluh' && country?.eu && row.code !== 'uroky-prijmy' ?
+      section.indicatorTopic ? 'Řada · ' + (row.topic === 'dluh' && country?.eu && ['dluh-hdp','saldo-hdp','prijmy-hdp','vydaje-hdp'].includes(row.code) ?
         ({'dluh-hdp':'GD','saldo-hdp':'B9','prijmy-hdp':'TR','vydaje-hdp':'TE'})[row.code] + ' / PC_GDP' : row.sourceCode) :
       row?.sourceCode ? 'Kód MMF · ' + row.sourceCode : 'Kód v knize · ' + code;
     const meta = db.sources[sourceKeys.find((key) => db.sources[key])] || db.sources[section.source];
