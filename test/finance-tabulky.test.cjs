@@ -571,8 +571,9 @@ test('map stories open from the menu, show a caption card and step through prev/
   await page.waitForFunction(() => document.querySelector('.mapa-pribeh-poradi')?.textContent.startsWith('Příběh 1 '));
   await page.locator('.mapa-pribeh-karta').getByRole('link', {name:'Zavřít příběh'}).click();
   await page.waitForFunction(() => !new URLSearchParams(location.hash.slice(1)).has('pribeh'));
+  // Pohled se po změně adresy překreslí; tlačítko existuje i ve starém DOM, proto čekej na zmizení karty.
+  await page.waitForFunction(() => !document.querySelector('.mapa-pribeh-karta'));
   await page.locator('.mapa-pribehy-tlacitko').waitFor();
-  assert.equal(await page.locator('.mapa-pribeh-karta').count(), 0);
   assert.equal(await page.locator('.mapa-cas-vyber select').inputValue(), '2022');
 });
 
