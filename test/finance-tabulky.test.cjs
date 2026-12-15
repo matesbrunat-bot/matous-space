@@ -783,13 +783,13 @@ test('budget book opens on the newest year with totals and converts amounts to %
   assert.equal(await page.locator('#TR .amount strong').textContent(), decimal.format(revenue / 1000));
   // Bez COFOG za nejnovější rok odkaz na složení výdajů vede na poslední rok s členěním.
   if (!data.data[latest].CZ.gov_10a_exp) assert.match(await page.locator('#book-chart').textContent(), new RegExp('za rok ' + latest));
-  await page.locator('#book-measure').getByRole('link', {name:'% HDP'}).click();
-  await page.locator('#TR .amount small', {hasText:'% HDP'}).first().waitFor();
+  await page.locator('#book-measure').locator('a', {hasText:'% HDP'}).click();
+  await page.waitForFunction((v) => document.querySelector('#TR .amount strong')?.textContent === v, decimal.format(data.indicatorData[latest].CZ['prijmy-hdp'][0])).catch(() => {});
   // Celek příjmů v % HDP je přesně ukazatel příjmy v % HDP.
   assert.equal(await page.locator('#TR .amount strong').textContent(), decimal.format(data.indicatorData[latest].CZ['prijmy-hdp'][0]));
-  await page.locator('#book-measure').getByRole('link', {name:'Na obyvatele'}).click();
-  await page.locator('#TR .amount small', {hasText:'Kč na obyvatele'}).first().waitFor();
+  await page.locator('#book-measure').locator('a', {hasText:'Na obyvatele'}).click();
   const perPerson = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0}).format(revenue / data.indicatorData[latest].CZ.obyvatele[0]);
+  await page.waitForFunction((v) => document.querySelector('#TR .amount strong')?.textContent === v, perPerson).catch(() => {});
   assert.equal(await page.locator('#TR .amount strong').textContent(), perPerson);
   // Proužky podílu mají v obou stranách stejné měřítko.
   const widths = await page.locator('#ledger .mini-rule').evaluateAll((r) => [...new Set(r.map((e) => e.getBoundingClientRect().width))]);
@@ -821,6 +821,8 @@ test('graphs are one Tab stop with arrow keys, chart options are button groups a
   // Volby grafu nejsou navigace: skupina tlačítek s aria-pressed, mezerník je přepne a fokus zůstane na volbě.
   const cary = page.locator('#annual-visual [role=group][aria-label="Referenční čáry"]');
   assert.equal(await page.locator('#annual-visual nav').count(), 0);
+  // Nastavení grafu je ve výchozím stavu sbalené; otevřít.
+  await page.locator('#annual-visual details.graf-nastaveni > summary').click();
   const svet = cary.locator('a', {hasText:'Medián světa'});
   assert.equal(await svet.getAttribute('aria-pressed'), 'false');
   await svet.focus();
