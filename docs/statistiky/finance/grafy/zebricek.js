@@ -164,6 +164,7 @@
     const popisHodnoty = (v) => {
       if (v == null) return '—';
       if (uzky && Math.abs(v) >= 10000) return G.popisOsy(v);
+      if (Number.isInteger(item.decimals) && typeof countryIndicators !== 'undefined') return countryIndicators.format(item, v);
       return item.unit && !item.unit.startsWith('%') ? number(v) : formatProcent.format(v).replace('-', '−');
     };
     const nejdelsi = popisky ? Math.max(...zobrazene.map((e) => popisHodnoty(e.value).length)) : 0;

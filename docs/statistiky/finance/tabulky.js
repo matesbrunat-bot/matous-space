@@ -126,7 +126,8 @@ class FinanceTable {
     const order = columns.some((col) => col.key === orderParam.replace(/^-/, '')) ? orderParam : this.defaultOrder;
     this.headers(columns, order);
     const result = records.filter((r) => {
-      if (region && (globalThis.StatGrafy?.skupiny?.clen(region, r.code, r.eu) ?? r.eu === (region === 'eu')) === false) return false;
+      if (region === 'srovnatelne') { if (!r.srovnatelne) return false; }
+      else if (region && (globalThis.StatGrafy?.skupiny?.clen(region, r.code, r.eu) ?? r.eu === (region === 'eu')) === false) return false;
       if (availability && r.hasData !== (availability === 'ano')) return false;
       const value = r[measure.key];
       if (bounded && (rangeError || value == null || (from !== null && value < from) || (to !== null && value > to))) return false;

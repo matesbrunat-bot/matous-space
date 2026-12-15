@@ -580,3 +580,13 @@ main#workspace:focus { outline: none; }
   .mini-rule { width: 6.5rem; }
 }
 .ledger-empty .mini-rule { visibility: hidden; }
+/* Obsah a srozumitelnost dat: doplnění starší hodnotou, zdroj a rozsah v pořadí, legenda příznaků. */
+.compare-fill { display: inline-flex; align-items: center; gap: .4rem; font: .78rem/1.35 var(--mono); color: var(--quiet); cursor: pointer; }
+.compare-fill input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--blue); }
+.compare-fill[hidden] { display: none; }
+.compare-flag-note { color: var(--quiet); }
+.rank-older { color: var(--quiet); font-family: var(--mono); }
+.rank-scope { display: inline-block; padding: 0 .35rem; border: 1px solid #b4561a; border-radius: .2rem; color: #8a3d0c; font: .7rem/1.5 var(--mono); white-space: nowrap; cursor: help; }
+.rank-legend { margin-top: .6rem; color: var(--quiet); font: .76rem/1.45 var(--mono); }
+.rank-legend p { margin: .2rem 0; }
+.row-unreported { display: block; color: var(--quiet); font: .72rem/1.35 var(--mono); }

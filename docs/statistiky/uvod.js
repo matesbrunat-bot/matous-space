@@ -91,12 +91,24 @@
     if (cards) cards.href = 'staty/' + (stat ? hash({stat}) : '');
   }
 
+  // Datum sestavení dat (index.json → generated) jako čtvrtá položka v pruhu s čísly.
+  function showGenerated(date) {
+    const list = document.querySelector('.uvod-metriky');
+    const [y, m, d] = String(date || '').split('-');
+    if (!list || !d || document.getElementById('uvod-sestaveno')) return;
+    const item = node('div');
+    item.id = 'uvod-sestaveno';
+    item.append(node('dt', 'Data sestavena'), node('dd', Number(d) + '. ' + Number(m) + '. ' + y));
+    list.append(item);
+  }
+
   async function init() {
     const shared = window.statistikyIndex ||= fetch(new URL('index.json', base), {cache:'no-cache'})
       .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
     const index = await shared.catch((e) => { window.statistikyIndex = null; throw e; });
     if (!index.countries || !(index.countryList || index.catalog)) throw new Error('Neplatný index dat');
     // Malý seznam států (kód, název, rozpočet); starší vydání ho nemají, pak stačí katalog.
+    showGenerated(index.generated);
     const names = index.countryList ? await json(index.countryList) : (await json(index.catalog)).countries;
     const countries = names
       .filter((c) => index.countries[c.code])

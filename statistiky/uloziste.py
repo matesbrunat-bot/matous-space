@@ -101,6 +101,8 @@ def build_files(meta, budgets, observations):
                      **({'hasBudget': False} if c.get('hasBudget') is False else {})} for c in meta['countries']]
     index = {'schemaVersion': 1, 'catalog': asset('katalog', meta), 'countryList': asset('seznam-statu', country_list),
              'countries': country_files, 'indicators': comparison_files, 'budgetYears': budget_years}
+    if meta.get('generated'):
+        index['generated'] = meta['generated']
     return index, assets
 
 

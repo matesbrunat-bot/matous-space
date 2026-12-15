@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 
 from eurostat import API, START_YEAR, Cube
 from ukazatele_katalog import CATALOG, TOPICS
+from ukazatele_presnost import annotate
 from weo_makro import SERIES as WEO_MACRO, weo_macro
 from weo import FAQ, NO_HISTORY, URL as WEO_SITE, actual_limit, government_scope, reporting_period
 from svetova_banka import wdi_files
@@ -202,5 +203,6 @@ def add_indicators(meta, data, read, reporters, population_rows):
                 raise ValueError(f'No observations for {topic}/{code}')
             items.append(dict(topic=topic, code=code, name=name, unit=unit, sourceCode=source, years=years,
                               definition=definition.format_map(sources.get(source, {})), detail=detail))
+    annotate(items, series)
     meta['indicators'] = {'topics':TOPICS, 'items':items, 'sources':sources, 'weo':periods}
     return series

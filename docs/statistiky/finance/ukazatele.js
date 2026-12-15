@@ -34,9 +34,12 @@ const countryIndicators = {
     const fiscal = db.indicators.weo[country.code]?.[row.code];
     const period = this.period(fiscal?.period, year);
     const basis = row.code === 'uroky-prijmy' && country.accountingBasis?.[year]?.G24_T;
-    const note = [value == null ? 'Údaj nedostupný' : '', flag(flags), period !== year ? period : '',
+    // Příznak, který mají všechny hodnoty řady (např. modelový odhad), se vysvětluje jednou u ukazatele.
+    const own = Array.from(flags).filter((c) => !(row.commonFlags || '').includes(c)).join('');
+    const missing = value == null ? this.missing(db, country, year, row) : null;
+    const note = [missing?.text || '', flag(own), period !== year ? period : '',
       basis === 'AC' ? 'akruálně' : basis === 'CA' ? 'hotovostně' : ''].filter(Boolean).join(' · ');
-    return {country, value, note, period, scope:fiscal?.scope, breakBefore:flags.includes('b')};
+    return {country, value, note, period, scope:fiscal?.scope, breakBefore:flags.includes('b'), missing};
   },
 
   sourceKeys(country, row, budgetSource) {
@@ -52,11 +55,83 @@ const countryIndicators = {
     return Array.from({length:end - start + 1}, (_, i) => String(start + i));
   },
 
+  // Počet států s údajem v každém roce ukazatele.
+  coverage(db, row) {
+    return Object.fromEntries(row.years.map((y) => [y, db.countries.filter((c) => Number.isFinite(db.indicatorData[y]?.[c.code]?.[row.code]?.[0])).length]));
+  },
+
+  // Výchozí rok: nejnovější rok, který pokrývá aspoň 80 % nejvyššího počtu států (stejný práh jako mapa).
+  // Mezi takovými roky má přednost ten, kde má údaj vybraný stát (a stát ke srovnání).
   defaultYear(db, row, country, peer) {
     const years = [...row.years].reverse();
     const has = (year, geo) => Number.isFinite(db.indicatorData[year]?.[geo]?.[row.code]?.[0]);
+    const counts = this.coverage(db, row), most = Math.max(0, ...Object.values(counts));
+    const dense = years.filter((y) => most && counts[y] >= .8 * most);
+    const found = dense.find((y) => has(y, country.code) && (!peer || has(y, peer.code))) || dense.find((y) => has(y, country.code)) || dense[0];
+    if (found) return found;
     const peers = peer ? [peer] : db.countries.filter((c) => c.eu);
     return years.find((y) => has(y, country.code) && peers.some((c) => has(y, c.code))) ||
       years.find((y) => has(y, country.code)) || years.find((y) => peers.some((c) => has(y, c.code))) || years[0];
+  },
+
+  // Zobrazená přesnost podle ukazatele (katalog: decimals). Záporná hodnota zaokrouhlí na desítky, stovky…
+  format(row, value) {
+    if (value == null || !Number.isFinite(value)) return '—';
+    const d = Number.isInteger(row?.decimals) ? row.decimals : null;
+    if (d == null) return new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:2}).format(value).replace('-', '−');
+    const shown = d < 0 ? Math.round(value / 10 ** -d) * 10 ** -d : value;
+    const text = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:Math.max(0, d), maximumFractionDigits:Math.max(0, d)}).format(shown);
+    return (/^-0(,0*)?$/.test(text) ? text.slice(1) : text).replace('-', '−');
+  },
+
+  withUnit(row, value) {
+    if (value == null) return '—';
+    const unit = row.unit || '%';
+    if (unit.startsWith('%')) return this.format(row, value) + ' %';
+    return this.format(row, value) + (unit.startsWith('bezrozměrný') ? '' : '\u00a0' + unit);
+  },
+
+  // Proč údaj chybí: zdroj stát nepokrývá, údaj ještě nevyšel, nebo se v daném roce neměřilo.
+  missing(db, country, year, row) {
+    const cell = db.indicatorData[year]?.[country.code]?.[row.code];
+    if (cell && /[mz]/.test(cell[1] || '')) return {kind:'nevykazuje', text:'Zdroj za tento stát nevykazuje'};
+    const known = row.years.filter((y) => Number.isFinite(db.indicatorData[y]?.[country.code]?.[row.code]?.[0]));
+    if (!known.length) return {kind:'nepokryva', text:'Zdroj stát nepokrývá'};
+    const last = known.filter((y) => y < year).at(-1);
+    const lastHistorical = db.indicators.weo?.[country.code]?.[row.code]?.lastHistorical;
+    const lastText = last ? ', poslední údaj ' + last + ': ' + this.withUnit(row, db.indicatorData[last][country.code][row.code][0]) : '';
+    if (year > known.at(-1) || (lastHistorical && Number(year) > lastHistorical)) {
+      return {kind:'nezverejneno', text:'Zatím nezveřejněno' + lastText, lastYear:last};
+    }
+    return {kind:'nemereno', text:'V tomto roce se neměřilo' + lastText, lastYear:last};
+  },
+
+  // Poslední dostupná hodnota nejvýše o `limit` let starší než zvolený rok.
+  fallback(db, country, year, row, limit) {
+    for (let back = 1; back <= limit; back++) {
+      const y = String(Number(year) - back), cell = db.indicatorData[y]?.[country.code]?.[row.code];
+      if (Number.isFinite(cell?.[0])) return {year:y, value:cell[0], flags:cell[1] || ''};
+    }
+    return null;
+  },
+
+  // Rozsah vládního sektoru: jen ústřední vláda je se souhrnem všech vládních institucí špatně srovnatelná.
+  centralOnly(scope) {
+    return /^(pouze )?ústřední vláda( podle metodické poznámky MMF)?$/.test(scope || '');
+  },
+
+  date(text) {
+    const [y, m, d] = String(text || '').slice(0, 10).split('-');
+    return d ? Number(d) + '. ' + Number(m) + '. ' + y : '';
   }
+};
+
+// Vysvětlení příznaků pro legendu pod tabulkami.
+const observationFlagHelp = {
+  p:'Předběžný údaj: zdroj ho může ještě opravit.',
+  e:'Odhad: zdroj hodnotu dopočítal, nezměřil ji přímo.',
+  b:'Zlom v řadě: zdroj změnil metodiku, hodnoty před zlomem a po něm nejsou přímo srovnatelné.',
+  u:'Nízká spolehlivost: zdroj upozorňuje na malý vzorek nebo velkou nejistotu.',
+  x:'Saldo OECD nesouhlasí s rozdílem příjmů a výdajů.',
+  s:'Odhad Eurostatu.', d:'Odlišná definice než u ostatních států.', r:'Revidovaný údaj.'
 };

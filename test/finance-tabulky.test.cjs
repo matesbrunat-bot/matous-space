@@ -7,6 +7,13 @@ const {chromium} = require('playwright');
 const docs = path.resolve(__dirname, '../docs');
 const base = process.env.FINANCE_TEST_URL || 'https://finance.test/statistiky/finance/';
 const data = require('../docs/statistiky/finance/finance-eu.json');
+// Zobrazená přesnost podle katalogu (decimals): stejné pravidlo jako countryIndicators.format.
+const metricOf = (code) => data.indicators.items.find((i) => i.code === code);
+function fixed(item, v) {
+  const d = item.decimals, x = d < 0 ? Math.round(v / 10 ** -d) * 10 ** -d : v;
+  const text = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:Math.max(0, d), maximumFractionDigits:Math.max(0, d)}).format(x);
+  return (/^-0(,0*)?$/.test(text) ? text.slice(1) : text).replace('-', '−');
+}
 let browser;
 before(async () => { browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL}); });
 after(async () => { await browser?.close(); });
@@ -53,8 +60,7 @@ test('country sheets and chart drill-down use the same common observation and re
   await page.goto(new URL('../staty/#stat=CZ&tema=zdravi&porovnat=IN',base).href);
   const row = page.locator('#sheet-rows tr[data-code=' + metric + ']');
   await row.waitFor();
-  const format = new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2});
-  assert.deepEqual(await row.locator('td strong').allTextContents(), ['CZ','IN'].map((c) => format.format(data.indicatorData[shared][c][metric][0])));
+  assert.deepEqual(await row.locator('td strong').allTextContents(), ['CZ','IN'].map((c) => fixed(metricOf(metric), data.indicatorData[shared][c][metric][0])));
   assert.ok((await row.locator('td small').allTextContents()).includes(shared));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
   const sheets = requests.filter((p) => p.includes('/data/v1/staty/'));
@@ -146,8 +152,7 @@ test('world profiles show reported coverage and open the available budget year',
   await page.goto(url.href, {waitUntil:'domcontentloaded'});
   const people = page.locator('#sheet-rows tr[data-code=obyvatele] td strong');
   await people.first().waitFor();
-  const format = new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2});
-  assert.deepEqual(await people.allTextContents(), ['BR','NG'].map((geo) => format.format(data.indicatorData['2024'][geo].obyvatele[0])));
+  assert.deepEqual(await people.allTextContents(), ['BR','NG'].map((geo) => fixed(metricOf('obyvatele'), data.indicatorData['2024'][geo].obyvatele[0])));
   assert.equal(await page.locator('#stat option').count(),data.countries.length);
 
   const missing = data.countries.find((c) => c.hasBudget === false);
@@ -299,7 +304,6 @@ async function csv(page, id = 'csv') {
 
 test('all country indicators keep their own scale, unit, period, EU median and source in both views', async (t) => {
   const page = await open(t, 'srovnani');
-  const fmt = new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2});
   const clean = (s) => s.replace(/\s/g,' ');
   const members = data.countries.filter((c) => c.eu);
   for (const item of data.indicators.items) {
@@ -317,10 +321,10 @@ test('all country indicators keep their own scale, unit, period, EU median and s
     const median = (values[Math.floor(values.length/2)] + values[Math.floor((values.length-1)/2)]) / 2;
     const unit = item.unit.startsWith('%') ? '%' : item.unit;
     // Some series (adult literacy) are not reported by Czechia or any EU member.
-    const shown = (v) => Number.isFinite(v) ? clean(fmt.format(v)+' '+unit) : '—';
+    const shown = (v) => Number.isFinite(v) ? clean(fixed(item, v) + (unit.startsWith('bezrozměrný') ? '' : ' ' + unit)) : '—';
     assert.equal(clean(await page.locator('#compare-primary-value').textContent()),shown(value('CZ')),key);
     assert.equal(clean(await page.locator('#compare-peer-value').textContent()),shown(median),key);
-    assert.equal(await page.locator('#compare-unit').textContent(),'Jednotka · ' + item.unit);
+    assert.equal(await page.locator('#compare-unit').textContent(),'Jednotka · ' + item.unit + (item.flagNote ? ' · ' + item.flagNote : ''));
     await page.locator('#compare-metric button').click();
     assert.equal(await page.locator('#term-detail').textContent(),item.detail);
     assert.match(await page.locator('#term-guide').getAttribute('href'),/^https:\/\//);
@@ -513,8 +517,7 @@ test('World Bank and UN topics appear in the topic select, on cards with three-d
   await page.goto(new URL('../staty/#stat=CZ&tema=spolecnost&porovnat=NG',base).href);
   const row = page.locator('#sheet-rows tr[data-code=' + metric + ']');
   await row.waitFor();
-  const format = new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:3});
-  assert.deepEqual(await row.locator('td strong').allTextContents(), ['CZ','NG'].map((c) => format.format(data.indicatorData[year][c][metric][0])));
+  assert.deepEqual(await row.locator('td strong').allTextContents(), ['CZ','NG'].map((c) => fixed(metricOf(metric), data.indicatorData[year][c][metric][0])));
   const topics = await page.locator('#tema option').evaluateAll((o) => o.map((x) => x.value));
   for (const topic of ['vzdelavani','prostredi','spolecnost']) assert.ok(topics.includes(topic), topic);
   for (const code of ['gini','vrazdy','zeny-parlament']) assert.equal(await page.locator('#sheet-rows tr[data-code=' + code + ']').count(), 1);

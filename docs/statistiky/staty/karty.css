@@ -76,3 +76,5 @@
   .country-sheet th:first-child { width: 38%; }
   .karta-bunka { gap: .3rem .8rem; }
 }
+.karta-poznamka { color: var(--quiet, #304f75); font-style: italic; }
+.sheet-sources { margin: .8rem 0 .4rem; font: .78rem/1.5 var(--mono, monospace); color: var(--quiet, #304f75); }

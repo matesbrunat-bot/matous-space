@@ -4,7 +4,9 @@ import argparse
 import base64
 import json
 import re
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from eurostat import COUNTRIES, EU27, FILTERS, SOCIAL, START_YEAR, countries_for, load_sources, source_url
 from mezinarodni import add_international
@@ -188,7 +190,7 @@ def build(cubes):
     return meta, data, verified
 
 
-def save(path, metadata, data, indicators):
+def snapshot_bytes(metadata, data, indicators):
     # One atomic snapshot. Each country/year has its own line for legible revision diffs.
     header = json.dumps(metadata, ensure_ascii=False, indent=2, allow_nan=False)
     def format_years(records):
@@ -199,8 +201,21 @@ def save(path, metadata, data, indicators):
                      for c in metadata['countries'] if c['code'] in records[year]]
             blocks.append('    "' + year + '":{\n' + ',\n'.join(lines) + '\n    }')
         return '{\n' + ',\n'.join(blocks) + '\n  }'
-    content = (header[:-2] + ',\n  "data":' + format_years(data) + ',\n  "indicatorData":' + format_years(indicators) + '\n}\n').encode()
-    write_changed(path, content)
+    return (header[:-2] + ',\n  "data":' + format_years(data) + ',\n  "indicatorData":' + format_years(indicators) + '\n}\n').encode()
+
+
+def save(path, metadata, data, indicators):
+    write_changed(path, snapshot_bytes(metadata, data, indicators))
+
+
+def stamp_generated(path, metadata, data, indicators):
+    """Date of the build that last changed the data; an unchanged daily refresh keeps the old date."""
+    previous = json.loads(path.read_bytes()).get('generated') if path.is_file() else None
+    if previous:
+        metadata['generated'] = previous
+        if snapshot_bytes(metadata, data, indicators) == path.read_bytes():
+            return
+    metadata['generated'] = datetime.now(ZoneInfo('Europe/Prague')).date().isoformat()
 
 
 def portable_view(target, snapshot):
@@ -278,6 +293,7 @@ def main():
     args = parser.parse_args()
     meta, data, verified = build(load_sources(args.read_cache, args.save_cache))
     indicators = add_international(meta, data, args.read_cache, args.save_cache)
+    stamp_generated(args.output, meta, data, indicators)
     directory = args.data_dir or (DATA_DIR if args.output.resolve() == OUTPUT else None)
     if directory is not None:
         index, assets = build_files(meta, data, indicators)

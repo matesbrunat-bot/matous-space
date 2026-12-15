@@ -1,6 +1,6 @@
 # Struktura dat statistik
 
-Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 8. 12. 2026 (doplněny řady MMF WEO a ILOSTAT). Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
+Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 15. 12. 2026 (doplněna přesnost ukazatelů, společné příznaky a datum sestavení). Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
 
 ## Shrnutí
 
@@ -60,6 +60,7 @@ Rozcestník s cestami relativními ke složce `data/v1/`:
 | `countries.<kód>.<téma>` | List jednoho státu a tématu. 156 států. | `countries.CZ.zdravi` → `staty/CZ/zdravi.6981….json` |
 | `indicators.<ukazatel>` | Srovnávací soubor jednoho ukazatele. 121 ukazatelů. | `indicators.doziti` → `srovnani/doziti.f9f7….json` |
 | `budgetYears.<rok>` | Rozpočty všech států za jeden rok. Roky 2015 až 2026. | `budgetYears.2024` → `srovnani/rozpocty/2024.cbcf….json` |
+| `generated` | Datum sestavení vydání (stejné jako v katalogu). Úvod ho ukazuje jako „Data sestavena“. | `2026-12-14` |
 
 ### Seznam států `seznam-statu.<otisk>.json`
 
@@ -79,7 +80,8 @@ Společné definice pro celé vydání. Obsahuje všechna metadata úplného exp
 | `sourceProfiles` | Která tabulka OECD, MMF GFS nebo WEO slouží pro příjmy, výdaje, saldo, daně a účel. |
 | `exchangeRates` | Kurzová tabulka Eurostatu použitá pro převod do eur. |
 | `populationCoverage` | Za každý rok počet obyvatel světa, sledovaných zemí a zemí s úplnými fiskálními souhrny. |
-| `indicators.items` | 121 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. |
+| `indicators.items` | 121 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. Dále `decimals` (počet zobrazených desetinných míst, záporné číslo zaokrouhlí na desítky či stovky; CSV má plnou přesnost) a u řad, kde mají stejný příznak všechny hodnoty, `commonFlags` a `flagNote` (například modelový odhad MOP). Web takový příznak vysvětlí jednou u ukazatele, ne u každého státu. |
+| `generated` | Datum sestavení vydání v pražském čase. Mění se jen tehdy, když se data změnila. Stránky ho ukazují u zdrojů jako „Data sestavena“. |
 | `indicators.sources` | Zdroje ukazatelů: vydavatel, sada, odkaz, dotaz, datum vydání. |
 | `indicators.topics` | Deset témat a jejich české názvy. |
 | `indicators.weo` | Fiskální období, rozsah vlády a poslední historický rok řad MMF WEO po státech. U nových řad WEO jen tam, kde se období liší od kalendářního roku, nebo jde o veřejné finance. |
@@ -169,6 +171,7 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 | `pokryti.py` | Populační pokrytí. |
 | `ukazatele_katalog.py` | Definice 121 ukazatelů: názvy, jednotky, témata, zdrojové kódy. |
 | `ukazatele.py` | Načtení řad ukazatelů a výpočet odvozených. |
+| `ukazatele_presnost.py` | Zobrazená přesnost (`decimals`) a příznaky společné celé řadě (`commonFlags`, `flagNote`). |
 | `zivotni_podminky.py` | Životní podmínky (WDI) a trh práce (ILOSTAT). U každé tabulky ILOSTAT určuje `ILO_OPTIONS` přijaté typy zdrojů, jednotku a poznámky. |
 | `weo_makro.py` | Další historické řady MMF WEO pro všech 156 států: běžný účet, úspory, HDP na obyvatele v USD, primární a strukturální saldo, čistý dluh. |
 | `wpp.py` | Věkové pyramidy a demografické ukazatele OSN WPP (tabulka `Demographic_Indicators`). |

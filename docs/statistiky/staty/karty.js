@@ -37,9 +37,11 @@
   const percentUnit = (metric) => metric.unit?.startsWith('%');
   const zero = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0}), one = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:1});
   const short = (v) => (Math.abs(v) >= 1000 ? zero.format(v) : Math.abs(v) >= 100 ? one.format(v) : format.format(v)).replace(/\u00a0/g, '\u202f');
-  const shown = (v, metric) => v == null ? '—' : short(v) + (percentUnit(metric) ? ' %' : '');
-  const withUnit = (v, metric) => v == null ? '—' : percentUnit(metric) ? short(v) + ' %' :
-    short(v) + (metric.unit && !metric.unit.startsWith('bezrozměrný') ? ' ' + metric.unit : '');
+  // Přesnost podle ukazatele (katalog: decimals), jinak podle velikosti čísla.
+  const exact = (v, metric) => Number.isInteger(metric?.decimals) ? countryIndicators.format(metric, v).replace(/\u00a0/g, '\u202f') : short(v);
+  const shown = (v, metric) => v == null ? '—' : exact(v, metric) + (percentUnit(metric) ? ' %' : '');
+  const withUnit = (v, metric) => v == null ? '—' : percentUnit(metric) ? exact(v, metric) + ' %' :
+    exact(v, metric) + (metric.unit && !metric.unit.startsWith('bezrozměrný') ? ' ' + metric.unit : '');
   const metricYears = (metric) => metric.years.map(Number).sort((a, b) => a - b);
   function seriesOf(geo, metric) {
     return metricYears(metric).map((year) => {
@@ -287,6 +289,12 @@
     ranking.setAttribute('aria-label', 'Žebříček států · ' + metric.name);
     trend.setAttribute('aria-label', 'Časová řada · ' + metric.name);
     more.append(ranking, ' · ', trend);
+    // Příznak společný všem hodnotám řady (např. modelový odhad) stojí jednou u ukazatele.
+    if (metric.flagNote) {
+      const note = node('small', metric.flagNote);
+      note.className = 'karta-poznamka';
+      name.append(note);
+    }
     if (G) {
       const toggle = node('button', '');
       toggle.type = 'button';
@@ -319,11 +327,12 @@
       value.className = 'karta-hodnota';
       if (year) {
         const entry = entries[i];
-        value.append(node('strong', entry.value == null ? '—' : format.format(entry.value)), node('small', entry.period));
+        value.append(node('strong', entry.value == null ? '—' : countryIndicators.format(metric, entry.value)), node('small', entry.period));
         const details = [...entry.note.split(' · ').filter((s) => s !== entry.period), entry.scope].filter(Boolean);
         if (details.length) value.append(node('small', details.join(' · ')));
       } else {
-        value.append(node('strong','—'), node('small', countries.length > 1 ? 'Bez společného roku' : 'Údaj nedostupný'));
+        const known = metric.years.some((y) => Number.isFinite(store.data.indicatorData[y]?.[countries[i].code]?.[metric.code]?.[0]));
+        value.append(node('strong','—'), node('small', known ? 'Bez společného roku' : 'Zdroj stát nepokrývá'));
       }
       cell.append(value, sparkline(seriesOf(countries[i].code, metric), metric, COLORS[i], countries[i]));
       td.append(cell);
@@ -510,6 +519,7 @@
         return result;
       });
       el('sheet-links').replaceChildren(...links);
+      sheetSources(rows, countries);
       el('country-sheet').hidden = false;
       el('card-status').className = 'notice';
       el('card-status').hidden = rows.length > 0;
@@ -517,6 +527,31 @@
     } catch (error) {
       if (ticket === generation) failed(error);
     }
+  }
+
+  // Zdroje tématu s datem vydání a datum sestavení našich dat.
+  function sheetSources(rows, countries) {
+    let box = el('sheet-sources');
+    if (!box) {
+      box = node('p', '');
+      box.id = 'sheet-sources';
+      box.className = 'sheet-sources';
+      el('sheet-links').before(box);
+    }
+    const sources = store.data.indicators.sources, keys = new Set();
+    for (const metric of rows) for (const c of countries) for (const key of countryIndicators.sourceKeys(c, metric, () => null)) if (sources[key]) keys.add(key);
+    const seen = new Set(), parts = [];
+    for (const key of keys) {
+      const meta = sources[key], label = (meta.provider || '') + ' · ' + (meta.shortName || key);
+      if (seen.has(label)) continue;
+      seen.add(label);
+      const item = document.createElement('span');
+      item.append(link(label, meta.url), meta.updated ? ', vydání ' + countryIndicators.date(meta.updated) : '');
+      parts.push(item);
+    }
+    box.replaceChildren(...(parts.length ? ['Zdroje: '] : []), ...parts.flatMap((p, i) => i ? ['; ', p] : [p]),
+      store.data.generated ? (parts.length ? '. ' : '') + 'Data sestavena ' + countryIndicators.date(store.data.generated) + '.' : '');
+    box.hidden = !box.childNodes.length;
   }
 
   function failed(error) {

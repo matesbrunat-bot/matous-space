@@ -194,3 +194,8 @@
 .pr-offline { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 1rem; color: #dceaff; font-size: .9rem; }
 .pr-offline button { padding: .4rem .8rem; border: 1px solid #e6f3ff; color: #fff; background: transparent; font: inherit; cursor: pointer; }
 .pr-offline button:focus-visible { outline: 3px solid #ecae41; outline-offset: 2px; }
+#uvod-sestaveno dd { font-size: clamp(1.4rem, 2vw, 1.8rem); white-space: nowrap; }
+@media (max-width: 44rem) {
+  .uvod-metriky #uvod-sestaveno { flex-basis: 100%; margin-top: .7rem; padding: .6rem 0 0; border-inline-start: 0; border-top: 1px solid rgb(203 230 255 / 45%); }
+  #uvod-sestaveno dd { font-size: 1.4rem; }
+}
