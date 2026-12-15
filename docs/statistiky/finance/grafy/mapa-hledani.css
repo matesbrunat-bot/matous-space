@@ -1,0 +1,45 @@
+/* Hledání státu, odkaz na pohled a nápovědy gest (grafy/mapa-hledani.js, grafy/mapa-zaklad.js) */
+.mapa-hledani { position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; font:500 .8rem/1.2 var(--sans,system-ui); }
+.mapa-hledani-pole { position:relative; }
+.mapa-hledani-stitek { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.mapa-hledani input[type=search] { width:13rem; min-height:2.1rem; padding:.35rem .6rem .35rem 1.9rem; border:1px solid #afc7e5; border-radius:0; color:var(--ink);
+  background:#f8fbff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230e3085' stroke-width='1.8'%3E%3Ccircle cx='7' cy='7' r='4.6'/%3E%3Cpath d='m10.5 10.5 3.6 3.6'/%3E%3C/svg%3E") no-repeat .55rem 50%;
+  font:500 .82rem/1.2 var(--sans,system-ui); }
+.mapa-hledani input[type=search]:focus-visible { outline:2px solid #244fa6; outline-offset:1px; }
+.mapa-hledani-seznam { position:absolute; z-index:30; top:calc(100% + 2px); left:0; min-width:100%; width:max-content; max-width:min(20rem,86vw); max-height:17rem; overflow:auto;
+  margin:0; padding:.2rem 0; list-style:none; background:#f8fbff; border:1px solid #afc7e5; box-shadow:0 4px 14px rgb(14 43 99 / .2); }
+.mapa-hledani-volba { display:flex; justify-content:space-between; gap:1rem; padding:.42rem .65rem; color:var(--ink); cursor:pointer; }
+.mapa-hledani-volba:hover { background:#e1edfb; }
+.mapa-hledani-volba[aria-selected="true"] { background:#173981; color:white; }
+.mapa-hledani-hodnota { color:var(--quiet); font:.74rem/1.3 var(--mono); white-space:nowrap; }
+.mapa-hledani-volba[aria-selected="true"] .mapa-hledani-hodnota { color:#d9e7fb; }
+.mapa-hledani-prazdno { padding:.42rem .65rem; color:var(--quiet); }
+.mapa-hledani-odkaz { display:inline-flex; align-items:center; gap:.35rem; min-height:2.1rem; padding:.3rem .6rem; border:1px solid #afc7e5; background:#f8fbff; color:var(--cover);
+  font:550 .78rem/1.2 var(--sans,system-ui); cursor:pointer; }
+.mapa-hledani-odkaz:hover { background:#c6ddfa; }
+.mapa-hledani-odkaz:focus-visible { outline:2px solid #244fa6; outline-offset:1px; }
+.mapa-hledani-ikona { width:.95rem; height:.95rem; flex:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%230e3085' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M6.6 9.4a3 3 0 0 0 4.3 0l2.3-2.3a3 3 0 0 0-4.3-4.3l-1 1'/%3E%3Cpath d='M9.4 6.6a3 3 0 0 0-4.3 0L2.8 8.9a3 3 0 0 0 4.3 4.3l1-1'/%3E%3C/svg%3E") no-repeat center / contain; }
+.mapa-hledani-stav { color:var(--cover); font:550 .76rem/1.2 var(--sans,system-ui); }
+.mapa-hledani-stav:empty { display:none; }
+/* Na mapě přes celé okno: plovoucí panel v pravém horním rohu nad lištou přiblížení */
+.mapa-hledani-pohled { justify-content:flex-end; padding:.25rem; background:rgb(248 251 255 / .88); box-shadow:0 1px 4px rgb(14 43 99 / .18); max-width:calc(100vw - 2rem); }
+.mapa-hledani-pohled .mapa-hledani-stav { flex-basis:100%; text-align:right; }
+.mapa-hledani-pohled .mapa-hledani-seznam { left:auto; right:0; }
+
+/* Gesta: v grafu jeden prst posouvá stránku (dva prsty mapu), v pohledu Mapa táhne jeden prst */
+.mapa-platno > svg, .mapa-platno > svg.je-priblizena { touch-action:pan-x pan-y; }
+[data-page="mapa"] .mapa-platno > svg, [data-page="mapa"] .mapa-platno > svg.je-priblizena { touch-action:none; }
+.mapa-napoveda { position:absolute; inset:0; z-index:20; display:grid; place-items:center; padding:1rem; background:rgb(14 35 80 / .42); color:white;
+  font:600 1.05rem/1.3 var(--sans,system-ui); text-align:center; pointer-events:none; opacity:0; transition:opacity .25s ease; }
+.mapa-napoveda.je-videt { opacity:1; }
+
+@media (max-width:40rem) {
+  .mapa-hledani input[type=search] { width:10.5rem; }
+  .mapa-hledani-pohled .mapa-hledani-text { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .mapa-hledani-pohled .mapa-hledani-odkaz { padding:.3rem .5rem; min-height:2.3rem; }
+  .mapa-hledani-pohled input[type=search] { min-height:2.3rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mapa-napoveda { transition:none; }
+}

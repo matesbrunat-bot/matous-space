@@ -1,0 +1,12 @@
+/* Čipy skupin států nad mapou (grafy/mapa-skupiny.js) */
+.mapa-skupiny a[aria-current] { color:white; }
+/* Samostatný pohled Mapa: v liště nad mapou je místo čipů nabídka Skupina (grafy/mapa-rozvrzeni.js),
+   řada čipů se ukazuje ve spodním listu Nastavení na úzkém displeji (mapa-pohled.css). */
+.mapa-skupiny.je-plovouci { display:flex; flex-wrap:wrap; gap:.25rem; max-width:100%; padding:.3rem; background:rgb(248 251 255 / .9);
+  box-shadow:0 1px 4px rgb(14 43 99 / .18); }
+.mapa-skupiny.je-plovouci .graf-prepinac-nazev { align-self:center; margin-inline:.15rem .2rem; }
+.mapa-skupiny.je-plovouci a { padding:.28rem .5rem; font-size:.76rem; white-space:nowrap; }
+@media (max-width: 640px) {
+  .mapa-skupiny.je-plovouci { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; overscroll-behavior-x:contain; }
+  .mapa-skupiny.je-plovouci .graf-prepinac-nazev { display:none; }
+}

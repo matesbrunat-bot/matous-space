@@ -20,6 +20,7 @@ const StatGrafy = (() => {
   //   filtr    true = nabídne odkaz „Filtrovat státy ↓“ (graf respektuje výběr států)
   //   kresli   (panel, ctx) => void | Promise
   //   metoda   text do „Jak číst graf“
+  //   rodina   'mapa' = typ se nabízí i v hlavním pohledu Mapa (#mapa)
   function registruj(def) {
     if (!def?.id || typeof def.kresli !== 'function') throw new Error('Graf potřebuje id a kresli()');
     typy.set(def.id, {poradi:50, rada:false, kdy:() => true, ...def});
@@ -254,6 +255,9 @@ const StatGrafy = (() => {
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);
   }
 
+  // Vlastní export podle typu grafu: exportyTypu.set(typ, (format 'png'|'svg', svgGrafu, {ram, soubor, nazev}) => …).
+  const exportyTypu = new Map();
+
   // ---------- Nástroje grafu ----------
   // Připojí k rámu grafu lištu: celá obrazovka, nižší / vyšší graf, PNG, SVG.
   // svgGrafu: () => hlavní <svg> grafu nebo null (pak se export nenabízí).
@@ -283,8 +287,15 @@ const StatGrafy = (() => {
     stav.setAttribute('aria-live', 'polite');
     vyssi.before(stav);
     if (svgGrafu()) {
-      tlacitko('PNG', 'Uložit graf jako obrázek PNG', () => { const s = svgGrafu(); if (s) ulozPng(s, soubor, nazev); });
-      tlacitko('SVG', 'Uložit graf jako vektorový obrázek SVG', () => { const s = svgGrafu(); if (s) ulozSvg(s, soubor, nazev); });
+      // Typ grafu může export nahradit vlastním (exportyTypu, např. karta mapy v grafy/mapa-export.js).
+      const uloz = (format) => {
+        const s = svgGrafu(), vlastni = exportyTypu.get(ram.dataset.type);
+        if (!s) return;
+        if (vlastni) vlastni(format, s, {ram, soubor, nazev});
+        else (format === 'png' ? ulozPng : ulozSvg)(s, soubor, nazev);
+      };
+      tlacitko('PNG', 'Uložit graf jako obrázek PNG', () => uloz('png'));
+      tlacitko('SVG', 'Uložit graf jako vektorový obrázek SVG', () => uloz('svg'));
     }
     ram.prepend(bar);
     return bar;
@@ -312,7 +323,7 @@ const StatGrafy = (() => {
     barvyRad, kontext, sekvencni, divergentni, mix,
     krok, linearni, logaritmicka, meritko, kvantil, souhrn, regrese,
     svg, html, bublina, prepinac, vyber, lista,
-    vyska, prekresli, nastroje, ulozPng, ulozSvg, prehravej, popisOsy};
+    vyska, prekresli, nastroje, ulozPng, ulozSvg, samostatneSvg, stahni, exportyTypu, prehravej, popisOsy};
 })();
 window.StatGrafy = StatGrafy;
 

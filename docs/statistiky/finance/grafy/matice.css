@@ -1,0 +1,36 @@
+/* Styly grafu ze souboru grafy/matice.js (matice bodových grafů) */
+.mat-ram { position:relative; }
+.mat-posuv { overflow-x:auto; overscroll-behavior-x:contain; padding-bottom:2px; }
+.mat-posuv svg { display:block; }
+.mat-vyber select { max-width:14rem; }
+svg.graf-hlavni .mat-osy text { font:10px var(--mono); fill:var(--quiet); }
+.mat-pozadi { fill:#fbfdff; stroke:#c4d5ea; stroke-width:1; }
+.mat-pozadi-diag { fill:#e8f0fa; }
+.mat-pozadi-koef { stroke:#c4d5ea; stroke-width:1; }
+svg.graf-hlavni .mat-nazev { fill:var(--ink); font-family:var(--sans,system-ui); font-weight:600; }
+svg.graf-hlavni .mat-rok { fill:var(--quiet); font:10px var(--mono); }
+svg.graf-hlavni .mat-r { font-family:var(--sans,system-ui); font-weight:650; }
+svg.graf-hlavni .mat-n { font:10.5px var(--mono); }
+.mat-sloupec { fill:#8fb0dd; }
+.mat-zaklad { stroke:#7f99bb; }
+.mat-ostatni circle { fill:#9db1cc; fill-opacity:.85; stroke:#f3f8ff; stroke-width:.8; }
+.mat-vybrany, .mat-aktivni { stroke:#f3f8ff; stroke-width:1.2; }
+.mat-hover .mat-ostatni circle { fill-opacity:.45; }
+.mat-zvyrazneni { pointer-events:none; }
+.mat-bunka { outline:none; cursor:pointer; }
+.mat-bunka:hover .mat-pozadi { stroke:#7f99bb; }
+.mat-bunka:hover .mat-pozadi-koef { stroke:#7f99bb; }
+.mat-bunka:focus-visible .mat-pozadi, .mat-bunka:focus-visible .mat-pozadi-koef { stroke:#244fa6; stroke-width:2.5; }
+
+.mat-legenda { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.1rem; margin:.7rem 0 0; color:var(--quiet); font:.74rem/1.3 var(--mono); }
+.mat-legenda-nazev { color:var(--ink); font-weight:600; }
+.mat-skala { display:inline-flex; flex-direction:column; gap:.15rem; min-width:13rem; }
+.mat-prechod { display:block; height:.7rem; border:1px solid #c4d5ea; }
+.mat-meze { display:flex; justify-content:space-between; }
+.mat-polozka { display:inline-flex; align-items:center; gap:.35rem; }
+.mat-polozka i { display:inline-block; width:.7rem; height:.7rem; border-radius:50%; }
+.mat-polozka i.mat-ostatni-vzorek { background:#9db1cc; }
+.mat-seznam { margin:.6rem 0 0; padding-left:1.4rem; color:var(--quiet); font:.76rem/1.45 var(--sans,system-ui); }
+.mat-seznam strong { color:var(--ink); font-weight:600; }
+.mat-poznamka { margin:.4rem 0 0; color:var(--quiet); font:.72rem/1.4 var(--mono) !important; }
+.mat-ram .graf-bublina .mat-tip-radek { display:block; }

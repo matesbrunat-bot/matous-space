@@ -7,12 +7,24 @@
   <meta name="theme-color" content="#103085">
   <meta name="description" content="Rozpočty, ekonomika, zdraví, životní podmínky, práce a věková struktura států světa. Grafy, časové řady a tabulky s definicemi a zdroji.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="pohledy.css?v=ux-1">
+  <link rel="stylesheet" href="pohledy.css?v=mapa-1">
   <link rel="stylesheet" href="finance.css?v=ux-1">
   <link rel="stylesheet" href="grafy.css?v=ux-1">
   <link rel="stylesheet" href="grafy-zaklad.css?v=ux-1">
   <link rel="stylesheet" href="grafy/zebricek.css?v=ux-1">
-  <link rel="stylesheet" href="grafy/mapa.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/mapa.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-vlozka.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-cas.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-legenda.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-detail.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-hledani.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-pristupnost.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-vrstvy.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-skupiny.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-roky.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-dlazdice.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-globus.css?v=mapa-1">
+  <link rel="stylesheet" href="grafy/mapa-pribehy.css?v=mapa-1">
   <link rel="stylesheet" href="grafy/rozdeleni.css?v=ux-1">
   <link rel="stylesheet" href="grafy/heatmapa.css?v=ux-1">
   <link rel="stylesheet" href="grafy/bump.css?v=ux-1">
@@ -21,6 +33,17 @@
   <link rel="stylesheet" href="grafy/nasobky.css?v=ux-1">
   <link rel="stylesheet" href="grafy/vydaje.css?v=ux-1">
   <link rel="stylesheet" href="grafy/vek.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/rozklad.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/vejir.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/trajektorie.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/marimekko.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/profil.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/cile.css?v=ux-1">
+  <link rel="stylesheet" href="grafy/paralelni.css?v=vice-1">
+  <link rel="stylesheet" href="grafy/matice.css?v=vice-1">
+  <link rel="stylesheet" href="grafy/trojuhelnik.css?v=vice-1">
+  <link rel="stylesheet" href="grafy/bivariat.css?v=vice-1">
+  <link rel="stylesheet" href="mapa-pohled.css?v=mapa-1">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
   <script src="../../assets/site-menu.js?v=2" defer></script>
 </head>
@@ -29,7 +52,7 @@
   <aside class="nav-rail" id="nav-rail">
     <div class="rail-inner">
       <div class="rail-head">
-        <div class="rail-brand"><a class="site-logo" href="../../" data-sekce="statistiky" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a><a id="home" href="../">Statistiky</a></div>
+        <div class="rail-brand"><a class="site-logo" id="brand" href="../../" data-sekce="statistiky" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a><a id="home" href="../">Statistiky</a></div>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
       </div>
       <nav class="finance-nav" id="finance-nav" aria-label="Způsoby procházení statistik">
@@ -37,6 +60,7 @@
           <a href="../" id="overview-link"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Úvod</a>
           <a href="#kniha" data-view="kniha" aria-current="page"><span class="view-symbol" aria-hidden="true"></span>Rozpočtová kniha</a>
           <a href="#srovnani" data-view="srovnani"><span class="view-symbol" aria-hidden="true"></span>Srovnání států</a>
+          <a href="#mapa" data-view="mapa"><span class="view-symbol" aria-hidden="true"></span>Mapa světa</a>
           <a href="#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Časové řady</a>
           <a href="#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Datové tabulky</a>
           <a href="../staty/" id="cards-link"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a>
@@ -145,6 +169,7 @@
               <button id="scatter-swap" class="scatter-button" type="button">⇄ Prohodit osy</button>
               <label>Svislá osa <span class="pick"><select id="scatter-item"></select></span></label>
               <label>Velikost bodu <span class="pick"><select id="scatter-size"></select></span></label>
+              <label>Barva bodu <span class="pick"><select id="scatter-color"></select></span></label>
               <label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27</option><option value="svet">Všechny zdroje</option></select></span></label>
             </div>
             <details id="scatter-more" class="scatter-more"><summary>Další volby grafu</summary><div id="scatter-options" class="graf-lista"></div></details>
@@ -160,7 +185,7 @@
             </div>
             <p class="scatter-readout" id="scatter-readout" aria-live="polite"></p>
             <details class="scatter-values"><summary>Hodnoty v grafu</summary><div class="scroll"><table aria-label="Hodnoty států ve zvoleném roce"><thead id="scatter-columns"></thead><tbody id="scatter-rows"></tbody></table></div><button id="scatter-csv" class="visual-download" type="button">CSV grafu</button></details>
-            <details><summary>Jak číst graf · zdroje</summary><p>Každý bod představuje stát se zveřejněnými údaji pro obě osy ve zvoleném roce. Při volbě velikosti odpovídá plocha bodu třetímu ukazateli. Posuvníkem nebo tlačítkem Přehrát projdeš roky, čára ukazuje dráhu vybraných států a přerušení řady v ní ponechává mezeru. Tažením obdélníku v grafu přiblížíš výřez. Šipkami přecházíš mezi body.</p><p id="scatter-method"></p><p id="scatter-sources"></p></details>
+            <details><summary>Jak číst graf · zdroje</summary><p>Každý bod představuje stát se zveřejněnými údaji pro obě osy ve zvoleném roce. Při volbě velikosti odpovídá plocha bodu třetímu ukazateli, barva ukazuje kontinent nebo čtvrtý ukazatel (světlá = nízká hodnota, tmavá = vysoká, prázdný kroužek = bez údaje). Posuvníkem nebo tlačítkem Přehrát projdeš roky, čára ukazuje dráhu vybraných států a přerušení řady v ní ponechává mezeru. Tažením obdélníku v grafu přiblížíš výřez. Šipkami přecházíš mezi body.</p><p id="scatter-method"></p><p id="scatter-sources"></p></details>
           </figure>
           <div class="comparison-foot">
             <details class="comparison-ranking" id="year-ranking" open>
@@ -263,17 +288,32 @@
     </div>
   </template>
   <!-- OFFLINE_DATA -->
-  <script src="pohledy.js?v=ux-1" defer></script>
+  <script src="pohledy.js?v=mapa-1" defer></script>
   <script src="pojmy.js?v=ux-1" defer></script>
-  <script src="tabulky.js?v=ux-1" defer></script>
+  <script src="tabulky.js?v=mapa-1" defer></script>
   <script src="uloziste.js?v=ux-1" defer></script>
   <script src="ukazatele.js?v=ux-1" defer></script>
   <script src="pyramida.js?v=ux-1" defer></script>
-  <script src="grafy-zaklad.js?v=ux-1" defer></script>
-  <script src="grafy.js?v=ux-1" defer></script>
+  <script src="grafy-zaklad.js?v=mapa-1" defer></script>
+  <script src="grafy.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-zaklad.js?v=mapa-1" defer></script>
   <!-- Každý typ grafu ve vlastním souboru, přihlásí se přes StatGrafy.registruj() -->
   <script src="grafy/zebricek.js?v=ux-1" defer></script>
-  <script src="grafy/mapa.js?v=ux-1" defer></script>
+  <script src="grafy/mapa.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-vlozka.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-rozvrzeni.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-cas.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-legenda.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-detail.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-hledani.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-pristupnost.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-vrstvy.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-skupiny.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-export.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-roky.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-dlazdice.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-globus.js?v=mapa-1" defer></script>
+  <script src="grafy/mapa-pribehy.js?v=mapa-1" defer></script>
   <script src="grafy/rozdeleni.js?v=ux-1" defer></script>
   <script src="grafy/heatmapa.js?v=ux-1" defer></script>
   <script src="grafy/bump.js?v=ux-1" defer></script>
@@ -282,6 +322,16 @@
   <script src="grafy/nasobky.js?v=ux-1" defer></script>
   <script src="grafy/vydaje.js?v=ux-1" defer></script>
   <script src="grafy/vek.js?v=ux-1" defer></script>
-  <script src="finance.js?v=ux-1" defer></script>
+  <script src="grafy/rozklad.js?v=ux-1" defer></script>
+  <script src="grafy/vejir.js?v=ux-1" defer></script>
+  <script src="grafy/trajektorie.js?v=ux-1" defer></script>
+  <script src="grafy/marimekko.js?v=ux-1" defer></script>
+  <script src="grafy/profil.js?v=ux-1" defer></script>
+  <script src="grafy/cile.js?v=ux-1" defer></script>
+  <script src="grafy/paralelni.js?v=vice-1" defer></script>
+  <script src="grafy/matice.js?v=vice-1" defer></script>
+  <script src="grafy/trojuhelnik.js?v=vice-1" defer></script>
+  <script src="grafy/bivariat.js?v=mapa-1" defer></script>
+  <script src="finance.js?v=mapa-1" defer></script>
 </body>
 </html>

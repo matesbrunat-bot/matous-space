@@ -1,0 +1,43 @@
+/* Styly map srovnávajících roky (grafy/mapa-roky.js): Dva roky, Změna, Po letech */
+.mroky-prazdno { margin:.3rem 0; font-size:.88rem; }
+.mroky-souhrn { margin:.1rem 0 .55rem; color:var(--quiet); font:.78rem/1.45 var(--mono); }
+.mroky-plocha { position:relative; margin:.2rem 0 .6rem; }
+
+/* Dva roky: vedle sebe na širokém displeji, pod sebou na mobilu */
+.mroky-dvojice { position:relative; display:grid; grid-template-columns:1fr; gap:.9rem; }
+.mroky-dvojice.je-vedle { grid-template-columns:1fr 1fr; gap:14px; }
+.mroky-mapa { margin:0; min-width:0; }
+.mroky-titulek, .mroky-mini figcaption { display:flex; align-items:baseline; gap:.55rem; margin:0 0 .3rem; padding:0; border:0; }
+.mroky-rok { color:#0e3085; font:400 1.55rem/1 var(--serif,'Instrument Serif',serif); font-variant-numeric:tabular-nums; }
+.mroky-pocet { color:var(--quiet); font:.72rem/1.3 var(--mono); }
+
+/* Společné zvýraznění státu napříč mapami */
+.mapa-svg a.je-najety .mapa-stat, .mroky-mrizka g.je-najety .mapa-stat { stroke:#0e3085; stroke-width:2px; }
+.mapa-svg a.je-najety .mapa-tecka, .mroky-mrizka g.je-najety .mapa-tecka { stroke:#0e3085; stroke-width:2px; }
+.mapa-svg.mroky-najeto a[data-kod]:not(.je-najety) { opacity:.55; }
+.mroky-mrizka.mroky-najeto g[data-kod]:not(.je-najety) { opacity:.45; }
+.mapa-svg .je-najety { opacity:1; }
+
+/* Změna */
+.mroky-zmena { position:relative; }
+
+/* Po letech: mřížka malých map */
+.mroky-mrizka { position:relative; display:grid; grid-template-columns:repeat(var(--sloupcu, 3), minmax(0, 1fr)); gap:16px 10px; }
+.mroky-mini { margin:0; min-width:0; }
+.mroky-mini figcaption { margin-bottom:.2rem; }
+.mroky-mini-odkaz { display:inline-flex; align-items:baseline; gap:.45rem; color:inherit; text-decoration:none; padding:.1rem .15rem; }
+.mroky-mini-odkaz:hover .mroky-rok, .mroky-mini-odkaz:focus-visible .mroky-rok { color:#1649cc; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+.mroky-mini-odkaz:focus-visible { outline:2px solid #1649cc; outline-offset:2px; }
+.mroky-mini .mroky-rok { font-size:1.2rem; }
+.mroky-mini.je-aktualni .mapa-obal { box-shadow:0 0 0 2px #1649cc; }
+.mroky-mini.je-aktualni .mroky-rok { color:#1649cc; }
+.mroky-mini .mapa-svg.mroky-mini-svg { cursor:pointer; touch-action:auto; }
+.mroky-mini .mapa-stat { stroke-width:.35px; }
+
+/* Bublina s vývojem státu */
+.mroky-krivka { display:inline-block; margin:.25rem 0 .1rem; overflow:visible; }
+.mroky-krivka-cara { fill:none; stroke:#c5daf7; stroke-width:1.6; stroke-linejoin:round; }
+.mroky-krivka-bod { fill:#ffffff; stroke:#0e2b63; stroke-width:1.4; }
+
+.mroky-trida { cursor:default; }
+.mroky-pruh { cursor:default; }

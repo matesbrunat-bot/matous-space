@@ -42,8 +42,9 @@ def period_kind(iso, months, cutoff_text):
     return 'calendar'
 
 
-def weo_macro(sources, periods, countries, codes, read):
-    """Yield (year, geo, code, value, flags). countries maps ISO3 to site codes, codes maps WEO series to catalogue codes."""
+def weo_macro(sources, periods, countries, codes, read, projections=None):
+    """Yield (year, geo, code, value, flags). countries maps ISO3 to site codes, codes maps WEO series to catalogue codes.
+    A projections dict, when given, collects WEO projections separately as {code: {year: {geo: [value]}}}."""
     url = query(countries)
     raw = read('ukazatele-WEO-makro.csv', url, accept='application/vnd.sdmx.data+csv;version=2.0.0')
     releases, seen = set(), set()
@@ -58,6 +59,11 @@ def weo_macro(sources, periods, countries, codes, read):
             raise ValueError(f'Unexpected WEO series {iso}/{key}/{year}')
         text = row['LATEST_ACTUAL_ANNUAL_DATA'].strip()
         cutoff = last_actual(text, iso)
+        if cutoff is not None and int(year) > cutoff and projections is not None:
+            cells = projections.setdefault(codes[key], {}).setdefault(year, {})
+            if countries[iso] in cells:
+                raise ValueError(f'Duplicate WEO projection {iso}/{key}/{year}')
+            cells[countries[iso]] = [float(row['OBS_VALUE'])]
         if cutoff is None or int(year) > cutoff:
             continue  # WEO projections are not published as observations.
         geo, code = countries[iso], codes[key]

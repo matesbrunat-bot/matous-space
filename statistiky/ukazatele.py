@@ -53,7 +53,10 @@ def eurostat_indicators(series, sources, eu, read):
                         put(series, year, geo, code, value, flags)
 
 
-def weo_indicators(series, sources, reporters, read):
+def weo_indicators(series, sources, reporters, read, projections=None):
+    """Historical WEO fiscal ratios. When a projections dict is given, WEO projections
+    (years after the latest actual year) are collected there separately as
+    {code: {year: {geo: [value]}}} and never mixed into the observed series."""
     query = ('https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO,/' + '+'.join(sorted(reporters)) + '.'
              + '+'.join(WEO) + '.A?startPeriod=' + str(START_YEAR))
     data = read('ukazatele-WEO.csv', query, accept='application/vnd.sdmx.data+csv;version=2.0.0')
@@ -66,6 +69,11 @@ def weo_indicators(series, sources, reporters, read):
                 or row['FREQUENCY'] != 'A' or not re.fullmatch(r'\d{4}', year) or int(year) < START_YEAR):
             raise ValueError(f'Unexpected WEO fiscal indicator {iso}/{key}/{year}')
         cutoff = actual_limit(row['LATEST_ACTUAL_ANNUAL_DATA'].strip(), iso)
+        if cutoff is not None and int(year) > cutoff and projections is not None:
+            cells = projections.setdefault(WEO[key], {}).setdefault(year, {})
+            if reporters[iso] in cells:
+                raise ValueError(f'Duplicate WEO projection {iso}/{key}/{year}')
+            cells[reporters[iso]] = [float(row['OBS_VALUE'])]
         if cutoff is None or int(year) > cutoff:
             continue
         geo, code = reporters[iso], WEO[key]

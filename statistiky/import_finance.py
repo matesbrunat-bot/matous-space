@@ -226,7 +226,9 @@ def portable_view(target, snapshot):
     chart_styles = (OUTPUT.parent / 'grafy.css').read_text(encoding='utf-8')
     page = re.sub(r'<link rel="stylesheet" href="grafy\.css(?:\?[^"]*)?">', lambda _: '<style>' + chart_styles + '</style>', page, count=1)
     map_data = (OUTPUT.parent / 'mapa.json').read_text(encoding='utf-8').replace('<', '\\u003c')
-    page = page.replace('</head>', '<script type="application/json" id="map-snapshot">' + map_data + '</script></head>', 1)
+    globe_data = (OUTPUT.parent / 'mapa-globus.json').read_text(encoding='utf-8').replace('<', '\\u003c')
+    page = page.replace('</head>', '<script type="application/json" id="map-snapshot">' + map_data + '</script>'
+                        '<script type="application/json" id="globus-snapshot">' + globe_data + '</script></head>', 1)
     # Další styly grafů (grafy-zaklad.css, grafy/*.css) a všechny místní skripty se vloží přímo do stránky.
     def embed_style(match):
         return '<style>' + (OUTPUT.parent / match[1]).read_text(encoding='utf-8') + '</style>'
@@ -238,6 +240,16 @@ def portable_view(target, snapshot):
         return '<script>' + script + '</script>'
     page = re.sub(r'<script src="((?:grafy/)?[\w-]+\.js)(?:\?[^"]*)?" defer></script>',
                   lambda m: embed_script(m) if (OUTPUT.parent / m[1]).exists() else m[0], page)
+    # Rozcestník pod logem (assets/site-menu.*) leží mimo složku statistik: vložit ho také.
+    # Písma deklaruje už finance.css; skript v hlavičce se spustí až po načtení dokumentu.
+    assets = OUTPUT.parents[2] / 'assets'
+    site_styles = re.sub(r'@font-face\s*\{[^}]*\}\s*', '', (assets / 'site-menu.css').read_text(encoding='utf-8'))
+    page = re.sub(r'<link rel="stylesheet" href="\.\./\.\./assets/site-menu\.css(?:\?[^"]*)?">',
+                  lambda _: '<style>' + site_styles + '</style>', page, count=1)
+    site_script = (assets / 'site-menu.js').read_text(encoding='utf-8').replace('</script', '<\\/script')
+    page = re.sub(r'<script src="\.\./\.\./assets/site-menu\.js(?:\?[^"]*)?" defer></script>',
+                  lambda _: "<script>document.addEventListener('DOMContentLoaded', () => {\n" + site_script + '\n});</script>',
+                  page, count=1)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(page, encoding='utf-8')
 

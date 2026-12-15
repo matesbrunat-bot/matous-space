@@ -170,6 +170,22 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 .bod-oblast .bod-znacka { fill: #14967a; fill-opacity: .8; }
 .bod-hlavni .bod-znacka { fill: #1649cc; fill-opacity: .92; stroke: #0b1f4d; stroke-width: 2; stroke-opacity: 1; }
 .bod-porovnani .bod-znacka { fill: #d75f1a; fill-opacity: .9; stroke: #4a1d05; stroke-width: 1.6; stroke-opacity: 1; }
+.ma-barvu .bod-znacka { fill-opacity: .9; stroke: #1d2b45; stroke-opacity: .5; stroke-width: 1; }
+.ma-barvu .bod-tlumeny .bod-znacka { fill-opacity: .4; stroke-opacity: .3; }
+.ma-barvu .bod-bez-barvy .bod-znacka { stroke: #4d6a91; stroke-opacity: .9; stroke-width: 1.4; }
+.ma-barvu .bod-hlavni .bod-znacka { fill-opacity: .95; stroke: #0b1f4d; stroke-width: 3; stroke-opacity: 1; }
+.ma-barvu .bod-porovnani .bod-znacka { fill-opacity: .95; stroke: #0b1f4d; stroke-width: 2.4; stroke-dasharray: 3 2; stroke-opacity: 1; }
+.scatter-kontinent circle { stroke: #1d2b45; stroke-opacity: .5; }
+.scatter-kontinent.ztlumeny { opacity: .4; }
+.scatter-kontinent.zvoleny text { font-weight: 700; text-decoration: underline; }
+a.scatter-kontinent { cursor: pointer; }
+a.scatter-kontinent:hover text { text-decoration: underline; }
+a.scatter-kontinent:focus { outline: none; }
+.scatter-kontinent-zasah { fill: transparent; }
+a.scatter-kontinent:focus-visible .scatter-kontinent-zasah { stroke: #244fa6; stroke-width: 1.5; stroke-dasharray: 3 2; }
+.scatter-skala { stroke: #6a86ad; stroke-width: .6; }
+.scatter-skala-znacka { stroke: #6a86ad; }
+.scatter-bez-barvy { fill: none; stroke: #4d6a91; stroke-width: 1.4; }
 .bod:hover .bod-znacka, .bod:focus-visible .bod-znacka { stroke: #0b1f4d; stroke-width: 2.6; stroke-opacity: 1; }
 .bod:focus-visible .bod-zasah { stroke: #244fa6; stroke-width: 2; stroke-dasharray: 3 2; }
 .scatter-draha path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }

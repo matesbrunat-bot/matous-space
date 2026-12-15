@@ -38,6 +38,12 @@
       href:(c) => 'finance/' + hash({zobrazeni:'srovnani', ukazatel:'dluh.dluh-hdp', stat:c.code, typ:'poradi'})
     },
     {
+      title:'Mapa světa',
+      text:'Veřejný dluh v\u00a0%\u00a0HDP na mapě světa, vybraný stát je zvýrazněný.',
+      missing:(c) => !c.topics.dluh && 'Pro tento stát chybí údaj o veřejném dluhu.',
+      href:(c) => 'finance/' + hash({zobrazeni:'mapa', ukazatel:'dluh.dluh-hdp', stat:c.code})
+    },
+    {
       title:'Časové řady',
       text:'Vývoj hrubého veřejného dluhu v\u00a0%\u00a0HDP od roku 2015 ve srovnání s mediánem EU27.',
       missing:(c) => !c.topics.dluh && 'Pro tento stát chybí řada veřejného dluhu.',
@@ -107,7 +113,7 @@
     head.append(title, node('p', 'Vyber stát a otevři jeho data ve způsobu procházení, který potřebuješ.'), field);
     section.replaceChildren(head, list);
     update();
-    // Na telefonu je rychlý start hned pod úvodem, ne až po pěti kartách.
+    // Na telefonu je rychlý start hned pod úvodem, ne až po šesti kartách.
     if (window.matchMedia('(max-width: 44rem)').matches) document.querySelector('.zpusoby')?.before(section);
     section.hidden = false;
   }

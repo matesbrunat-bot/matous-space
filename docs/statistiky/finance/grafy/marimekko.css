@@ -1,0 +1,29 @@
+/* Sloupce s proměnnou šířkou (Marimekko) */
+.mar-plocha { position:relative; }
+.mar-svg { display:block; width:100%; height:auto; overflow:visible; }
+svg.graf-hlavni .mar-znacka { font-size:10px; fill:#8094ad; }
+svg.graf-hlavni .mar-osa-nazev { font:11px var(--sans,system-ui); fill:var(--ink); }
+.mar-osa-vahy line { stroke:#7f99bb; }
+.mar-zasah { fill:transparent; }
+.mar-sloupec { fill:#b8c7db; stroke:#f3f8ff; stroke-width:.5; }
+.mar-stat.ostatni .mar-sloupec { fill:#dbe4ef; stroke:#9db1cc; stroke-dasharray:3 2; }
+.mar-stat { cursor:pointer; outline:none; }
+.ma-aktivni .mar-stat:not(.aktivni) .mar-sloupec { opacity:.55; }
+.mar-stat.aktivni .mar-sloupec { stroke:#0e2b63; stroke-width:1.5; }
+.mar-stat:focus-visible .mar-zasah { fill:rgb(36 79 166 / .12); }
+.mar-prumer { stroke:#4f6584; stroke-width:1.4; stroke-dasharray:6 4; pointer-events:none; }
+svg.graf-hlavni .mar-prumer-popisek { font:11px var(--mono); fill:#33507a; paint-order:stroke; stroke:#f3f8ff; stroke-width:3px; }
+svg.graf-hlavni .mar-popisek { font:11px var(--sans,system-ui); fill:var(--ink); paint-order:stroke; stroke:#f3f8ff; stroke-width:3px; stroke-linejoin:round; }
+svg.graf-hlavni .mar-popisek.silny { font-weight:700; }
+.mar-voditko { fill:none; stroke:#9fb3cf; stroke-width:1; }
+.mar-popisky { pointer-events:none; }
+.mar-legenda { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1.1rem; margin:.7rem 0 0; color:var(--ink); font:.78rem/1.3 var(--sans,system-ui); }
+.mar-polozka { display:inline-flex; align-items:center; gap:.4rem; }
+.mar-polozka i { display:inline-block; width:.9rem; height:.9rem; }
+.mar-polozka.slouceno i { background:#dbe4ef; border:1px dashed #9db1cc; }
+.mar-polozka.prumer i { height:0; width:1.4rem; border-top:2px dashed #4f6584; }
+.mar-polozka.tiche { color:var(--quiet); }
+.mar-souhrn { margin:.5rem 0 0; color:var(--ink); font:.8rem/1.4 var(--mono) !important; }
+.mar-poznamka { margin:.3rem 0 0; color:var(--quiet); font:.72rem/1.4 var(--mono) !important; }
+.mar-plocha .graf-bublina span { display:inline; }
+.mar-sloupec.kopie { pointer-events:none; }

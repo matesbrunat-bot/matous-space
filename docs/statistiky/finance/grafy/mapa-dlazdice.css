@@ -1,0 +1,67 @@
+/* Styly grafu ze souboru grafy/mapa-dlazdice.js (dlaždicová mapa).
+   Rozměry písma jsou v jednotkách mřížky (dlaždice má poloměr 10), s přiblížením rostou. */
+.dlazdice-obal { background:linear-gradient(180deg,#eaf3fc 0%,#e1ecf8 100%); }
+.dlazdice-obal:focus-visible { outline:2px solid #244fa6; outline-offset:2px; }
+.dlazdice-svg { display:block; width:100%; height:auto; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab; }
+.dlazdice-svg.je-priblizena { touch-action:none; }
+.dlazdice-svg.je-tazena { cursor:grabbing; }
+.dlazdice-more { fill:transparent; }
+
+/* Podklad: rozšířené dlaždice skupiny splynou v jeden obrys kontinentu (nebo EU27). */
+.dlazdice-halo { fill:#d3e0f0; stroke:none; }
+.dlazdice-halo-evropa { fill:#d0def1; }
+.dlazdice-halo-asie { fill:#dad9ee; }
+.dlazdice-halo-afrika { fill:#e6dccf; }
+.dlazdice-halo-amerika { fill:#d2e6df; }
+.dlazdice-halo-oceanie { fill:#d6e4e9; }
+.dlazdice-halo-eu { fill:#cfdcf2; }
+svg.graf-hlavni .dlazdice-kontinent { fill:#5a7396; font:650 6.4px var(--sans,system-ui); letter-spacing:1.1px; pointer-events:none; }
+
+/* Dlaždice */
+.dlazdice { cursor:pointer; }
+.dlazdice:focus { outline:none; }
+.dlazdice-vnitrek { transform-box:fill-box; transform-origin:center; transition:transform .16s ease-out; }
+.dlazdice-tvar { stroke:#f6faff; stroke-width:.9px; vector-effect:non-scaling-stroke; transition:fill .45s ease; }
+.dlazdice-mimo .dlazdice-tvar { fill:#dfe5ec; stroke:#eef3f8; }
+.dlazdice-mimo { cursor:default; }
+svg.graf-hlavni .dlazdice-kod { fill:#13233b; font:700 6px var(--sans,system-ui); letter-spacing:.15px; pointer-events:none;
+  transform:translateY(2.1px); transition:transform .16s ease-out; }
+svg.graf-hlavni .dlazdice-hodnota { fill:#13233b; font:500 3.9px var(--mono); pointer-events:none; opacity:0; }
+svg.graf-hlavni.dlazdice-s-hodnotou .dlazdice-kod { transform:none; }
+svg.graf-hlavni.dlazdice-s-hodnotou .dlazdice-hodnota { opacity:.92; }
+svg.graf-hlavni .je-svetly-text :is(.dlazdice-kod,.dlazdice-hodnota) { fill:#ffffff; }
+svg.graf-hlavni .dlazdice-mimo .dlazdice-kod { fill:#8696ab; font-weight:600; }
+svg.graf-hlavni .dlazdice-chybi .dlazdice-kod { fill:#13233b; paint-order:stroke; stroke:#f4f6fb; stroke-width:1.4px; stroke-linejoin:round; }
+svg.graf-hlavni .dlazdice-chybi .dlazdice-hodnota { fill:#3b4f69; }
+svg.graf-hlavni.dlazdice-male .dlazdice-kod { font-size:6.8px; }
+
+/* Najetí, fokus, vybrané státy */
+.dlazdice:is(:hover,:focus-visible) .dlazdice-vnitrek { transform:scale(1.16); }
+.dlazdice:is(:hover,:focus-visible) .dlazdice-tvar { stroke:#0e2b63; stroke-width:2px; filter:drop-shadow(0 1.2px 1.4px rgb(14 43 99 / .35)); }
+.dlazdice:focus-visible .dlazdice-tvar { stroke-width:2.6px; }
+.dlazdice-prvni .dlazdice-tvar, .dlazdice-druhy .dlazdice-tvar { stroke:#0e2b63; stroke-width:2.2px; }
+.dlazdice-druhy .dlazdice-tvar { stroke-dasharray:4 2; }
+.dlazdice-ztlumena { opacity:.22; }
+.dlazdice-svg.dlazdice-zvyrazneni .dlazdice[data-kod]:not(.je-zvyraznena) { opacity:.16; }
+.dlazdice-svg.dlazdice-zvyrazneni .dlazdice.je-zvyraznena { opacity:1; }
+.dlazdice-svg.dlazdice-zvyrazneni .dlazdice.je-zvyraznena .dlazdice-tvar { stroke:#0e2b63; stroke-width:1.4px; }
+
+/* Legenda */
+.dlazdice-vzor { border-radius:2px; }
+.dlazdice-legenda .mapa-pruh { margin-top:1.1rem; }
+.dlazdice-pruh-stat { position:absolute; bottom:calc(100% + 2px); transform:translateX(-50%); padding:0 .22rem; border:1px solid #0e2b63;
+  background:#f8fbff; color:#0e2b63; font:600 .64rem/1.25 var(--mono); white-space:nowrap; }
+.dlazdice-pruh-stat::after { content:""; position:absolute; left:50%; top:100%; width:1px; height:calc(.8rem + 3px); background:#0e2b63; }
+.dlazdice-pruh-stat.je-druhy { border-style:dashed; }
+.dlazdice-klic-halo::before { content:""; display:inline-block; width:.9rem; height:.7rem; margin-right:.35rem; vertical-align:middle;
+  background:linear-gradient(90deg,#d0def1 0 25%,#dad9ee 25% 50%,#e6dccf 50% 75%,#d2e6df 75%); border:1px solid #b6c6da; }
+.dlazdice-klic-halo.je-eu::before { background:#cfdcf2; }
+.dlazdice-klic-pocet { font-family:var(--mono); font-size:.72rem; }
+
+@media (prefers-reduced-motion:reduce) {
+  .dlazdice-vnitrek, .dlazdice-tvar, svg.graf-hlavni .dlazdice-kod { transition:none; }
+  .dlazdice:is(:hover,:focus-visible) .dlazdice-vnitrek { transform:none; }
+}
+@media (max-width:40rem) {
+  .dlazdice-pruh-stat { font-size:.6rem; }
+}

@@ -26,6 +26,14 @@ class FinanceTable {
     if (items) {
       this.tools.querySelector('[data-search-label]').textContent = 'Hledat položku';
       this.tools.querySelector('[data-region-label]').hidden = true;
+    } else {
+      // Další skupiny států (eurozóna, OECD, G20, kontinenty) z grafy/mapa-skupiny.js.
+      for (const [label, choices] of globalThis.StatGrafy?.skupiny?.nabidka || []) {
+        const group = document.createElement('optgroup');
+        group.label = label;
+        group.append(...choices.map(([value, text]) => new Option(text, value)));
+        this.fields.uzemi.append(group);
+      }
     }
     this.reset = this.tools.querySelector('[data-reset]');
     this.range = this.tools.querySelector('details');
@@ -118,7 +126,7 @@ class FinanceTable {
     const order = columns.some((col) => col.key === orderParam.replace(/^-/, '')) ? orderParam : this.defaultOrder;
     this.headers(columns, order);
     const result = records.filter((r) => {
-      if (region && r.eu !== (region === 'eu')) return false;
+      if (region && (globalThis.StatGrafy?.skupiny?.clen(region, r.code, r.eu) ?? r.eu === (region === 'eu')) === false) return false;
       if (availability && r.hasData !== (availability === 'ano')) return false;
       const value = r[measure.key];
       if (bounded && (rangeError || value == null || (from !== null && value < from) || (to !== null && value > to))) return false;

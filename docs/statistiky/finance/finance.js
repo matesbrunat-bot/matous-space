@@ -124,7 +124,7 @@
         params.delete('rozpis-do');
       }
     }
-    if (['srovnani', 'vyvoj'].includes(view) && ['srovnani', 'vyvoj'].includes(destination) && !params.has('ukazatel')) {
+    if (['srovnani', 'vyvoj', 'mapa'].includes(view) && ['srovnani', 'vyvoj', 'mapa'].includes(destination) && !params.has('ukazatel')) {
       const section = el('compare-section').value, item = el('compare-item').value;
       if (section && item) params.set('ukazatel', section + '.' + item);
     }
@@ -801,6 +801,7 @@
   const viewLeads = {
     kniha:'Rozpočet vládních institucí jednoho státu: vlevo příjmy, vpravo výdaje. Klepnutím na položku ji rozpadneš na části.',
     srovnani:'Jeden ukazatel ve všech státech za vybraný rok. Téma a položku zvolíš níže, druhý stát přidáš v poli Porovnat s.',
+    mapa:'Jeden ukazatel na mapě světa. Posuvníkem projdeš roky, kliknutím na stát zobrazíš jeho detail.',
     vyvoj:'Jak se ukazatel měnil od roku 2015. Vybraný stát se srovnává s mediánem EU27 nebo s druhým státem.',
     tabulky:'Příjmy, výdaje a saldo všech států v jedné tabulce. Po výběru státu uvidíš rozpis všech položek.',
     ukazatele:'Hodnoty vybraného ukazatele pro všechny státy v tabulce, se stažením do CSV.'
@@ -1074,11 +1075,15 @@
 
   // ---------- Bodový graf ----------
   // Vodorovná osa = hlavní ukazatel. Volby v adrese: osa-y (svislá osa), body (eu/svet),
-  // bod-velikost (třetí ukazatel = plocha bodu), bod-log (x/y/xy), bod-oblast, bod-jen,
+  // bod-velikost (třetí ukazatel = plocha bodu), bod-barva (oblasti = kontinent, nebo kód
+  // čtvrtého ukazatele = sekvenční barva), bod-log (x/y/xy), bod-oblast, bod-jen,
   // bod-popisky (nejvetsi/odlehle/zadne), bod-cary (regrese/mediany/obe), bod-drahy (ne).
   // Přiblížený výřez a běžící přehrávání se drží jen v paměti.
   const scatterState = {zoom:null, stop:null, more:null, refocus:null, tween:0};
   const scatterColors = {hlavni:StatGrafy.barvyRad[0], porovnani:StatGrafy.barvyRad[1], oblast:StatGrafy.barvyRad[2]};
+  // Barvy kontinentů: barvyRad + žlutá pro Oceánii, šedá pro ostatní. Ověřeno validátorem
+  // palety (všechny dvojice, povrch #f3f8ff); žlutá má nízký kontrast, proto legenda a popisky.
+  const scatterContinents = {evropa:'#1649cc', asie:'#d75f1a', afrika:'#14967a', amerika:'#8f1f5c', oceanie:'#e0a100', jine:StatGrafy.kontext};
 
   function scatterPair(row, params, country) {
     const catalog = db.indicators.items;
@@ -1089,13 +1094,15 @@
     const other = (code) => catalog.find((item) => item.code === code && item.code !== row.code);
     const yMetric = other(params.get('osa-y')) || other(preferred) || other('doziti');
     const sizeMetric = catalog.find((item) => item.code === params.get('bod-velikost')) || null;
+    const colorBy = params.get('bod-barva') === 'oblasti' ? 'oblasti' : null;
+    const colorMetric = !colorBy && catalog.find((item) => item.code === params.get('bod-barva')) || null;
     const debtPair = [row.code,yMetric.code].sort().join('/') === 'dluh-hdp/uroky-prijmy';
     const scope = params.get('body') || (debtPair && country?.eu ? 'eu' : 'svet');
     const worldwide = scope === 'svet';
     const pick = (key, allowed) => allowed.includes(params.get(key)) ? params.get(key) : null;
     const region = worldwide ? pick('bod-oblast', [...Object.keys(StatGrafy.oblastiNazvy), 'eu']) : null;
     const log = pick('bod-log', ['x','y','xy']) || '';
-    return {xMetric:row, yMetric, sizeMetric, debtPair, worldwide, region,
+    return {xMetric:row, yMetric, sizeMetric, colorBy, colorMetric, debtPair, worldwide, region,
       only:Boolean(region) && params.get('bod-jen') === '1', logX:log.includes('x'), logY:log.includes('y'),
       labels:pick('bod-popisky', ['nejvetsi','odlehle','zadne']) || 'vybrane',
       lines:pick('bod-cary', ['regrese','mediany','obe']) || '', trails:params.get('bod-drahy') !== 'ne'};
@@ -1186,7 +1193,7 @@
     scatterState.stop?.();
     scatterState.stop = null;
     cancelAnimationFrame(scatterState.tween);
-    const {xMetric, yMetric, sizeMetric, debtPair, worldwide, region, only} = axes;
+    const {xMetric, yMetric, sizeMetric, colorBy, colorMetric, debtPair, worldwide, region, only} = axes;
     const catalog = db.indicators.items, hasBudget = [xMetric, yMetric].some((item) => item.topic === 'dluh');
     const peer = db.countries.find((c) => c.code === el('compare-peer').value && c !== country) || null;
     const regionName = region === 'eu' ? 'EU27' : StatGrafy.oblastiNazvy[region];
@@ -1217,6 +1224,8 @@
     common.append(...['obyvatele','hdp'].map((code) => catalog.find((m) => m.code === code)).filter(Boolean).map((m) => option(m.code, m.name)));
     metricOptions(el('scatter-size'), sizeMetric?.code || '', null, [option('', 'Bez velikosti'), common]);
     el('scatter-size').onchange = () => go({'bod-velikost':el('scatter-size').value || null});
+    metricOptions(el('scatter-color'), colorBy || colorMetric?.code || '', null, [option('', 'Bez barvy'), option('oblasti', 'Kontinent')]);
+    el('scatter-color').onchange = () => go({'bod-barva':el('scatter-color').value || null});
     const swap = el('scatter-swap');
     swap.title = 'Na vodorovnou osu dát ' + yMetric.name + ', na svislou ' + xMetric.name;
     swap.setAttribute('aria-label', 'Prohodit osy · ' + swap.title);
@@ -1235,8 +1244,8 @@
     function pointOf(c, y) {
       const a = scatterCell(c.code, y, xMetric.code), b = scatterCell(c.code, y, yMetric.code);
       if (!a || !b) return null;
-      const s = sizeMetric && scatterCell(c.code, y, sizeMetric.code);
-      return {country:c, year:y, x:a[0], y:b[0], s:s && s[0] > 0 ? s[0] : null, breakBefore:[a, b].some((cell) => cell[1]?.includes('b'))};
+      const s = sizeMetric && scatterCell(c.code, y, sizeMetric.code), k = colorMetric && scatterCell(c.code, y, colorMetric.code);
+      return {country:c, year:y, x:a[0], y:b[0], s:s && s[0] > 0 ? s[0] : null, k:k ? k[0] : null, breakBefore:[a, b].some((cell) => cell[1]?.includes('b'))};
     }
     const years = xMetric.years.filter((y) => yMetric.years.includes(y));
     const frames = new Map(years.map((y) => [y, members.map((c) => pointOf(c, y)).filter(Boolean)]));
@@ -1250,24 +1259,25 @@
     let current = frames.has(year) ? year : frameYears.findLast((y) => y <= year) || frameYears[0];
     const unit = (m) => m.name + ' (' + m.unit + ')';
     const describe = (p) => [p.country.name, p.year, xMetric.name + ' ' + chartValue(p.x, xMetric), yMetric.name + ' ' + chartValue(p.y, yMetric),
-      ...(sizeMetric ? [sizeMetric.name + ' ' + (p.s == null ? 'bez údaje' : chartValue(p.s, sizeMetric))] : [])].join(' · ');
+      ...(sizeMetric ? [sizeMetric.name + ' ' + (p.s == null ? 'bez údaje' : chartValue(p.s, sizeMetric))] : []),
+      ...(colorMetric ? [colorMetric.name + ' ' + (p.k == null ? 'bez údaje' : chartValue(p.k, colorMetric))] : [])].join(' · ');
 
     // Popisy, zdroje a tabulka hodnot.
-    el('scatter-method').textContent = [xMetric, yMetric, sizeMetric].filter(Boolean).map((m) => m.definition).join(' ');
+    el('scatter-method').textContent = [xMetric, yMetric, sizeMetric, colorMetric].filter(Boolean).map((m) => m.definition).join(' ');
     const credits = el('scatter-sources');
     credits.replaceChildren();
-    for (const [label, metric] of [['Vodorovná osa', xMetric], ['Svislá osa', yMetric], ['Velikost bodu', sizeMetric]]) {
+    for (const [label, metric] of [['Vodorovná osa', xMetric], ['Svislá osa', yMetric], ['Velikost bodu', sizeMetric], ['Barva bodu', colorMetric]]) {
       if (!metric) continue;
       const axisSection = db.sections.find((s) => s.id === metric.topic), sources = node('span');
       sourceLinks(sources, members.flatMap((c) => sourcesFor(c, axisSection, metric.code)));
       credits.append(label + ' · ', termButton(metric.name, metric.topic, metric.code), ' · ', sources, node('br'));
     }
-    const captions = ['Stát', unit(xMetric), unit(yMetric), ...(sizeMetric ? [unit(sizeMetric)] : [])];
+    const captions = ['Stát', unit(xMetric), unit(yMetric), ...(sizeMetric ? [unit(sizeMetric)] : []), ...(colorMetric ? [unit(colorMetric)] : [])];
     header('scatter-columns', captions);
     el('scatter-csv').disabled = !all.length;
     el('scatter-csv').onclick = () => downloadRows([['Rok', 'Kód', ...captions, 'Oblast'], ...(frames.get(current) || []).map((p) =>
-      [current, p.country.code, p.country.name, p.x, p.y, ...(sizeMetric ? [p.s] : []), StatGrafy.oblastiNazvy[StatGrafy.oblast(p.country.code)] || '']),
-    ], 'body-' + xMetric.code + '-' + yMetric.code + (sizeMetric ? '-' + sizeMetric.code : '') + '-' + current);
+      [current, p.country.code, p.country.name, p.x, p.y, ...(sizeMetric ? [p.s] : []), ...(colorMetric ? [p.k] : []), StatGrafy.oblastiNazvy[StatGrafy.oblast(p.country.code)] || '']),
+    ], 'body-' + xMetric.code + '-' + yMetric.code + (sizeMetric ? '-' + sizeMetric.code : '') + (colorMetric ? '-' + colorMetric.code : '') + '-' + current);
 
     // Ovládání času a přiblížení.
     const range = el('scatter-year-range'), play = el('scatter-play'), unzoom = el('scatter-unzoom');
@@ -1299,6 +1309,18 @@
     const sMax = Math.max(0, ...all.map((p) => p.s || 0));
     const rMax = sizeMetric && sMax ? Math.max(14, Math.min(30, width / 32)) : 0;
     const radius = (p) => !sizeMetric ? 5 : p.s == null ? 4 : Math.max(4, rMax * Math.sqrt(p.s / sMax));
+    // Barva: kontinent, nebo sekvenční škála čtvrtého ukazatele společná pro všechny roky
+    // (při velkém rozpětí kladných hodnot logaritmická). Stát bez hodnoty má jen obrys.
+    const kValues = colorMetric ? all.map((p) => p.k).filter((v) => v != null) : [];
+    const kLog = kValues.length > 1 && kValues.every((v) => v > 0) && Math.max(...kValues) / Math.min(...kValues) > 50;
+    const kt = kLog ? Math.log10 : (v) => v;
+    const k0 = kValues.length ? kt(Math.min(...kValues)) : 0, k1 = kValues.length ? kt(Math.max(...kValues)) : 1;
+    const kShare = (v) => (kt(v) - k0) / ((k1 - k0) || 1);
+    const shade = (t) => StatGrafy.mix(StatGrafy.sekvencni[0], StatGrafy.sekvencni[1], .15 + .85 * t);
+    const colored = Boolean(colorBy || colorMetric);
+    const muted = (c) => Boolean(region) && !inRegion(c) && c !== country && c !== peer;
+    const fillOf = (p) => !colored ? null : muted(p.country) ? StatGrafy.kontext :
+      colorBy ? scatterContinents[StatGrafy.oblast(p.country.code)] : p.k == null ? 'none' : shade(kShare(p.k));
     const top = 30, plotBottom = top + plotHeight;
     const extent = (key) => [Math.min(...all.map((p) => p[key])), Math.max(...all.map((p) => p[key]))];
     const yAxis = scatterAxis(logY, ...extent('y'), plotBottom, top, zoom?.y, narrow ? 4 : 6);
@@ -1348,19 +1370,63 @@
     const keys = [];
     if (members.includes(country)) keys.push(['bod-hlavni', country.name]);
     if (peer && members.includes(peer)) keys.push(['bod-porovnani', peer.name]);
-    if (region) keys.push(['bod-oblast', regionName]);
-    if (!only) keys.push([region ? 'bod-tlumeny' : 'bod-ostatni', region ? 'ostatní státy' : 'další státy']);
-    if (keys.length > 1) {
-      for (const [cls, text] of keys) {
+    if (!colorBy) {
+      if (region) keys.push(['bod-oblast', regionName]);
+      if (!only && (region || !colorMetric)) keys.push([region ? 'bod-tlumeny' : 'bod-ostatni', region ? 'ostatní státy' : 'další státy']);
+    }
+    // Kontinenty v legendě: odkaz zvýrazní oblast (znovu = zruší), ostatní se ztlumí.
+    if (colorBy) {
+      const present = new Set(all.map((p) => StatGrafy.oblast(p.country.code)));
+      for (const [code, name] of [...Object.entries(StatGrafy.oblastiNazvy), ['jine', 'ostatní']]) if (present.has(code)) keys.push(['kontinent', name, code]);
+    }
+    if (keys.length > 1 || colorBy) {
+      for (const [cls, text, code] of keys) {
         const w = 18 + text.length * 7 + 14;
-        if (lx + w > right && lx > left) { lx = left; ly += 18; }
-        const g = svgNode('g', {class:'bod ' + cls});
-        g.append(svgNode('circle', {class:'bod-znacka', cx:lx + 5, cy:ly - 4, r:5}));
-        legend.append(g, svgNode('text', {x:lx + 15, y:ly}, text));
+        if (lx + w > right && lx > left) { lx = left; ly += 20; }
+        if (code) {
+          const clickable = worldwide && code !== 'jine';
+          const g = svgNode(clickable ? 'a' : 'g', {class:'scatter-kontinent' + (region && region !== code ? ' ztlumeny' : '') + (region === code ? ' zvoleny' : '')});
+          if (clickable) {
+            g.setAttribute('href', href({typ:'body', 'bod-oblast':region === code ? null : code, 'bod-jen':null}));
+            g.setAttribute('aria-label', (region === code ? 'Zrušit zvýraznění: ' : 'Zvýraznit: ') + text);
+            g.id = 'scatter-kontinent-' + code;
+            g.dataset.focus = g.id;
+            g.append(svgNode('rect', {class:'scatter-kontinent-zasah', x:lx - 3, y:ly - 14, width:w - 8, height:19}));
+          }
+          g.append(svgNode('circle', {cx:lx + 5, cy:ly - 4, r:5.5, fill:scatterContinents[code]}), svgNode('text', {x:lx + 15, y:ly}, text));
+          legend.append(g);
+        } else {
+          const g = svgNode('g', {class:'bod ' + cls});
+          const sample = svgNode('circle', {class:'bod-znacka', cx:lx + 5, cy:ly - 4, r:5});
+          if (colored && (cls === 'bod-hlavni' || cls === 'bod-porovnani')) sample.style.fill = '#f3f8ff';
+          g.append(sample);
+          legend.append(g, svgNode('text', {x:lx + 15, y:ly}, text));
+        }
         lx += w;
       }
       ly += 8;
     } else ly -= 14;
+    // Sekvenční škála barvy s hodnotami na koncích a uprostřed.
+    if (colorMetric && kValues.length) {
+      ly += 12;
+      legend.append(svgNode('text', {x:left, y:ly}, fit('Barva bodu · ' + colorMetric.name + ' (' + colorMetric.unit + ')' + (kLog ? ' · log' : ''), right - left)));
+      const gradient = svgNode('linearGradient', {id:'scatter-barva-skala'});
+      for (const t of [0, .25, .5, .75, 1]) gradient.append(svgNode('stop', {offset:t, 'stop-color':shade(t)}));
+      defs.append(gradient);
+      const missing = all.some((p) => p.k == null);
+      const barW = Math.min(240, right - left - (missing ? 110 : 20)), by = ly + 8;
+      legend.append(svgNode('rect', {class:'scatter-skala', x:left, y:by, width:barW, height:10, fill:'url(#scatter-barva-skala)'}));
+      const at = (t) => { const v = k0 + (k1 - k0) * t; return kLog ? 10 ** v : v; };
+      [[0, 'start'], [.5, 'middle'], [1, 'end']].forEach(([t, anchor]) => {
+        legend.append(svgNode('line', {class:'scatter-skala-znacka', x1:left + barW * t, x2:left + barW * t, y1:by + 10, y2:by + 14}),
+          svgNode('text', {x:left + barW * t, y:by + 26, 'text-anchor':anchor}, StatGrafy.popisOsy(Number(at(t).toPrecision(2)))));
+      });
+      if (missing) {
+        const mx = left + barW + 22;
+        legend.append(svgNode('circle', {class:'scatter-bez-barvy', cx:mx, cy:by + 5, r:5}), svgNode('text', {x:mx + 10, y:by + 9}, 'bez údaje'));
+      }
+      ly = by + 36;
+    }
     if (rMax) {
       const nice = (v) => { const e = 10 ** Math.floor(Math.log10(v)); return Math.floor(v / e) * e; };
       const values = [...new Set([nice(sMax), nice(sMax / 4), nice(sMax / 16)])].filter((v) => v > 0);
@@ -1380,7 +1446,9 @@
     plot.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     plot.style.height = height + 'px';
     plot.classList.toggle('ma-velikost', Boolean(rMax));
-    el('scatter-title').textContent = xMetric.name + ' × ' + yMetric.name + (sizeMetric ? ' · velikost ' + sizeMetric.name : '') + ' · ' + current;
+    plot.classList.toggle('ma-barvu', colored);
+    el('scatter-title').textContent = xMetric.name + ' × ' + yMetric.name + (sizeMetric ? ' · velikost ' + sizeMetric.name : '') +
+      (colorBy ? ' · barva kontinent' : colorMetric ? ' · barva ' + colorMetric.name : '') + ' · ' + current;
 
     // Vrstvy dat.
     const background = svgNode('rect', {class:'scatter-pozadi', x:left, y:top, width:right - left, height:plotHeight});
@@ -1397,7 +1465,7 @@
     const bubble = StatGrafy.bublina(stage);
     const readout = el('scatter-readout');
     const role = (c) => c === country ? 'bod-hlavni' : c === peer ? 'bod-porovnani' : region ? (inRegion(c) ? 'bod-oblast' : 'bod-tlumeny') : 'bod-ostatni';
-    const position = (p) => ({x:xAxis(p.x), y:yAxis(p.y), r:radius(p)});
+    const position = (p) => ({x:xAxis(p.x), y:yAxis(p.y), r:radius(p), fill:fillOf(p)});
     const order = [...new Map(all.map((p) => [p.country.code, p])).values()]
       .sort((a, b) => (b.s || 0) - (a.s || 0)).map((p) => p.country)
       .sort((a, b) => (a === country) - (b === country) || (a === peer) - (b === peer));
@@ -1425,6 +1493,7 @@
         node('div', p.year + (StatGrafy.oblastiNazvy[StatGrafy.oblast(p.country.code)] ? ' · ' + StatGrafy.oblastiNazvy[StatGrafy.oblast(p.country.code)] : '') + (p.country.eu ? ' · EU' : '')),
         node('div', xMetric.name + ': ' + chartValue(p.x, xMetric)), node('div', yMetric.name + ': ' + chartValue(p.y, yMetric))];
       if (sizeMetric) lines.push(node('div', sizeMetric.name + ': ' + (p.s == null ? 'bez údaje' : chartValue(p.s, sizeMetric))));
+      if (colorMetric) lines.push(node('div', colorMetric.name + ': ' + (p.k == null ? 'bez údaje' : chartValue(p.k, colorMetric))));
       if (p.breakBefore) lines.push(node('small', 'Zlom v řadě'));
       return lines;
     }
@@ -1489,6 +1558,7 @@
       dot.setAttribute('r', (c === country && !rMax ? pos.r + 1.5 : pos.r).toFixed(1));
       hit.setAttribute('r', Math.max(9, pos.r + 2).toFixed(1));
       a.style.opacity = opacity == null ? '' : opacity;
+      if (colored) { dot.style.fill = pos.fill; a.classList.toggle('bod-bez-barvy', pos.fill === 'none'); }
     }
 
     function overlays() {
@@ -1555,15 +1625,18 @@
       table.replaceChildren(...points.map((p) => {
         const tr = node('tr');
         tr.append(node('th', p.country.name), node('td', chartValue(p.x, xMetric)), node('td', chartValue(p.y, yMetric)),
-          ...(sizeMetric ? [node('td', p.s == null ? '—' : chartValue(p.s, sizeMetric))] : []));
+          ...(sizeMetric ? [node('td', p.s == null ? '—' : chartValue(p.s, sizeMetric))] : []),
+          ...(colorMetric ? [node('td', p.k == null ? '—' : chartValue(p.k, colorMetric))] : []));
         return tr;
       }));
       const trail = trailPoints(country, current);
       el('scatter-count').textContent = [current + (current !== year ? ' (pro rok ' + year + ' chybí dvojice údajů)' : ''),
         'státy s oběma údaji ' + points.length + ' / ' + members.length,
+        colorMetric && points.some((p) => p.k == null) ? 'bez údaje pro barvu ' + points.filter((p) => p.k == null).length : '',
         region ? 'zvýrazněno ' + regionName : '', trail.length > 1 ? country.name + ' ' + trail[0].year + '–' + trail.at(-1).year : ''
       ].filter(Boolean).join(' · ');
-      el('scatter-title').textContent = xMetric.name + ' × ' + yMetric.name + (sizeMetric ? ' · velikost ' + sizeMetric.name : '') + ' · ' + current;
+      el('scatter-title').textContent = xMetric.name + ' × ' + yMetric.name + (sizeMetric ? ' · velikost ' + sizeMetric.name : '') +
+      (colorBy ? ' · barva kontinent' : colorMetric ? ' · barva ' + colorMetric.name : '') + ' · ' + current;
       range.value = frameYears.indexOf(current);
       range.setAttribute('aria-valuetext', current);
       el('scatter-year-value').textContent = current;
@@ -1589,7 +1662,7 @@
         const k = Math.min(1, (now - start) / duration), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
         for (const c of marks.keys()) {
           const a = from.get(c), b = target.get(c);
-          if (a && b) place(c, {x:a.x + (b.x - a.x) * e, y:a.y + (b.y - a.y) * e, r:a.r + (b.r - a.r) * e});
+          if (a && b) place(c, {x:a.x + (b.x - a.x) * e, y:a.y + (b.y - a.y) * e, r:a.r + (b.r - a.r) * e, fill:b.fill});
           else if (b) place(c, b, e);
           else if (a) place(c, a, 1 - e);
           else place(c, null);
@@ -1716,8 +1789,11 @@
     for (const o of selector.options) o.disabled = o.value === country.code;
     selector.value = peer?.code || '';
     const years = row.unit ? countryIndicators.years(row) : db.years;
-    if (row.unit) year = years.includes(params.get('rok')) ? params.get('rok') : countryIndicators.defaultYear(db, row, country, peer);
-    const type = charts.choose(section,row,params,timeSeries,tableMode);
+    const mapView = activeView === 'mapa';
+    // Mapa bez roku v adrese: nejnovější rok s dostatečným pokrytím států (grafy/mapa-vrstvy.js).
+    if (row.unit) year = years.includes(params.get('rok')) ? params.get('rok') :
+      (mapView && StatGrafy.mapa.rokPokryti?.(db, row)) || countryIndicators.defaultYear(db, row, country, peer);
+    const type = charts.choose(section,row,params,timeSeries,tableMode,mapView);
     el('filter-chart').hidden = tableMode || timeSeries || ['prstenec','pyramida'].includes(type) || (charts.isExtra(type) && !StatGrafy.typ(type).filtr);
     const axes = type === 'body' && scatterPair(row,params,country);
     if (axes && !years.includes(params.get('rok'))) year = pairedYear(axes,country,peer,year);
@@ -1803,7 +1879,7 @@
     }
     el('compare-scale').hidden = tableMode || n === 0;
     const visible = ranking(rows, country.code, peer?.code, params, year, section, row);
-    charts.render(type,{db,params,year,section,item:row,primary,peer,rows,available,visible,accounts,country,
+    charts.render(type,{db,params,year,section,item:row,primary,peer,rows,available,visible,accounts,country,rezim:mapView ? 'pohled' : 'graf',
       years, series:charts.needsAllYears(type) ? new Map(years.map((y) => [y, annualComparison(y, section, row, country, peer)])) : null});
     el('distribution-label').textContent = rankList.filtered ? 'Státy ve výběru' : 'Všechny státy';
     if (axes) renderScatter(year, country, visible,axes);
@@ -2306,6 +2382,8 @@
   }
 
   function showView(view) {
+    // Na mapě je pořadí států jen doplněk pod mapou, proto se při příchodu sbalí.
+    if (view === 'mapa' && activeView !== 'mapa') el('year-ranking').open = false;
     activeView = view;
     const [first, last] = financeViews.get(view);
     el('title-first').textContent = first;
@@ -2338,8 +2416,8 @@
       if (topic) {
         const row = indicator(topic, topic.id === id ? code : params.get(topic.id));
         const keys = new Set([row.code]);
-        const type = !topicTable && charts.selection(topic, row, params, view === 'vyvoj').selected;
-        if (type === 'body') { const a = scatterPair(row, params, country); for (const m of [a.yMetric, a.sizeMetric]) if (m) keys.add(m.code); }
+        const type = !topicTable && charts.selection(topic, row, params, view === 'vyvoj', view === 'mapa').selected;
+        if (type === 'body') { const a = scatterPair(row, params, country); for (const m of [a.yMetric, a.sizeMetric, a.colorMetric]) if (m) keys.add(m.code); }
         if (type === 'skladba') charts.ageKeys.forEach((key) => keys.add(key));
         for (const key of charts.extraKeys(type, params, row)) if (db.indicators.items.some((i) => i.code === key)) keys.add(key);
         const files = [...keys].map((key) => source.indicator(key));
@@ -2353,7 +2431,11 @@
     }
     if (country) await source.profile(country.code, 'rozpocet');
     if (inChart && params.get('zaklad') === 'hdp') await Promise.all(['vydaje-hdp', 'prijmy-hdp'].map((key) => source.indicator(key)));
-    const chartType = inChart && !topicTable && params.get(view === 'vyvoj' ? 'rada' : 'typ');
+    const chartType = inChart && !topicTable && (view === 'mapa' ? charts.selection({id:''}, {code:''}, params, false, true).selected :
+      params.get(view === 'vyvoj' ? 'rada' : 'typ'));
+    // Rozpočtová mapa: vrstvy mapy (např. na obyvatele) potřebují další ukazatele; řádek ukazatele tu není (null).
+    if (chartType === 'mapa') await Promise.all(charts.extraKeys(chartType, params, null)
+      .filter((key) => db.indicators?.items.some((i) => i.code === key)).map((key) => source.indicator(key)));
     if (view === 'vyvoj' || (chartType && charts.needsAllYears(chartType))) await Promise.all(db.years.map((year) => source.budgetYear(year)));
     else if (inChart || !country) await source.budgetYear(budgetYear(view, params, country));
   }
@@ -2363,7 +2445,7 @@
     const {view, params} = route();
     const topicTable = view === 'tabulky' && params.get('tabulka') === 'ukazatele' && Boolean(db.indicators);
     const inBook = view === 'kniha', inTables = view === 'tabulky' && !topicTable;
-    const inChart = view === 'srovnani' || view === 'vyvoj' || topicTable;
+    const inChart = view === 'srovnani' || view === 'vyvoj' || view === 'mapa' || topicTable;
     const selected = db.countries.find((c) => c.code === params.get('stat'));
     const country = selected || (inTables ? null : db.countries.find((c) => c.code === 'CZ') || db.countries[0]);
     const page = {view, params, topicTable, inBook, inTables, inChart, country};
@@ -2424,6 +2506,9 @@
       const target = entry.dataset.view;
       // Chart types belong to the chart views; the book and the tables keep only the selection.
       const changes = ['kniha', 'tabulky'].includes(target) ? {zobrazeni:target, typ:null, rada:null} : {zobrazeni:target};
+      // Pohled Mapa nabízí jen mapy, ostatní typy grafu do něj nepřenášíme a naopak.
+      if (target === 'mapa' && !charts.isMap(params.get('typ'))) changes.typ = null;
+      if (target === 'srovnani' && view === 'mapa') changes.typ = params.get('typ') || 'mapa';
       const isTopic = db.indicators?.topics[activeTopic];
       if (target === 'tabulky' && isTopic) {
         changes.tabulka = 'ukazatele';
@@ -2625,16 +2710,16 @@
     if (trend?.layout) location.hash = href({ rok:pointAtPointer(event).year });
   });
   new ResizeObserver(drawTrend).observe(el('trend-plot'));
-  window.addEventListener('statgrafy:prekresli', () => { if (db && (activeView === 'srovnani' || activeView === 'vyvoj')) render(); });
+  window.addEventListener('statgrafy:prekresli', () => { if (db && ['srovnani', 'vyvoj', 'mapa'].includes(activeView)) render(); });
   narrowScale.addEventListener('change', () => { if (db && activeView === 'srovnani') render(); });
 
   async function load() {
     const embedded = el('snapshot');
     if (embedded) {
-      el('brand').href = 'https://matous.space/';
-      el('home').href = 'https://matous.space/statistiky/';
-      el('overview-link').href = el('home').href;
-      el('cards-link').href = 'https://matous.space/statistiky/staty/';
+      // Přenosná kopie nemá sousední stránky webu: odkazy vedou na veřejný web (chybějící prvek nevadí).
+      const absolute = { brand:'https://matous.space/', home:'https://matous.space/statistiky/',
+        'overview-link':'https://matous.space/statistiky/', 'cards-link':'https://matous.space/statistiky/staty/' };
+      for (const [id, url] of Object.entries(absolute)) if (el(id)) el(id).href = url;
       el('raw').href = URL.createObjectURL(new Blob([embedded.textContent], { type:'application/json' }));
       init(JSON.parse(embedded.textContent));
       return;

@@ -1,0 +1,22 @@
+/* Vývoj s prognózou (grafy/vejir.js) */
+.vejir-plocha { position:relative; }
+.vejir-svg { display:block; width:100%; height:auto; overflow:visible; outline:none; }
+.vejir-svg:focus-visible { outline:2px solid #244fa6; outline-offset:3px; }
+svg.graf-hlavni .vejir-znacka { font-size:10px; fill:#8094ad; }
+svg.graf-hlavni .vejir-rok { font-size:11px; }
+.vejir-oblast { fill:#e6edf7; }
+.vejir-hranice { stroke:#7f99bb; stroke-dasharray:2 3; }
+svg.graf-hlavni .vejir-oblast-popis { font-size:11px; fill:#4f6584; }
+.vejir-historie, .vejir-prognoza { fill:none; stroke:var(--barva); stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round; }
+.vejir-prognoza { stroke-dasharray:6 4; stroke-linecap:butt; }
+.vejir-bod { fill:var(--barva); stroke:#f3f8ff; stroke-width:1; }
+.vejir-bod.prognoza { fill:#f3f8ff; stroke:var(--barva); stroke-width:1.6; }
+svg.graf-hlavni .vejir-popisek { font:600 12px var(--sans, system-ui); paint-order:stroke; stroke:#f3f8ff; stroke-width:3px; }
+.vejir-kurzor { stroke:#33507a; stroke-width:1; pointer-events:none; }
+.vejir-aktivni { fill:none; stroke-width:2; pointer-events:none; }
+.vejir-zprava { margin:.1rem 0 .6rem; color:var(--ink); font:.82rem/1.45 var(--sans, system-ui); }
+.vejir-legenda { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin:0 0 .6rem; padding:0; list-style:none; font:.78rem/1.4 var(--mono); color:var(--ink); }
+.vejir-legenda li { display:inline-flex; align-items:center; gap:.4rem; }
+.vejir-vzorek { display:inline-block; width:1.4rem; height:0; border-top:3px solid var(--barva); }
+.vejir-legenda .prognoza .vejir-vzorek { border-top-style:dashed; border-top-width:2px; }
+.vejir-plocha .graf-bublina .vejir-radek { display:block; font-family:var(--mono); font-size:.76rem; }

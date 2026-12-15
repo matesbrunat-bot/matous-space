@@ -1,0 +1,8 @@
+/* Datové vrstvy mapy hodnot (grafy/mapa-vrstvy.js) */
+.mapa-volby .mapa-vrstvy-lista { margin-bottom:.35rem; }
+/* Stát s doplněnou hodnotou z dřívějšího roku: jemný tečkovaný obrys */
+.mapa-svg a.mapa-doplneno:not(:hover,:focus,.mapa-prvni,.mapa-druhy) .mapa-stat { stroke:#30496b; stroke-width:1px; stroke-dasharray:1.2 1.8; stroke-linecap:round; }
+.mapa-svg a.mapa-doplneno:not(:hover,:focus,.mapa-prvni,.mapa-druhy) .mapa-tecka { stroke:#30496b; stroke-dasharray:1 1.5; }
+.mapa-klic-doplneno::before { content:""; display:inline-block; width:.8rem; height:.7rem; margin-right:.35rem; vertical-align:middle;
+  background:#9fb7d6; border:1px dotted #30496b; }
+.mapa-klic-vrstva { color:inherit; }

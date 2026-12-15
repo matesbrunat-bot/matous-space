@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'statistiky'))
 from ukazatele_katalog import AGE_BANDS
+from ukazatele import weo_indicators
 from wpp import population_pyramids
 from weo import redenomination
 from weo_makro import last_actual, weo_macro
@@ -119,3 +120,30 @@ class InternationalSourcesTest(unittest.TestCase):
         self.assertEqual(cells, [('2025', 'CZ', 'bezny-ucet', 1.5, ''), ('2025', 'PK', 'bezny-ucet', -0.5, '')])
         self.assertEqual(periods, {'PK':{'bezny-ucet':{'period':'july', 'lastHistorical':2025}}})
         self.assertEqual(sources['BCA_NGDPD']['updated'], '2026-10-14')
+
+    def test_weo_projections_are_collected_separately_from_observations(self):
+        macro = dict(COUNTRY='CZE', INDICATOR='BCA_NGDPD', FREQUENCY='A', TIME_PERIOD='2025', OBS_VALUE='1.5', UNIT='PT',
+                     SECTOR='', SCALE='0', LATEST_ACTUAL_ANNUAL_DATA='2025', START_END_MONTHS_OF_REPORTING_YEAR='',
+                     HISTORICAL_DATA_SOURCE='Central Bank', PUBLICATION_DATE='2026-10-14T00:00:00',
+                     FISCAL_SECTOR_GENERAL_GOVERNMENT_COMPOSITION='')
+        rows = [macro, dict(macro, TIME_PERIOD='2026', OBS_VALUE='2'), dict(macro, TIME_PERIOD='2027', OBS_VALUE='2.5')]
+        read = lambda name, url, accept=None: csv_bytes(rows)
+        # Without a projections dict the import behaves exactly as before.
+        self.assertEqual(list(weo_macro({}, {}, {'CZE':'CZ'}, {'BCA_NGDPD':'bezny-ucet'}, read)), [('2025', 'CZ', 'bezny-ucet', 1.5, '')])
+        projections = {}
+        cells = list(weo_macro({}, {}, {'CZE':'CZ'}, {'BCA_NGDPD':'bezny-ucet'}, read, projections))
+        self.assertEqual(cells, [('2025', 'CZ', 'bezny-ucet', 1.5, '')])
+        self.assertEqual(projections, {'bezny-ucet':{'2026':{'CZ':[2.0]}, '2027':{'CZ':[2.5]}}})
+
+        fiscal = dict(COUNTRY='USA', INDICATOR='GGXWDG_NGDP', FREQUENCY='A', TIME_PERIOD='2025', OBS_VALUE='124.4', UNIT='PT',
+                      SECTOR='S13', SCALE='0', LATEST_ACTUAL_ANNUAL_DATA='2025', START_END_MONTHS_OF_REPORTING_YEAR='January/December',
+                      HISTORICAL_DATA_SOURCE='National Statistics Office', PUBLICATION_DATE='2026-10-14T00:00:00',
+                      FISCAL_SECTOR_GENERAL_GOVERNMENT_COMPOSITION='Central Government; State Government; Local Government')
+        rows = [fiscal, dict(fiscal, TIME_PERIOD='2026', OBS_VALUE='126'), dict(fiscal, TIME_PERIOD='2030', OBS_VALUE='131.5')]
+        series, projections = {}, {}
+        weo_indicators(series, {}, {'USA':'US'}, read, projections)
+        self.assertEqual(series, {'2025':{'US':{'dluh-hdp':[124.4]}}})
+        self.assertEqual(projections, {'dluh-hdp':{'2026':{'US':[126.0]}, '2030':{'US':[131.5]}}})
+        series = {}
+        weo_indicators(series, {}, {'USA':'US'}, read)
+        self.assertEqual(series, {'2025':{'US':{'dluh-hdp':[124.4]}}})

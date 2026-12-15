@@ -1,0 +1,24 @@
+/* Styly glóbu ze souboru grafy/mapa-globus.js (sdílí vzhled legendy a lišty s grafy/mapa.css) */
+.globus-obal { background:radial-gradient(ellipse at 50% 45%, #f3f8ff 0%, #e7f0fa 70%, #dde9f6 100%); }
+.globus-platno { display:block; touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:grab; }
+.globus-platno.je-priblizena { touch-action:none; }
+.globus-platno.je-tazena { cursor:grabbing; }
+.globus-napoveda { margin:.35rem 0 0; color:var(--quiet); font-size:.76rem; line-height:1.4; }
+.globus-predvolby button { min-height:1.9rem; padding:.3rem .6rem; border:1px solid #c3d5ec; background:#f8fbff; color:var(--cover);
+  font:500 .8rem/1 var(--sans,system-ui); cursor:pointer; }
+.globus-predvolby button:hover, .globus-predvolby button:focus-visible { background:#e2eeff; border-color:#7f99bb; }
+
+/* Seznam států: dostupná náhrada glóbu. Skrytý, při fokusu se ukáže jen aktivní položka. */
+.globus-staty { position:absolute; width:1px; height:1px; margin:0; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; list-style:none; }
+.globus-staty:focus-within { position:static; width:auto; height:auto; overflow:visible; clip-path:none; white-space:normal; margin:.3rem 0 0; }
+.globus-staty:focus-within li:not(:focus-within) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.globus-staty a { display:inline-block; padding:.2rem .4rem; color:var(--cover); font:.8rem/1.4 var(--mono); }
+.globus-staty a:focus-visible { outline:2px solid #244fa6; outline-offset:1px; }
+
+@media (max-width:40rem) {
+  .globus-predvolby button { padding:.3rem .45rem; font-size:.74rem; }
+}
+
+/* Vzorky podkladu v legendě glóbu: barvy MIMO a NESLEDOVANO z grafy/mapa-globus.js */
+.mapa-legenda .globus-klic-mimo::before { background:#dce4ec; }
+.mapa-legenda .globus-klic-nesledovano::before { background:#ebeff4; }

@@ -17,7 +17,11 @@
 .zpusoby-head h2, .overview-debt h2 { margin: 0; font: 400 clamp(2.35rem, 4vw, 3.65rem)/1.04 var(--serif); letter-spacing: -.035em; }
 .zpusoby-head h2 { color: var(--ink); }
 .zpusoby-head p { max-width: 62ch; margin: .55rem 0 0; color: var(--quiet); }
-.zpusoby-mrizka { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); }
+/* Pět způsobů pod hlavní dlaždicí: na širokém displeji 3 + 2 v mřížce o šesti sloupcích, jinak 2 + 2 + 1. */
+.zpusoby-mrizka { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); }
+.zpusoby-mrizka > .zpusob { grid-column: span 2; }
+.zpusoby-mrizka > .zpusob:nth-last-child(-n + 2) { grid-column: span 3; }
+.zpusoby-mrizka > .zpusob-hlavni { grid-column: 1 / -1; }
 .zpusob { display: flex; flex-direction: column; gap: .65rem; min-width: 0; padding: 1.15rem 1.15rem 1rem; background: #d7e8fc; }
 .zpusob h3 { margin: .2rem 0 0; color: var(--cover); font: 600 1.15rem/1.28 "DM Sans", system-ui, sans-serif; }
 .zpusob h3 a { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.25rem; color: inherit; text-decoration: none; }
@@ -63,6 +67,16 @@
 .il-ramec { fill: none; stroke: #94b2d8; stroke-width: 1.5; }
 .il-karta { fill: #fff; stroke: #94b2d8; stroke-width: 1.5; }
 .il-karta-b { fill: #dbe9fb; }
+.il-more { fill: #eef6ff; stroke: #94b2d8; stroke-width: 1.5; }
+.il-staty path { stroke: #eef6ff; stroke-width: 1.5; stroke-linejoin: round; }
+.il-t1 { fill: #c4dcff; }
+.il-t2 { fill: #8fb0e0; }
+.il-t3 { fill: #4d79c7; }
+.il-t4 { fill: var(--blue); }
+.il-stupnice rect:nth-child(1) { fill: #c4dcff; }
+.il-stupnice rect:nth-child(2) { fill: #8fb0e0; }
+.il-stupnice rect:nth-child(3) { fill: #4d79c7; }
+.il-stupnice rect:nth-child(4) { fill: var(--blue); }
 
 /* Oblasti dat: podřízený, tichý rejstřík */
 .oblasti { padding-block: clamp(1.2rem, 2.4vw, 1.9rem); color: var(--ink); background: #e4efff; border-bottom: 1px solid var(--line); }
@@ -77,9 +91,12 @@
 
 @media (max-width: 84rem) {
   .zpusoby-mrizka { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zpusoby-mrizka > .zpusob:not(.zpusob-hlavni), .zpusoby-mrizka > .zpusob:nth-last-child(-n + 2) { grid-column: auto; }
+  .zpusoby-mrizka > .zpusob:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 44rem) {
   .zpusoby-mrizka { grid-template-columns: minmax(0, 1fr); }
+  .zpusoby-mrizka > .zpusob:last-child { grid-column: auto; }
   .zpusob-hlavni { grid-template-columns: minmax(0, 1fr); }
   /* Na telefonu jsou ilustrace jen ozdoba, karty bez nich jsou o třetinu kratší. */
   .zpusob-hlavni .zpusob-ilustrace, .zpusob > .zpusob-ilustrace { display: none; }

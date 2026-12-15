@@ -4,6 +4,7 @@
 const financeViews = new Map([
   ['kniha', ['Rozpočtová', 'kniha']],
   ['srovnani', ['Srovnání', 'států']],
+  ['mapa', ['Mapa', 'světa']],
   ['vyvoj', ['Časové', 'řady']],
   ['tabulky', ['Datové', 'tabulky']]
 ]);

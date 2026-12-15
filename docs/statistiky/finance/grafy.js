@@ -1,7 +1,7 @@
 'use strict';
 
 function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue, chartPercent, number, tickStep, download}) {
-  const labels = {poradi:'Žebříček', mapa:'Mapa', histogram:'Histogram', osa:'Srovnávací osa', body:'Bodový graf',
+  const labels = {poradi:'Žebříček', mapa:'Mapa', histogram:'Histogram', osa:'Srovnávací osa', body:'Bublinový graf',
     skladba:'Věková skladba', pyramida:'Věková pyramida', prstenec:'Složení výdajů', cara:'Čáry', sloupce:'Sloupce'};
   const icons = {
     poradi:'M3 4h15 M3 9h11 M3 14h6', mapa:'M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M7 2v12 M13 5v12',
@@ -13,7 +13,20 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   };
   const ageKeys = ['deti','vek-15-64','seniori'];
 
-  function selection(section, row, params, time) {
+  // V pohledu Mapa (mapy=true) se nabízejí jen typy z rodiny map.
+  // Pořadí karet v pohledu Mapa: hlavní mapa, mapy času, dva ukazatele, jiné tvary mapy; krátké názvy karet.
+  const mapOrder = ['mapa', 'mapa-zmena', 'mapa-dva-roky', 'mapa-po-letech', 'bivariat', 'mapa-dlazdice', 'mapa-globus'];
+  const mapShort = {'mapa-dlazdice':'Dlaždice', bivariat:'Dva ukazatele'};
+  function mapSelection(section, row, params) {
+    const rank = (id) => (mapOrder.indexOf(id) + 1) || mapOrder.length + 1;
+    const choices = ['mapa', ...StatGrafy.nabidka({section,row,time:false}).filter((t) => t.rodina === 'mapa' && t.id !== 'mapa').map((t) => t.id)]
+      .sort((a, b) => rank(a) - rank(b));
+    const selected = choices.includes(params.get('typ')) ? params.get('typ') : 'mapa';
+    return {selected, choices, key:'typ', standard:'mapa'};
+  }
+
+  function selection(section, row, params, time, mapy) {
+    if (mapy && !time) return mapSelection(section, row, params);
     const choices = time ? ['cara','sloupce'] : ['poradi','mapa','histogram','osa'];
     const age = ageKeys.includes(row.code);
     if (!time && row.unit) choices.push('body');
@@ -31,14 +44,14 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     return {selected, choices, key, standard};
   }
 
-  function choose(section, row, params, time, table) {
+  function choose(section, row, params, time, table, mapy) {
     const nav = el('chart-types');
     nav.hidden = table;
     if (table) return '';
-    const {selected, choices, key, standard} = selection(section,row,params,time);
+    const {selected, choices, key, standard} = selection(section,row,params,time,mapy);
     const focused = nav.contains(document.activeElement) && document.activeElement.closest('a')?.dataset.type;
     // Hlavní nabídka ukáže tři základní grafy (výchozí, žebříček/čáry, mapu), ostatní jsou pod „Další grafy“.
-    const main = [...new Set([standard, ...(time ? ['cara','sloupce'] : ['poradi','mapa'])])]
+    const main = mapy ? [...choices] : [...new Set([standard, ...(time ? ['cara','sloupce'] : ['poradi','mapa'])])]
       .filter((type) => choices.includes(type)).slice(0, 3);
     if (!main.includes(selected)) main.push(selected);
     const buttons = choices.map((type) => {
@@ -47,7 +60,9 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
       const icon = svgNode('svg',{viewBox:'0 0 22 19','aria-hidden':'true'});
       const extra = StatGrafy.typ(type);
       icon.append(svgNode('path',{d:extra?.ikona || icons[type],'stroke-width':type === 'body' || extra?.tecky ? 3.6 : 1.65}));
-      a.append(icon, node('span',extra?.nazev || labels[type]));
+      const name = extra?.nazev || labels[type];
+      a.append(icon, node('span',mapy && mapShort[type] || name));
+      if (mapy && mapShort[type]) a.title = name;
       if (type === selected) a.setAttribute('aria-current','true');
       return a;
     });
@@ -63,6 +78,13 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
       nav.replaceChildren(...shown, more);
     } else nav.replaceChildren(...shown);
     if (focused) buttons.find((a) => a.dataset.type === focused)?.focus({preventScroll:true});
+    // Posuvná řada karet (pohled Mapa na úzkém displeji): zvolená karta má být vidět.
+    if (mapy) requestAnimationFrame(() => {
+      const current = nav.querySelector('[aria-current]');
+      if (!current || nav.scrollWidth <= nav.clientWidth) return;
+      const n = nav.getBoundingClientRect(), c = current.getBoundingClientRect();
+      if (c.left < n.left || c.right > n.right) nav.scrollLeft += c.left - n.left - (n.width - c.width) / 2;
+    });
     return selected;
   }
 
@@ -103,7 +125,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     skladba:'Každý řádek představuje všechny obyvatele jednoho státu. Šířka části vyjadřuje podíl věkové skupiny. Řádek vyžaduje údaje za všechny tři skupiny.',
     pyramida:'Délka pruhu udává podíl skupiny na obyvatelstvu vlastní země. Obě země mají stejnou stupnici. Výběrem věku zobrazíš podíl i počet osob.',
     prstenec:'Čtyři největší účely výdajů mají vlastní výseč. Zbývajících šest je sečteno. Rozpis obsahuje podíly i částky za všech deset účelů.',
-    body:'Každý bod spojuje dvě zveřejněné hodnoty jednoho státu. Volba druhého ukazatele mění svislou osu. Výběrem bodu zobrazíš dráhu státu v čase.',
+    body:'Každý bod spojuje dvě zveřejněné hodnoty jednoho státu. Volba druhého ukazatele mění svislou osu. Výběrem bodu zobrazíš dráhu státu v čase. Velikost a barva bodu mohou přidat třetí a čtvrtý ukazatel nebo kontinent.',
     sloupce:'Skupina sloupců patří jednomu roku a má společnou nulovou základnu. Každá barva je jedna řada. Chybějící hodnotu poznáš podle pomlčky v odečtu roku.',
     cara:el('method-trend').textContent, osa:el('method-year').textContent
   };
@@ -135,6 +157,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   const extraKeys = (type, params, row) => StatGrafy.typ(type)?.klice?.(params, row) || [];
   const needsAllYears = (type) => Boolean(StatGrafy.typ(type)?.vsechnyRoky);
   const isExtra = (type) => typy.has(type);
+  const isMap = (type) => StatGrafy.typ(type)?.rodina === 'mapa';
   const typy = StatGrafy.typy;
-  return {choose,selection,ageKeys,render,methods,method,extraKeys,needsAllYears,isExtra,spendingParts};
+  return {choose,selection,ageKeys,render,methods,method,extraKeys,needsAllYears,isExtra,isMap,spendingParts};
 }

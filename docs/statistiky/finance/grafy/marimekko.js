@@ -1,0 +1,322 @@
+'use strict';
+
+// Sloupce s proměnnou šířkou (Marimekko): výška = hodnota ukazatele, šířka = váha státu
+// (HDP v USD nebo počet obyvatel). Na úzkém displeji se graf otočí na vodorovné pruhy.
+// Adresa: mar-sirka (hdp | obyvatele, výchozí podle jednotky), mar-mali=uzke (malé státy nesloučit),
+// mar-razeni=vzestupne.
+(() => {
+  const G = StatGrafy;
+  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
+  const cele = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0});
+  const pct = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:1});
+  const procentni = (m) => !m.unit || m.unit.startsWith('%');
+  const znacka = (v, m) => G.popisOsy(v) + (procentni(m) ? ' %' : '');
+  const zkrat = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
+  const minus = (t) => t.replace(/^-/, '−');
+  const velke = (v) => minus(Math.abs(v) >= 100 ? cele.format(v) : cislo.format(v));
+
+  const vahy = {
+    hdp:{kod:'hdp', nazev:'HDP v USD', kratce:'HDP', jednotka:'mld. USD', osa:'Podíl na HDP států ve výběru'},
+    obyvatele:{kod:'obyvatele', nazev:'Počet obyvatel', kratce:'obyvatel', jednotka:'mil. obyvatel', osa:'Podíl na obyvatelích států ve výběru'}
+  };
+  // Poměrové ukazatele: procenta, hodnoty „na …“ a HDP na obyvatele.
+  const pomerovy = (row) => Boolean(row?.unit) && (row.unit.startsWith('%') || /(^|\s)na\s/.test(row.unit) ||
+    ['hdp-obyvatele', 'hdp-obyvatele-usd'].includes(row.code));
+  const vychoziVaha = (row) => row.unit === '% HDP' ? 'hdp' : 'obyvatele';
+  const zvolenaVaha = (params, row) => vahy[params.get('mar-sirka')] ? params.get('mar-sirka') : vychoziVaha(row);
+
+  // Absolutní hodnota = ukazatel × váha, jen když to dává jednotkově správný výsledek.
+  function absolutni(row, vaha) {
+    if (vaha === 'hdp' && row.unit === '% HDP') return {f:(v, w) => v / 100 * w, jednotka:'mld. USD'};
+    if (vaha !== 'obyvatele') return null;
+    if (row.unit === '% obyvatel') return {f:(v, w) => v / 100 * w, jednotka:'mil. lidí'};
+    if (row.unit === 'na 1 000 obyvatel') return {f:(v, w) => v * w, jednotka:'tis. osob'};
+    if (row.unit === 'na 100 000 obyvatel') return {f:(v, w) => v * w * 10, jednotka:'osob'};
+    if (row.unit === 't CO₂ na obyvatele') return {f:(v, w) => v * w, jednotka:'mil. t CO₂'};
+    if (row.code === 'hdp-obyvatele') return {f:(v, w) => v * w / 1000, jednotka:'mld. mezinár. $'};
+    if (row.code === 'hdp-obyvatele-usd') return {f:(v, w) => v * w / 1000, jednotka:'mld. USD'};
+    return null;
+  }
+
+  let sledovac;
+  function sirkaPanelu(panel) {
+    const cs = getComputedStyle(panel);
+    const vnitrni = () => panel.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    const W = Math.max(280, Math.floor(vnitrni()));
+    sledovac?.disconnect();
+    if (typeof ResizeObserver === 'function') {
+      sledovac = new ResizeObserver(() => {
+        if (!panel.isConnected || panel.dataset.type !== 'marimekko') { sledovac.disconnect(); return; }
+        const nove = vnitrni();
+        if (nove > 0 && Math.abs(Math.max(280, Math.floor(nove)) - W) > 20) { sledovac.disconnect(); G.prekresli(); }
+      });
+      sledovac.observe(panel);
+    }
+    return W;
+  }
+
+  function kresli(panel, ctx) {
+    const {params, item, year, deps, db} = ctx;
+    const {href, chartValue} = deps;
+    const vaha = zvolenaVaha(params, item), V = vahy[vaha];
+    const sloucit = params.get('mar-mali') !== 'uzke';
+    const vzestupne = params.get('mar-razeni') === 'vzestupne';
+    const abs = absolutni(item, vaha);
+    const prvni = ctx.primary?.country?.code || ctx.country?.code, druhy = ctx.peer?.code;
+
+    // Váha státu: údaj za zvolený rok, případně nejbližší dřívější (nejvýš o dva roky).
+    const vahaStatu = (geo) => {
+      for (let i = 0; i <= 2; i++) {
+        const r = String(Number(year) - i), c = db.indicatorData[r]?.[geo]?.[V.kod];
+        if (c && Number.isFinite(c[0]) && c[0] > 0) return {w:c[0], rok:r};
+      }
+      return null;
+    };
+    const vstup = [...ctx.entries];
+    for (const e of ctx.available || []) if ([prvni, druhy].includes(e.country.code) && !vstup.includes(e)) vstup.push(e);
+    const bezVahy = [];
+    const staty = [];
+    for (const e of vstup) {
+      if (e.value == null) continue;
+      const v = vahaStatu(e.country.code);
+      if (!v) { bezVahy.push(e.country.name); continue; }
+      staty.push({country:e.country, geo:e.country.code, value:e.value, w:v.w, rokVahy:v.rok, note:e.note});
+    }
+    const jinyRok = staty.filter((s) => s.rokVahy !== String(year)).length;
+
+    // ---------- Ovládání ----------
+    const jina = vaha === 'hdp' ? 'obyvatele' : 'hdp';
+    const volbySirky = [[null, vahy[vychoziVaha(item)].nazev], [jina === vychoziVaha(item) ? null : jina, vahy[jina].nazev]]
+      .filter((v, i, a) => a.findIndex((x) => x[0] === v[0]) === i);
+    ctx.heading('Sloupce s proměnnou šířkou', [item.name, year, 'šířka = ' + V.nazev, 'Státy · ' + staty.length].join(' · '));
+    panel.append(G.lista(
+      G.prepinac('Šířka sloupce', 'mar-sirka', volbySirky, vaha === vychoziVaha(item) ? null : vaha, href),
+      G.prepinac('Malé státy', 'mar-mali', [[null, 'Sloučit'], ['uzke', 'Ponechat úzké']], sloucit ? null : 'uzke', href),
+      G.prepinac('Řazení', 'mar-razeni', [[null, 'Od nejvyšší'], ['vzestupne', 'Od nejnižší']], vzestupne ? 'vzestupne' : null, href)));
+    if (staty.length < 2) {
+      panel.append(G.html('p', '', 'Ve výběru nejsou aspoň dva státy s hodnotou ukazatele a údajem „' + V.nazev + '“ za rok ' + year + '.'));
+      return;
+    }
+
+    // ---------- Rozměry ----------
+    const W = sirkaPanelu(panel), otoceny = W < 540;
+    const plocha = G.html('div', 'mar-plocha');
+    panel.append(plocha);
+    const H = G.vyska(otoceny ? 560 : 440, plocha);
+    const okraj = otoceny ? {l:96, r:14, t:30, b:12} : {l:52, r:12, t:30, b:46};
+    const delkaVahy = otoceny ? H - okraj.t - okraj.b : W - okraj.l - okraj.r;
+    const celkem = staty.reduce((s, d) => s + d.w, 0);
+
+    // Řazení a sloučení malých států do „ostatní“.
+    staty.sort((a, b) => vzestupne ? a.value - b.value : b.value - a.value);
+    let sloupce = staty, slouceno = [];
+    if (sloucit) {
+      const mez = 2.5 / delkaVahy; // podíl, který dá méně než 2,5 px
+      slouceno = staty.filter((d) => d.w / celkem < mez && d.geo !== prvni && d.geo !== druhy);
+      if (slouceno.length >= 2) {
+        const w = slouceno.reduce((s, d) => s + d.w, 0);
+        const ostatni = {ostatni:true, geo:'', country:{name:'Ostatní (' + slouceno.length + ')'}, w,
+          value:slouceno.reduce((s, d) => s + d.value * d.w, 0) / w, rokVahy:String(year)};
+        sloupce = [...staty.filter((d) => !slouceno.includes(d)), ostatni];
+      } else slouceno = [];
+    }
+    let kum = 0;
+    for (const d of sloupce) { d.p0 = kum / celkem; kum += d.w; d.p1 = kum / celkem; d.podil = d.w / celkem; }
+    const prumer = staty.reduce((s, d) => s + d.value * d.w, 0) / celkem;
+    const sAbs = abs ? staty.filter((d) => d.rokVahy === String(year)) : [];
+    const soucet = sAbs.length ? sAbs.reduce((s, d) => s + abs.f(d.value, d.w), 0) : null;
+
+    // Měřítka: hodnota (vždy od nuly) a kumulativní podíl váhy.
+    const hodnoty = sloupce.map((d) => d.value).concat(prumer);
+    const sv = otoceny
+      ? G.linearni(Math.min(0, ...hodnoty), Math.max(0, ...hodnoty), [okraj.l, W - okraj.r], {nula:true, pocet:4})
+      : G.linearni(Math.min(0, ...hodnoty), Math.max(0, ...hodnoty), [H - okraj.b, okraj.t], {nula:true, pocet:5});
+    const pozice = (p) => (otoceny ? okraj.t : okraj.l) + p * delkaVahy;
+
+    const svg = G.svg('svg', {class:'graf-hlavni mar-svg' + (otoceny ? ' otoceny' : ''), viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
+      'aria-label':'Sloupce s proměnnou šířkou · ' + item.name + ' ' + year + ' · šířka podle ' + V.nazev});
+    plocha.append(svg);
+    const mrizka = G.svg('g', {class:'graf-mrizka mar-mrizka'});
+    for (const t of sv.znacky) {
+      if (otoceny) {
+        mrizka.append(G.svg('line', {x1:sv(t), x2:sv(t), y1:okraj.t - 4, y2:H - okraj.b, class:t === 0 ? 'nula' : null}));
+        mrizka.append(G.svg('text', {x:sv(t), y:okraj.t - 8, 'text-anchor':'middle', class:'mar-znacka'}, znacka(t, item)));
+      } else {
+        mrizka.append(G.svg('line', {x1:okraj.l, x2:W - okraj.r, y1:sv(t), y2:sv(t), class:t === 0 ? 'nula' : null}));
+        mrizka.append(G.svg('text', {x:okraj.l - 6, y:sv(t) + 4, 'text-anchor':'end', class:'mar-znacka'}, znacka(t, item)));
+      }
+    }
+    svg.append(mrizka);
+    if (!otoceny) {
+      const osa = G.svg('g', {class:'mar-osa-vahy'});
+      for (const p of [0, .25, .5, .75, 1]) {
+        osa.append(G.svg('line', {x1:pozice(p), x2:pozice(p), y1:H - okraj.b, y2:H - okraj.b + 4}));
+        osa.append(G.svg('text', {x:pozice(p), y:H - okraj.b + 16, 'text-anchor':p === 0 ? 'start' : p === 1 ? 'end' : 'middle', class:'mar-znacka'}, pct.format(p * 100) + ' %'));
+      }
+      osa.append(G.svg('text', {x:W - okraj.r, y:H - 6, 'text-anchor':'end', class:'mar-osa-nazev'}, '→ ' + V.osa + ' (šířka sloupce)'));
+      svg.append(osa);
+    }
+
+    // ---------- Sloupce ----------
+    const bub = G.bublina(plocha);
+    const barva = (d) => d.geo === prvni ? G.barvyRad[0] : d.geo === druhy ? G.barvyRad[1] : null;
+    const vahaText = (d) => velke(d.w) + ' ' + V.jednotka + (d.rokVahy !== String(year) ? ' (údaj ' + d.rokVahy + ')' : '');
+    const obsah = (d) => {
+      const out = [G.html('strong', '', d.country.name), G.html('span', 'mono', item.name + ': ' + chartValue(d.value, item) + (d.ostatni ? ' (vážený průměr)' : '')), G.html('br'),
+        G.html('span', 'mono', V.nazev + ': ' + vahaText(d) + ' · ' + pct.format(d.podil * 100) + ' % výběru')];
+      if (abs && d.rokVahy === String(year)) {
+        const a = d.ostatni ? slouceno.filter((s) => s.rokVahy === String(year)).reduce((s, x) => s + abs.f(x.value, x.w), 0) : abs.f(d.value, d.w);
+        out.push(G.html('br'), G.html('span', 'mono', 'Absolutně: ' + velke(a) + ' ' + abs.jednotka));
+      }
+      if (d.ostatni) out.push(G.html('br'), G.html('small', '', 'Úzké státy: ' + slouceno.slice(0, 6).map((s) => s.country.name).join(', ') + (slouceno.length > 6 ? ' …' : '')));
+      else if (d.note) out.push(G.html('br'), G.html('small', '', d.note));
+      return out;
+    };
+    const vrstva = G.svg('g', {class:'mar-sloupce'}), zvyrazneneSloupce = [];
+    const odkazy = [];
+    const nula = sv(0);
+    for (const d of sloupce) {
+      const a0 = pozice(d.p0), a1 = pozice(d.p1), v = sv(d.value);
+      const mezera = a1 - a0 > 3 ? .5 : 0;
+      const rect = otoceny
+        ? {x:Math.min(nula, v), y:a0 + mezera, width:Math.max(.6, Math.abs(v - nula)), height:Math.max(.4, a1 - a0 - 2 * mezera)}
+        : {x:a0 + mezera, y:Math.min(nula, v), width:Math.max(.4, a1 - a0 - 2 * mezera), height:Math.max(.6, Math.abs(v - nula))};
+      const b = barva(d);
+      // Vybrané státy zůstanou vidět i jako velmi úzký sloupec.
+      if (b && (otoceny ? rect.height : rect.width) < 2.5) {
+        if (otoceny) { rect.y -= (2.5 - rect.height) / 2; rect.height = 2.5; } else { rect.x -= (2.5 - rect.width) / 2; rect.width = 2.5; }
+      }
+      const popis = d.country.name + ': ' + chartValue(d.value, item) + ', ' + V.kratce + ' ' + vahaText(d) + ' (' + pct.format(d.podil * 100) + ' %)';
+      const prvek = d.ostatni ? G.svg('g', {class:'mar-stat ostatni', tabindex:0, role:'img', 'aria-label':popis})
+        : G.svg('a', {href:href({porovnat:d.geo === prvni ? druhy : d.geo, rok:year}), class:'mar-stat' + (b ? ' zvyrazneny' : ''), 'aria-label':popis + ' · vybrat ke srovnání'});
+      if (!d.ostatni) prvek.dataset.geo = d.geo;
+      prvek.append(G.svg('rect', {...rect, class:'mar-sloupec', style:b ? 'fill:' + b : null}));
+      // Široké neviditelné pole pro ukázání i u velmi úzkých sloupců.
+      const zasah = otoceny ? {x:okraj.l, y:a0, width:W - okraj.l - okraj.r, height:Math.max(1, a1 - a0)}
+        : {x:a0, y:okraj.t, width:Math.max(1, a1 - a0), height:H - okraj.t - okraj.b};
+      prvek.prepend(G.svg('rect', {...zasah, class:'mar-zasah'}));
+      const ukaz = (e) => { for (const o of odkazy) o.prvek.classList.toggle('aktivni', o.prvek === prvek); svg.classList.add('ma-aktivni'); if (e?.clientX != null) bub.ukazU(obsah(d), e);
+        else { const k = plocha.getBoundingClientRect(), s = svg.getBoundingClientRect(), m = s.width / W;
+          bub.ukaz(obsah(d), s.left - k.left + (otoceny ? v : (a0 + a1) / 2) * m, s.top - k.top + (otoceny ? (a0 + a1) / 2 : Math.min(v, nula)) * m); } };
+      const skryj = () => { prvek.classList.remove('aktivni'); svg.classList.remove('ma-aktivni'); bub.skryj(); };
+      prvek.addEventListener('pointermove', ukaz);
+      prvek.addEventListener('pointerleave', skryj);
+      prvek.addEventListener('focus', () => ukaz());
+      prvek.addEventListener('blur', skryj);
+      odkazy.push({prvek, d});
+      vrstva.append(prvek);
+      if (b) zvyrazneneSloupce.push(prvek);
+    }
+    svg.append(vrstva);
+    // Barevné sloupce kreslit navrch (sousední úzké sloupce je nepřekryjí); pořadí klávesnice drží seznam odkazy.
+    for (const p of zvyrazneneSloupce) { const r = p.querySelector('.mar-sloupec').cloneNode(); r.classList.add('kopie'); r.setAttribute('aria-hidden', 'true'); vrstva.append(r); }
+    odkazy.forEach(({prvek}, i) => prvek.addEventListener('keydown', (e) => {
+      const dal = otoceny ? ['ArrowDown', 'ArrowRight'] : ['ArrowRight', 'ArrowDown'], zpet = otoceny ? ['ArrowUp', 'ArrowLeft'] : ['ArrowLeft', 'ArrowUp'];
+      let j = null;
+      if (dal.includes(e.key)) j = i + 1; else if (zpet.includes(e.key)) j = i - 1;
+      else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = odkazy.length - 1;
+      if (j == null || !odkazy[j]) return;
+      e.preventDefault();
+      odkazy[j].prvek.focus();
+    }));
+
+    // Vážený průměr výběru.
+    const vp = sv(prumer);
+    const prumerText = (vaha === 'hdp' && item.unit === '% HDP' ? 'Úhrn výběru ' : 'Vážený průměr ') + (procentni(item) ? minus(chartValue(prumer, item)) : velke(prumer) + ' ' + item.unit);
+    svg.append(otoceny
+      ? G.svg('line', {x1:vp, x2:vp, y1:okraj.t - 2, y2:H - okraj.b, class:'mar-prumer'})
+      : G.svg('line', {x1:okraj.l, x2:W - okraj.r, y1:vp, y2:vp, class:'mar-prumer'}));
+
+    // ---------- Popisky ----------
+    const popisky = G.svg('g', {class:'mar-popisky', 'aria-hidden':'true'});
+    const obsazeno = [];
+    const volno = (b) => !obsazeno.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
+    const sirkaTextu = (t) => t.length * 6.4 + 4;
+    if (otoceny) {
+      // Názvy vlevo u pruhů, které jsou dost vysoké (vybrané státy vždy, případně s vodítkem).
+      const poradi = [...sloupce].sort((a, b) => Number(Boolean(barva(b))) - Number(Boolean(barva(a))) || b.podil - a.podil);
+      for (const d of poradi) {
+        const a0 = pozice(d.p0), a1 = pozice(d.p1), stred = (a0 + a1) / 2, vyska = a1 - a0;
+        const nutne = Boolean(barva(d));
+        if (vyska < 11 && !nutne) continue;
+        const text = zkrat(d.country.name, 14);
+        let y = stred;
+        let box = {x:0, y:y - 6, w:okraj.l - 4, h:12};
+        if (!volno(box)) {
+          if (!nutne) continue;
+          for (const posun of [8, -8, 16, -16, 24, -24]) { const b = {...box, y:y - 6 + posun}; if (volno(b)) { box = b; y += posun; break; } }
+        }
+        obsazeno.push(box);
+        popisky.append(G.svg('text', {x:okraj.l - 6, y:y + 4, 'text-anchor':'end', class:'mar-popisek' + (nutne ? ' silny' : ''), style:barva(d) ? 'fill:' + barva(d) : null}, text));
+        if (Math.abs(y - stred) > 1) popisky.append(G.svg('path', {d:'M' + (okraj.l - 4) + ' ' + y + 'L' + okraj.l + ' ' + stred, class:'mar-voditko'}));
+      }
+    } else {
+      // Název nad (pod) sloupcem, když se vejde do jeho šířky; jinak kód; vybrané státy vždy.
+      const poradi = [...sloupce].sort((a, b) => Number(Boolean(barva(b))) - Number(Boolean(barva(a))) || b.podil - a.podil);
+      for (const d of poradi) {
+        const a0 = pozice(d.p0), a1 = pozice(d.p1), sirka = a1 - a0, stred = (a0 + a1) / 2;
+        const nutne = Boolean(barva(d));
+        const jmeno = d.ostatni ? 'ostatní' : d.country.name;
+        const text = sirkaTextu(jmeno) <= sirka + 2 ? jmeno : !d.ostatni && sirkaTextu(d.geo) <= sirka + 4 ? d.geo : nutne ? d.geo : null;
+        if (!text) continue;
+        const nad = d.value >= 0;
+        const v = sv(d.value);
+        let y = nad ? v - 5 : v + 13;
+        const w = sirkaTextu(text);
+        let box = {x:stred - w / 2, y:y - 10, w, h:12};
+        if (!volno(box)) {
+          if (!nutne) continue;
+          for (const posun of [-12, -24, -36]) { const b = {...box, y:box.y + (nad ? posun : -posun)}; if (volno(b)) { box = b; break; } }
+          y = box.y + 10;
+        }
+        obsazeno.push(box);
+        popisky.append(G.svg('text', {x:stred, y, 'text-anchor':'middle', class:'mar-popisek' + (nutne ? ' silny' : ''), style:barva(d) ? 'fill:' + barva(d) : null}, text));
+      }
+    }
+    // Popisek průměru do volného místa.
+    const pw = sirkaTextu(prumerText);
+    const kandidatiPrumeru = otoceny
+      ? [{x:vp + 4, y:H - okraj.b - 14, kotva:'start'}, {x:vp - 4 - pw, y:H - okraj.b - 14, kotva:'end'}]
+      : [{x:W - okraj.r - pw, y:vp - 15, kotva:'end'}, {x:W - okraj.r - pw, y:vp + 3, kotva:'end'}];
+    const mistoPrumeru = kandidatiPrumeru.find((k) => k.x >= 0 && volno({x:k.x, y:k.y, w:pw, h:12})) || kandidatiPrumeru[0];
+    popisky.append(G.svg('text', {x:mistoPrumeru.kotva === 'start' ? mistoPrumeru.x : mistoPrumeru.x + pw, y:mistoPrumeru.y + 10,
+      'text-anchor':mistoPrumeru.kotva, class:'mar-prumer-popisek'}, prumerText));
+    svg.append(popisky);
+    if (ctx.focusedGeo) svg.querySelector('[data-geo="' + ctx.focusedGeo + '"]')?.focus({preventScroll:true});
+
+    // ---------- Legenda, souhrn a poznámky ----------
+    const leg = G.html('div', 'mar-legenda');
+    const polozka = (b, text, trida = '') => { const p = G.html('span', 'mar-polozka ' + trida); const i = G.html('i'); if (b) i.style.background = b; p.append(i, text); leg.append(p); };
+    for (const d of [prvni, druhy].map((c) => staty.find((x) => x.geo === c)).filter(Boolean)) polozka(barva(d), d.country.name + (d.geo === prvni ? ' · vybraný' : ' · porovnávaný'));
+    for (const c of [prvni, druhy].filter(Boolean)) if (!staty.some((d) => d.geo === c)) leg.append(G.html('span', 'mar-polozka tiche', (db.countries.find((x) => x.code === c)?.name || c) + ' · bez údaje'));
+    polozka(G.kontext, 'Ostatní státy');
+    if (slouceno.length) polozka(null, 'Sloučené malé státy', 'slouceno');
+    polozka(null, vaha === 'hdp' && item.unit === '% HDP' ? 'Úhrn výběru' : 'Vážený průměr', 'prumer');
+    panel.append(leg);
+    const souhrn = [prumerText + (vaha === 'hdp' && item.unit === '% HDP' ? ' (součet ukazatele ÷ součet HDP)' : ' (váha: ' + V.nazev + ')')];
+    if (abs && soucet != null) souhrn.push('Součet ve výběru: ' + velke(soucet) + ' ' + abs.jednotka + ' (hodnota × ' + (vaha === 'hdp' ? 'HDP' : 'počet obyvatel') + (sAbs.length < staty.length ? ', ' + sAbs.length + ' z ' + staty.length + ' států' : '') + ')');
+    panel.append(G.html('p', 'mar-souhrn', souhrn.join(' · ')));
+    const pozn = [];
+    if (jinyRok) pozn.push('státy s údajem „' + V.nazev + '“ jen za dřívější rok: ' + jinyRok + (abs ? ' (bez absolutní hodnoty)' : ''));
+    if (bezVahy.length) pozn.push('bez údaje „' + V.nazev + '“: ' + bezVahy.slice(0, 5).join(', ') + (bezVahy.length > 5 ? ' a další (' + bezVahy.length + ')' : ''));
+    if (!abs) pozn.push('absolutní hodnota se pro tuto jednotku a šířku nepočítá');
+    pozn.push(otoceny ? 'výška pruhu = podíl na ' + (vaha === 'hdp' ? 'HDP' : 'obyvatelích') + ' výběru' : 'šipkami ← → procházíš státy');
+    panel.append(G.html('p', 'mar-poznamka', pozn.join(' · ')));
+
+    ctx.csvButton([['Stát', 'Kód', 'Hodnota', 'Jednotka', V.nazev, 'Jednotka váhy', 'Rok váhy', 'Podíl váhy (%)', 'Absolutní hodnota', 'Jednotka absolutní hodnoty', 'Sloučeno do ostatních'],
+      ...staty.map((d) => [d.country.name, d.geo, d.value, item.unit, d.w, V.jednotka, d.rokVahy, d.w / celkem * 100,
+        abs && d.rokVahy === String(year) ? abs.f(d.value, d.w) : null, abs ? abs.jednotka : '', slouceno.includes(d) ? 'ano' : ''])],
+    ['marimekko', item.code, vaha, year].join('-'));
+  }
+
+  G.registruj({
+    id:'marimekko', nazev:'Proměnná šířka', poradi:66, filtr:true,
+    ikona:'M2 17V6h7v11 M9 17V9h4v8 M13 17v-5h3v5 M16 17v-3h4v3',
+    kdy:({section, row}) => section.id !== 'vek' && pomerovy(row),
+    klice:(params, row) => [zvolenaVaha(params, row)],
+    kresli,
+    metoda:'Výška sloupce je hodnota ukazatele, šířka vyjadřuje váhu státu: HDP v běžných dolarech u ukazatelů v % HDP, jinak počet obyvatel (přepnout jde nad grafem). Plocha sloupce je tak úměrná součinu obou údajů, například u dluhu v % HDP samotnému dluhu v dolarech. ' +
+      'Sloupce jsou seřazené podle hodnoty a výběr států odpovídá filtru tabulky. Státy užší než asi 2,5 px se sloučí do sloupce „ostatní“ s váženým průměrem. Čárkovaná čára je vážený průměr výběru (u % HDP úhrn: součet ÷ součet HDP). ' +
+      'Absolutní hodnotu ukazujeme jen tam, kde je součin jednotkově správný a váha je ze stejného roku. Chybí-li váha za zvolený rok, použije se údaj nejvýš o dva roky starší. Na úzkém displeji jsou sloupce otočené do vodorovných pruhů.'
+  });
+})();

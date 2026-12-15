@@ -1,0 +1,33 @@
+/* Propojený bodový graf (trajektorie) */
+.traj-plocha { position:relative; }
+.traj-svg { display:block; width:100%; height:auto; overflow:visible; }
+svg.graf-hlavni .traj-znacka { font-size:10px; fill:#8094ad; }
+svg.graf-hlavni .traj-osa-nazev { font:11px var(--sans,system-ui); fill:var(--ink); }
+.traj-tecka { fill:#b8c7db; stroke:#f3f8ff; stroke-width:.8; cursor:pointer; }
+.traj-tecka.aktivni { fill:#4f6584; }
+.traj-stat { outline:none; }
+.traj-zasah { fill:none; stroke:transparent; stroke-width:14; stroke-linecap:round; stroke-linejoin:round; }
+.traj-cara { fill:none; stroke:var(--barva); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; pointer-events:none; }
+.traj-cara.prerusena { stroke-dasharray:4 3; }
+.traj-sipky path { fill:var(--barva); pointer-events:none; }
+.traj-bod { fill:var(--barva); stroke:#f3f8ff; stroke-width:1.2; }
+.traj-bod.prvni { fill:#f3f8ff; stroke:var(--barva); stroke-width:2; }
+.traj-bod.posledni { stroke-width:1.5; }
+.traj-aktivni { fill:none; stroke:#0e2b63; stroke-width:2; pointer-events:none; visibility:hidden; }
+.traj-stat.aktivni .traj-aktivni { visibility:visible; }
+.ma-aktivni .traj-stat:not(.aktivni) { opacity:.35; }
+.traj-stat:focus-visible .traj-zasah { stroke:rgb(36 79 166 / .18); }
+svg.graf-hlavni .traj-rok { font:11px var(--mono); paint-order:stroke; stroke:#f3f8ff; stroke-width:3px; stroke-linejoin:round; }
+svg.graf-hlavni .traj-rok.silny { font-weight:700; }
+.traj-prohodit { align-self:flex-end; padding:.32rem .6rem; border:1px solid #afc7e5; background:#f8fbff; color:var(--cover); font:550 .78rem/1.2 var(--sans,system-ui); cursor:pointer; }
+.traj-prohodit:hover { background:#c6ddfa; }
+.traj-vyber-y select { max-width:min(20rem, 80vw); }
+.traj-legenda { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem 1.1rem; margin:.7rem 0 0; color:var(--ink); font:.78rem/1.3 var(--sans,system-ui); }
+.traj-polozka { display:inline-flex; align-items:center; gap:.4rem; }
+.traj-polozka i { display:inline-block; width:1.4rem; height:3px; }
+.traj-polozka i.tecka { width:.5rem; height:.5rem; border-radius:50%; background:#b8c7db; }
+.traj-polozka.tiche { color:var(--quiet); }
+.traj-odebrat { padding:0 .35rem; color:var(--cover); text-decoration:none; border:1px solid #afc7e5; line-height:1.3; }
+.traj-odebrat:hover { background:#c6ddfa; }
+.traj-poznamka { margin:.4rem 0 0; color:var(--quiet); font:.72rem/1.4 var(--mono) !important; }
+.traj-plocha .graf-bublina span { display:inline; }

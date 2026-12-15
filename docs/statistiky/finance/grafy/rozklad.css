@@ -1,0 +1,20 @@
+/* Rozklad změny dluhu (grafy/rozklad.js) */
+.rozklad-plocha { position:relative; }
+.rozklad-svg { display:block; width:100%; height:auto; overflow:visible; }
+svg.graf-hlavni .rozklad-znacka { font-size:10px; fill:#8094ad; }
+svg.graf-hlavni .rozklad-rok { font-size:11px; }
+.rozklad-vyber { fill:#dbe7f7; pointer-events:none; }
+.rozklad-zasah { fill:transparent; }
+.rozklad-rok-skupina { cursor:default; outline:none; }
+.rozklad-rok-skupina:focus-visible .rozklad-zasah { fill:rgb(36 79 166 / .12); stroke:#244fa6; stroke-width:1.5; }
+.rozklad-dil { stroke:#f3f8ff; stroke-width:.75; pointer-events:none; }
+.rozklad-neuplny { fill:#cfd9e6; stroke:#9aa7b8; stroke-dasharray:3 2; pointer-events:none; }
+.rozklad-celkem { fill:#0e2b63; stroke:#f3f8ff; stroke-width:2; pointer-events:none; }
+.rozklad-legenda { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin:.2rem 0 .7rem; padding:0; list-style:none; font:.78rem/1.4 var(--mono); color:var(--ink); }
+.rozklad-legenda li { display:inline-flex; align-items:center; gap:.4rem; }
+.rozklad-vzorek { display:inline-block; width:.85rem; height:.85rem; }
+.rozklad-tecka { display:inline-block; width:.6rem; height:.6rem; border-radius:50%; background:#0e2b63; }
+.rozklad-souhrn { margin:.7rem 0 0; color:var(--ink); font:.82rem/1.45 var(--sans, system-ui); }
+.rozklad-plocha .graf-bublina .rozklad-radek { display:block; font-family:var(--mono); font-size:.76rem; }
+.rozklad-plocha .graf-bublina .rozklad-radek.silne { font-weight:700; color:#fff; }
+.rozklad-plocha .graf-bublina small { display:block; }

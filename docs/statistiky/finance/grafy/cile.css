@@ -1,0 +1,40 @@
+/* Vzdálenost od cíle */
+.cile-plocha { position:relative; }
+.cile-svg { display:block; width:100%; height:auto; overflow:visible; }
+.cile-pas { fill:transparent; }
+.cile-radek { cursor:pointer; }
+.cile-radek:focus { outline:none; }
+.cile-radek:hover .cile-pas, .cile-radek:focus-visible .cile-pas { fill:#e2eeff; }
+.cile-radek:focus-visible .cile-pas { stroke:#244fa6; stroke-width:1.5; }
+.cile-radek.aktivni .cile-pas { fill:#dbe8fb; }
+.cile-predel { stroke:#d3dfee; stroke-width:1; }
+svg.graf-hlavni .cile-hlavicka text { fill:#6f86a5; font:600 10.5px var(--mono,monospace); letter-spacing:.02em; }
+svg.graf-hlavni .cile-nazev { fill:var(--ink); font:600 12.5px var(--sans,system-ui); }
+svg.graf-hlavni .cile-hranice-popis { fill:#4f6584; font-size:10.5px; }
+svg.graf-hlavni .cile-hodnota { fill:var(--ink); font:600 13px var(--mono,monospace); }
+svg.graf-hlavni .cile-rok, svg.graf-hlavni .cile-trend-rok, svg.graf-hlavni .cile-znacka { fill:#7f93ad; font-size:9.5px; }
+svg.graf-hlavni .cile-vzdalenost { fill:var(--ink); font-size:11.5px; font-weight:600; }
+svg.graf-hlavni .cile-stav { fill:#4f6584; font-size:10.5px; }
+.cile-trend-cara { fill:none; stroke:#1649cc; stroke-width:1.6; stroke-linejoin:round; }
+.cile-trend-bod { fill:#1649cc; }
+.cile-trend-hranice { stroke:#1b2a41; stroke-width:1; stroke-dasharray:3 2; }
+.cile-pozadi { fill:#e4ebf4; }
+.cile-splneno { fill:#cfe9e0; }
+.cile-tik { stroke:#9fb3cf; }
+.cile-hranice { stroke:#1b2a41; stroke-width:2.4; }
+.cile-median-svet { stroke:#6f86a5; stroke-width:2; }
+.cile-median-eu { fill:#33465f; }
+.cile-peer { stroke:#f3f8ff; stroke-width:1.4; }
+.cile-legenda { display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; margin:.7rem 0 0; padding:0; list-style:none; font:.78rem/1.4 var(--mono); color:var(--ink); }
+.cile-legenda li { display:inline-flex; align-items:center; gap:.4rem; }
+.cile-vzorek { display:inline-block; width:.9rem; height:.6rem; }
+.cile-vzorek.pruh { height:.45rem; }
+.cile-vzorek.bod { width:.6rem; height:.6rem; border-radius:50%; }
+.cile-vzorek.hranice { width:0; height:1rem; border-left:2.4px solid #1b2a41; }
+.cile-vzorek.splneno { background:#cfe9e0; width:1.2rem; }
+.cile-vzorek.eu { width:0; height:0; border-left:.3rem solid transparent; border-right:.3rem solid transparent; border-top:.4rem solid #33465f; }
+.cile-vzorek.svet { width:0; height:.9rem; border-left:2px solid #6f86a5; }
+.cile-zdroje { margin:.8rem 0 0; font-size:.84rem; color:var(--ink); }
+.cile-zdroje summary { cursor:pointer; font-weight:600; }
+.cile-zdroje ul { margin:.4rem 0 0; padding-left:1.1rem; }
+.cile-zdroje li { margin:.25rem 0; line-height:1.45; }

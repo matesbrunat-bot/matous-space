@@ -1,0 +1,17 @@
+/* Území, která data vůbec neznají (Grónsko, Západní Sahara, Tchaj-wan…); barvu může přepsat --mapa-nesledovano. */
+.mapa-stat.mapa-nesledovano, .biv-stat.biv-mimo.mapa-nesledovano { fill:var(--mapa-nesledovano, #e8edf2); }
+
+/* Vložená mapa Evropy (grafy/mapa-vlozka.js) */
+.mapa-vlozka { position:relative; display:block; border:1px solid #9fb8d8; background:#e4effa; box-shadow:0 1px 5px rgb(14 43 99 / .2); cursor:zoom-in; line-height:0; }
+.mapa-vlozka[hidden] { display:none; }
+.mapa-vlozka:hover { border-color:#5b7ca8; }
+.mapa-vlozka:focus-visible { outline:2px solid #244fa6; outline-offset:2px; }
+.mapa-vlozka-svg { display:block; width:100%; height:auto; }
+.mapa-vlozka-more { fill:#e4effa; }
+.mapa-vlozka .mapa-stat { stroke:#fafcff; stroke-width:.5px; vector-effect:non-scaling-stroke; }
+.mapa-vlozka .mapa-ztlumeny { opacity:.22; }
+.mapa-vlozka :is(.mapa-prvni,.mapa-druhy) .mapa-stat { stroke:#183861; stroke-width:1.2px; }
+.mapa-vlozka .mapa-druhy .mapa-stat { stroke-dasharray:3 1.5; }
+.mapa-vlozka-tecka { stroke:#f5faff; stroke-width:.6px; vector-effect:non-scaling-stroke; }
+.mapa-vlozka-nazev { position:absolute; left:.35rem; top:.3rem; padding:.05rem .3rem; background:#f8fbffd9; color:var(--cover,#173981); font:600 .7rem/1.3 var(--sans,system-ui); pointer-events:none; }
+.mapa-vlozka.je-v-ceste { display:none; }

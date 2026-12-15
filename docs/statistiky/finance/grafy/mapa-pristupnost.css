@@ -1,0 +1,58 @@
+/* Přístupnost mapy hodnot (grafy/mapa-pristupnost.js) */
+.mapa-pr-skryte { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; border:0; }
+
+/* Obrys fokusu: tmavá čára se světlým lemem drží kontrast ≥ 3:1 na světlých i tmavých barvách. */
+.mapa-pr-obrys { pointer-events:none; }
+.mapa-pr-obrys .mapa-pr-lem { fill:none; stroke:#fff; stroke-width:6px; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.mapa-pr-obrys .mapa-pr-cara { fill:none; stroke:#0a1d40; stroke-width:2.6px; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.mapa-obal:focus-visible { outline:3px solid #0a1d40; outline-offset:2px; box-shadow:0 0 0 5px #fff; }
+.mapa-svg a.mapa-pr-z-tabulky .mapa-stat, .mapa-svg a.mapa-pr-z-tabulky :is(.mapa-tecka,.mapa-kruh) { stroke:#0a1d40; stroke-width:2.4px; }
+
+/* Ovládání v liště: tabulka a nápověda */
+.mapa-pr-lista { display:inline-flex; align-items:center; gap:.35rem; }
+.mapa-pr-tlacitko { min-height:1.9rem; padding:.3rem .7rem; border:1px solid #6f8db3; background:#f8fbff; color:#0e3085; font:550 .8rem/1.2 var(--sans,system-ui); cursor:pointer; }
+.mapa-pr-tlacitko:hover { background:#e2eeff; }
+.mapa-pr-tlacitko:focus-visible, .mapa-pr-razeni:focus-visible, .mapa-pr-svitek:focus-visible, .mapa-pr-tab a:focus-visible { outline:3px solid #0a1d40; outline-offset:1px; }
+.mapa-pr-tlacitko[aria-expanded="true"] { background:#173981; border-color:#173981; color:#fff; }
+.mapa-pr-otaznik { min-width:1.9rem; padding:.3rem .5rem; font-weight:700; }
+
+.mapa-pr-napoveda { margin:0 0 .5rem; padding:.5rem .7rem; border:1px solid #9fb6d6; background:#f6faff; color:#102d53; font:.8rem/1.45 var(--sans,system-ui); }
+.mapa-pr-napoveda dl { display:grid; grid-template-columns:max-content 1fr; gap:.15rem .8rem; margin:.35rem 0 0; }
+.mapa-pr-napoveda dt { font:600 .76rem/1.45 var(--mono); color:#0e3085; }
+.mapa-pr-napoveda dd { margin:0; }
+
+/* Shrnutí roku pod mapou */
+.mapa-pr-souhrn { margin:-.25rem 0 .6rem; color:#102d53; font:.8rem/1.4 var(--mono); }
+
+/* Tabulka místo / pod mapou */
+.mapa-pr-tabulka { margin:0 0 .7rem; }
+.mapa-pr-svitek { max-width:46rem; max-height:24rem; overflow:auto; border:1px solid #b5c9e3; background:#fbfdff; }
+.mapa-pr-tab { width:100%; border-collapse:collapse; font:.8rem/1.3 var(--sans,system-ui); color:#102d53; }
+.mapa-pr-tab caption { padding:.35rem .5rem; text-align:left; color:#102d53; font:.74rem/1.4 var(--mono); }
+.mapa-pr-tab thead th { position:sticky; top:0; z-index:1; background:#e6f0fd; border-bottom:1px solid #8faad0; padding:0; text-align:left; }
+.mapa-pr-tab th.je-cislo, .mapa-pr-tab td.je-cislo { text-align:right; }
+.mapa-pr-razeni { width:100%; padding:.35rem .5rem; border:0; background:none; color:#0e3085; font:600 .78rem/1.2 var(--sans,system-ui); text-align:inherit; cursor:pointer; }
+.mapa-pr-razeni:hover { background:#d4e5fb; }
+.mapa-pr-tab tbody th, .mapa-pr-tab td { padding:.22rem .5rem; border-bottom:1px solid #e1eaf5; font-weight:400; text-align:left; }
+.mapa-pr-tab td { font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.mapa-pr-tab tbody a { color:#0e3085; }
+.mapa-pr-tab tr.je-prvni th, .mapa-pr-tab tr.je-druhy th { font-weight:700; }
+.mapa-pr-tab tr.je-prvni { background:#e2eeff; }
+.mapa-pr-tab tr.je-druhy { background:#eef4fd; }
+.mapa-pr-tab tr.je-ztlumeny { color:#4a5f7c; }
+.mapa-pr-tab tbody tr:hover { background:#d9e8fc; }
+.mapa-pr-vzor { display:inline-block; width:.9rem; height:.7rem; margin-right:.4rem; border:1px solid #6f8db3; vertical-align:-.05rem; }
+.mapa-pr-vzor.je-bez { background:repeating-linear-gradient(45deg,#f5f7fb 0 2px,#7b8fa6 2px 3px); }
+
+/* Kontrast: popisky na mapě (neprůhledný lem) a texty legendy ≥ 4,5 : 1 */
+svg.graf-hlavni .mapa-popisek text { fill:#0d2547; stroke:#f7fbff; stroke-width:4px; }
+svg.graf-hlavni .mapa-popisek .mapa-popisek-hodnota { fill:#233f63; }
+.mapa-legenda .mapa-klic-nazev, .mapa-legenda .mapa-znacky, .mapa-legenda .mapa-trida small, .mapa-legenda .mapa-pata,
+.mapa-legenda .mapa-klic-zaporne { color:#203d62; }
+.mapa-legenda .mapa-kruhy-klic text { fill:#203d62; }
+
+@media (max-width:40rem) {
+  .mapa-pr-tlacitko { min-height:2.3rem; }
+  .mapa-pr-napoveda dl { grid-template-columns:1fr; }
+  .mapa-pr-napoveda dd { margin-bottom:.25rem; }
+}
