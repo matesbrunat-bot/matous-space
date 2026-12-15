@@ -88,7 +88,7 @@ const countryIndicators = {
     if (value == null) return '—';
     const unit = row.unit || '%';
     if (unit.startsWith('%')) return this.format(row, value) + ' %';
-    return this.format(row, value) + (unit.startsWith('bezrozměrný') ? '' : '\u00a0' + unit);
+    return this.format(row, value) + (/^(bezrozměrný|index )/.test(unit) ? '' : '\u00a0' + unit);
   },
 
   // Proč údaj chybí: zdroj stát nepokrývá, údaj ještě nevyšel, nebo se v daném roce neměřilo.

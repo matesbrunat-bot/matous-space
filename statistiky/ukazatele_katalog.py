@@ -36,7 +36,7 @@ CATALOG = {
         ('vydaje-hdp', 'Veřejné výdaje', '% HDP', 'GGX_NGDP',
          'Veřejné výdaje za období jako procento HDP.',
          'Zahrnuty jsou například nákupy, mzdy, sociální dávky, úroky a investice. Rozsah institucí vychází z národních účtů Eurostatu nebo z metadat MMF pro danou zemi.'),
-        ('uroky-prijmy', 'Úroky z veřejných příjmů', '% příjmů', 'D41PAY/G24_T',
+        ('uroky-prijmy', 'Úroky placené státem', '% příjmů', 'D41PAY/G24_T',
          'Kolik ze 100 jednotek všech veřejných příjmů odpovídá ročním úrokovým výdajům.',
          'V národní měně dělíme úrokové výdaje celkovými příjmy a násobíme stem. Úroky zahrnují cenu vypůjčených peněz. Splátky jistiny se do čitatele nezahrnují. U MMF vyžadujeme shodnou účetní bázi obou částek.'),
         ('primarni-saldo-hdp', 'Primární saldo veřejných financí', '% HDP', 'GGXONLB_NGDP',
@@ -50,7 +50,7 @@ CATALOG = {
          'Jde o odhad MMF, který závisí na modelovém potenciálním produktu. Ukazuje, jaké by bylo saldo, kdyby ekonomika rostla svým dlouhodobým tempem. Řada je dostupná hlavně pro vyspělé a velké ekonomiky.'),
     ],
     'ekonomika': [
-        ('hdp-obyvatele', 'HDP na obyvatele v paritě kupní síly', 'mezinár. $', 'NY.GDP.PCAP.PP.KD',
+        ('hdp-obyvatele', 'HDP na obyvatele v paritě kupní síly', 'mezinárodní $', 'NY.GDP.PCAP.PP.KD',
          'Produkce na jednoho obyvatele ve stálých mezinárodních dolarech roku {priceBase}.',
          'Parita kupní síly zohledňuje rozdíly v cenách mezi zeměmi. Stálé ceny umožňují sledovat reálný vývoj v čase. Údaj vyjadřuje průměr za celou populaci.'),
         ('hdp', 'HDP v běžných dolarech', 'mld. USD', 'NY.GDP.MKTP.CD',
@@ -192,6 +192,20 @@ CATALOG = {
          'Modelový odhad Mezinárodní organizace práce, ukazatel cíle udržitelného rozvoje 10.4.1. Zbytek HDP tvoří zejména příjmy z kapitálu. Všechny hodnoty jsou odhady.'),
     ],
     'vek': age_metrics(),
+}
+
+
+# Plain-language reading of the unit, shown next to it on the web (catalogue field unitNote).
+UNIT_NOTES = {
+    'uroky-prijmy': 'kolik ze 100 Kč veřejných příjmů stát zaplatí na úrocích ze svého dluhu',
+    'hdp-obyvatele': 'dolary přepočtené podle cen v každé zemi (parita kupní síly), vhodné pro srovnání životní úrovně',
+    'hdp-obyvatele-usd': 'přepočet průměrným směnným kurzem roku, bez ohledu na rozdílné ceny mezi zeměmi',
+    'hdp': 'běžné ceny přepočtené směnným kurzem, vhodné pro srovnání velikosti ekonomik',
+    'strukturalni-saldo': 'potenciální HDP je výkon ekonomiky při běžném vytížení, bez vlivu hospodářského cyklu',
+    'gini': '0 = všichni mají stejně, vyšší hodnota = větší nerovnost příjmů',
+    'hdi': '1 = nejvyšší možný rozvoj, od 0,8 jde o velmi vysoký rozvoj',
+    'hdi-nerovnost': '1 = nejvyšší rozvoj bez ztrát kvůli nerovnosti',
+    'gender-nerovnost': '0 = plná rovnost žen a mužů, vyšší hodnota = větší nerovnost',
 }
 
 

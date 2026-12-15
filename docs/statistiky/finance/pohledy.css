@@ -22,3 +22,5 @@
   .finance-layout .nav-rail { position: static; }
   .nav-rail .finance-nav { position: static; display: block; max-height: none; }
 }
+.about-symbol { border: 1.4px solid currentColor; border-radius: 50%; width: 1.08rem; height: 1.08rem; }
+.about-symbol::before { content: "i"; position: absolute; inset: 0; display: grid; place-items: center; font: 700 .68rem/1 Georgia,serif; }

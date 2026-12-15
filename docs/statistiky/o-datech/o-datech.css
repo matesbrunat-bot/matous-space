@@ -1,0 +1,37 @@
+/* Stránka O datech: čitelný text pro laika na stejném podkladu jako ostatní pohledy statistik. */
+.o-datech .od-obsah { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; padding: .9rem var(--edge) 0; font-size: .9rem; }
+.o-datech .od-obsah a { color: var(--blue, #1649cc); text-underline-offset: .2em; }
+.o-datech .od-oddil { max-width: 62rem; padding: 1.4rem var(--edge) .4rem; }
+.o-datech .od-oddil h2 { margin: 0 0 .6rem; font-size: 1.35rem; }
+.o-datech .od-oddil h3 { margin: 1.2rem 0 .4rem; font-size: 1.05rem; }
+.o-datech .od-oddil p, .o-datech .od-body li, .o-datech .od-detail li { max-width: 68ch; line-height: 1.6; }
+.o-datech .od-oddil p + p { margin-top: .7rem; }
+.o-datech .od-body { display: grid; gap: .55rem; margin: .4rem 0 0; padding-left: 1.2rem; }
+.o-datech .od-cisla { display: flex; flex-wrap: wrap; gap: .6rem 2.2rem; margin: 0 0 1rem; }
+.o-datech .od-cisla dt { color: var(--quiet); font-size: .8rem; }
+.o-datech .od-cisla dd { margin: 0; font: 600 1.6rem/1.2 var(--mono, monospace); }
+.o-datech .od-tabulka { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.o-datech .od-tabulka th, .o-datech .od-tabulka td { padding: .55rem .7rem .55rem 0; border-bottom: 1px solid #b7cde8; text-align: left; vertical-align: top; }
+.o-datech .od-tabulka thead th { color: var(--quiet); font-weight: 500; font-size: .8rem; }
+.o-datech .od-tabulka td.mono { white-space: nowrap; }
+.o-datech .od-pozn { color: var(--quiet); font-size: .85rem; }
+.o-datech .od-detail { margin-top: .8rem; }
+.o-datech .od-detail summary { cursor: pointer; font-weight: 550; }
+.o-datech .od-detail ul { display: grid; gap: .4rem; margin: .5rem 0 0; padding-left: 1.2rem; }
+.o-datech .od-pojmy { display: grid; gap: .8rem; margin: 0; }
+.o-datech .od-pojmy dt { font-weight: 650; }
+.o-datech .od-pojmy dd { margin: .15rem 0 0; max-width: 68ch; line-height: 1.55; }
+.o-datech .od-citace { padding: .8rem 1rem; border-left: 3px solid var(--blue, #1649cc); background: #e3edfb; font-size: .92rem; overflow-wrap: anywhere; }
+.o-datech .od-kopirovat { margin-top: .6rem; padding: .45rem .9rem; border: 1px solid currentColor; border-radius: .2rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.o-datech .o-datech-foot { margin-top: 2rem; }
+.o-datech .o-datech-foot nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+@media (max-width: 40rem) {
+  .o-datech .od-tabulka thead { display: none; }
+  .o-datech .od-tabulka tr { display: grid; padding: .5rem 0; border-bottom: 1px solid #b7cde8; }
+  .o-datech .od-tabulka th, .o-datech .od-tabulka td { padding: .15rem 0; border: 0; }
+  .o-datech .od-tabulka td[data-pole="sady"]::before { content: "Sady v importu: "; font-family: var(--sans, system-ui); color: var(--quiet); }
+  .o-datech .od-tabulka td[data-pole="vydani"]::before { content: "Poslední vydání: "; font-family: var(--sans, system-ui); color: var(--quiet); }
+}
+.o-datech .od-tabulka td, .o-datech .od-tabulka th { white-space: normal; min-width: 0; }
+.o-datech .od-tabulka th[scope="row"] { width: 11rem; }
+.o-datech .od-tabulka td.mono { white-space: nowrap; width: 1%; }

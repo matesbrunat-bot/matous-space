@@ -261,7 +261,8 @@
   const percentUnit = (row) => !row.unit || row.unit.startsWith('%');
   const gapUnit = (row) => percentUnit(row) ? 'p. b.' : row.unit;
   const chartValue = (value, row) => value == null ? '—' : Number.isInteger(row?.decimals) ? countryIndicators.withUnit(row, value) :
-    percentUnit(row) ? chartPercent(value) : number(value) + ' ' + row.unit;
+    percentUnit(row) ? chartPercent(value) :
+    number(value) + (/^(bezrozměrný|index )/.test(row.unit || '') ? '' : ' ' + row.unit);
   const axisValue = (value, row) => scaleNumber.format(value) + (percentUnit(row) ? ' %' : '');
   const smallDifference = new Intl.NumberFormat('cs-CZ', { maximumSignificantDigits: 2 });
   const scaleNumber = new Intl.NumberFormat('cs-CZ', { maximumSignificantDigits: 5 });
@@ -737,6 +738,10 @@
     const values = [...series, ...context].flatMap((s) => [...s.track.values()].map((e) => e.value));
     for (const s of band.values()) if (s) values.push(s.min, s.max);
     if (opts.prepocet === 'index') values.push(100);
+    // Referenční hranice a cíle (Maastricht, inflační cíl, NATO …) jen u skutečných hodnot.
+    const limits = !opts.prepocet && trend.row?.unit && typeof StatHranice === 'object' ?
+      StatHranice.pro(trend.row.code).filter((h) => !trend.logScale || h.hodnota > 0) : [];
+    if (values.some((v) => v != null)) values.push(...limits.map((h) => h.hodnota));
     const shown = values.filter((v) => v != null);
     if (!shown.length) return;
     let min = Math.min(...shown), max = Math.max(...shown);
@@ -761,6 +766,13 @@
       if (cy < top - 1 || cy > bottom + 1) continue;
       drawing.append(svgNode('line', {class:v === 0 ? 'trend-grid trend-zero' : 'trend-grid', x1:left, x2:right, y1:cy, y2:cy}),
         svgNode('text', {x:left - 9, y:cy + 4, 'text-anchor':'end'}, trendAxis(v)));
+    }
+    for (const h of limits) {
+      const cy = y(h.hodnota);
+      if (!(cy >= top - 1 && cy <= bottom + 1)) continue;
+      const line = svgNode('line', {class:'trend-limit', x1:left, x2:right, y1:cy, y2:cy});
+      line.append(svgNode('title', {}, h.popis + ' · ' + h.zdroj));
+      drawing.append(line, svgNode('text', {class:'trend-limit-label', x:left + 6, y:cy - 5}, h.kratce));
     }
     if (opts.prepocet === 'index') {
       const cy = y(100);
@@ -1847,6 +1859,13 @@
     }
   }
 
+  // Směr ukazatele a referenční hranice pro popis jednotky (hranice.js).
+  function indicatorReading(row) {
+    if (typeof StatHranice !== 'object') return [];
+    const limits = StatHranice.pro(row.code).map((h) => h.kratce);
+    return [StatHranice.smerText(row.code), limits.length ? 'Hranice: ' + limits.join(', ') : ''];
+  }
+
   function renderComparison(year, country, params, timeSeries, tableMode) {
     const [requestedSection, requestedItem] = (params.get('ukazatel') || '').split('.');
     const activeSide = params.get('strana') === 'TE' ? 'vydaje' : 'prijmy';
@@ -1908,7 +1927,7 @@
     el('compare-meaning').textContent = explanation(section, row.code)[0];
     el('basis-label').hidden = !gdpBasis(section);
     el('compare-basis').value = shareBasis;
-    el('compare-unit').textContent = row.unit ? 'Jednotka · ' + row.unit : gdpShare(section) ?
+    el('compare-unit').textContent = row.unit ? ['Jednotka · ' + row.unit, row.unitNote, ...indicatorReading(row)].filter(Boolean).join(' · ') : gdpShare(section) ?
       'Procento HDP · ' + (gdpBasis(section) === 'vydaje-hdp' ? 'podíl na celkových výdajích × výdaje vládních institucí v % HDP' :
         'podíl na celkových příjmech × příjmy vládních institucí v % HDP') :
       chartBases[section.bookSide || section.id] || 'Podíl na všech dávkách a službách v oblasti „' + section.name + '“ (ESSPROS)';
@@ -2234,6 +2253,14 @@
     return parts.join(' · ');
   }
 
+  // Krátké vysvětlení položky z pojmy.js pod názvem řádku knihy: první věta, nejvýše asi 110 znaků.
+  function bookHint(section, code) {
+    const brief = financeGlossary.get(section.id, code)?.[0];
+    if (!brief) return '';
+    const sentence = brief.match(/^.*?[.!?](?=\s|$)/)?.[0] || brief;
+    return sentence.length > 112 ? sentence.slice(0, 110).replace(/\s+\S*$/, '') + '…' : sentence;
+  }
+
   function renderLeaf(section, params, accounts, currency, sideRoot, totalsOnly, measure = null, bases = {}) {
     const key = section.id;
     const current = section.rows.find((row) => row.code === (totalsOnly ? section.root : params.get(key))) ||
@@ -2290,7 +2317,10 @@
       if (fraction < 0) bar.className = 'negative';
       track.append(bar);
       part.append(track, formatShare(fraction));
-      left.append(styled('span', 'row-name', shortName(child)), part);
+      left.append(styled('span', 'row-name', shortName(child)));
+      const hint = bookHint(section, child.code);
+      if (hint) left.append(styled('span', 'row-hint', hint));
+      left.append(part);
       // Příznak m nebo z: zdroj položku za stát nevykazuje, pomlčka tedy neznamená nulu.
       if (childAmount == null && /[mz]/.test(childObs?.[3] || '')) {
         left.append(styled('span', 'row-unreported', (db.sources[section.source]?.provider || 'Zdroj') + ' za tento stát nevykazuje'));

@@ -1,0 +1,17 @@
+/* Úvod: předpřipravené příběhy s ověřenými čísly (odkazy na konkrétní pohledy). */
+.pribehy-uvod { padding: clamp(1.45rem, 3vw, 2.6rem) var(--edge); color: var(--ink); background: var(--paper, #eef6ff); border-bottom: 4px double var(--line); }
+.pribehy-uvod-head { margin-bottom: 1.1rem; }
+.pribehy-uvod-head h2 { margin: 0; color: var(--ink); font: 400 clamp(1.8rem, 3vw, 2.6rem)/1.08 var(--serif); letter-spacing: -.03em; }
+.pribehy-uvod-head p { max-width: 62ch; margin: .5rem 0 0; color: var(--quiet); }
+.pribehy-uvod-mrizka { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); background: var(--line); }
+.pribehy-uvod-mrizka li { display: grid; min-width: 0; background: #e4efff; }
+.pribehy-uvod-mrizka a { position: relative; display: grid; align-content: start; gap: .5rem; padding: 1.05rem 1.1rem 1.15rem; color: inherit; text-decoration: none; }
+.pribehy-uvod-mrizka a:hover, .pribehy-uvod-mrizka a:focus-visible { background: #cfe2ff; }
+.pribehy-uvod-mrizka a:focus-visible { outline: 3px solid #ecae41; outline-offset: -3px; }
+.pribeh-tema { color: var(--quiet); font: .76rem/1.3 var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.pribehy-uvod-mrizka strong { color: var(--cover); font: 600 1.12rem/1.28 "DM Sans", system-ui, sans-serif; }
+.pribeh-text { line-height: 1.55; }
+.pribeh-text b { color: var(--cover); font-weight: 650; white-space: nowrap; }
+.pribeh-odkaz { margin-top: .2rem; color: var(--blue); font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
+.pribeh-odkaz::after { content: ' →'; }
+.pribehy-uvod-dalsi { margin: 1rem 0 0; color: var(--quiet); font-size: .92rem; }

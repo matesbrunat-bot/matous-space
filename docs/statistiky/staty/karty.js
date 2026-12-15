@@ -41,7 +41,7 @@
   const exact = (v, metric) => Number.isInteger(metric?.decimals) ? countryIndicators.format(metric, v).replace(/\u00a0/g, '\u202f') : short(v);
   const shown = (v, metric) => v == null ? '—' : exact(v, metric) + (percentUnit(metric) ? ' %' : '');
   const withUnit = (v, metric) => v == null ? '—' : percentUnit(metric) ? exact(v, metric) + ' %' :
-    exact(v, metric) + (metric.unit && !metric.unit.startsWith('bezrozměrný') ? ' ' + metric.unit : '');
+    exact(v, metric) + (metric.unit && !/^(bezrozměrný|index )/.test(metric.unit) ? ' ' + metric.unit : '');
   const metricYears = (metric) => metric.years.map(Number).sort((a, b) => a - b);
   function seriesOf(geo, metric) {
     return metricYears(metric).map((year) => {
@@ -314,7 +314,7 @@
       };
       name.append(' ', toggle);
     }
-    name.append(node('small', metric.unit), more);
+    name.append(node('small', metric.unit + (metric.unitNote ? ' · ' + metric.unitNote : '')), more);
     tr.append(name);
     const entries = year ? countries.map((c) => countryIndicators.entry(store.data, c, year, metric, observationNote)) : [];
     if (entries.length === 2 && entries[0].period !== entries[1].period) name.append(node('small','Odlišná účetní období'));

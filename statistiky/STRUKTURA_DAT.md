@@ -1,6 +1,6 @@
 # Struktura dat statistik
 
-Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 15. 12. 2026 (doplněna přesnost ukazatelů, společné příznaky a datum sestavení). Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
+Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 15. 12. 2026 (doplněna přesnost ukazatelů, společné příznaky a datum sestavení; srozumitelnější názvy a jednotky, pole `unitNote`, stránka O datech). Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
 
 ## Shrnutí
 
@@ -80,7 +80,7 @@ Společné definice pro celé vydání. Obsahuje všechna metadata úplného exp
 | `sourceProfiles` | Která tabulka OECD, MMF GFS nebo WEO slouží pro příjmy, výdaje, saldo, daně a účel. |
 | `exchangeRates` | Kurzová tabulka Eurostatu použitá pro převod do eur. |
 | `populationCoverage` | Za každý rok počet obyvatel světa, sledovaných zemí a zemí s úplnými fiskálními souhrny. |
-| `indicators.items` | 121 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. Dále `decimals` (počet zobrazených desetinných míst, záporné číslo zaokrouhlí na desítky či stovky; CSV má plnou přesnost) a u řad, kde mají stejný příznak všechny hodnoty, `commonFlags` a `flagNote` (například modelový odhad MOP). Web takový příznak vysvětlí jednou u ukazatele, ne u každého státu. |
+| `indicators.items` | 121 ukazatelů: kód, český název, jednotka, téma, definice, zdrojový kód a dostupné roky. Dále `decimals` (počet zobrazených desetinných míst, záporné číslo zaokrouhlí na desítky či stovky; CSV má plnou přesnost) a u řad, kde mají stejný příznak všechny hodnoty, `commonFlags` a `flagNote` (například modelový odhad MOP). Web takový příznak vysvětlí jednou u ukazatele, ne u každého státu. U jednotek, kterým laik nemusí rozumět (indexy, parita kupní síly, úroky v % příjmů), také `unitNote` s vysvětlením jednotky ze `UNIT_NOTES` v `ukazatele_katalog.py`. |
 | `generated` | Datum sestavení vydání v pražském čase. Mění se jen tehdy, když se data změnila. Stránky ho ukazují u zdrojů jako „Data sestavena“. |
 | `indicators.sources` | Zdroje ukazatelů: vydavatel, sada, odkaz, dotaz, datum vydání. |
 | `indicators.topics` | Deset témat a jejich české názvy. |
@@ -99,15 +99,15 @@ Témata a jejich ukazatele:
 
 | Téma (soubor) | Ukazatele | Počet |
 |---|---|---|
-| `dluh` – Dluh a veřejné finance | dluh, saldo, příjmy a výdaje v % HDP, úroky v % příjmů; z MMF WEO pro všechny státy primární saldo a čistý dluh v % HDP a strukturální saldo v % potenciálního HDP | 8 |
-| `ekonomika` – Ekonomika | HDP na obyvatele v mezinárodních $, HDP v mld. USD, růst HDP v %, inflace v %, nezaměstnanost v % pracovní síly, investice, vývoz, dovoz a zpracovatelský průmysl v % HDP; z MMF WEO HDP na obyvatele v USD, saldo běžného účtu a hrubé národní úspory v % HDP | 12 |
+| `dluh` – Dluh a veřejné finance | dluh, saldo, příjmy a výdaje v % HDP, úroky placené státem v % příjmů; z MMF WEO pro všechny státy primární saldo a čistý dluh v % HDP a strukturální saldo v % potenciálního HDP | 8 |
+| `ekonomika` – Ekonomika | HDP na obyvatele v mezinárodních $ (jednotka `mezinárodní $`), HDP v mld. USD, růst HDP v %, inflace v %, nezaměstnanost v % pracovní síly, investice, vývoz, dovoz a zpracovatelský průmysl v % HDP; z MMF WEO HDP na obyvatele v USD, saldo běžného účtu a hrubé národní úspory v % HDP | 12 |
 | `demografie` – Demografie | počet obyvatel v mil., růst v %, podíly věkových skupin v % obyvatel, senioři na 100 osob 15–64 let, plodnost v dětech na ženu, městské obyvatelstvo v %, hustota v os./km²; z OSN WPP medián věku a průměrný věk matky při porodu v letech, hrubá míra porodnosti a úmrtnosti, přirozený přírůstek a čistá migrace na 1 000 obyvatel | 15 |
 | `zdravi` – Zdraví | naděje dožití celkem, žen a mužů v letech, úmrtnost do 5 let a kojenecká na 1 000 narozených, výdaje na zdraví v % HDP, přímé platby domácností v % výdajů na zdraví, očkování v % dětí; z OSN WPP naděje dožití v 65 letech | 9 |
 | `podminky` – Životní podmínky | elektřina, pitná voda a internet v % obyvatel | 3 |
 | `prace` – Trh práce | zaměstnanost od 15 let celkem, žen a mužů, zaměstnanost, nezaměstnanost a NEET mladých 15–24 let, míra ekonomické aktivity od 15 let celkem a žen, neformální zaměstnanost, ženy v řídicích pozicích a podíl práce na HDP, vše v %; skutečně odpracované hodiny v h/týden | 12 |
 | `vzdelavani` – Vzdělávání a výzkum | veřejné výdaje na vzdělávání a výdaje na výzkum a vývoj v % HDP, hrubá míra zápisu do sekundárního a terciárního vzdělávání a dokončení primárního vzdělávání v % věkové skupiny, gramotnost v % osob 15+ (WDI); očekávaná délka vzdělávání a průměrná délka vzdělání dospělých v letech (UNDP) | 8 |
 | `prostredi` – Energie a životní prostředí | emise CO₂ v t CO₂ na obyvatele, obnovitelné zdroje v % konečné spotřeby energie, lesy v % rozlohy souše, expozice PM2,5 v µg/m³ (WDI) | 4 |
-| `spolecnost` – Společnost a rozvoj | index lidského rozvoje, index upravený o nerovnosti a index genderové nerovnosti, bezrozměrné 0–1 (UNDP); Giniho koeficient, bezrozměrný 0–100, extrémní chudoba v % obyvatel, úmyslné vraždy na 100 000 obyvatel, ženy v % křesel parlamentu, vojenské výdaje v % HDP (WDI) | 8 |
+| `spolecnost` – Společnost a rozvoj | index lidského rozvoje, index upravený o nerovnosti a index genderové nerovnosti, jednotka `index 0–1` (UNDP); Giniho koeficient, jednotka `index 0–100`, extrémní chudoba v % obyvatel, úmyslné vraždy na 100 000 obyvatel, ženy v % křesel parlamentu, vojenské výdaje v % HDP (WDI) | 8 |
 | `vek` – Věková pyramida | počet mužů a žen v 21 pětiletých skupinách od 0–4 do 100+ let, v osobách | 42 |
 | `rozpocet` – Rozpočet | původní rozpočtové položky podle zdrojové sady (viz níže) | – |
 
@@ -156,6 +156,10 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 
 ## Kód
 
+Směr ukazatelů („vyšší hodnota je obvykle lepší / horší“) a referenční hranice a cíle (Maastricht 60 % a −3 % HDP, inflační cíl 2 %, NATO 2 % HDP, cíle OSN, WHO) nejsou v datech. Jsou jen na webu v jediném souboru `docs/statistiky/finance/hranice.js` (`StatHranice`), ze kterého čte mapa (střed divergentní stupnice), časové řady a žebříček (čárkovaná čára), popis jednotky ve srovnání a graf Vzdálenost od cíle.
+
+Čísla v příbězích na úvodu nesou atribut `data-overeni` a test `test/pribehy.test.cjs` je přepočítá z `finance-eu.json`. Denní import tento test nespouští, takže revize dat import nezastaví; po aktualizaci dat stačí čísla v textu upravit.
+
 ### Import (`statistiky/`)
 
 | Soubor | Úloha |
@@ -185,6 +189,7 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 | Stránka | Soubory | Co čte |
 |---|---|---|
 | Přehled `/statistiky/` | `index.html`, `prehled.css`, `dluh.js`, `uvod.js`, `finance/hledani.js` | Živou řadu českého dluhu přímo z API Eurostatu, při výpadku uložený graf. Výběr „Začít u státu“ čte `index.json` a seznam států. Pro hledání ukazatele a státu katalog, a to až při prvním použití pole. |
+| O datech `/statistiky/o-datech/` | `o-datech/index.html`, `o-datech.js`, `o-datech.css` | `index.json` a katalog: počty států a ukazatelů, počet sad a poslední datum vydání (`updated`) po vydavatelích. |
 | Karty států `/statistiky/staty/` | `staty/index.html`, `karty.js`, `karty.css`, `finance/kde-jsem.js` | `index.json`, katalog a listy vybraných států. |
 | Veřejné finance `/statistiky/finance/` | `finance/index.html` a moduly `finance.js`, `grafy.js`, `grafy-zaklad.js`, `grafy-moduly.js`, `tabulky.js`, `pohledy.js`, `pojmy.js`, `pyramida.js`, `ukazatele.js`, `uloziste.js`, `hledani.js`, `kde-jsem.js`, `pristupnost.js` (s `pristupnost.css`); typy grafů v `finance/grafy/` | Katalog, srovnávací soubory, rozpočty za rok a listy států. `uloziste.js` načítá soubory podle indexu. |
 

@@ -67,6 +67,15 @@
       a.setAttribute('aria-label', 'Čára · ' + popisek);
       caryNav.append(a);
     }
+    // Referenční hranice a cíle (hranice.js), výchozí zapnuté; zeb-hranice=ne je skryje.
+    const hranice = typeof StatHranice === 'object' ? StatHranice.pro(item.code) : [];
+    const hraniceZap = hranice.length > 0 && params.get('zeb-hranice') !== 'ne';
+    if (hranice.length) {
+      const a = deps.link(href({'zeb-hranice':hraniceZap ? 'ne' : null}), 'Hranice');
+      if (hraniceZap) a.setAttribute('aria-current', 'true');
+      a.setAttribute('aria-label', (hraniceZap ? 'Skrýt čáru · ' : 'Zobrazit čáru · ') + hranice.map((h) => h.kratce).join(', '));
+      caryNav.append(a);
+    }
     ctx.heading('Pořadí států', 'Státy s údajem ve výběru · ' + ctx.entries.length);
     const hlavni = G.lista(
       G.vyber('Řazení', 'zeb-razeni', [[null, 'Jako tabulka'], ['sestupne', 'Od nejvyšší'], ['vzestupne', 'Od nejnižší'],
@@ -128,6 +137,7 @@
       ['svet', 'Medián světa', 'svět', medianZ(vsechny)],
       ['prumer', 'Průměr států', 'Ø', G.souhrn(vsechny)?.prumer ?? null]
     ].filter(([k, , , v]) => cary.has(k) && v != null);
+    if (hraniceZap) hranice.forEach((h) => reference.push(['hranice', h.popis, h.kratce, h.hodnota]));
 
     // ---------- Rozměry ----------
     const seznam = G.html('div', 'visual-list zeb-seznam');
@@ -145,7 +155,7 @@
     if (ctx.entries.some((e) => e.country.code === primary.country.code)) legenda.push(['pruh0', primary.country.name]);
     if (peer && ctx.entries.some((e) => e.country.code === peer.code)) legenda.push(['pruh1', peer.name]);
     if (zvyraznit) legenda.push(['oblast', 'Zvýrazněno · ' + vRade(zvyraznit)]);
-    for (const [klic, nazev, zkratka, v] of reference) legenda.push(['cara-' + klic, zkratka + ' = ' + nazev + ' ' + chartValue(v, item)]);
+    for (const [klic, nazev, zkratka, v] of reference) legenda.push(['cara-' + klic, klic === 'hranice' ? zkratka : zkratka + ' = ' + nazev + ' ' + chartValue(v, item)]);
     const maxVyska = G.vyska(440, panel);
     const odhadSirky = seznam.clientWidth || panel.clientWidth || 600;
     const radkuLegendy = Math.max(1, Math.ceil(legenda.reduce((s, [, t]) => s + t.length * 7.2 + 30, 0) / Math.max(200, odhadSirky - 60)));

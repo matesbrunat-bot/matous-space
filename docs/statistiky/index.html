@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="prehled.css?v=mapa-1">
   <link rel="stylesheet" href="uvod.css?v=mapa-1">
   <link rel="stylesheet" href="finance/pristupnost.css?v=pristupnost-1">
+  <link rel="stylesheet" href="pribehy-uvod.css?v=data-1">
   <script src="finance/pohledy.js?v=mapa-1" defer></script>
   <script src="finance/navigace.js?v=nav-1" defer></script>
   <link rel="stylesheet" href="finance/grafy-zaklad.css?v=ux-1">
@@ -50,6 +51,7 @@
           <a href="finance/#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Časové řady</a>
           <a href="finance/#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Datové tabulky</a>
           <a href="staty/" id="cards-link"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a>
+          <a href="o-datech/" id="about-link"><span class="view-symbol about-symbol" aria-hidden="true"></span>O datech</a>
         </div>
       </nav>
     </div>
@@ -210,6 +212,46 @@
 
     <section class="rychly-start" id="rychly-start" aria-labelledby="rychly-start-title" hidden></section>
 
+    <section class="pribehy-uvod" aria-labelledby="pribehy-uvod-title">
+      <div class="pribehy-uvod-head">
+        <h2 id="pribehy-uvod-title">Co je v datech zajímavé</h2>
+        <p>Šest krátkých zjištění s čísly z aktuálních dat. Klepnutím otevřeš graf, ve kterém číslo najdeš a můžeš ho dál zkoumat.</p>
+      </div>
+      <ul class="pribehy-uvod-mrizka">
+        <li><a href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=dluh.uroky-prijmy">
+          <span class="pribeh-tema">Veřejné finance</span>
+          <strong>Úroky se vrátily</strong>
+          <span class="pribeh-text">V roce 2019 dalo Česko na úroky ze svého dluhu <b data-overeni="hodnota:uroky-prijmy:CZ:2019">1,7 %</b> všech veřejných příjmů. V roce 2024 už <b data-overeni="hodnota:uroky-prijmy:CZ:2024">3,2 %</b>, o něco víc než střední stát EU (<b data-overeni="median:uroky-prijmy:2024">3,1 %</b>).</span>
+          <span class="pribeh-odkaz">Časová řada Česka a mediánu EU</span></a></li>
+        <li><a href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=ekonomika.inflace&amp;cas-staty=SK,PL,HU">
+          <span class="pribeh-tema">Ekonomika</span>
+          <strong>Inflační šok a návrat</strong>
+          <span class="pribeh-text">Spotřebitelské ceny v Česku vzrostly v roce 2022 o <b data-overeni="hodnota:inflace:CZ:2022">15,1 %</b>. V roce 2025 už jen o <b data-overeni="hodnota:inflace:CZ:2025">2,5 %</b>, blízko inflačního cíle 2 %. Maďarsko mělo vrchol až v roce 2023 (<b data-overeni="hodnota:inflace:HU:2023">17,1 %</b>).</span>
+          <span class="pribeh-odkaz">Česko, Slovensko, Polsko a Maďarsko v čase</span></a></li>
+        <li><a href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=ekonomika.rust-hdp&amp;rada=sloupce">
+          <span class="pribeh-tema">Ekonomika</span>
+          <strong>Covidový propad</strong>
+          <span class="pribeh-text">V roce 2020 se české HDP po očištění o růst cen propadlo o <b data-overeni="hodnota:rust-hdp:CZ:2020">5,3 %</b>, víc než ve středním státě EU (<b data-overeni="median:rust-hdp:2020">3,6 %</b>). O rok později vzrostlo o <b data-overeni="hodnota:rust-hdp:CZ:2021">4,0 %</b>.</span>
+          <span class="pribeh-odkaz">Roční růst HDP ve sloupcích</span></a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=body&amp;osa-y=saldo-hdp&amp;rok=2025">
+          <span class="pribeh-tema">Veřejné finance</span>
+          <strong>Maastricht v roce 2025</strong>
+          <span class="pribeh-text">Dluh nad 60 % HDP mělo <b data-overeni="pocet-nad:dluh-hdp:2025:60">12</b> z 27 států EU, schodek nad 3 % HDP <b data-overeni="pocet-pod:saldo-hdp:2025:-3">10</b> z nich. Česko splňuje obě hranice s dluhem <b data-overeni="hodnota:dluh-hdp:CZ:2025">44,2 %</b> a schodkem <b data-overeni="hodnota:saldo-hdp:CZ:2025">2,2 %</b> HDP.</span>
+          <span class="pribeh-odkaz">Bodový graf dluhu a salda</span></a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ucel.GF10&amp;typ=prstenec&amp;stat=CZ&amp;rok=2024">
+          <span class="pribeh-tema">Rozpočet</span>
+          <strong>Kam jde 100 Kč výdajů</strong>
+          <span class="pribeh-text">Ze 100 Kč, které vládní instituce v Česku v roce 2024 utratily, šlo <b data-overeni="ucel:CZ:2024:GF10">31 Kč</b> na sociální ochranu včetně důchodů, <b data-overeni="ucel:CZ:2024:GF07">21 Kč</b> na zdravotnictví a <b data-overeni="ucel:CZ:2024:GF09">11 Kč</b> na vzdělávání.</span>
+          <span class="pribeh-odkaz">Výdaje Česka podle účelu</span></a></li>
+        <li><a href="staty/#stat=CZ&amp;tema=vek&amp;porovnat=IN">
+          <span class="pribeh-tema">Demografie</span>
+          <strong>Stárnoucí Česko, mladá Indie</strong>
+          <span class="pribeh-text">Lidé od 65 let tvoří v Česku <b data-overeni="hodnota:seniori:CZ:2025">21,2 %</b> obyvatel, v Indii <b data-overeni="hodnota:seniori:IN:2025">7,4 %</b>. Polovina Čechů je starší než <b data-overeni="hodnota:median-vek:CZ:2023">42,7</b> roku, polovina Indů starší než <b data-overeni="hodnota:median-vek:IN:2023">28,1</b> roku.</span>
+          <span class="pribeh-odkaz">Věkové pyramidy Česka a Indie</span></a></li>
+      </ul>
+      <p class="pribehy-uvod-dalsi">Další příběhy s přehráváním let najdeš na <a href="finance/#zobrazeni=mapa&amp;ukazatel=zdravi.doziti&amp;rok=2021&amp;pribeh=doziti-2021">mapě světa</a>. Odkud čísla pocházejí, vysvětluje stránka <a href="o-datech/">O datech</a>.</p>
+    </section>
+
     <nav class="oblasti" aria-labelledby="oblasti-title">
       <h2 id="oblasti-title">Co v datech najdeš</h2>
       <p>Oblast se otevře ve Srovnání států nebo na Mapě světa, věková pyramida na kartě státu. Konkrétní ukazatel pak vybereš v polích Téma a Položka.</p>
@@ -325,7 +367,7 @@
     </figure>
     <footer class="book-foot overview-foot">
       <a href="../">matous.space</a>
-      <nav aria-label="Další sekce webu"><a href="../vesmir/">Vesmír</a><a href="../portfolio/">Portfolio</a></nav>
+      <nav aria-label="Další sekce webu"><a href="o-datech/">O datech</a><a href="../vesmir/">Vesmír</a><a href="../portfolio/">Portfolio</a></nav>
     </footer>
   </main>
 </body>

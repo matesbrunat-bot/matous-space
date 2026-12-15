@@ -126,14 +126,8 @@
   const svetlost = (barva) => oklab(barva)[0];
 
   // Přirozené referenční hodnoty ukazatelů pro střed divergentní stupnice (mapa-stred=reference).
-  const referencni = {
-    plodnost:{hodnota:2.1, popis:'Hranice obnovy 2,1', kratce:'Obnova 2,1'},
-    inflace:{hodnota:2, popis:'Inflační cíl 2 %', kratce:'Cíl 2 %'},
-    'dluh-hdp':{hodnota:60, popis:'Maastricht 60 % HDP', kratce:'Maastricht 60 %'},
-    'saldo-hdp':{hodnota:-3, popis:'Maastricht −3 % HDP', kratce:'Maastricht −3 %'},
-    'vojenske-vydaje':{hodnota:2, popis:'Cíl NATO 2 % HDP', kratce:'NATO 2 %'},
-    hdi:{hodnota:.8, popis:'Velmi vysoký HDI od 0,8', kratce:'HDI 0,8'}
-  };
+  // Hodnoty jsou společné s časovými řadami a grafem Vzdálenost od cíle (hranice.js).
+  const referencni = typeof StatHranice === 'object' ? StatHranice.stredyMapy() : {};
   // Střed stupnice podle režimu 'auto' | 'nula' | 'median' | 'reference' | 'ne' → {stred, popis}.
   // 'auto': nula, když data mění znaménko, jinak referenční hodnota ukazatele (pokud je).
   function zvolStred(rezim, {hodnoty = [], median = null, kod = null} = {}) {

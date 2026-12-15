@@ -28,6 +28,7 @@
     }
     return soubory.get(cesta);
   }
+  const MESICE = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
   const vydani = (t) => /^\d{4}-\d{2}-\d{2}$/.test(t || '') ? Number(t.slice(8)) + '. ' + Number(t.slice(5, 7)) + '. ' + t.slice(0, 4) : t || '';
 
   let sledovac;
@@ -95,8 +96,9 @@
       li.append(v, text);
       legenda.append(li);
     };
-    for (const r of rady) polozka('', r.barva, r.stat.name + (r === rady[0] ? ' · vybraný' : ' · porovnávaný'));
-    if (sPrognozou.length) polozka('prognoza', '#33507a', 'Prognóza MMF (čárkovaně)');
+    for (const r of rady) polozka('', r.barva, r.stat.name + (r === rady[0] ? ' · vybraný' : ' · porovnávaný') +
+      (r.prog.length && r.posledni ? ' · skutečnost do ' + r.posledni.rok : ''));
+    if (sPrognozou.length) polozka('prognoza', '#33507a', 'Prognóza MMF (čárkovaně na podbarveném pozadí)');
     panel.append(legenda);
 
     // ---------- Rozměry ----------
@@ -121,7 +123,10 @@
       const xp = Math.max(levy, x(zacatekPrognozy));
       svg.append(G.svg('rect', {class:'vejir-oblast', x:xp, y:nahore - 18, width:W - pravy - xp, height:H - dole - nahore + 18}));
       svg.append(G.svg('line', {class:'vejir-hranice', x1:xp, x2:xp, y1:nahore - 18, y2:H - dole}));
-      svg.append(G.svg('text', {class:'vejir-oblast-popis', x:xp + 6, y:nahore - 6}, 'prognóza →'));
+      // Popisky oddělují skutečnost a prognózu i bez barev: vlevo skutečnost, vpravo prognóza MMF s měsícem vydání.
+      const mesic = /^\d{4}-\d{2}/.test(soubor?.release || '') ? ' · ' + MESICE[Number(soubor.release.slice(5, 7)) - 1] + ' ' + soubor.release.slice(0, 4) : '';
+      svg.append(G.svg('text', {class:'vejir-oblast-popis', x:xp + 6, y:nahore - 6}, (uzky ? 'prognóza' : 'prognóza MMF' + mesic) + ' →'));
+      if (xp - levy > 90) svg.append(G.svg('text', {class:'vejir-oblast-popis vejir-skutecnost-popis', x:xp - 6, y:nahore - 6, 'text-anchor':'end'}, '← skutečnost'));
     }
     const mrizka = G.svg('g', {class:'graf-mrizka'});
     for (const t of y.znacky) {

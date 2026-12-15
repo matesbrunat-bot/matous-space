@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="mapa-pohled.css?v=mapa-1">
   <link rel="stylesheet" href="navigace.css?v=nav-1">
   <link rel="stylesheet" href="pristupnost.css?v=pristupnost-1">
+  <link rel="stylesheet" href="data-popisy.css?v=data-1">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
   <script src="../../assets/site-menu.js?v=2" defer></script>
 </head>
@@ -49,6 +50,7 @@
           <a href="#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Časové řady</a>
           <a href="#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Datové tabulky</a>
           <a href="../staty/" id="cards-link"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a>
+          <a href="../o-datech/" id="about-link"><span class="view-symbol about-symbol" aria-hidden="true"></span>O datech</a>
         </div>
       </nav>
     </div>
@@ -202,6 +204,7 @@
               <p>Medián EU27 zahrnuje pro každý rok současné členy EU s dostupnými údaji. Každý má stejnou váhu. Při sudém počtu je medián průměrem dvou prostředních hodnot. První místo má nejvyšší číselná hodnota. Pro pořadí i rozdíl používáme nezaokrouhlené hodnoty.</p>
             </details>
             <span id="compare-source"></span>
+            <a class="about-data-link" href="../o-datech/#rozdily">Proč se zdroje liší</a>
             <div class="actions"><button id="chart-csv" type="button">Stáhnout zobrazenou tabulku (CSV)</button></div>
           </div>
         </section>
@@ -239,6 +242,7 @@
           <p id="unit-explanation"></p>
         </details>
         <span id="book-sources"></span>
+        <a class="about-data-link" href="../o-datech/">O datech: zdroje, metodika a citace</a>
       </footer>
     </div>
     <noscript><p class="notice">Pro otevření knihy zapněte JavaScript. <a href="finance-eu.json">Úplná data v JSON</a></p></noscript>
@@ -286,6 +290,7 @@
   <script src="uloziste.js?v=ux-1" defer></script>
   <script src="ukazatele.js?v=ux-1" defer></script>
   <script src="pyramida.js?v=ux-1" defer></script>
+  <script src="hranice.js?v=data-1" defer></script>
   <script src="grafy-zaklad.js?v=mapa-1" defer></script>
   <script src="grafy-moduly.js?v=lin-1" defer></script>
   <script src="grafy.js?v=lin-1" defer></script>

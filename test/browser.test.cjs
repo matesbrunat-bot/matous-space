@@ -106,7 +106,8 @@ const statisticsModes = [
   ["Mapa světa", "/statistiky/finance/", "mapa"],
   ["Časové řady", "/statistiky/finance/", "vyvoj"],
   ["Datové tabulky", "/statistiky/finance/", "tabulky"],
-  ["Karty států", "/statistiky/staty/", null]
+  ["Karty států", "/statistiky/staty/", null],
+  ["O datech", "/statistiky/o-datech/", null]
 ];
 
 function statisticsMenu(page) {
@@ -123,7 +124,7 @@ function menuEntries(menu) {
   }));
 }
 
-test("statistics menu lists only the seven browsing modes on the overview, finance and country pages", async (t) => {
+test("statistics menu lists only the seven browsing modes and the data page on the overview, finance and country pages", async (t) => {
   const page = await routedPage(t);
   for (const [address, current, ready] of [
     ["/statistiky/", "Úvod", "#rychly-start:visible"],

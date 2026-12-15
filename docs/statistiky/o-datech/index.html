@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103085">
+  <meta name="description" content="Odkud statistiky 156 států pocházejí, jak je zpracováváme, kdy se aktualizují, za jakých podmínek je smíš použít a jak je citovat.">
+  <title>O datech · Statistiky · matous.space</title>
+  <link rel="stylesheet" href="../finance/pohledy.css?v=data-1">
+  <link rel="stylesheet" href="../finance/finance.css?v=ux-1">
+  <link rel="stylesheet" href="o-datech.css?v=data-1">
+  <script defer src="../finance/pohledy.js?v=mapa-1"></script>
+  <script defer src="../finance/uloziste.js?v=ux-1"></script>
+  <script defer src="../finance/pojmy.js?v=ux-1"></script>
+  <script defer src="o-datech.js?v=data-1"></script>
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
+  <script src="../../assets/site-menu.js?v=2" defer></script>
+</head>
+<body class="finance-layout">
+  <a class="skip-link" href="#workspace">Přeskočit na obsah</a>
+  <aside class="nav-rail" id="nav-rail">
+    <div class="rail-inner">
+      <div class="rail-head">
+        <div class="rail-brand"><a class="site-logo" href="../../" data-sekce="statistiky" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a><a id="home" href="../">Statistiky</a></div>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
+      </div>
+      <nav class="finance-nav" id="finance-nav" aria-label="Způsoby procházení statistik">
+        <div class="view-links mode-links">
+          <a href="../" id="overview-link"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Úvod</a>
+          <a href="../finance/#kniha" data-view="kniha"><span class="view-symbol" aria-hidden="true"></span>Rozpočtová kniha</a>
+          <a href="../finance/#srovnani" data-view="srovnani"><span class="view-symbol" aria-hidden="true"></span>Srovnání států</a>
+          <a href="../finance/#mapa" data-view="mapa"><span class="view-symbol" aria-hidden="true"></span>Mapa světa</a>
+          <a href="../finance/#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Časové řady</a>
+          <a href="../finance/#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Datové tabulky</a>
+          <a href="../staty/" id="cards-link"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Karty států</a>
+          <a href="./" id="about-link" aria-current="page"><span class="view-symbol about-symbol" aria-hidden="true"></span>O datech</a>
+        </div>
+      </nav>
+    </div>
+  </aside>
+  <main class="book o-datech" id="workspace" tabindex="-1">
+    <header class="book-head">
+      <div>
+        <h1>O datech</h1>
+        <p class="view-lead">Odkud čísla pocházejí, co s nimi děláme, proč se mezi zdroji můžou lišit, jak často se obnovují a jak je smíš použít.</p>
+      </div>
+    </header>
+
+    <nav class="od-obsah" aria-label="Obsah stránky">
+      <a href="#zdroje">Zdroje</a><a href="#zpracovani">Zpracování</a><a href="#rozdily">Proč se čísla liší</a><a href="#aktualizace">Aktualizace</a><a href="#pojmy">Pojmy</a><a href="#licence">Licence a citace</a>
+    </nav>
+
+    <section class="od-oddil" id="v-kostce" aria-labelledby="kostka-title">
+      <h2 id="kostka-title">V kostce</h2>
+      <dl class="od-cisla">
+        <div><dt>Sledované státy</dt><dd id="od-staty">156</dd></div>
+        <div><dt>Ukazatele</dt><dd id="od-ukazatele">121</dd></div>
+        <div><dt>Vydavatelé dat</dt><dd>7</dd></div>
+        <div><dt>Roky</dt><dd id="od-roky">2015–2026</dd></div>
+      </dl>
+      <p>Všechna čísla přebíráme od oficiálních statistických institucí. Sami nic neodhadujeme ani nedopočítáváme, s výjimkou jednoduchých podílů ze dvou zveřejněných částek (například úroky dělené příjmy). U takových podílů vždy uvádíme vzorec.</p>
+    </section>
+
+    <section class="od-oddil" id="zdroje" aria-labelledby="zdroje-title">
+      <h2 id="zdroje-title">Odkud co bereme</h2>
+      <p>Import čte data od sedmi vydavatelů. Počet sad a datum posledního vydání níže se načítají z aktuálního katalogu dat.</p>
+      <div class="scroll"><table class="od-tabulka" aria-labelledby="zdroje-title">
+        <thead><tr><th scope="col">Vydavatel</th><th scope="col">Co od něj bereme</th><th scope="col">Sady v importu</th><th scope="col">Poslední vydání</th></tr></thead>
+        <tbody id="od-zdroje">
+          <tr data-vydavatel="Eurostat"><th scope="row"><a href="https://ec.europa.eu/eurostat/data/database">Eurostat</a></th><td>Rozpočty, dluh a saldo států EU, Islandu, Norska a Švýcarska. Sociální dávky ESSPROS. Kurzy měn.</td><td class="mono" data-pole="sady">14</td><td class="mono" data-pole="vydani">—</td></tr>
+          <tr data-vydavatel="OECD"><th scope="row"><a href="https://www.oecd.org/en/data/datasets/government-finances-and-public-sector-debt.html">OECD</a></th><td>Rozpočty 12 vyspělých zemí mimo EU, například USA, Japonska a Spojeného království.</td><td class="mono" data-pole="sady">5</td><td class="mono" data-pole="vydani">—</td></tr>
+          <tr data-vydavatel="MMF"><th scope="row"><a href="https://data.imf.org/">Mezinárodní měnový fond (MMF)</a></th><td>Rozpočty dalších zemí (výkazy GFS a historické řady World Economic Outlook). Dluh, saldo, příjmy a výdaje států mimo EU. Prognózy nepřebíráme.</td><td class="mono" data-pole="sady">11</td><td class="mono" data-pole="vydani">—</td></tr>
+          <tr data-vydavatel="Statistics Canada"><th scope="row"><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1010000501">Statistics Canada</a></th><td>Výdaje kanadských vládních institucí podle účelu.</td><td class="mono" data-pole="sady">1</td><td class="mono" data-pole="vydani">—</td></tr>
+          <tr data-vydavatel="Světová banka"><th scope="row"><a href="https://data.worldbank.org/">Světová banka</a></th><td>Ekonomika, demografie, zdraví, životní podmínky, vzdělávání, životní prostředí a společnost (World Development Indicators).</td><td class="mono" data-pole="sady">44</td><td class="mono" data-pole="vydani">—</td></tr>
+          <tr data-vydavatel="Mezinárodní organizace práce"><th scope="row"><a href="https://ilostat.ilo.org/">Mezinárodní organizace práce (ILOSTAT)</a></th><td>Zaměstnanost, nezaměstnanost mladých, odpracované hodiny a další údaje o trhu práce.</td><td class="mono" data-pole="sady">8</td><td class="mono" data-pole="vydani">—</td></tr>
+          <tr data-vydavatel="OSN"><th scope="row"><a href="https://population.un.org/wpp/">OSN</a></th><td>Věkové pyramidy a demografické odhady (World Population Prospects). Index lidského rozvoje a další indexy Programu OSN pro rozvoj (UNDP).</td><td class="mono" data-pole="sady">13</td><td class="mono" data-pole="vydani">—</td></tr>
+        </tbody>
+      </table></div>
+      <p class="od-pozn">Datum vydání uvádí každý vydavatel jinak a někteří ho nezveřejňují. Pomlčka znamená, že ho zdroj v datech neposílá. U každého grafu a ukazatele najdeš odkaz přímo na zdrojovou tabulku.</p>
+    </section>
+
+    <section class="od-oddil" id="zpracovani" aria-labelledby="zpracovani-title">
+      <h2 id="zpracovani-title">Co s daty děláme</h2>
+      <ul class="od-body">
+        <li><strong>Veřejné finance znamenají sektor vládních institucí.</strong> Patří do něj stát, kraje, obce, zdravotní pojišťovny a další veřejné fondy (v účetnictví se značí S.13). Nejde tedy jen o státní rozpočet, který schvaluje parlament.</li>
+        <li><strong>Částky jsou v běžných cenách.</strong> Rozpočtová kniha ukazuje měnu, ve které stát vykazuje. V tabulkách lze zvolit přepočet na eura průměrným kurzem Eurostatu za daný rok.</li>
+        <li><strong>Podíly počítáme ze stejného zdroje.</strong> Čitatel i jmenovatel (například výdaje na zdravotnictví a všechny výdaje) pocházejí ze stejné tabulky, stejné země a stejného roku. Míchat zdroje uvnitř jednoho podílu nedovolíme.</li>
+        <li><strong>Chybějící údaj není nula.</strong> Pomlčka nebo šrafa znamená, že zdroj hodnotu nezveřejnil. Nula je skutečně vykázaná nula.</li>
+        <li><strong>Příznaky kvality přebíráme.</strong> Zdroj někdy označí údaj jako odhad, předběžný údaj nebo zlom v řadě. Takový údaj ukazujeme s poznámkou a časová řada se při zlomu přeruší.</li>
+        <li><strong>Prognózy od skutečnosti oddělujeme.</strong> Z databáze MMF bereme jen roky, které MMF sám označuje jako skutečné. Prognózy se mohou objevit jen v grafu Vývoj s prognózou, a to čárkovanou čarou na podbarveném pozadí. Do žebříčků, map ani karet se nikdy nedostanou.</li>
+      </ul>
+    </section>
+
+    <section class="od-oddil" id="rozdily" aria-labelledby="rozdily-title">
+      <h2 id="rozdily-title">Proč se čísla mezi zdroji můžou lišit</h2>
+      <p><strong>Různý rozsah státu.</strong> Evropské státy vykazují celý sektor vládních institucí podle jednotných pravidel EU. Některé země mimo Evropu posílají MMF jen údaje za ústřední vládu, tedy bez obcí a regionů. Indie například vykazuje ústřední vládu a vlády jednotlivých států. Dluh takové země proto nemusí být přímo srovnatelný s dluhem Česka. Rozsah vlády u každé země ukazuje Rozpočtová kniha.</p>
+      <p><strong>Různé účetní období.</strong> Většina zemí účtuje za kalendářní rok. Indie má fiskální rok od dubna do března, Pákistán od července do června. Rok v grafu proto u některých zemí znamená trochu jiné období, karta státu to vždy uvádí.</p>
+      <p><strong>Revize a různá vydání.</strong> Statistické úřady starší čísla zpětně opravují, když dostanou přesnější podklady. Stejný údaj se proto může lišit od čísla, které jsi viděl před rokem nebo v jiné databázi. My vždy ukazujeme poslední vydání zdroje. Některé ukazatele, například nezaměstnanost podle Mezinárodní organizace práce nebo demografické odhady OSN, jsou navíc modelové odhady a nemusí se shodovat s národní statistikou.</p>
+      <details class="od-detail">
+        <summary>Konkrétní zvláštnosti v datech</summary>
+        <ul>
+          <li>Sierra Leone v roce 2022 škrtla ve své měně tři nuly. MMF ale posílá částky ve starých leone, proto je dělíme tisícem, dokud MMF chybu neopraví.</li>
+          <li>U Mexika v letech 2015–2018 nedává OECD příjmy minus výdaje přesně zveřejněné saldo. Údaje ponecháváme a saldo označujeme příznakem.</li>
+          <li>Eurostat dočasně nezveřejňuje celkové příjmy Dánska kvůli revizi daní.</li>
+          <li>Monako, Severní Korea a Sýrie nemají historické rozpočtové souhrny, Venezuela je má neúplné.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="od-oddil" id="aktualizace" aria-labelledby="aktualizace-title">
+      <h2 id="aktualizace-title">Jak často se data obnovují</h2>
+      <p>Každý den v 11.37 pražského času se všechna data stáhnou ze zdrojů znovu a sestaví se od začátku. Zachytíme tak i zpětné opravy starších let. Když se stahování nepovede nebo nesedí součty, zůstane na webu předchozí ověřené vydání. Na disku držíme vždy dvě vydání, aktuální a předchozí.</p>
+      <p><span id="od-vydani">Současné vydání obsahuje data za roky 2015 až 2026.</span> Zdroje samy vydávají nová čísla různě často. Eurostat zveřejňuje roční rozpočty v dubnu a říjnu, MMF svůj World Economic Outlook v dubnu a říjnu a Světová banka průběžně během roku.</p>
+      <p>Celý ověřený soubor si můžeš stáhnout jako <a href="../finance/finance-eu.json" download>finance-eu.json</a> a jeho kontrolní součet najdeš v souboru <a href="../finance/overeni.sha256">overeni.sha256</a>. Technický popis datových souborů je v <a href="../data/v1/index.json">rozcestníku vydání</a>.</p>
+    </section>
+
+    <section class="od-oddil" id="pojmy" aria-labelledby="pojmy-title">
+      <h2 id="pojmy-title">Nejčastější pojmy</h2>
+      <dl class="od-pojmy" id="od-pojmy">
+        <div><dt>% HDP</dt><dd>Kolik procent ročního výkonu celé ekonomiky daná částka představuje. Dluh 44 % HDP znamená, že na každých 100 Kč vyrobených za rok připadá 44 Kč dluhu.</dd></div>
+        <div><dt>Procentní bod (p. b.)</dt><dd>Rozdíl dvou procent. Když dluh vzroste ze 40 % na 44 % HDP, vzrostl o 4 procentní body, ne o 4 %.</dd></div>
+        <div><dt>Medián EU27</dt><dd>Prostřední hodnota z 27 států Evropské unie. Polovina států má víc, polovina méně. Na rozdíl od průměru ho nevychýlí jeden extrémní stát.</dd></div>
+        <div><dt>Parita kupní síly</dt><dd>Přepočet na dolary, který zohledňuje, že stejné zboží stojí v různých zemích různě. Hodí se pro srovnání životní úrovně.</dd></div>
+        <div><dt>Maastrichtská kritéria</dt><dd>Hranice, které si dala Evropská unie: dluh nejvýše 60 % HDP a schodek nejvýše 3 % HDP. V grafech je kreslíme čárkovaně.</dd></div>
+      </dl>
+      <p class="od-pozn">Další pojmy rozpočtu vysvětluje Rozpočtová kniha přímo u každé položky. Stačí klepnout na název.</p>
+    </section>
+
+    <section class="od-oddil" id="licence" aria-labelledby="licence-title">
+      <h2 id="licence-title">Licence a citace</h2>
+      <p>Data patří jejich vydavatelům. Všichni je zveřejňují k volnému použití s uvedením zdroje, podrobné podmínky se ale liší. Závazné je vždy znění na stránce vydavatele.</p>
+      <ul class="od-body">
+        <li><a href="https://ec.europa.eu/eurostat/about-us/policies/copyright">Eurostat</a>: volné opakované použití s uvedením zdroje (licence CC BY 4.0).</li>
+        <li><a href="https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets">Světová banka</a>: World Development Indicators pod licencí CC BY 4.0.</li>
+        <li><a href="https://www.oecd.org/en/about/terms-conditions.html">OECD</a>: data pod licencí CC BY 4.0.</li>
+        <li><a href="https://www.imf.org/en/About/copyright-and-terms">MMF</a>: použití dat s uvedením zdroje podle podmínek MMF.</li>
+        <li><a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada</a>: Statistics Canada Open Licence.</li>
+        <li><a href="https://ilostat.ilo.org/">ILOSTAT</a>, <a href="https://population.un.org/wpp/">OSN World Population Prospects</a> a <a href="https://hdr.undp.org/">UNDP</a>: volné použití s uvedením zdroje podle podmínek na stránkách vydavatele.</li>
+      </ul>
+      <h3>Jak citovat</h3>
+      <p>Když použiješ graf nebo číslo z těchto stránek, uveď původní zdroj (najdeš ho pod každým grafem) a odkaz na stránku. Například:</p>
+      <p class="od-citace" id="od-citace">Eurostat, Deficit a dluh vládních institucí (gov_10dd_edpt1). Zpracováno v: Statistiky 156 států, matous.space, https://matous.space/statistiky/, staženo 15. 12. 2026.</p>
+      <button type="button" class="od-kopirovat" id="od-kopirovat">Zkopírovat citaci</button>
+      <p class="od-pozn" id="od-kopirovano" role="status"></p>
+    </section>
+    <footer class="book-foot o-datech-foot">
+      <a href="../">Statistiky</a>
+      <nav aria-label="Další sekce webu"><a href="../finance/#srovnani">Srovnání států</a><a href="../staty/">Karty států</a><a href="../../">matous.space</a></nav>
+    </footer>
+  </main>
+</body>
+</html>

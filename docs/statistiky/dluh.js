@@ -22,7 +22,7 @@
       lead:'Dluh vládních institucí na konci roku v procentech HDP.'},
     {code:'saldo-hdp', topic:'dluh', name:'Saldo veřejných financí', unit:'% HDP', source:(eu) => eu ? EDP : WEO,
       lead:'Přebytek nebo schodek vládních institucí za rok v procentech HDP.'},
-    {code:'hdp-obyvatele', topic:'ekonomika', name:'HDP na obyvatele v paritě kupní síly', unit:'mezinár. $', source:() => WDI('NY.GDP.PCAP.PP.KD'),
+    {code:'hdp-obyvatele', topic:'ekonomika', name:'HDP na obyvatele v paritě kupní síly', unit:'mezinárodní $', source:() => WDI('NY.GDP.PCAP.PP.KD'),
       lead:'Produkce na jednoho obyvatele ve stálých mezinárodních dolarech roku 2021.'},
     {code:'rust-hdp', topic:'ekonomika', name:'Reálný růst HDP', unit:'%', source:() => WDI('NY.GDP.MKTP.KD.ZG'),
       lead:'Meziroční změna objemu hrubého domácího produktu ve stálých cenách.'},

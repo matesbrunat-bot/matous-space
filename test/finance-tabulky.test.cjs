@@ -321,10 +321,11 @@ test('all country indicators keep their own scale, unit, period, EU median and s
     const median = (values[Math.floor(values.length/2)] + values[Math.floor((values.length-1)/2)]) / 2;
     const unit = item.unit.startsWith('%') ? '%' : item.unit;
     // Some series (adult literacy) are not reported by Czechia or any EU member.
-    const shown = (v) => Number.isFinite(v) ? clean(fixed(item, v) + (unit.startsWith('bezrozměrný') ? '' : ' ' + unit)) : '—';
+    const shown = (v) => Number.isFinite(v) ? clean(fixed(item, v) + (/^(bezrozměrný|index )/.test(unit) ? '' : ' ' + unit)) : '—';
     assert.equal(clean(await page.locator('#compare-primary-value').textContent()),shown(value('CZ')),key);
     assert.equal(clean(await page.locator('#compare-peer-value').textContent()),shown(median),key);
-    assert.equal(await page.locator('#compare-unit').textContent(),'Jednotka · ' + item.unit + (item.flagNote ? ' · ' + item.flagNote : ''));
+    // Za jednotkou může následovat příznak, její vysvětlení, směr a referenční hranice (hranice.js).
+    assert.ok((await page.locator('#compare-unit').textContent()).startsWith('Jednotka · ' + item.unit),key);
     await page.locator('#compare-metric button').click();
     assert.equal(await page.locator('#term-detail').textContent(),item.detail);
     assert.match(await page.locator('#term-guide').getAttribute('href'),/^https:\/\//);
