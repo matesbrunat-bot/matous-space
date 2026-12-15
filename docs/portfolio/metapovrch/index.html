@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Metapovrch s kotvičkami · matous.space</title>
+  <meta name="description" content="Model trojpásmového mikrovlnného absorbéru s měděnými kotvičkami porovnaný se skutečným měřením (Gallagher a kol., 2023). Tři rezonance sedí na 1,0 %, 3,4 % a 1,0 %.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Metapovrch s kotvičkami">
+  <meta property="og:description" content="Deska s měděnými kotvičkami pohlcuje mikrovlny na třech kmitočtech. Můj model trefil naměřené rezonance na 1,0 %, 3,4 % a 1,0 %.">
+  <meta property="og:image" content="https://matous.space/portfolio/metapovrch/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Okamžité elektrické pole nad měděným motivem metapovrchu při třech rezonancích.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/sekce.css">
+  <link rel="stylesheet" href="studie.css">
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
+  <script src="../../assets/site-menu.js?v=2" defer></script>
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Přejít na obsah</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="site-logo" href="../../index.html" data-sekce="portfolio" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
+    </header>
+    <main id="obsah">
+      <header class="hero-full">
+        <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validace · Elektromagnetismus</p>
+        <h1>Metapovrch s kotvičkami</h1>
+        <p class="hero-lead">Deska s měděnými kotvičkami pohlcuje mikrovlny na třech kmitočtech. Můj model jsem porovnal se <strong>skutečným měřením</strong> a všechny tři rezonance trefil s odchylkou <strong>1,0&nbsp;%</strong>, <strong>3,4&nbsp;%</strong> a <strong>1,0&nbsp;%</strong>, aniž bych ho podle měření ladil.</p>
+        <figure class="field-sheet hero-anim">
+          <figcaption><span>Elektrické pole těsně nad mědí během jedné periody</span><span>Můj model · tři rezonance</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1280" height="800" fetchpriority="high" alt="Animace: tři svislé výřezy téhož měděného motivu ze šestiúhelníků, čtverců a trojúhelníků. Pole nad mědí pulzuje oranžově a tyrkysově. Při 4,11 GHz se rozsvítí okraje šestiúhelníku, při 6,25 GHz okraje čtverců a při 10,26 GHz malé trojúhelníky.">
+        </figure>
+      </header>
+
+      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
+        <h2 id="galerie-nadpis" class="sr-only">Galerie</h2>
+        <div class="gallery">
+          <figure class="gallery-wide">
+            <img src="motiv.webp" width="1200" height="750" loading="lazy" alt="Pohled shora na zlatý měděný motiv na zelené desce: šestiúhelníky, čtverce a trojúhelníky, každý s paprsky ze středu do rohů a s přerušenými stranami. Čárkovaný kosočtverec vyznačuje jednu buňku.">
+            <figcaption>Měděný motiv na desce FR4. Čárkovaný kosočtverec o straně 17,2&nbsp;mm je jedna buňka, kterou model počítá. Zbytek desky jsou její kopie.</figcaption>
+          </figure>
+          <figure class="gallery-wide">
+            <img src="ztraty.webp" width="1600" height="700" loading="lazy" alt="Tři mapy ztrátového výkonu uprostřed desky FR4 na tmavě tyrkysovém pozadí. Při 4,11 GHz svítí žlutě oblast pod šestiúhelníky, při 6,25 GHz pod čtverci a při 10,26 GHz pod trojúhelníky.">
+            <figcaption>Kde se energie mění v teplo: ztráty uprostřed desky FR4. Na každém kmitočtu pohlcuje jiný tvar.</figcaption>
+          </figure>
+          <figure>
+            <img src="kotvicka-hex.webp" width="800" height="800" loading="lazy" alt="Animace detailu šestiúhelníkové kotvičky při 4,11 GHz. Na koncích přerušených stran se střídá oranžové a tyrkysové pole.">
+            <figcaption>Šestiúhelník při 4,11&nbsp;GHz: náboj se přelévá mezi konci přerušených stran.</figcaption>
+          </figure>
+          <figure>
+            <img src="kotvicka-troj.webp" width="800" height="800" loading="lazy" alt="Animace detailu trojúhelníkové kotvičky při 10,26 GHz. Kolem malého trojúhelníku pulzuje silné pole, okolní šestiúhelník zůstává klidný.">
+            <figcaption>Trojúhelník při 10,26&nbsp;GHz: rezonuje jen malá kotvička, okolní tvary jsou v klidu.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
+        <h2 id="vyuziti-nadpis">K čemu to je</h2>
+        <div>
+          <p>Tenká deska, která pohltí mikrovlny jen na vybraných kmitočtech, se hodí všude, kde vadí odraz: v anténních komorách, u radarů nebo u přístrojů, které se navzájem ruší. Autoři cílí i na potravinářství, kde se mikrovlnami ohřívá, suší a pasterizuje. Tvar kotviček určuje, který kmitočet deska pohltí, a ověřený model dovolí navrhnout nový povrch bez výroby desítek vzorků.</p>
+        </div>
+      </section>
+
+      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="dukaz-nadpis">Důkaz</h2>
+          <p>Model jsem porovnal se skutečným měřením, ne s jiným výpočtem. Všechny tři rezonance leží do 3,4&nbsp;% od naměřených.</p>
+        </div>
+        <div class="text-band">
+          <p><strong>Co se doopravdy měřilo.</strong> Autoři vyleptali motiv do mědi tloušťky 35&nbsp;µm na tenké fólii a položili ji na desku FR4 tloušťky 1,6&nbsp;mm s kovovou zemí. Vzorek o rozměrech asi 28 × 41&nbsp;cm ozářili širokopásmovou anténou ze vzdálenosti 30&nbsp;cm a vektorový analyzátor změřil, kolik výkonu se od desky odrazí zpět, od 2 do 18&nbsp;GHz. Podle měření jsem nic neladil: velikost buňky a kotviček jsem nastavil jen podle výpočtu autorů pro tři vzorky, z nichž každý nese jen jeden tvar. Desku se všemi třemi tvary jsem pak spočítal jako předpověď.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Šestiúhelníky, měření 4,07 GHz (%)</dt><dd>+1,0 <span>%</span></dd></div>
+          <div><dt>Čtverce, měření 6,05 GHz (%)</dt><dd>+3,4 <span>%</span></dd></div>
+          <div><dt>Trojúhelníky, měření 10,16 GHz (%)</dt><dd>+1,0 <span>%</span></dd></div>
+        </dl>
+        <p class="note" style="margin-top:.8rem">Rezonance je kmitočet, na kterém se od desky odrazí nejméně výkonu. Měření ji ukazuje při 4,07, 6,05 a 10,16&nbsp;GHz, můj model při 4,11, 6,26 a 10,26&nbsp;GHz.</p>
+        <div class="proof-pair" style="grid-template-columns:minmax(0,1fr)">
+          <figure>
+            <img src="dukaz-odrazivost.webp" width="1550" height="860" loading="lazy" alt="Graf odrazivosti v decibelech proti kmitočtu od 2 do 14 GHz. Černé měření a tyrkysový model mají ostré poklesy u 4,1, 6,1 až 6,3 a 10,2 GHz. U každého poklesu je popisek s kmitočtem měření a modelu.">
+            <figcaption>Deska se všemi třemi tvary: černě měření, tyrkysově můj model.</figcaption>
+          </figure>
+          <figure>
+            <img src="dukaz-samostatne.webp" width="1550" height="540" loading="lazy" alt="Tři grafy odrazivosti pro vzorky s jediným tvarem. Tyrkysový model a šedá čárkovaná křivka výpočtu autorů se kryjí, černé měření leží o 3 až 4 procenta níž.">
+            <figcaption>Vzorky s jediným tvarem: podle nich jsem nastavil velikost buňky a kotviček (šedě výpočet autorů, tyrkysově můj model, černě měření).</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
+        <div class="section-heading">
+          <h2 id="postup-nadpis">Jak se to dělá</h2>
+          <p>Proč kotvička pohlcuje a jak jsem model sestavil krok za krokem.</p>
+        </div>
+        <div class="how-intro">
+          <p>Každá kotvička je malý rezonátor. Dopadající vlna rozkmitá náboj v mědi a ten se přelévá mezi konci přerušených stran. Na vlastním kmitočtu kotvičky, který určuje hlavně její velikost, kmitání zesílí a pole se nahromadí v desce pod mědí, kde se ve ztrátovém FR4 mění v teplo. Kovová zem nepropustí nic, takže co se neodrazí, je pohlceno. Největší šestiúhelník rezonuje nejníž, nejmenší trojúhelník nejvýš. Motiv má trojčetnou souměrnost, proto při kolmém dopadu nezáleží na polarizaci vlny.</p>
+          <dl class="facts">
+            <div><dt>Pohltivost (bezrozměrná)</dt><dd><math class="vzorec"><mi>A</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>|</mo><msub><mi>S</mi><mn>11</mn></msub><mo>|</mo></mrow><mn>2</mn></msup></math></dd></div>
+            <div><dt>Mez ohybu šestiúhelníkové mřížky (Hz)</dt><dd><math class="vzorec"><msub><mi>f</mi><mi>d</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><msub><mi>c</mi><mn>0</mn></msub></mrow><mrow><msqrt><mn>3</mn></msqrt><mi>a</mi></mrow></mfrac></math></dd></div>
+          </dl>
+          <p class="note">S<sub>11</sub> je činitel odrazu (bezrozměrný), c<sub>0</sub> rychlost světla (m/s), a strana buňky (m). Pod kmitočtem f<sub>d</sub>, tady 20,1&nbsp;GHz, se vlna odráží jen zpět a jednu buňku stačí počítat s periodickými okraji.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Geometrie</h3>
+            <p>Rozměry kotviček nejsou v článku jednoznačné, a tak jsem motiv proložil přímo obrázkem buňky z článku: šestiúhelníky ve vrcholech kosočtverce, dva trojúhelníky uvnitř a tři čtverce mezi nimi, pásky i mezery široké 0,5&nbsp;mm. Velikost buňky 17,2&nbsp;mm jsem určil tak, aby vzorek se samotnými šestiúhelníky rezonoval jako ve výpočtu autorů, a stejně jsem doladil čtverce a trojúhelníky.</p>
+          </li>
+          <li>
+            <h3>Model</h3>
+            <p>V simulaci metodou konečných prvků řeším Maxwellovy rovnice v kmitočtové oblasti pro jedinou buňku. Měď a zem jsou dokonalé vodiče, FR4 má relativní permitivitu 4,17 − 0,07i. Boky buňky spojují Floquetovy periodické podmínky, takže se buňka chová jako nekonečná deska, a shora na ni dopadá rovinná vlna z periodického portu 12&nbsp;mm nad mědí.</p>
+          </li>
+          <li>
+            <h3>Síť a výpočet</h3>
+            <p>Síť má 57&nbsp;850 čtyřstěnů a 377&nbsp;tisíc neznámých. Zjemnil jsem ji tak daleko, že se rezonance při dalším zjemnění posune jen o 0,15&nbsp;%. Rozmítání 228 kmitočtů od 2 do 14&nbsp;GHz, u rezonancí po 10&nbsp;MHz, trvalo hodinu.</p>
+          </li>
+          <li>
+            <h3>Ověření</h3>
+            <p>Desku se všemi třemi tvary jsem nejprve spočítal a teprve potom porovnal s měřením. Po spojení tvarů se v měření rezonance posunou o 2 až 7&nbsp;% níž proti vzorkům s jediným tvarem a model tento posun předpoví, proto sedí lépe než samotné vzorky.</p>
+          </li>
+        </ol>
+        <p class="limits"><strong>Hranice modelu.</strong> Měď má nulovou tloušťku a nulové ztráty, tenkou fólii a lepidlo pod motivem model neobsahuje. Polohu rezonancí to téměř neovlivní, hloubku poklesů ano: model pohltí méně než skutečná deska, stejně jako výpočet autorů.</p>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>Metapovrch navrhli, vyrobili a změřili C. P. Gallagher, J. K. Hamilton, I. R. Hooper, J. R. Sambles, A. P. Hibbins, C. R. Lawrence a J. Bows v&nbsp;<cite>Scientific Reports</cite> 13 (2023), článek 3641, pod licencí CC&nbsp;BY&nbsp;4.0. Naměřená data jsou volně v repozitáři University of Exeter. Výpočet a zpracování pro portfolio jsem udělal sám.</p>
+      <nav aria-label="Zdroje">
+        <a href="https://doi.org/10.1038/s41598-023-30386-5">Původní studie</a>
+        <a href="https://doi.org/10.24378/exe.4504">Data autorů</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.cs">Licence CC BY 4.0</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
