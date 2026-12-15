@@ -2442,12 +2442,15 @@
 
   async function render() {
     const ticket = ++requestNumber;
+    repairLink();
     const {view, params} = route();
     const topicTable = view === 'tabulky' && params.get('tabulka') === 'ukazatele' && Boolean(db.indicators);
     const inBook = view === 'kniha', inTables = view === 'tabulky' && !topicTable;
     const inChart = view === 'srovnani' || view === 'vyvoj' || view === 'mapa' || topicTable;
     const selected = db.countries.find((c) => c.code === params.get('stat'));
-    const country = selected || (inTables ? null : db.countries.find((c) => c.code === 'CZ') || db.countries[0]);
+    // Bez státu v adrese platí naposledy zvolený stát (navigace.js), při první návštěvě Česko.
+    const country = selected || (inTables ? null : StatNavigace.vychoziStat(db.countries));
+    if (selected) StatNavigace.ulozStat(selected.code);
     const page = {view, params, topicTable, inBook, inTables, inChart, country};
     try {
       if (store) {
@@ -2518,8 +2521,9 @@
       if (!isTopic && (params.has('rok') || year !== db.defaultYear)) changes.rok = year;
       if (target === 'vyvoj' && year < firstYear) changes.od = year;
       if (target === 'vyvoj' && year > lastYear) changes.do = year;
-      entry.href = href(changes);
+      entry.href = tidyLink(href(changes), target, view);
     }
+    contextLinks({view, params, topicTable, inChart, country, year});
     if (inBook) {
       const standard = {oecd:'OECD / SNA', gfs:'MMF / GFSM 2014', weo:'MMF / WEO'}[country.profile] || 'ESA 2010';
       el('edition').textContent = 'Vládní instituce · ' + standard;
@@ -2547,6 +2551,120 @@
       else target?.scrollIntoView({block:'nearest'});
       nextFocus = null;
     }
+  }
+
+  // ---------- Navigace mezi pohledy (návrhy úvod a navigace) ----------
+  // Neplatný odkaz: kód státu bez ohledu na velikost písmen, neznámý stát, ukazatel nebo pohled
+  // se nahradí výchozím, nahoře se ukáže upozornění a adresa se opraví (history.replaceState).
+  function repairLink() {
+    const warning = el('link-warning');
+    StatNavigace.skryjUpozorneni(warning);
+    const fragment = location.hash.slice(1);
+    if (!fragment.includes('=')) return;
+    let params = new URLSearchParams(fragment);
+    const messages = [];
+    let changed = false;
+    const allCountries = route().view === 'tabulky' && params.get('tabulka') !== 'ukazatele';
+    const fallbackName = () => allCountries ? 'přehled všech států' : StatNavigace.vychoziStat(db.countries)?.name || 'výchozí stát';
+    for (const key of ['stat', 'porovnat']) {
+      const value = params.get(key);
+      if (!value) continue;
+      const match = StatNavigace.najdiStat(db.countries, value);
+      if (match) {
+        if (match.code !== value) { params.set(key, match.code); changed = true; }
+        continue;
+      }
+      params.delete(key);
+      changed = true;
+      messages.push(key === 'stat' ? 'Odkaz obsahuje neznámý stát „' + value + '“, proto se zobrazuje ' + fallbackName() + '.' :
+        'Odkaz obsahuje neznámý stát pro porovnání „' + value + '“, porovnání se proto nezobrazuje.');
+    }
+    const wantedView = params.get('zobrazeni');
+    if (wantedView && !financeViews.has(wantedView)) {
+      params.delete('zobrazeni');
+      const fallbackView = ['rok', 'stat', 'mena', 'cleneni', 'skupina'].some((key) => params.has(key)) ? 'tabulky' : 'kniha';
+      params = new URLSearchParams([['zobrazeni', fallbackView], ...params]);
+      changed = true;
+      messages.push('Odkaz obsahuje neznámý pohled „' + wantedView + '“, proto se zobrazuje ' + (fallbackView === 'tabulky' ? 'datová tabulka.' : 'rozpočtová kniha.'));
+    }
+    const view = params.get('zobrazeni') || route().view;
+    const wanted = params.get('ukazatel');
+    if (wanted && ['srovnani', 'vyvoj', 'mapa', 'tabulky'].includes(view)) {
+      const [id = '', code = ''] = wanted.split('.');
+      const section = db.sections.find((s) => !s.country && s.id.toLowerCase() === id.toLowerCase());
+      const row = section?.rows.find((r) => r.parent && r.code.toLowerCase() === code.toLowerCase());
+      if (row) {
+        if (section.id + '.' + row.code !== wanted) { params.set('ukazatel', section.id + '.' + row.code); changed = true; }
+      } else if (section) {
+        const fallback = indicator(section, null);
+        params.set('ukazatel', section.id + '.' + fallback.code);
+        changed = true;
+        messages.push('Odkaz obsahuje neznámou položku „' + code + '“ v tématu ' + plainName(section.name) + ', proto se zobrazuje ' + fallback.name + '.');
+      } else {
+        params.delete('ukazatel');
+        for (const key of ['strana', 'prijmy', 'vydaje']) params.delete(key);
+        changed = true;
+        messages.push('Odkaz obsahuje neznámý ukazatel „' + wanted + '“, proto se zobrazuje výchozí veřejný dluh v % HDP.');
+      }
+    }
+    if (!changed) return;
+    StatNavigace.opravAdresu(params);
+    if (messages.length) StatNavigace.upozorni(warning, messages);
+  }
+
+  // Odkaz z menu nese jen parametry, kterým cílový pohled rozumí (žádné zbytky jiných pohledů).
+  const bookKeys = ['stat', 'rok', 'strana'];
+  const budgetTableKeys = ['stat', 'rok', 'mena', 'cleneni', 'skupina', 'rozpis-od', 'rozpis-do', 'rozpis-sloupec'];
+  const chartKeys = ['stat', 'porovnat', 'rok', 'ukazatel', 'zaklad', 'strana', 'prijmy', 'vydaje'];
+  function tidyLink(link, target, view) {
+    if (target === view) return link;
+    const params = new URLSearchParams(link.slice(1));
+    const topicTable = target === 'tabulky' && params.get('tabulka') === 'ukazatele';
+    const keep = target === 'kniha' ? bookKeys : target === 'tabulky' ? (topicTable ? ['stat', 'rok', 'tabulka', 'ukazatel'] : budgetTableKeys) :
+      target === 'vyvoj' ? [...chartKeys, 'rada', 'od', 'do'] :
+      ['srovnani', 'mapa'].includes(view) ? null : [...chartKeys, 'typ'];
+    if (!keep) {
+      // Mezi srovnáním a mapou zůstává nastavení mapy; řady patří jen časovým řadám.
+      for (const key of ['rada', 'od', 'do']) params.delete(key);
+    } else for (const key of [...params.keys()]) if (key !== 'zobrazeni' && !keep.includes(key)) params.delete(key);
+    params.delete('zobrazeni');
+    return params.size ? '#zobrazeni=' + target + '&' + params : '#' + target;
+  }
+
+  // Název záložky, odkaz na kartu státu v menu a řádek Kam dál pod výběrem státu.
+  function contextLinks({view, params, topicTable, inChart, country, year}) {
+    const viewName = financeViews.get(view).join(' ');
+    const section = inChart && db.sections.find((s) => s.id === el('compare-section').value);
+    const row = section && indicator(section, el('compare-item').value);
+    const peer = db.countries.find((c) => c.code === params.get('porovnat') && c !== country) || null;
+    const countries = [country, peer].filter(Boolean).map((c) => c.name).join(' a ');
+    const parts = topicTable ? [row?.name, 'Tabulka ukazatele'] :
+      inChart ? [row?.name, view === 'mapa' ? year : countries, viewName] :
+      view === 'kniha' ? [country && country.name + ' ' + year, viewName] :
+      [country ? country.name + ' ' + year : 'Všechny státy ' + year, viewName];
+    document.title = [...parts, 'Statistiky · matous.space'].filter(Boolean).join(' · ');
+
+    const cards = el('cards-link');
+    const cardParams = new URLSearchParams();
+    if (country) cardParams.set('stat', country.code);
+    if (peer && view !== 'kniha') cardParams.set('porovnat', peer.code);
+    if (section?.indicatorTopic) cardParams.set('tema', section.id);
+    const cardsBase = cards.href.split('#')[0];
+    cards.href = cardsBase + (cardParams.size ? '#' + cardParams : '');
+
+    const next = el('country-next');
+    next.hidden = !inChart || topicTable || !country || !row;
+    if (next.hidden) return;
+    const sep = () => styled('span', 'oddelovac', ' · ');
+    const items = [];
+    const cardLink = new URLSearchParams({stat:country.code});
+    if (section.indicatorTopic) cardLink.set('tema', section.id);
+    items.push(link(cardsBase + '#' + cardLink, 'karta státu'));
+    if (country.hasBudget !== false) items.push(link(tidyLink(href({zobrazeni:'kniha', stat:country.code}), 'kniha', view), 'rozpočtová kniha'));
+    const indicatorKey = section.id + '.' + row.code;
+    if (view === 'vyvoj') items.push(link(tidyLink(href({zobrazeni:'srovnani', ukazatel:indicatorKey}), 'srovnani', view), 'srovnání států v tomto ukazateli'));
+    else items.push(link(tidyLink(href({zobrazeni:'vyvoj', ukazatel:indicatorKey, rok:null}), 'vyvoj', view), 'časová řada tohoto ukazatele'));
+    next.replaceChildren(node('strong', country.name + ':'), ' ', ...items.flatMap((a, i) => i ? [sep(), a] : [a]));
   }
 
   function downloadRows(rows, name) {
@@ -2653,6 +2771,7 @@
   }
 
   showView(route().view);
+  el('head-share').append(StatNavigace.odkazTlacitko());
   window.addEventListener('hashchange', () => {
     const view = route().view, changed = activeView !== view;
     if (el('term-dialog').open) el('term-dialog').close();

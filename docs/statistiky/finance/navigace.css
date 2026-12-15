@@ -1,0 +1,26 @@
+/* Společná navigace: upozornění na neplatný odkaz, Kopírovat odkaz, odkazy Kam dál. */
+.link-warning { border-left: 4px solid #ecae41; background: #fff6df; color: var(--ink); }
+
+.kopirovat-odkaz { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.1rem; padding: .3rem .75rem; border: 1px solid #8eafe0; border-radius: 0; background: var(--cover); color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+.kopirovat-odkaz::before { content: ""; width: .95rem; height: .95rem; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8.5 11.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1'/%3E%3Cpath d='M11.5 8.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8.5 11.5a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1'/%3E%3Cpath d='M11.5 8.5a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1'/%3E%3C/svg%3E") center/contain no-repeat; }
+.kopirovat-odkaz:hover { background: #173a9a; }
+.kopirovat-odkaz:focus-visible { outline: 3px solid #ecae41; outline-offset: 2px; }
+.kopirovat-odkaz-stav:empty { display: none; }
+.kopirovat-odkaz-stav { font-weight: 600; }
+.kopirovat-odkaz.hotovo > span:first-child { display: none; }
+.head-share:empty { display: none; }
+[data-page="mapa"] .head-share { display: none; }
+
+/* Řádek Kam dál pod výběrem států ve srovnání a časových řadách. */
+.country-next { margin: .15rem 0 .9rem; color: var(--quiet); font-size: .9rem; line-height: 1.5; }
+.country-next strong { color: var(--ink); font-weight: 600; }
+.country-next a { color: var(--cover); }
+.country-next .oddelovac { white-space: pre; color: #6d8aba; }
+
+/* Karta státu: nadpis s tlačítkem Kopírovat odkaz a odkazy žebříček · časová řada u řádku. */
+.sheet-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; }
+.sheet-head h2 { margin-bottom: 0 !important; }
+.country-sheet .karta-dalsi { display: block; margin-top: .25rem; font-size: .82rem; color: var(--quiet); }
+.country-sheet .karta-dalsi a { color: var(--cover); }
+/* Na telefonu má mapa přednost: řádek Kam dál se v pohledu Mapa nezobrazuje. */
+@media (max-width: 40rem) { [data-page="mapa"] .country-next { display: none; } }

@@ -79,6 +79,18 @@
     }));
   }
 
+  // Menu a nadpisy způsobů procházení vedou na zvolený stát. Stát Česko je výchozí, proto
+  // ho odkazy nenesou a adresy zůstávají krátké.
+  function menuLinks(country) {
+    const stat = country.code === fallback && !window.StatNavigace?.posledniStat() ? null : country.code;
+    for (const a of document.querySelectorAll('a[data-view]')) {
+      a.dataset.base ||= a.getAttribute('href');
+      a.href = stat ? 'finance/' + hash({zobrazeni:a.dataset.view, stat}) : a.dataset.base;
+    }
+    const cards = document.getElementById('cards-link');
+    if (cards) cards.href = 'staty/' + (stat ? hash({stat}) : '');
+  }
+
   async function init() {
     const shared = window.statistikyIndex ||= fetch(new URL('index.json', base), {cache:'no-cache'})
       .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
@@ -94,7 +106,9 @@
     const select = node('select');
     select.id = 'rychly-start-stat';
     select.append(...countries.map((c) => new Option(c.name, c.code)));
-    select.value = countries.some((c) => c.code === fallback) ? fallback : countries[0].code;
+    // Výchozí je naposledy zvolený stát (navigace.js), při první návštěvě Česko.
+    const remembered = window.StatNavigace?.najdiStat(countries, StatNavigace.posledniStat());
+    select.value = remembered ? remembered.code : countries.some((c) => c.code === fallback) ? fallback : countries[0].code;
     const label = node('label', 'Stát');
     label.htmlFor = select.id;
     const pick = node('span', null, 'pick');
@@ -104,8 +118,15 @@
 
     const list = node('ul', null, 'rs-links');
     list.id = 'rychly-start-odkazy';
-    const update = () => render(list, countries.find((c) => c.code === select.value) || countries[0]);
-    select.addEventListener('change', update);
+    const update = () => {
+      const country = countries.find((c) => c.code === select.value) || countries[0];
+      render(list, country);
+      menuLinks(country);
+    };
+    select.addEventListener('change', () => {
+      window.StatNavigace?.ulozStat(select.value);
+      update();
+    });
 
     const title = node('h2', 'Začít u státu');
     title.id = 'rychly-start-title';
@@ -113,8 +134,8 @@
     head.append(title, node('p', 'Vyber stát a otevři jeho data ve způsobu procházení, který potřebuješ.'), field);
     section.replaceChildren(head, list);
     update();
-    // Na telefonu je rychlý start hned pod úvodem, ne až po šesti kartách.
-    if (window.matchMedia('(max-width: 44rem)').matches) document.querySelector('.zpusoby')?.before(section);
+    // Rychlý start je hned pod úvodem, aby byl výběr státu vidět na první obrazovce.
+    document.querySelector('.zpusoby')?.before(section);
     section.hidden = false;
   }
 

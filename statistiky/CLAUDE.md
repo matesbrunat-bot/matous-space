@@ -9,7 +9,7 @@ Zvláštní pravidla zatím nejsou, platí kořenový CLAUDE.md. Před prací se
 - Uložení dat, soubory, tok dat a zdroje: [STRUKTURA_DAT.md](STRUKTURA_DAT.md). Přečti před každou změnou dat, importu nebo stránek statistik a po změně struktury nebo zdrojů ho aktualizuj.
 - Metodika jednotlivých zdrojů a výpočtů: [README.md](README.md).
 - Denní obnovu dat spouští úloha [eurostat.yml](../.github/workflows/eurostat.yml) v 11.37 pražského času a commituje do `main`. Proto před prací spusť `git pull`.
-- Testy: [test](../test/) (`test_svetove_zdroje.py`, `test_wdi_osn.py`, `test_uloziste.py`, `finance-tabulky.test.cjs`, `browser.test.cjs`).
+- Testy: [test](../test/) (`test_svetove_zdroje.py`, `test_wdi_osn.py`, `test_uloziste.py`, `finance-tabulky.test.cjs`, `navigace.test.cjs`, `browser.test.cjs`).
 
 ## Zdroje dat
 

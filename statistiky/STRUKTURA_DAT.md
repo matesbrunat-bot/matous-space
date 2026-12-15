@@ -179,6 +179,8 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 | Karty států `/statistiky/staty/` | `staty/index.html`, `karty.js`, `karty.css` | `index.json`, katalog a listy vybraných států. |
 | Veřejné finance `/statistiky/finance/` | `finance/index.html` a moduly `finance.js`, `grafy.js`, `tabulky.js`, `pohledy.js`, `pojmy.js`, `pyramida.js`, `ukazatele.js`, `uloziste.js` | Katalog, srovnávací soubory, rozpočty za rok a listy států. `uloziste.js` načítá soubory podle indexu. |
 
+Společnou navigaci všech tří stránek obsluhuje `finance/navigace.js` (s `navigace.css`): naposledy zvolený stát v prohlížeči (`localStorage`, klíč `stat-posledni`; stát v adrese má vždy přednost, při první návštěvě platí Česko), tlačítko Kopírovat odkaz a upozornění na neplatný odkaz. Neznámý stát, téma, ukazatel nebo pohled v adrese se nahradí výchozím a adresa se opraví bez nového kroku v historii. Obrázek pro náhled při sdílení odkazu (`og:image`) je `nahled.jpg`.
+
 ## Zdroje dat
 
 Import čte 36 datových sad nebo tabulek od sedmi vydavatelů (pod OSN patří WPP i Program OSN pro rozvoj, UNDP). Data jsou od roku 2015.

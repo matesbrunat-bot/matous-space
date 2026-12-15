@@ -234,8 +234,9 @@
   function controls(params) {
     const data = store.data;
     const country = (code) => data.countries.find((c) => c.code === code);
-    const first = country(params.get('stat')) || country('CZ') || data.countries[0];
-    const candidate = country(params.get('porovnat'));
+    // Kód státu bez ohledu na velikost písmen; bez státu v adrese naposledy zvolený stát.
+    const first = StatNavigace.najdiStat(data.countries, params.get('stat')) || StatNavigace.vychoziStat(data.countries);
+    const candidate = StatNavigace.najdiStat(data.countries, params.get('porovnat'));
     const second = candidate && candidate.code !== first.code ? candidate : null;
     const countries = second ? [first, second] : [first];
     const topics = Object.entries(data.indicators.topics).filter(([id]) => countries.some((c) => store.index.countries[c.code][id]));
@@ -263,7 +264,19 @@
     tr.dataset.code = metric.code;
     const name = document.createElement('th');
     name.scope = 'row';
-    name.append(link(metric.name, '../finance/#' + params), node('small', metric.unit));
+    name.append(node('span', metric.name), node('small', metric.unit));
+    // Kam dál: žebříček států a časová řada tohoto ukazatele pro vybraný stát.
+    const series = new URLSearchParams(params);
+    series.set('zobrazeni', 'vyvoj');
+    series.delete('typ');
+    series.delete('rok');
+    const more = node('span', '');
+    more.className = 'karta-dalsi';
+    const ranking = link('žebříček', '../finance/#' + params), trend = link('časová řada', '../finance/#' + series);
+    ranking.setAttribute('aria-label', 'Žebříček států · ' + metric.name);
+    trend.setAttribute('aria-label', 'Časová řada · ' + metric.name);
+    more.append(ranking, ' · ', trend);
+    name.append(more);
     if (G) {
       const toggle = node('button', 'Vývoj');
       toggle.type = 'button';
@@ -366,8 +379,58 @@
     else render();
   }
 
+  // Neplatný odkaz: neznámý stát nebo téma se nahradí výchozím, nahoře se ukáže
+  // upozornění a adresa se opraví bez nového kroku v historii.
+  function repairLink() {
+    const warning = el('link-warning');
+    StatNavigace.skryjUpozorneni(warning);
+    const params = hashParams(), data = store.data, messages = [];
+    let changed = false;
+    for (const key of ['stat', 'porovnat']) {
+      const value = params.get(key);
+      if (!value) continue;
+      const match = StatNavigace.najdiStat(data.countries, value);
+      if (match) { if (match.code !== value) { params.set(key, match.code); changed = true; } continue; }
+      params.delete(key);
+      changed = true;
+      messages.push(key === 'stat' ? 'Odkaz obsahuje neznámý stát „' + value + '“, proto se zobrazuje ' + StatNavigace.vychoziStat(data.countries).name + '.' :
+        'Odkaz obsahuje neznámý stát pro porovnání „' + value + '“, karta se proto zobrazuje bez porovnání.');
+    }
+    const topic = params.get('tema');
+    if (topic && !data.indicators.topics[topic]) {
+      const match = Object.keys(data.indicators.topics).find((id) => id.toLowerCase() === topic.toLowerCase());
+      if (match) params.set('tema', match);
+      else {
+        params.delete('tema');
+        messages.push('Odkaz obsahuje neznámé téma „' + topic + '“, proto se zobrazuje první dostupné téma.');
+      }
+      changed = true;
+    }
+    if (!changed) return;
+    StatNavigace.opravAdresu(params);
+    if (messages.length) StatNavigace.upozorni(warning, messages);
+  }
+
+  // Název záložky, nadpis karty, zapamatovaný stát a menu se stejným výběrem.
+  function describe(countries, topic, rows) {
+    const topicName = store.data.indicators.topics[topic] || 'Ukazatele';
+    const names = countries.map((c) => c.name).join(' a ');
+    el('sheet-topic').textContent = names + ' · ' + topicName;
+    document.title = names + ' · ' + topicName + ' · Karty států · Statistiky · matous.space';
+    StatNavigace.ulozStat(countries[0].code);
+    const metric = rows[0];
+    for (const entry of document.querySelectorAll('#finance-nav a[data-view]')) {
+      const target = entry.dataset.view;
+      const params = new URLSearchParams({zobrazeni:target, stat:countries[0].code});
+      if (metric && ['srovnani', 'mapa', 'vyvoj'].includes(target)) params.set('ukazatel', topic + '.' + metric.code);
+      if (countries[1] && ['srovnani', 'vyvoj'].includes(target)) params.set('porovnat', countries[1].code);
+      entry.href = '../finance/#' + params;
+    }
+  }
+
   async function render() {
     const ticket = ++generation;
+    repairLink();
     const {countries, topic, year} = controls(new URLSearchParams(location.hash.slice(1)));
     el('country-sheet').hidden = true;
     el('card-status').hidden = false;
@@ -376,7 +439,7 @@
       const sheets = await Promise.all(countries.map((country) => store.profile(country.code, topic)));
       if (ticket !== generation) return;
       const rows = store.data.indicators.items.filter((metric) => metric.topic === topic);
-      el('sheet-topic').textContent = store.data.indicators.topics[topic] || 'Ukazatele';
+      describe(countries, topic, rows);
       const pyramid = el('card-pyramid');
       pyramid.hidden = topic !== 'vek';
       if (!pyramid.hidden) {
@@ -425,6 +488,7 @@
     el('porovnat').prepend(new Option('Samostatná karta',''));
     el('rok').replaceChildren(new Option('', ''), ...[...store.data.years].reverse().map((y) => new Option(y,y)));
     el('card-controls').hidden = false;
+    el('sheet-share').replaceChildren(StatNavigace.odkazTlacitko());
     el('card-controls').onchange = () => {
       const params = new URLSearchParams();
       for (const id of ['stat','tema','porovnat','rok']) {

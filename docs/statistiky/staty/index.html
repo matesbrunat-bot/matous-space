@@ -4,13 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
+  <meta name="description" content="Karta státu: všechny ukazatele jednoho tématu na jedné stránce, od ekonomiky a zdraví po práci a věkovou strukturu. Srovnání dvou států, vývoj od roku 2015 a medián EU27.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="matous.space">
+  <meta property="og:title" content="Karty států · Statistiky států světa">
+  <meta property="og:description" content="Všechny ukazatele jednoho tématu pro vybraný stát na jedné stránce. Srovnání dvou států, vývoj od roku 2015 a medián EU27.">
+  <meta property="og:image" content="https://matous.space/statistiky/nahled.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mapa světa obarvená podle veřejného dluhu v procentech HDP.">
   <title>Karty států · Statistiky · matous.space</title>
   <link rel="stylesheet" href="../finance/pohledy.css?v=mapa-1">
   <link rel="stylesheet" href="../finance/finance.css?v=ux-1">
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
   <link rel="stylesheet" href="../finance/grafy-zaklad.css?v=ux-1">
   <link rel="stylesheet" href="karty.css?v=ux-1">
+  <link rel="stylesheet" href="../finance/navigace.css?v=nav-1">
   <script defer src="../finance/pohledy.js?v=mapa-1"></script>
+  <script defer src="../finance/navigace.js?v=nav-1"></script>
   <script defer src="../finance/uloziste.js?v=ux-1"></script>
   <script defer src="../finance/ukazatele.js?v=ux-1"></script>
   <script defer src="../finance/pyramida.js?v=ux-1"></script>
@@ -42,6 +54,7 @@
   </aside>
   <main class="book" id="workspace" tabindex="-1">
     <header class="book-head"><div><h1>Karty států</h1><p class="view-lead">Všechny ukazatele jednoho tématu pro vybraný stát na jedné stránce. Můžeš přidat druhý stát ke srovnání a u každého řádku rozbalit vývoj.</p></div></header>
+    <p class="notice link-warning" id="link-warning" role="status" hidden></p>
     <p class="notice" id="card-status" role="status">Načítání datových listů…</p>
     <div id="card-controls" class="card-controls" hidden>
       <label>Stát<span class="pick"><select id="stat"></select></span></label>
@@ -50,7 +63,7 @@
       <label>Období<span class="pick"><select id="rok"></select></span></label>
     </div>
     <section class="country-sheet" id="country-sheet" aria-labelledby="sheet-topic" hidden>
-      <h2 id="sheet-topic"></h2>
+      <div class="sheet-head"><h2 id="sheet-topic"></h2><div class="sheet-share" id="sheet-share"></div></div>
       <div id="card-pyramid" hidden></div>
       <table>
         <thead><tr id="sheet-columns"></tr></thead>

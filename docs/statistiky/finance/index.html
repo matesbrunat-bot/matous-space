@@ -6,6 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
   <meta name="description" content="Rozpočty, ekonomika, zdraví, životní podmínky, práce a věková struktura států světa. Grafy, časové řady a tabulky s definicemi a zdroji.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:site_name" content="matous.space">
+  <meta property="og:title" content="Statistiky států světa · grafy, mapa a časové řady">
+  <meta property="og:description" content="Rozpočty, ekonomika, zdraví, životní podmínky, práce a věková struktura 156 států od roku 2015. Srovnání v grafech, na mapě světa a v časových řadách.">
+  <meta property="og:image" content="https://matous.space/statistiky/nahled.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mapa světa obarvená podle veřejného dluhu v procentech HDP.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
   <link rel="stylesheet" href="pohledy.css?v=mapa-1">
   <link rel="stylesheet" href="finance.css?v=ux-1">
@@ -44,6 +53,7 @@
   <link rel="stylesheet" href="grafy/trojuhelnik.css?v=vice-1">
   <link rel="stylesheet" href="grafy/bivariat.css?v=vice-1">
   <link rel="stylesheet" href="mapa-pohled.css?v=mapa-1">
+  <link rel="stylesheet" href="navigace.css?v=nav-1">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
   <script src="../../assets/site-menu.js?v=2" defer></script>
 </head>
@@ -78,8 +88,10 @@
           <label id="unit-label" hidden>Měna <span class="pick"><select id="unit"><option value="national">Měna výkazu</option><option value="eur">Euro</option></select></span></label>
         </div>
         <p class="edition" id="edition"></p>
+        <div class="head-share" id="head-share"></div>
       </div>
     </header>
+    <p class="notice link-warning" id="link-warning" role="status" hidden></p>
     <p class="notice" id="status" role="status" hidden>Načítání veřejných financí…</p>
     <label class="notice" id="local-file" hidden>Otevřít místní soubor finance-eu.json <input id="file" type="file" accept=".json,application/json"></label>
     <div id="view" hidden>
@@ -113,6 +125,7 @@
             <label>První stát <span class="pick"><select id="compare-country"></select></span></label>
             <label>Porovnat s <span class="pick"><select id="compare-peer"></select></span></label>
           </div>
+          <p class="country-next" id="country-next" hidden></p>
           <figure class="comparison-figure" aria-labelledby="compare-metric" aria-describedby="compare-unit">
             <figcaption>
               <div><h2 id="compare-metric"></h2><p id="compare-meaning"></p><p id="compare-unit"></p></div>
@@ -289,6 +302,7 @@
   </template>
   <!-- OFFLINE_DATA -->
   <script src="pohledy.js?v=mapa-1" defer></script>
+  <script src="navigace.js?v=nav-1" defer></script>
   <script src="pojmy.js?v=ux-1" defer></script>
   <script src="tabulky.js?v=mapa-1" defer></script>
   <script src="uloziste.js?v=ux-1" defer></script>

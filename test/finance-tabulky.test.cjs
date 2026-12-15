@@ -66,7 +66,8 @@ test('country sheets and chart drill-down use the same common observation and re
   const cardComparisons = requests.filter((p) => p.includes('/data/v1/srovnani/'));
   assert.ok(cardComparisons.every((p) => topicCodes.has(p.split('/').at(-1).replace(/\.[^.]+\.json$/, ''))), cardComparisons.join());
   assert.ok(cardComparisons.length < topicCodes.size + 1);
-  const link = row.getByRole('link');
+  // Řádek karty nabízí žebříček a časovou řadu ukazatele (návrh Kam dál); žebříček nese společný rok.
+  const link = row.getByRole('link', {name:/^Žebříček států/});
   assert.ok((await link.getAttribute('href')).includes('rok=' + shared));
   await link.click();
   await page.locator('#view:visible').waitFor();
