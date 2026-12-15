@@ -445,6 +445,7 @@
     const rankSummary = el('year-ranking').querySelector('summary');
     const withData = selected.filter((r) => r.podil != null).length;
     rankSummary.textContent = 'Pořadí států (' + withData + ' s údajem' + (selected.length > withData ? ', ' + (selected.length - withData) + ' bez údaje' : '') + ')';
+    el('chart-csv').hidden = false;
     for (const {country, podil, poradi, stav} of selected.filter((r) => !merged.has(r))) {
       const tr = node('tr');
       const isPrimary = country.code === primaryCode;
@@ -1077,6 +1078,7 @@
     el('trend-title').textContent = [indicatorName(section, row), series.map((s) => s.name).join(', '), start === end ? start : start + '–' + end].join(' · ');
     exportName = ['vyvoj', section.id, row.code, country.code, peer?.code || 'EU27-median', ...opts.extras.map((c) => c.code), start, end].join('-');
     el('chart-csv').disabled = false;
+    el('chart-csv').hidden = false;
     trendTable(row, section, columns);
     trendLegend();
     const shown = series.some((s) => [...s.track.values()].some((e) => e.value != null));
@@ -1869,7 +1871,8 @@
       // Další grafy časových řad kreslí do společného panelu a dostanou data všech let.
       trend = null;
       el('trend-panel').hidden = el('trend-table').hidden = true;
-      el('chart-csv').disabled = true;
+      // Tyto grafy mají vlastní tlačítko „CSV grafu“, zakázané tlačítko tabulky by jen mátlo.
+      el('chart-csv').disabled = el('chart-csv').hidden = true;
       const [from, to] = trendRange(params, years, denseEnd(years, section, row, params, year));
       const period = years.filter((y) => y >= from && y <= to);
       const series = new Map(period.map((y) => [y, annualComparison(y, section, row, country, peer)]));
@@ -2492,6 +2495,7 @@
       el('view').hidden = false;
       drawPage(page);
       el('status').hidden = el('local-file').hidden = true;
+      el('status').classList.remove('stav-nacitani', 'stav-chyba');
     } catch (error) {
       if (ticket === requestNumber) loadFailed(error);
     } finally {
@@ -2883,8 +2887,11 @@
     console.error(error);
     el('view').hidden = true;
     el('status').hidden = false;
-    el('status').textContent = 'Datový soubor se nepodařilo načíst. Stránku lze znovu načíst nebo otevřít místní kopii dat.';
+    el('status').textContent = 'Data se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu.';
+    el('status').classList.remove('stav-nacitani');
+    el('status').classList.add('stav-chyba');
     el('local-file').hidden = false;
+    el('retry').onclick = () => location.reload();
     el('file').onchange = async (e) => {
       try {
         const text = await e.target.files[0].text();
@@ -2896,5 +2903,11 @@
     };
   }
   el('status').hidden = false;
+  // Během načítání už platí nadpis podle adresy a místo grafu se ukáže šedý obrys.
+  {
+    const [first, last] = financeViews.get(route().view) || [];
+    if (first) { el('title-first').textContent = first; el('title-last').textContent = last; }
+    el('status').classList.add('stav-nacitani');
+  }
   load().catch(loadFailed);
 })();

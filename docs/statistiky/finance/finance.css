@@ -541,3 +541,25 @@ main#workspace:focus { outline: none; }
   .chart-types a, .graf-prepinac a { display: inline-flex; align-items: center; min-height: 2.75rem; }
   #compare-source a, #book-sources a, .meta a { display: inline-block; padding-block: .6rem; }
 }
+
+/* Stavy načítání a chyby (Statistiky i Karty států). */
+.notice.stav-nacitani::after { content: ""; display: block; max-width: 62rem; height: 16rem; margin-top: .9rem; border: 1px solid #c3d5ec;
+  background: linear-gradient(#c9dbf3 0 0) 1.2rem 1.3rem / 38% .9rem no-repeat, linear-gradient(#dbe7f7 0 0) 1.2rem 2.9rem / 60% .55rem no-repeat,
+    repeating-linear-gradient(#f3f8ff 0 1.3rem, #e2ecf9 1.3rem 2.2rem) 1.2rem 5rem / calc(100% - 2.4rem) 9.5rem no-repeat, #f3f8ff;
+  animation: stav-pulz 1.6s ease-in-out infinite alternate; }
+@keyframes stav-pulz { from { opacity: 1; } to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .notice.stav-nacitani::after { animation: none; } }
+.notice.stav-chyba { margin: 1rem var(--edge) 0; padding: 1rem 1.1rem 1rem 3.1rem; position: relative; max-width: 46rem; border: 1px solid #c98a57; border-inline-start-width: 4px;
+  background: #fff7ef; color: var(--ink); font-weight: 550; }
+.notice.stav-chyba::before { content: "!"; position: absolute; left: 1rem; top: .95rem; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%;
+  background: #a4501a; color: #fff; font: 700 .9rem/1 var(--mono); }
+.notice.stav-chyba .stav-tlacitko { margin-inline-start: .4rem; }
+.stav-akce { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; max-width: 46rem; margin: 0 var(--edge); padding: .8rem 1.1rem 1rem 3.1rem; border: 1px solid #c98a57; border-top: 0; border-inline-start-width: 4px; background: #fff7ef; box-sizing: border-box; }
+.stav-tlacitko { display: inline-flex; align-items: center; min-height: 2.3rem; padding: .35rem .9rem; border: 1px solid var(--cover); background: var(--cover); color: #fff; font: 600 .9rem/1.2 "DM Sans", system-ui, sans-serif; cursor: pointer; }
+.stav-tlacitko:hover { background: #173981; }
+.stav-tlacitko.svetle { border-color: #829fc5; background: #f8fbff; color: var(--cover); }
+.stav-soubor { position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; gap: .5rem; color: var(--quiet); font-size: .88rem; cursor: pointer; }
+.stav-soubor:hover .stav-tlacitko.svetle { background: #c6ddfa; }
+.stav-soubor input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.stav-soubor:focus-within .stav-tlacitko { outline: 2px solid #244fa6; outline-offset: 2px; }
+.stav-tlacitko:focus-visible { outline: 2px solid #244fa6; outline-offset: 2px; }

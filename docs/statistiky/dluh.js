@@ -396,6 +396,20 @@
     chart.replaceChildren(p);
   }
 
+  function offline(on) {
+    $('pr-ovladani').hidden = on;
+    $('pr-legenda').hidden ||= on;
+    let note = $('pr-offline');
+    if (!on) { note?.remove(); return; }
+    if (note) return;
+    note = Object.assign(document.createElement('p'), {id:'pr-offline', className:'pr-offline',
+      textContent:'Aktuální data se nepodařilo načíst, proto vidíš uložený obrázek výchozího grafu. Plná čára je Česko, čárkovaná medián EU27. '});
+    const b = Object.assign(document.createElement('button'), {type:'button', textContent:'Zkusit znovu'});
+    b.onclick = render;
+    note.append(b);
+    chart.after(note);
+  }
+
   let ticket = 0;
   async function render() {
     const mine = ++ticket;
@@ -408,11 +422,13 @@
       file = await load(s.item.code);
     } catch (error) {
       if (mine !== ticket) return;
-      // Bez dat zůstane statický obrázek výchozího grafu.
+      // Bez dat zůstane statický obrázek výchozího grafu. Volby by v něm nic nezměnily, proto se skryjí.
       if (!chart.querySelector('picture')) message('Data se nepodařilo načíst.', true);
+      else offline(true);
       return;
     }
     if (mine !== ticket) return;
+    offline(false);
     controls(s, file);
     const lines = [{kind:'primary', name:NAMES[s.stat], points:series(file, s.stat)}];
     if (s.peer === 'eu') lines.push({kind:'median', name:'Medián EU27', points:medianSeries(file)});

@@ -5,7 +5,8 @@
   const twoDigits = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:2});
   const threeDigits = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:3});
   // Indices between 0 and 1 (human development, gender inequality) are published to three decimals.
-  const format = {format:(v) => (Math.abs(v) < 1 && v !== 0 ? threeDigits : twoDigits).format(v)};
+  // Mezera tisíců jako úzká nezlomitelná mezera: ve strojopisu by plná mezera rozdělila číslo na dvě („279 974“).
+  const format = {format:(v) => (Math.abs(v) < 1 && v !== 0 ? threeDigits : twoDigits).format(v).replace(/\u00a0/g, '\u202f')};
   let store;
   let generation = 0;
 
@@ -35,7 +36,7 @@
   };
   const percentUnit = (metric) => metric.unit?.startsWith('%');
   const zero = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0}), one = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:1});
-  const short = (v) => Math.abs(v) >= 1000 ? zero.format(v) : Math.abs(v) >= 100 ? one.format(v) : format.format(v);
+  const short = (v) => (Math.abs(v) >= 1000 ? zero.format(v) : Math.abs(v) >= 100 ? one.format(v) : format.format(v)).replace(/\u00a0/g, '\u202f');
   const shown = (v, metric) => v == null ? '—' : short(v) + (percentUnit(metric) ? ' %' : '');
   const withUnit = (v, metric) => v == null ? '—' : percentUnit(metric) ? short(v) + ' %' :
     short(v) + (metric.unit && !metric.unit.startsWith('bezrozměrný') ? ' ' + metric.unit : '');
@@ -435,6 +436,7 @@
     el('country-sheet').hidden = true;
     el('card-status').hidden = false;
     el('card-status').textContent = 'Načítání datových listů…';
+    el('card-status').className = 'notice stav-nacitani';
     try {
       const sheets = await Promise.all(countries.map((country) => store.profile(country.code, topic)));
       if (ticket !== generation) return;
@@ -464,6 +466,7 @@
       });
       el('sheet-links').replaceChildren(...links);
       el('country-sheet').hidden = false;
+      el('card-status').className = 'notice';
       el('card-status').hidden = rows.length > 0;
       if (!rows.length) el('card-status').textContent = 'Pro tento výběr chybějí tematické ukazatele.';
     } catch (error) {
@@ -475,8 +478,11 @@
     console.error(error);
     el('card-status').hidden = false;
     const retry = node('button', 'Zkusit znovu');
+    retry.type = 'button';
+    retry.className = 'stav-tlacitko';
     retry.onclick = () => location.reload();
-    el('card-status').replaceChildren('Datový list se nepodařilo načíst. ', retry);
+    el('card-status').className = 'notice stav-chyba';
+    el('card-status').replaceChildren('Data se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu. ', retry);
   }
 
   async function init() {

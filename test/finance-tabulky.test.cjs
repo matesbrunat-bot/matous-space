@@ -742,3 +742,27 @@ test('color vocabulary: EU median is gray, heatmap defaults to quintiles and the
   assert.ok(stav.left >= stav.max - 2, 'graf začíná u nejnovějšího roku');
   assert.equal(await mobile.locator('.bump-posun-napoveda').count(), 1);
 });
+
+test('chart frames share one layout: heading above settings, tight small-multiple axes and no dead CSV button', async (t) => {
+  const page = await open(t, 'zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp&rada=nasobky');
+  const panel = page.locator('#annual-visual');
+  await panel.locator('.nas-svg').waitFor();
+  // Společná osa končí kousek nad nejvyšší hodnotou, ne na dvojnásobku (dřív 400 % u dat do 210 %).
+  const top = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.nas-znacka')]
+    .map((e) => Number(e.textContent.replace(/\s/g, ''))).filter((v) => Number.isFinite(v) && v < 1900)));  // bez popisků roků
+  const values = data.years.flatMap((y) => data.countries.filter((c) => c.eu).map((c) => data.indicatorData[y]?.[c.code]?.['dluh-hdp']?.[0])).filter(Number.isFinite);
+  assert.ok(top >= Math.max(...values) * .7 && top <= Math.max(...values) * 1.25, 'nejvyšší značka ' + top + ' k maximu ' + Math.max(...values));
+  for (const type of ['nasobky', 'teplo', 'poradi-cas']) {
+    await page.evaluate((r) => { location.hash = 'zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp&rada=' + r; }, type);
+    await panel.locator('.graf-nastaveni').first().waitFor();
+    const order = await panel.evaluate((p) => {
+      const h = p.querySelector('.visual-heading'), s = p.querySelector('.graf-nastaveni');
+      return Boolean(h.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    assert.equal(order, true, type + ': nadpis má být nad nastavením');
+    assert.equal(await page.locator('#chart-csv').isVisible(), false, type + ': zakázané CSV tabulky se skryje');
+  }
+  await page.evaluate(() => { location.hash = 'zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp'; });
+  await page.locator('#chart-csv:visible').waitFor();
+  assert.equal(await page.locator('#chart-csv').isEnabled(), true);
+});

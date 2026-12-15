@@ -102,7 +102,9 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   function heading(panel, title, caption) {
     const head = styled('header','visual-heading');
     head.append(node('h3',title), styled('span','visual-caption',caption));
-    panel.append(head);
+    // Nadpis patří vždy nad nastavení grafu, i když ho typ grafu ohlásí až po ovládání.
+    const settings = [...panel.children].find((child) => child.matches('.graf-lista, .graf-nastaveni'));
+    if (settings) settings.before(head); else panel.append(head);
   }
 
   function csvButton(container, rows, name) {

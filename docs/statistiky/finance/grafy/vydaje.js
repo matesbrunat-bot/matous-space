@@ -80,7 +80,8 @@
     const t = el('text', {x, y, 'text-anchor':kotva, class:trida}, text);
     const styl = [];
     if (barva) styl.push('fill:' + barva);
-    if (velikost !== 12) styl.push('font-size:' + velikost + 'px');
+    // Nejmenší písmo v grafech je 12 px (jednotná stupnice v grafy-jednotne.css).
+    if (velikost > 12) styl.push('font-size:' + velikost + 'px');
     if (tucne) styl.push('font-weight:600');
     if (styl.length) t.setAttribute('style', styl.join(';'));
     return t;
@@ -758,7 +759,7 @@
 
     const obal = plocha(panel), bublina = S.bublina(obal);
     const W = Math.max(280, panel.clientWidth - 2), uzke = W < 560;
-    const popisW = uzke ? 0 : Math.min(260, W * .34);
+    const popisW = uzke ? 0 : Math.min(320, W * .38);
     const radekH = Math.round(S.vyska(uzke ? 40 : 27, panel));
     const H = kroky.length * radekH + 40;
     const x0 = popisW + 8, x1 = W - (uzke ? 8 : 70);
@@ -786,7 +787,7 @@
         g.append(el('line', {x1:X(k.b), x2:X(k.b), y1:yBar + vys, y2:yBar + radekH,
           stroke:'#7f99bb', 'stroke-dasharray':'2 2', opacity:Math.abs(dalsiA - k.b) < 1e-6 ? 1 : 0}));
       }
-      const nazev = zkrat(k.name, uzke ? W - 90 : popisW - 6, 6.6);
+      const nazev = zkrat(k.name, uzke ? W - 90 : popisW - 6, 6.1);
       g.append(uzke ? textSvg(4, y + 12, nazev, {velikost:11.5, barva:INKOUST, tucne:souhrn}) :
         textSvg(popisW, yBar + vys / 2 + 4, nazev, {kotva:'end', velikost:11.5, barva:INKOUST, tucne:souhrn}));
       const hodnota = (k.typ === 'vydaj' ? '−' : k.v < 0 ? '−' : '') + desetiny.format(Math.abs(k.v) / 1000);

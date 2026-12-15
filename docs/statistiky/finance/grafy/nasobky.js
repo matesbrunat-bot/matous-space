@@ -12,6 +12,23 @@
   const zkrat = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
   const vybery = [[null, 'EU27'], ...Object.entries(G.oblastiNazvy), ['prvni', 'Nejvyšší poslední hodnota'], ['vybrane', 'Vybrané státy']];
 
+  // Osa políčka: konce jen o kousek za daty (na pětinu dílku), dílky po „hezkém“ kroku uvnitř.
+  // Dřív osa se dvěma dílky zaokrouhlila 210 % na 400 % a horní půlka políček zůstala prázdná.
+  function osaBunky(min, max, rozsah) {
+    let lo = min, hi = max;
+    if (lo === hi) { lo -= Math.abs(lo) * .1 || 1; hi += Math.abs(hi) * .1 || 1; }
+    let k = G.krok((hi - lo) / 3);
+    const jemne = k / 5;
+    const a = Math.floor(lo / jemne + 1e-9) * jemne, b = Math.ceil(hi / jemne - 1e-9) * jemne;
+    const dilky = (k) => { const z = []; for (let v = Math.ceil(a / k - 1e-9) * k; v <= b + 1e-9; v += k) z.push(Number(v.toPrecision(12))); return z; };
+    let znacky = dilky(k);
+    if (znacky.length < 2) { k /= 2; znacky = dilky(k); }
+    const [r0, r1] = rozsah;
+    const f = (v) => r0 + (v - a) / ((b - a) || 1) * (r1 - r0);
+    f.znacky = znacky; f.domena = [a, b];
+    return f;
+  }
+
   let sledovac;
   function sirkaPanelu(panel) {
     const cs = getComputedStyle(panel);
@@ -102,8 +119,8 @@
     const rozsah = (vals) => [Math.min(...vals), Math.max(...vals)];
     const spolecny = rozsah(rady.flatMap((r) => r.body.map((b) => b.v)).filter((v) => v != null).concat(medianHodnoty));
     const pravy = 10, horni = 28, dolni = 18;
-    const znackyBunky = (r) => G.linearni(...(vlastni ? rozsah(r.body.map((b) => b.v).filter((v) => v != null).concat(medianHodnoty)) : spolecny), [1, 0], {pocet:2}).znacky;
-    const levy = Math.max(26, ...rady.flatMap(znackyBunky).map((t) => osa(t).length * 5.9 + 12));
+    const znackyBunky = (r) => osaBunky(...(vlastni ? rozsah(r.body.map((b) => b.v).filter((v) => v != null).concat(medianHodnoty)) : spolecny), [1, 0]).znacky;
+    const levy = Math.max(26, ...rady.flatMap(znackyBunky).map((t) => osa(t).length * 7 + 14));
     const bub = G.bublina(plocha);
     const i0 = Number(od), rozpeti = Math.max(1, Number(doRok) - i0);
 
@@ -112,7 +129,7 @@
       const x0 = sx + levy, x1 = sx + cw - pravy, y0 = sy + ch - dolni, y1 = sy + horni;
       const vals = r.body.map((b) => b.v).filter((v) => v != null).concat(medianHodnoty);
       const [mn, mx] = vlastni ? rozsah(vals) : spolecny;
-      const y = G.linearni(mn, mx, [y0, y1], {pocet:2});
+      const y = osaBunky(mn, mx, [y0, y1]);
       const x = (rok) => period.length === 1 ? (x0 + x1) / 2 : x0 + (Number(rok) - i0) / rozpeti * (x1 - x0);
       const kod = r.country.code, prvni = kod === primaryCode;
       const zmeny = {stat:kod, rada:'cara'};

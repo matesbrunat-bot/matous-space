@@ -1,0 +1,88 @@
+/* Jednotný vzhled grafů ve Srovnání a Časových řadách.
+   Načítá se po stylech jednotlivých grafů a sjednocuje je: rámeček a nadpis grafu,
+   rozbalovací pole v nastavení a písmo. Pohled Mapa a typy map se tu záměrně nemění.
+   Předpona :is(...#trend-panel...) má váhu id, takže přebije pravidla v grafy/*.css. */
+
+/* ---------- Stupnice písma ----------
+   12 px čísla na osách a drobné značky, 13 px popisky, legendy, poznámky a ovládání,
+   14 px běžný text, 16 px zvýrazněná čísla, nadpis grafu serifem.
+   Strojopis (IBM Plex Mono) zůstává jen v bublinách s čísly a v kódech. */
+.book {
+  --graf-sans: "DM Sans", system-ui, sans-serif;
+  --graf-xs: 12px; --graf-s: 13px; --graf-m: 14px; --graf-l: 16px;
+}
+
+/* Text v grafech: běžné písmo s číslicemi stejné šířky (sloupce čísel nezubatí). */
+:is(.visual-panel:not([data-type^="mapa"]), #trend-panel, #debt-scatter) svg text {
+  font-family: var(--graf-sans); font-variant-numeric: tabular-nums;
+}
+
+/* Čísla na osách a drobné značky: nejméně 12 px (dřív 9,5 až 11,5 px). */
+:is(.visual-panel:not([data-type^="mapa"]), #trend-panel, #debt-scatter) :is(
+  .biv-hranice, .biv-pocet, .bump-rok, .bump-mimo-popis,
+  .cile-hlavicka text, .cile-hranice-popis, .cile-rok, .cile-trend-rok, .cile-znacka, .cile-vzdalenost, .cile-stav,
+  .tep-roky text, .tep-posledni, .tep-posledni-hlava, .tep-oddil, .mar-znacka, .mar-prumer-popisek,
+  .mat-osy text, .mat-rok, .mat-n, .nas-znacka, .nas-posledni,
+  .par-jednotka, .par-znacka, .par-mez, .par-rok, .par-odznak-text,
+  .profil-jednotka, .profil-poradi, .profil-znacka, .profil-chybi,
+  .roz-jednotka, .roz-pocet, .rozklad-znacka, .rozklad-rok, .svah-znacka, .traj-znacka, .traj-rok,
+  .troj-znacky text, .troj-rohy text, .troj-draha-rok, .vejir-znacka, .vejir-rok, .vejir-oblast-popis,
+  .vek-popis, .vek-segment, .vek-median-popis, .vek-troj-znacka, .vek-troj-max, .zm-znacka, .zm-hodnota) {
+  font-size: var(--graf-xs);
+}
+:is(.visual-panel:not([data-type^="mapa"]), #trend-panel, #debt-scatter) svg.tep-pevna text { font-size: var(--graf-xs); }
+
+/* Popisky kategorií, názvy států a os: 13 px. */
+:is(.visual-panel:not([data-type^="mapa"]), #trend-panel, #debt-scatter) :is(
+  .biv-osa-nazev, .biv-vysvetlivka, .bump-popisek, .tep-nazev, .mar-osa-nazev, .mar-popisek, .nas-nazev,
+  .par-popisek, .roz-popisek, .roz-radek-nazev, .svah-popisek, .traj-osa-nazev, .troj-strany text, .troj-stat,
+  .vejir-popisek, .vek-jmeno, .vek-oblast-nadpis, .vek-troj-stat) {
+  font-size: var(--graf-s);
+}
+
+/* Legendy, poznámky, podtitul a jednotka pod grafem: běžné písmo 13 px, ne strojopis. */
+:is(.visual-panel:not([data-type^="mapa"]), #trend-panel, #debt-scatter) :is(
+  .visual-caption, .visual-unit, .hist-range,
+  .bump-legenda, .cile-legenda, .tep-legenda, .mar-legenda, .mat-legenda, .nas-legenda, .par-legenda, .profil-legenda,
+  .roz-legenda, .rozklad-legenda, .svah-legenda, .traj-legenda, .troj-legenda, .vejir-legenda, .vek-legenda,
+  .vyd-legenda, .zm-legenda, .biv-pata,
+  .bump-poznamka, .tep-poznamka, .mar-poznamka, .mat-poznamka, .traj-poznamka, .troj-poznamka, .vek-poznamka,
+  .vyd-poznamka, .zeb-poznamka, .roz-pozn, .mar-souhrn) {
+  font: 400 var(--graf-s)/1.45 var(--graf-sans) !important;
+  font-variant-numeric: tabular-nums;
+}
+:is(.visual-panel:not([data-type^="mapa"]), #trend-panel, #debt-scatter) :is(.tep-legenda-nazev, .mat-legenda-nazev) { font: inherit; font-weight: 600; }
+
+/* Ovládání grafu: názvy přepínačů a polí, nástroje. */
+:is(.visual-panel:not([data-type^="mapa"]), #trend-panel, #debt-scatter) :is(.graf-prepinac-nazev, .graf-vyber, .graf-nastroje) {
+  font: 400 var(--graf-s)/1.3 var(--graf-sans);
+}
+:is(.visual-panel:not([data-type^="mapa"]), #trend-panel, #debt-scatter) :is(.graf-prepinac a, .graf-nastroje button) { font-size: var(--graf-s); }
+
+/* ---------- Rozbalovací pole v nastavení grafu ----------
+   Světlá jako horní filtry: světlé pozadí, tmavý text i šipka. Tmavá výplň zůstává jen
+   zvolenému přepínači, takže „tmavé“ znamená „zvoleno“. */
+.book:not([data-page="mapa"]) :is(.visual-panel, #trend-panel, #debt-scatter, .comparison-edition) .pick { color: var(--cover); }
+.book:not([data-page="mapa"]) :is(.visual-panel, #trend-panel, #debt-scatter, .comparison-edition) .pick select {
+  color: var(--cover); background: #f8fbff; border: 1px solid #829fc5;
+  font: 550 var(--graf-s)/1.3 var(--graf-sans); text-overflow: ellipsis;
+}
+.book:not([data-page="mapa"]) :is(.visual-panel, #trend-panel, #debt-scatter, .comparison-edition) .pick select:hover { background: #eaf2fe; }
+/* Bodový graf: šířku omezuje obal, ne samotné pole, aby šipka zůstala uvnitř pole. */
+#debt-scatter .scatter-controls .pick { max-width: min(18rem, 100%); }
+#debt-scatter .scatter-controls select { max-width: 100%; }
+
+/* ---------- Rámeček grafu ----------
+   Bodový graf dostane stejný rámeček a nadpis jako ostatní grafy. */
+.book:not([data-page="mapa"]) .debt-scatter { padding: clamp(.65rem, 1.8vw, 1.35rem); background: #f3f8ff; border: 1px solid #afc7e5; }
+.book:not([data-page="mapa"]) .debt-scatter h2,
+.book:not([data-page="mapa"]) .visual-heading h3 { font: 400 clamp(1.5rem, 2.4vw, 2rem)/1.1 var(--serif); letter-spacing: -.02em; color: var(--cover); }
+.book:not([data-page="mapa"]) .debt-scatter figcaption p { font: 400 var(--graf-s)/1.45 var(--graf-sans); }
+/* „Další grafy“ je obyčejná nabídka, ne neaktivní místo: plný okraj místo čárkovaného. */
+.book:not([data-page="mapa"]) .chart-more > summary { border: 1px solid #afc7e5; background: #f8fbff; }
+.book:not([data-page="mapa"]) .chart-more > summary:hover { background: #c6ddfa; }
+/* Bodový graf má vlastní pravidla s id, proto zvlášť. Obrys popisků v barvě nového pozadí. */
+#debt-scatter #scatter-plot text { font-family: var(--graf-sans); font-variant-numeric: tabular-nums; }
+#debt-scatter #scatter-plot :is(.scatter-osa-nazev, .scatter-popisek) { font-size: var(--graf-s); }
+#debt-scatter #scatter-plot :is(.scatter-median-text, .scatter-draha-rok) { font-size: var(--graf-xs); }
+.book:not([data-page="mapa"]) #debt-scatter #scatter-plot :is(.scatter-popisek, .scatter-median-text, .scatter-draha-rok) { stroke: #f3f8ff; }

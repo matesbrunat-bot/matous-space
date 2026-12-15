@@ -55,6 +55,7 @@
   <link rel="stylesheet" href="grafy/bivariat.css?v=vice-1">
   <link rel="stylesheet" href="nad-grafem.css?v=g3-1">
   <link rel="stylesheet" href="grafy/mobil-vypis.css?v=g3-1">
+  <link rel="stylesheet" href="grafy-jednotne.css?v=g5-1">
   <link rel="stylesheet" href="mapa-pohled.css?v=mapa-1">
   <link rel="stylesheet" href="navigace.css?v=nav-1">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
@@ -96,7 +97,10 @@
     </header>
     <p class="notice link-warning" id="link-warning" role="status" hidden></p>
     <p class="notice" id="status" role="status" hidden>Načítání veřejných financí…</p>
-    <label class="notice" id="local-file" hidden>Otevřít místní soubor finance-eu.json <input id="file" type="file" accept=".json,application/json"></label>
+    <div class="notice stav-akce" id="local-file" hidden>
+      <button class="stav-tlacitko" id="retry" type="button">Zkusit znovu</button>
+      <label class="stav-soubor">Nebo otevři místní kopii dat finance-eu.json: <span class="stav-tlacitko svetle" aria-hidden="true">Vybrat soubor</span><input id="file" type="file" accept=".json,application/json"></label>
+    </div>
     <div id="view" hidden>
       <article id="ledger" data-side="TR" aria-label="Rozpis příjmů a výdajů">
         <nav class="mobile-sides" aria-label="Strana knihy">

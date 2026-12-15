@@ -189,3 +189,8 @@
   #pr-ukazatel, #pr-stat, #pr-porovnat { width: 100%; }
   .pr-osa { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* Úvod bez dat: místo voleb, které by nefungovaly, krátká zpráva pod uloženým obrázkem. */
+.pr-offline { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: 0 0 1rem; color: #dceaff; font-size: .9rem; }
+.pr-offline button { padding: .4rem .8rem; border: 1px solid #e6f3ff; color: #fff; background: transparent; font: inherit; cursor: pointer; }
+.pr-offline button:focus-visible { outline: 3px solid #ecae41; outline-offset: 2px; }
