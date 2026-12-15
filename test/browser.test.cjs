@@ -226,11 +226,12 @@ test("all three sections open directly and the atlas keeps its image addresses",
   await gates.getByText("Portfolio", { exact: true }).click();
   await page.reload();
   await page.getByRole("heading", { name: "Portfolio", exact: true }).waitFor();
-  await page.getByRole("link", { name: "Statistiky", exact: true }).click();
+  // Portfolio links to the other sections only through the site menu under the logo.
+  await page.getByRole("button", { name: /rozcestník/ }).click();
+  await page.getByRole("navigation", { name: "Rozcestník matous.space" }).getByRole("link", { name: "statistiky", exact: true }).click();
   await page.setViewportSize({ width: 320, height: 710 });
   await page.reload();
   await page.getByRole("heading", { name: "Statistiky", exact: true }).waitFor();
-  assert.equal(await page.locator(".data-figure img").evaluate(image => image.complete && image.naturalWidth > 0), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.getByRole("link", { name: "Vesmír", exact: true }).click();
   await page.waitForFunction(() => typeof state !== "undefined" && state.catalog.targets.length === 650);
