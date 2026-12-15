@@ -766,3 +766,39 @@ test('chart frames share one layout: heading above settings, tight small-multipl
   await page.locator('#chart-csv:visible').waitFor();
   assert.equal(await page.locator('#chart-csv').isEnabled(), true);
 });
+
+// ---------- Rozpočtová kniha: výchozí rok a měřítko ----------
+
+test('budget book opens on the newest year with totals and converts amounts to % of GDP and per person', async (t) => {
+  const latest = [...data.years].reverse().find((y) => data.data[y]?.CZ?.gov_10a_main?.TR);
+  const page = await open(t, 'zobrazeni=kniha&stat=CZ');
+  await page.locator('#TR .amount strong').waitFor();
+  assert.equal(await page.locator('#year').inputValue(), latest);
+  const revenue = data.data[latest].CZ.gov_10a_main.TR[1];
+  const decimal = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:1, maximumFractionDigits:1});
+  assert.equal(await page.locator('#TR .amount strong').textContent(), decimal.format(revenue / 1000));
+  // Bez COFOG za nejnovější rok odkaz na složení výdajů vede na poslední rok s členěním.
+  if (!data.data[latest].CZ.gov_10a_exp) assert.match(await page.locator('#book-chart').textContent(), new RegExp('za rok ' + latest));
+  await page.locator('#book-measure').getByRole('link', {name:'% HDP'}).click();
+  await page.locator('#TR .amount small', {hasText:'% HDP'}).first().waitFor();
+  // Celek příjmů v % HDP je přesně ukazatel příjmy v % HDP.
+  assert.equal(await page.locator('#TR .amount strong').textContent(), decimal.format(data.indicatorData[latest].CZ['prijmy-hdp'][0]));
+  await page.locator('#book-measure').getByRole('link', {name:'Na obyvatele'}).click();
+  await page.locator('#TR .amount small', {hasText:'Kč na obyvatele'}).first().waitFor();
+  const perPerson = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0}).format(revenue / data.indicatorData[latest].CZ.obyvatele[0]);
+  assert.equal(await page.locator('#TR .amount strong').textContent(), perPerson);
+  // Proužky podílu mají v obou stranách stejné měřítko.
+  const widths = await page.locator('#ledger .mini-rule').evaluateAll((r) => [...new Set(r.map((e) => e.getBoundingClientRect().width))]);
+  assert.equal(widths.length, 1);
+});
+
+test('country card explains the EU27 strip once and keeps value, trend and strip on one line', async (t) => {
+  const page = await readerPage(t);
+  await page.goto(new URL('../staty/#stat=CZ&tema=demografie',base).href);
+  const row = page.locator('#sheet-rows tr[data-code=obyvatele]');
+  await row.locator('.karta-pas svg').waitFor();
+  assert.match(await page.locator('#karta-klic').textContent(), /medián EU27.*prostřední polovina/);
+  const box = await row.boundingBox();
+  assert.ok(box.height < 100, 'row height ' + box.height);
+  assert.equal(await row.locator('.karta-spark text').count() >= 3, true);
+});

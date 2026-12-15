@@ -2135,7 +2135,45 @@
     el('term-dialog').scrollTop = 0;
   }
 
-  function renderLeaf(section, params, accounts, currency, sideRoot, totalsOnly) {
+  // ---------- Měřítko knihy: mld. v národní měně, % HDP, na obyvatele ----------
+  const bookMeasureKey = 'kniha-meritko';
+  const perPerson = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0});
+  const roughly = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
+  const hundredths = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const bookMeasure = (params) => ['hdp', 'obyvatel'].includes(params.get(bookMeasureKey)) ? params.get(bookMeasureKey) : null;
+  // HDP v národní měně se odvodí z celku strany knihy a jeho podílu na HDP, stejně jako volba
+  // Procento HDP ve srovnání států. Souhrny MMF (WEO) mají HDP za stejné účetní období přímo.
+  function bookBases(year, country, section, cells) {
+    const facts = db.indicatorData[year]?.[country.code] || {};
+    const key = gdpBases[section.bookSide || section.id] || (section.root === 'TR' ? 'prijmy-hdp' : 'vydaje-hdp');
+    const level = facts[key]?.[0], root = cells[section.root]?.[1], people = facts.obyvatele?.[0];
+    const gdp = cells.GDP_FY?.[1] ?? (root && Number.isFinite(level) && level > 0 ? root * 100 / level : null);
+    return {gdp, people:Number.isFinite(people) && people > 0 ? people : null};
+  }
+  function measureUnit(measure, currency) {
+    return measure === 'hdp' ? '% HDP' : measure === 'obyvatel' ? currency + ' na obyvatele' : 'mld. ' + currency;
+  }
+  function measured(amount, measure, bases) {
+    if (amount == null) return '—';
+    if (measure === 'hdp') {
+      if (!bases.gdp) return '—';
+      const value = amount / bases.gdp * 100;
+      return (Math.abs(value) < 1 ? hundredths : tenths).format(value).replace('-', '−');
+    }
+    if (measure === 'obyvatel') return bases.people ? perPerson.format(amount / bases.people).replace('-', '−') : '—';
+    return billions(amount);
+  }
+  // Pod celkem stránky knihy: stejná částka ve zbývajících dvou měřítkách.
+  function otherMeasures(amount, measure, bases, currency) {
+    if (amount == null) return '';
+    const parts = [];
+    if (measure !== null) parts.push(billions(amount) + ' mld. ' + currency);
+    if (measure !== 'hdp' && bases.gdp) parts.push(measured(amount, 'hdp', bases) + ' % HDP');
+    if (measure !== 'obyvatel' && bases.people) parts.push('asi ' + roughly.format(amount / bases.people).replace('-', '−') + ' ' + currency + ' na obyvatele');
+    return parts.join(' · ');
+  }
+
+  function renderLeaf(section, params, accounts, currency, sideRoot, totalsOnly, measure = null, bases = {}) {
     const key = section.id;
     const current = section.rows.find((row) => row.code === (totalsOnly ? section.root : params.get(key))) ||
       section.rows.find((row) => row.code === section.root);
@@ -2147,9 +2185,11 @@
     title.append(termButton(current.parent ? shortName(current) : current.name, key, current.code));
     heading.append(title, styled('span', 'mono account-code', current.code));
     const total = styled('div', 'amount');
-    total.append(node('strong', billions(amount)), styled('small', 'mono', 'mld. ' + currency));
+    total.append(node('strong', measured(amount, measure, bases)), styled('small', 'mono', measureUnit(measure, currency)));
     total.title = reportAmount(obs, currency);
     if (obs?.[3] && amount != null) total.append(styled('small', 'flag', flag(obs[3])));
+    const scale = otherMeasures(amount, measure, bases, currency);
+    if (scale) total.append(styled('small', 'amount-scale mono', scale));
     if (totalsOnly) {
       const facts = styled('dl', 'facts');
       fact(facts, 'Podíl na HDP za stejné období', percentage(ratio(amount, accounts.GDP_FY?.[1])));
@@ -2166,15 +2206,17 @@
     } else {
       head.append(node('span', 'Položka · podíl z celku'));
     }
-    head.append(node('span', children.length ? 'mld. ' + currency : 'Detail položky'));
+    head.append(node('span', children.length ? measureUnit(measure, currency) : 'Detail položky'));
     const rows = styled('div', 'book-rows');
     const signed = children.some((r) => ratio(accounts[r.code]?.[1], amount) < 0);
     rows.classList.toggle('signed', signed);
     for (const child of children) {
       const childObs = accounts[child.code], childAmount = childObs?.[1];
       const fraction = ratio(childAmount, amount);
-      const row = viewLink({ [key]:child.code, ukazatel:chartKey(section, child.code) }, '', 'back-' + sideRoot);
-      row.className = 'ledger-row';
+      // Řádek bez údaje a bez rozpisu nemá kam vést: je ztlumený a bez šipky.
+      const empty = childAmount == null && !sortedChildren(section, child.code, accounts).some((r) => accounts[r.code]?.[1] != null);
+      const row = empty ? styled('div', 'ledger-row ledger-empty') : viewLink({ [key]:child.code, ukazatel:chartKey(section, child.code) }, '', 'back-' + sideRoot);
+      if (!empty) row.className = 'ledger-row';
       row.id = 'item-' + child.code;
       row.title = child.name + ' · ' + reportAmount(childObs, currency);
       const left = styled('span', 'row-main');
@@ -2182,13 +2224,16 @@
       const track = styled('span', 'mini-rule');
       track.setAttribute('aria-hidden', 'true');
       const bar = node('i');
+      bar.dataset.share = Math.abs(fraction || 0);
       bar.style.width = Math.min(1, Math.abs(fraction || 0)) * (signed ? 50 : 100) + '%';
       if (fraction < 0) bar.className = 'negative';
       track.append(bar);
       part.append(track, formatShare(fraction));
       left.append(styled('span', 'row-name', shortName(child)), part);
-      row.append(left, styled('span', 'row-value mono', billions(childAmount)));
-      row.setAttribute('aria-label', child.name + ' · ' + reportAmount(childObs, currency) + ' · podíl ' + formatShare(fraction));
+      row.append(left, styled('span', 'row-value mono', measured(childAmount, measure, bases)));
+      const shown = measure && childAmount != null ? measured(childAmount, measure, bases) + ' ' + measureUnit(measure, currency) + ' · ' : '';
+      row.setAttribute('aria-label', child.name + ' · ' + shown + reportAmount(childObs, currency) + ' · podíl ' + formatShare(fraction));
+      if (empty) { row.removeAttribute('aria-label'); row.title = child.name + ' · údaj nedostupný'; }
       rows.append(row);
     }
     if (!children.length) {
@@ -2213,8 +2258,23 @@
     const currency = country.currency === 'CZK' ? 'Kč' : country.currency;
     const purposeSection = db.sections.find((s) => s.id === 'ucel');
     const chart = el('book-chart');
-    chart.hidden = !purposeSection || !charts.spendingParts(purposeSection,accounts(year,country,purposeSection));
-    if (!chart.hidden) chart.href = href({zobrazeni:'srovnani',typ:'prstenec',ukazatel:'ucel.GF07',stat:country.code,rok:year});
+    // Účel výdajů (COFOG) vychází později než souhrny: pro nejnovější rok nabídnout poslední rok s členěním.
+    const purposeYear = purposeSection && [...db.years].reverse().find((y) => y <= year &&
+      charts.spendingParts(purposeSection, accounts(y, country, purposeSection)));
+    chart.hidden = !purposeYear;
+    if (!chart.hidden) {
+      chart.href = href({zobrazeni:'srovnani',typ:'prstenec',ukazatel:'ucel.GF07',stat:country.code,rok:purposeYear});
+      chart.textContent = purposeYear === year ? 'Složení výdajů podle účelu →' :
+        'Složení výdajů podle účelu za rok ' + purposeYear + ' (za rok ' + year + ' Eurostat členění ještě nezveřejnil) →';
+    }
+    const measure = bookMeasure(params);
+    const measureSwitch = StatGrafy.prepinac('Měřítko', bookMeasureKey,
+      [[null, 'mld. ' + currency], ['hdp', '% HDP'], ['obyvatel', 'Na obyvatele']], measure, href);
+    measureSwitch.id = 'book-measure';
+    measureSwitch.classList.add('book-measure');
+    if (el('book-measure')) el('book-measure').replaceWith(measureSwitch);
+    else el('ledger').querySelector('.spread').before(measureSwitch);
+    const revenueBases = bookBases(year, country, bookSection(country, 'prijmy'), accounts(year, country, bookSection(country, 'prijmy')));
     const side = params.get('strana') === 'TE' ? 'TE' : 'TR';
     el('ledger').dataset.side = side;
     for (const [id, root] of [['prijmy','TR'], ['vydaje','TE']]) {
@@ -2227,16 +2287,29 @@
       tab.href = href({ zobrazeni:'kniha', strana:root === 'TR' ? null : 'TE', ukazatel:metric });
       if (side === root) tab.setAttribute('aria-current', 'true');
       else tab.removeAttribute('aria-current');
-      renderLeaf(section, params, accounts(year, country, section), currency, root, country.profile === 'weo');
+      const cells = accounts(year, country, section);
+      renderLeaf(section, params, cells, currency, root, country.profile === 'weo', measure, bookBases(year, country, section, cells));
     }
+    // Proužky podílu mají v obou stranách knihy společné měřítko podle největšího podílu.
+    const bars = [...el('ledger').querySelectorAll('.mini-rule i[data-share]')];
+    const largest = Math.max(0, ...bars.map((bar) => Number(bar.dataset.share)));
+    const top = [.1, .2, .25, .4, .5, .6, .8, 1].find((step) => largest <= step) || 1;
+    for (const bar of bars) bar.style.width = Math.min(1, Number(bar.dataset.share) / top) * (bar.closest('.signed') ? 50 : 100) + '%';
+    for (const head of el('ledger').querySelectorAll('.branch-head > span:first-child')) {
+      if (head.textContent === 'Položka · podíl z celku' && bars.length) head.textContent += ' (proužek do ' + Math.round(top * 100) + ' %)';
+    }
+    el('unit-explanation').textContent = (bars.length ? 'Procento a proužek u řádku ukazují podíl na právě otevřené položce. Obě strany knihy mají stejné měřítko, celý proužek je ' +
+      Math.round(top * 100) + ' %. ' : '') + (measure === 'hdp' ? 'Procento HDP je podíl položky na celých příjmech (výdajích) vynásobený příjmy (výdaji) vládních institucí v procentech HDP. ' :
+      measure === 'obyvatel' ? 'Částka na obyvatele je částka v národní měně vydělená počtem obyvatel státu ve stejném roce. ' : '') +
+      'Pomlčka označuje chybějící údaj.';
     const balanceObs = accounts(year, country, {id:'bilance'}).B9, balance = balanceObs?.[1];
     const name = balanceName(country);
     const prefix = balance > 0 ? 'Přebytek' : balance < 0 ? 'Schodek' : '';
     const balanceLabel = prefix ? prefix + ' · s' + name.slice(1) : name;
     el('balance-label').replaceChildren(termButton(balanceLabel, 'bilance', 'B9'));
-    el('balance-amount').textContent = (balance > 0 ? '+' : '') + billions(balance);
+    el('balance-amount').textContent = (balance > 0 ? '+' : '') + measured(balance, measure, revenueBases);
     el('balance-amount').title = reportAmount(balanceObs, currency);
-    el('balance-unit').textContent = 'mld. ' + currency;
+    el('balance-unit').textContent = measureUnit(measure, currency);
     const coverage = ratio(accounts(year, country, {id:'prijmy',source:main}).TR?.[1],
                            accounts(year, country, {id:'vydaje',source:main}).TE?.[1]);
     el('coverage-label').replaceChildren(termButton('Příjmy na 100 ' + currency + ' výdajů', 'bilance', 'KRYTI'));
@@ -2432,6 +2505,12 @@
   function budgetYear(view, params, country) {
     const [firstYear, lastYear] = trendRange(params);
     let year = db.years.includes(params.get('rok')) ? params.get('rok') : db.defaultYear;
+    // Kniha se bez zadaného roku otevře na nejnovějším roce se souhrny, stejně jako úvod a srovnání.
+    // Členění, která za ten rok ještě nevyšla (účel výdajů), nabídne kniha s poznámkou za starší rok.
+    if (view === 'kniha' && country && !params.has('rok')) {
+      year = [...db.years].reverse().find((y) => accounts(y, country, {id:'prijmy',source:main}).TR?.[1] != null ||
+        accounts(y, country, {id:'vydaje',source:main}).TE?.[1] != null) || year;
+    }
     if (country && !params.has('rok') && accounts(year, country, {id:'prijmy',source:main}).TR?.[1] == null &&
         accounts(year, country, {id:'vydaje',source:main}).TE?.[1] == null) {
       year = [...db.years].reverse().find((y) => accounts(y, country, {id:'prijmy',source:main}).TR?.[1] != null ||
@@ -2463,6 +2542,8 @@
       }
     }
     if (country) await source.profile(country.code, 'rozpocet');
+    // Měřítko knihy (% HDP, na obyvatele) potřebuje podíl příjmů a výdajů na HDP a počet obyvatel.
+    if (country && view === 'kniha') await Promise.all(['dluh', 'demografie'].map((topic) => source.profile(country.code, topic).catch(() => null)));
     if (inChart && params.get('zaklad') === 'hdp') await Promise.all(['vydaje-hdp', 'prijmy-hdp'].map((key) => source.indicator(key)));
     const chartType = inChart && !topicTable && (view === 'mapa' ? charts.selection({id:''}, {code:''}, params, false, true).selected :
       params.get(view === 'vyvoj' ? 'rada' : 'typ'));
@@ -2561,7 +2642,6 @@
     if (inBook) {
       const standard = {oecd:'OECD / SNA', gfs:'MMF / GFSM 2014', weo:'MMF / WEO'}[country.profile] || 'ESA 2010';
       el('edition').textContent = 'Vládní instituce · ' + standard;
-      el('unit-explanation').textContent = 'Procento u řádku knihy udává jeho podíl na právě otevřené položce. Pomlčka označuje chybějící údaj.';
       bookView(year, country, params);
     } else if (inTables) {
       el('table-topics').firstElementChild.href = href({tabulka:'ukazatele',ukazatel:'dluh.dluh-hdp'});

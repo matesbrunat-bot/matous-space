@@ -66,7 +66,7 @@ Společné definice pro celé vydání. Obsahuje všechna metadata úplného exp
 | Klíč | Obsah |
 |---|---|
 | `countries` | Seznam 156 států: kód, český název, měna, členství v EU, zdroj salda (`balanceSource`), u některých profil zdroje (`profile`: `oecd`, `gfs`, `weo`) a rozsah vlády (`scope`). |
-| `years`, `defaultYear` | Dostupné roky (2015 až 2026) a výchozí rok přehledu (2024). |
+| `years`, `defaultYear` | Dostupné roky (2015 až 2026) a výchozí rok přehledu (2024), tedy poslední rok s úplným členěním. Rozpočtová kniha se bez zadaného roku otevírá na nejnovějším roce se souhrny příjmů a výdajů státu. |
 | `units`, `observationFields` | Jednotky rozpočtových částek `MIO_EUR` a `MIO_NAC` a pořadí polí v buňce rozpočtu. |
 | `sections` | Stromy rozpočtových položek (příjmy, výdaje, daně, účel výdajů, dávky): kód, český název, nadřazená položka a základ procent. |
 | `sources` | 22 rozpočtových sad: vydavatel, odkaz na data a metodiku, přesný dotaz a počty států s vykázaným celkem. |

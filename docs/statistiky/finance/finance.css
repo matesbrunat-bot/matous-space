@@ -563,3 +563,20 @@ main#workspace:focus { outline: none; }
 .stav-soubor input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .stav-soubor:focus-within .stav-tlacitko { outline: 2px solid #244fa6; outline-offset: 2px; }
 .stav-tlacitko:focus-visible { outline: 2px solid #244fa6; outline-offset: 2px; }
+/* Rozpočtová kniha: přepínač měřítka, čitelnější proužky podílu, řádky bez údaje. */
+#ledger .book-measure { display: flex; padding: .7rem var(--edge) .6rem; margin-inline: .3rem; background: var(--paper); border-bottom: 1px solid var(--line); }
+.amount .amount-scale { flex-basis: 100%; color: var(--cover); font-size: .8rem; }
+.mini-rule { width: 9rem; height: 5px; }
+.signed .mini-rule::after { top: -3px; height: 11px; }
+.ledger-row.ledger-empty { color: var(--quiet); cursor: default; }
+.ledger-row.ledger-empty::after { visibility: hidden; }
+.ledger-row.ledger-empty:hover { background: transparent; }
+.ledger-row.ledger-empty .row-value { color: var(--quiet); }
+/* Datové tabulky: čísla nejsou podtržená, nápověda se ukáže při najetí myší nebo zaměření. */
+.term-trigger.term-value { text-decoration: none; }
+.term-trigger.term-value:is(:hover, :focus-visible) { text-decoration: underline dotted; text-decoration-thickness: 1px; }
+@media (max-width: 40rem) {
+  #ledger .book-measure { margin-inline: 3px; padding-inline: .85rem; }
+  .mini-rule { width: 6.5rem; }
+}
+.ledger-empty .mini-rule { visibility: hidden; }
