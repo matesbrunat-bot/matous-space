@@ -97,6 +97,12 @@
     if (razeni === 'sestupne' || razeni === 'oblasti') zobrazene = [...zobrazene].sort(podleHodnot);
     else if (razeni === 'vzestupne') zobrazene = [...zobrazene].sort((a, b) => a.value - b.value);
     else if (razeni === 'abeceda') zobrazene = [...zobrazene].sort((a, b) => cesky.compare(a.country.name, b.country.name));
+    // Na telefonu prvních 20 států a tlačítko pro zbytek (bez vnitřního posuvu).
+    const M = G.mobilVypis, klicVypisu = ['poradi', ctx.section.id, item.code, ctx.year, razeni, rozsah].join('.');
+    const celkemStatu = zobrazene.length;
+    const vypis = M ? M.zkrat(zobrazene, klicVypisu, (e) => kody.has(e.country.code)) : {polozky:zobrazene, zkraceno:false};
+    const dalsiGeo = vypis.zkraceno ? zobrazene.find((e) => !vypis.polozky.includes(e))?.country.code : null;
+    zobrazene = vypis.polozky;
 
     // Řádky: státy, u řazení podle oblastí i mezititulky skupin.
     const polozky = [];
@@ -142,17 +148,20 @@
     const radkuLegendy = Math.max(1, Math.ceil(legenda.reduce((s, [, t]) => s + t.length * 7.2 + 30, 0) / Math.max(200, odhadSirky - 60)));
     const vyskaPaticky = legenda.length ? 10 + radkuLegendy * 18 : 0;
     const vyska = telo + vyskaOsy + vyskaPaticky + 6;
-    const posun = vyska + vyskaHlavy > maxVyska;
+    const posun = vyska + vyskaHlavy > maxVyska && !M?.bezPosuvu();
     seznam.style.maxHeight = posun ? maxVyska + 'px' : 'none';
     seznam.style.overflowY = posun ? 'auto' : 'visible';
     if (posun) seznam.style.scrollbarGutter = 'stable';
     const sirka = Math.max(260, seznam.clientWidth || odhadSirky);
     const uzky = sirka < 520;
     const sirkaJmena = Math.round(Math.max(76, Math.min(170, sirka * .28)));
+    // Procenta se v celém grafu zaokrouhlují na stejný počet desetinných míst (sloupec nezubatí).
+    const mista = Math.max(...zobrazene.map((e) => Math.abs(e.value))) < 1 ? 2 : 1;
+    const formatProcent = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:mista, maximumFractionDigits:mista});
     const popisHodnoty = (v) => {
       if (v == null) return '—';
       if (uzky && Math.abs(v) >= 10000) return G.popisOsy(v);
-      return item.unit && !item.unit.startsWith('%') ? number(v) : chartPercent(v).replace(/\s*%$/, '');
+      return item.unit && !item.unit.startsWith('%') ? number(v) : formatProcent.format(v).replace('-', '−');
     };
     const nejdelsi = popisky ? Math.max(...zobrazene.map((e) => popisHodnoty(e.value).length)) : 0;
     const sirkaHodnoty = popisky ? Math.max(uzky ? 40 : 56, Math.round(nejdelsi * (uzky ? 6.8 : 7.4)) + 10) : 10;
@@ -212,6 +221,7 @@
 
     const telogr = G.svg('g', {class:'zeb-radky'});
     let y = 0;
+    const polohy = new Map();
     const znaku = Math.floor((sirkaJmena - 4) / (uzky ? 6.3 : 7));
     for (const p of polozky) {
       if (p.titulek) {
@@ -239,6 +249,7 @@
         rokSrovnani ? (stare == null ? rokSrovnani + ' bez údaje' : rokSrovnani + ' ' + chartValue(stare, item) + ', změna ' + zmena(entry.value, stare)) : '',
         entry.note, jePrvni ? (peer ? 'zrušit srovnání' : '') : 'vybrat ke srovnání'].filter(Boolean).join(' · '));
       const stred = y + vyskaRadku / 2;
+      polohy.set(kod, stred);
       a.append(G.svg('rect', {x:0, y, width:sirka, height:vyskaRadku, class:'zeb-zasah'}));
       a.append(G.svg('text', {x:4, y:stred + 4, class:'zeb-jmeno'}, zkrat(entry.country.name, znaku)));
       if (p.skupina && p.skupina.median != null) {
@@ -266,7 +277,21 @@
         a.append(G.svg('rect', {x:Math.min(xv, nula), y:stred - vyskaPruhu / 2, width:Math.max(v === 0 ? 2 : 1, Math.abs(xv - nula)),
           height:vyskaPruhu, fill:v === 0 ? 'var(--ink)' : barva, class:'zeb-pruh'}));
       }
-      if (popisky) a.append(G.svg('text', {x:sirka - 4, y:stred + 4, 'text-anchor':'end', class:'zeb-hodnota'}, popisHodnoty(v)));
+      if (popisky) {
+        // Hodnota stojí hned za koncem pruhu (u záporných vlevo od něj); kde se nevejde, je uvnitř pruhu světlým písmem.
+        const text = popisHodnoty(v), w = text.length * (uzky ? 6.6 : 7.3);
+        const xs = rokSrovnani && stare != null ? x(stare) : xv, r = rokSrovnani ? 7 : 4;
+        const vpravo = Math.max(xv, xs) + r, vlevo = Math.min(xv, xs) - r;
+        let tx = vpravo, kotva = 'start', uvnitr = false;
+        if (v < 0 && !rokSrovnani) {
+          tx = vlevo; kotva = 'end';
+          if (tx - w < x0) { tx = vlevo + r * 2 + 2; kotva = 'start'; uvnitr = nula - xv > w + 8; if (!uvnitr) tx = nula + 4; }
+        } else if (tx + w > sirka - 2) {
+          if (rokSrovnani) { tx = vlevo; kotva = 'end'; }
+          else { tx = xv - 4; kotva = 'end'; uvnitr = true; }
+        }
+        a.append(G.svg('text', {x:tx, y:stred + 4, 'text-anchor':kotva, class:'zeb-hodnota' + (uvnitr ? ' je-uvnitr' : '')}, text));
+      }
       a.addEventListener('pointermove', (e) => bublina.ukazU(obsahBubliny(entry), e));
       a.addEventListener('pointerleave', () => bublina.skryj());
       a.addEventListener('focus', () => {
@@ -314,13 +339,24 @@
       svg.append(lg);
     }
 
+    if (vypis.zkraceno) M.tlacitko(panel, klicVypisu, celkemStatu, dalsiGeo);
+    M?.obnovFokus(panel);
     if (posun) seznam.append(hlava, svg);
     else { panel.insertBefore(hlava, seznam); seznam.append(svg); }
     if (posun) {
       hlava.classList.add('je-lepkava');
-      const klic = [ctx.section.id, item.code, ctx.year, razeni, rozsah].join('.');
-      if (pamet.klic !== klic) Object.assign(pamet, {klic, top:0});
-      const obnov = () => { if (pamet.top && seznam.scrollTop !== pamet.top) seznam.scrollTop = pamet.top; };
+      const klic = [ctx.section.id, item.code, ctx.year, razeni, rozsah, primary.country.code].join('.');
+      if (pamet.klic !== klic) {
+        // Nový výpis: okno posunout tak, aby byl vybraný stát vidět uprostřed
+        // (s porovnávaným státem, pokud se oba vejdou).
+        const cile = [polohy.get(primary.country.code), peer && polohy.get(peer.code)].filter(Number.isFinite);
+        const okno = maxVyska - vyskaHlavy;
+        let stred = cile[0], podil = .35;
+        if (cile.length === 2 && Math.abs(cile[1] - cile[0]) < okno - 3 * vyskaRadku) { stred = (cile[0] + cile[1]) / 2; podil = .5; }
+        Object.assign(pamet, {klic, top:stred == null || stred < okno * .6 ? 0 : Math.max(0, Math.round(stred - okno * podil))});
+      }
+      const cil = pamet.top;
+      const obnov = () => { if (cil && seznam.scrollTop !== cil) seznam.scrollTop = cil; };
       obnov(); requestAnimationFrame(obnov);
       seznam.addEventListener('scroll', () => { pamet.top = seznam.scrollTop; }, {passive:true});
     }

@@ -1,0 +1,60 @@
+/* Méně ovládání nad grafem (Srovnání a Časové řady), aby data začínala v první obrazovce.
+   Mapa (typy z rodiny mapa a pohled Mapa světa) má vlastní rozvržení v mapa-pohled.css. */
+
+/* Odečet „Česko 44,2 % / Medián 58,9 %“ je u rozdílu vpravo nahoře (#compare-pair), samostatný pruh odpadá. */
+.comparison-scale.compact-readout { display: none; }
+.compare-pair { margin-top: .15rem; color: var(--quiet); font-size: .76rem; white-space: nowrap; }
+.comparison-difference:has(> strong:empty) .compare-pair { display: none; }
+
+/* Nadpis grafu a nástroje v jednom řádku. */
+@media (min-width: 44rem) {
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .8rem; align-items: start; padding-top: .75rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]) > * { grid-column: 1 / -1; min-width: 0; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]) > .graf-nastroje {
+    grid-column: 2; grid-row: 1; flex-wrap: nowrap; margin: 0; padding-top: .3rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]) > .visual-heading {
+    grid-column: 1; grid-row: 1; margin: 0 0 .15rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]) > .graf-nastroje .graf-cela { margin-inline-end: .25rem; }
+}
+/* Nástroje grafu: celá obrazovka jako ikona, slovní stav výšky jen pro čtečku (tlačítka mají popisek). */
+:is([data-page="srovnani"], [data-page="vyvoj"]) :is(#annual-visual, #trend-panel) .graf-nastroje .graf-cela { font-size: 0; min-width: 1.9rem; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) :is(#annual-visual, #trend-panel) .graf-nastroje .graf-cela::before {
+  content: ""; display: inline-block; width: .85rem; height: .85rem; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5'/%3E%3C/svg%3E") center / contain no-repeat; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) :is(#annual-visual, #trend-panel) .graf-nastroje .graf-vyska {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Sbalené nastavení grafu: souhrn zvolených hodnot v jednom řádku. */
+.graf-nastaveni > summary { max-width: 100%; min-width: 0; }
+.graf-nastaveni-souhrn { overflow: hidden; min-width: 0; color: var(--quiet); font: 400 .8rem/1.3 var(--sans, system-ui); white-space: nowrap; text-overflow: ellipsis; }
+.graf-nastaveni-souhrn::before { content: "· "; }
+/* Hodnota za koncem pruhu žebříčku: světlý lem, aby ji nepřeškrtla referenční čára. */
+svg.graf-hlavni .zeb-hodnota:not(.je-uvnitr) { paint-order: stroke; stroke: #f3f8ff; stroke-width: 3px; stroke-linejoin: round; }
+.graf-nastaveni[open] .graf-nastaveni-souhrn { display: none; }
+@media (min-width: 44rem) {
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual .graf-nastaveni:not([open]) { margin: 0 0 .3rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual .graf-nastaveni:not([open]) > summary { min-height: 2.2rem; }
+}
+
+/* Méně místa mezi kartami typů, řádkem roku a grafem. */
+@media (min-width: 44rem) {
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #chart-types { padding-block: .35rem; margin-bottom: .45rem; }
+  [data-page="srovnani"] #year-edition { margin-bottom: .55rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-figure figcaption { padding-bottom: .6rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]) > .visual-heading h3 { font-size: clamp(1.45rem, 2.2vw, 1.85rem); }
+}
+/* Široký displej: karty typů grafu a řádek roku vedle sebe. */
+@media (min-width: 75rem) {
+  [data-page="srovnani"] .comparison-figure:not(:has(.chart-more[open])):has(> #chart-types:not([hidden])) {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.5rem; align-items: center; }
+  [data-page="srovnani"] .comparison-figure:not(:has(.chart-more[open])):has(> #chart-types:not([hidden])) > * { grid-column: 1 / -1; }
+  [data-page="srovnani"] .comparison-figure:not(:has(.chart-more[open])):has(> #chart-types:not([hidden])) > #chart-types { grid-column: 1; margin-bottom: .55rem; }
+  [data-page="srovnani"] .comparison-figure:not(:has(.chart-more[open])):has(> #chart-types:not([hidden])) > #year-edition {
+    grid-column: 2; grid-row: 2; align-self: stretch; margin: 0 0 .55rem; padding-block: .35rem; border-block: 1px solid var(--line); }
+}
+
+/* Pořadí států: sloučený řádek států bez údaje. */
+.comparison-ranking .rank-missing th { font-weight: 400; color: var(--quiet); white-space: normal; line-height: 1.45; }
+.comparison-ranking .rank-missing th strong { color: var(--ink); font-weight: 600; }

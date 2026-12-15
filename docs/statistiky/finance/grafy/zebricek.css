@@ -36,3 +36,5 @@ svg.graf-hlavni .zeb-legenda-text { fill:var(--ink); font:12px var(--sans,system
 .zeb-ref-prumer { stroke-dasharray:7 3 1.5 3; }
 svg.graf-hlavni[data-hustota="husta"] .zeb-jmeno { font-size:11px; }
 svg.graf-hlavni[data-hustota="husta"] .zeb-hodnota { font-size:10.5px; }
+/* Hodnota uvnitř pruhu (nejdelší pruhy, kde se za konec nevejde). */
+svg.graf-hlavni .zeb-hodnota.je-uvnitr { fill:#fff; }

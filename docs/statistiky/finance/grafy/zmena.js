@@ -80,10 +80,16 @@
     }
     if (razeni === 'pokles') staty = [...staty].reverse();
     if (razeni === 'abeceda') staty = [...staty].sort((a, b) => a.country.name.localeCompare(b.country.name, 'cs'));
+    // Na telefonu prvních 20 států a tlačítko pro zbytek (bez vnitřního posuvu).
+    const M = G.mobilVypis, klicVypisu = ['zmena', item.code, year, od, relativni, vyber, n, razeni].join('.');
+    const celkemStatu = staty.length;
+    const vypis = M ? M.zkrat(staty, klicVypisu, (d) => d.country.code === primaryCode || d.country.code === peerCode) : {polozky:staty, zkraceno:false};
+    const dalsiGeo = vypis.zkraceno ? staty.find((d) => !vypis.polozky.includes(d))?.country.code : null;
+    staty = vypis.polozky;
 
     const jednotka = relativni ? '%' : jednotkaZmeny(item);
     const zmenaText = (v) => znamenko(v) + ' ' + jednotka;
-    ctx.heading('Změna', [item.name, od + ' → ' + year, 'Státy · ' + staty.length].join(' · '));
+    ctx.heading('Změna', [item.name, od + ' → ' + year, 'Státy · ' + celkemStatu].join(' · '));
     const ovladani = [
       G.vyber('Výchozí rok', 'zm-od', roky.map((y) => [y === vychozi ? null : y, y]), od === vychozi ? null : od, deps.href),
       G.prepinac('Změna', 'zm-mira', [[null, procentni(item) ? 'v p. b.' : 'v jednotce'], ['procenta', 'v %']], relativni ? 'procenta' : null, deps.href),
@@ -104,11 +110,13 @@
     posuv.tabIndex = -1;
     plocha.append(posuv);
     panel.append(plocha);
+    if (vypis.zkraceno) M.tlacitko(panel, klicVypisu, celkemStatu, dalsiGeo);
+    M?.obnovFokus(panel);
     const H = G.vyska(narrow ? 420 : 500, plocha);
     const osaV = 26;
     const rh = Math.max(16, Math.min(24, (H - 2 * osaV) / staty.length));
     const vyskaSvg = 2 * osaV + staty.length * rh + 6;
-    posuv.style.maxHeight = vyskaSvg > H + 40 ? H + 'px' : 'none';
+    posuv.style.maxHeight = vyskaSvg > H + 40 && !M?.bezPosuvu() ? H + 'px' : 'none';
     const jmenoSirka = narrow ? 96 : 168, znaku = narrow ? 13 : 24;
     const x0 = jmenoSirka + (narrow ? 30 : 48), x1 = W - (narrow ? 40 : 66);
     const hodnoty = cinka ? staty.flatMap((d) => [d.v0, d.v1]) : staty.map((d) => d.zmena);

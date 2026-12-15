@@ -165,6 +165,7 @@ const StatGrafy = (() => {
       a.href = href({[klic]:hodnota, ...extra});
       a.textContent = popisek;
       if ((hodnota ?? null) === (aktualni ?? null)) a.setAttribute('aria-current', 'true');
+      if (hodnota == null) a.dataset.vychozi = '';
       nav.append(a);
     }
     return nav;
@@ -327,11 +328,35 @@ const StatGrafy = (() => {
 })();
 window.StatGrafy = StatGrafy;
 
-// Ovládací řádky grafů (.graf-lista) se sbalí pod „Nastavení grafu“, aby na mobilu
-// byl graf hned pod výběrem ukazatele. Na širokém displeji je nastavení otevřené,
-// poslední volba čtenáře platí pro další grafy až do obnovení stránky.
+// Ovládací řádky grafů (.graf-lista) se sbalí pod „Nastavení grafu“, aby graf
+// začínal hned pod výběrem ukazatele (i na počítači). Souhrn v jednom řádku ukazuje
+// zvolené hodnoty; poslední volba čtenáře (otevřít, zavřít) platí pro další grafy
+// až do obnovení stránky.
 (function sbalitNastaveni() {
-  let otevreno = window.matchMedia('(min-width: 900px)').matches;
+  let otevreno = false;
+  // Mapa si drží původní chování: na širokém displeji je nastavení otevřené.
+  let otevrenoMapa = window.matchMedia('(min-width: 900px)').matches;
+  const jeMapa = (lista) => Boolean(lista.closest('[data-page="mapa"]')) ||
+    StatGrafy.typ(lista.closest('[data-type]')?.dataset.type)?.rodina === 'mapa';
+  // Krátký souhrn voleb: hodnoty výběrů (bez prázdných „Nic“, „Žádná“, „Bez …“) a změněné přepínače.
+  function souhrn(rada) {
+    const casti = [];
+    for (const lista of rada) for (const prvek of lista.querySelectorAll('select, nav.graf-prepinac')) {
+      if (prvek.tagName === 'SELECT') {
+        const text = prvek.selectedOptions[0]?.textContent.trim();
+        if (!text || text.endsWith('…') || (prvek.value === '' && /^(Nic|Žádn|Bez )/.test(text))) continue;
+        // Samotné číslo (rok) by bez názvu volby nebylo srozumitelné.
+        const nazev = /^\d/.test(text) ? prvek.closest('label')?.firstChild?.textContent.trim() : '';
+        casti.push((nazev ? nazev + ' ' : '') + text);
+      } else {
+        const zvolene = [...prvek.querySelectorAll('a[aria-current]')];
+        if (!zvolene.length || zvolene.some((a) => a.hasAttribute('data-vychozi'))) continue;
+        const nazev = prvek.querySelector('.graf-prepinac-nazev')?.textContent.trim();
+        casti.push((nazev ? nazev + ' ' : '') + zvolene.map((a) => a.textContent.trim()).join(', '));
+      }
+    }
+    return casti.join(' · ');
+  }
   function zabal(koren) {
     for (const lista of koren.querySelectorAll('.graf-lista')) {
       if (lista.closest('details')) continue;
@@ -339,12 +364,20 @@ window.StatGrafy = StatGrafy;
       for (let dalsi = lista.nextElementSibling; dalsi?.classList.contains('graf-lista'); dalsi = dalsi.nextElementSibling) rada.push(dalsi);
       const obal = document.createElement('details');
       obal.className = 'graf-nastaveni';
-      obal.open = otevreno;
+      const mapa = jeMapa(lista);
+      obal.open = mapa ? otevrenoMapa : otevreno;
       const nadpis = document.createElement('summary');
       nadpis.textContent = 'Nastavení grafu';
+      const text = mapa ? '' : souhrn(rada);
+      if (text) {
+        const s = document.createElement('span');
+        s.className = 'graf-nastaveni-souhrn';
+        s.textContent = text;
+        nadpis.append(s);
+      }
       lista.before(obal);
       obal.append(nadpis, ...rada);
-      obal.addEventListener('toggle', () => { otevreno = obal.open; });
+      obal.addEventListener('toggle', () => { if (mapa) otevrenoMapa = obal.open; else otevreno = obal.open; });
     }
   }
   const start = () => {

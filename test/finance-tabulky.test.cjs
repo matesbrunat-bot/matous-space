@@ -11,8 +11,8 @@ let browser;
 before(async () => { browser = await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL}); });
 after(async () => { await browser?.close(); });
 
-async function readerPage(t, width = 1280) {
-  const page = await browser.newPage({locale:'cs-CZ', viewport:{width, height:850}});
+async function readerPage(t, width = 1280, extra = {}) {
+  const page = await browser.newPage({locale:'cs-CZ', viewport:{width, height:850}, ...extra});
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
   t.after(async () => { await page.context().close(); assert.deepEqual(errors, []); });
@@ -182,6 +182,8 @@ test('annual variants use shared filters and distinguish negative, missing and a
   const zero = Math.max(...starts);
   assert.equal(starts.filter((x) => x < zero - .01).length,available.filter((c) => states[c.code]['saldo-hdp'][0] < 0).length);
   assert.ok(starts.some((x) => x < zero - .01));
+  // Tabulka pořadí (s filtry států) je ve výchozím stavu sbalená.
+  await page.locator('#year-ranking > summary').click();
   await tools(page,'rank').getByLabel('Skupina států').selectOption('eu');
   await page.waitForFunction(() => document.querySelectorAll('#annual-visual .zeb-graf a.zeb-radek').length <= 27);
   assert.equal(await bars.count(),available.filter((c) => c.eu).length);
@@ -392,9 +394,17 @@ test('nonpercentage indicators export selected countries and time series with th
 test('ranking filters its marks while keeping full-catalogue ranks and the EU median', async (t) => {
   const page = await open(t, 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=kryti.TR');
   const list = tools(page, 'rank');
+  // Tabulka pořadí je ve výchozím stavu sbalená.
+  await page.locator('#year-ranking > summary').click();
+  // Státy bez údaje jsou sloučené do jednoho řádku „Bez údaje (n): …“; pro porovnání je rozepíšeme po státech.
   const countryRows = () => page.locator('#compare-ranking tr').evaluateAll((rs) =>
-    rs.map((r) => ({rank:r.cells[0].textContent, name:r.cells[1].textContent, value:r.cells[2].textContent})));
+    rs.flatMap((r) => r.classList.contains('rank-missing')
+      ? [...r.cells[1].querySelectorAll('span')].map((s) => ({rank:'—', name:s.textContent.replace(/, $/, ''), value:'—'}))
+      : [{rank:r.cells[0].textContent, name:r.cells[1].textContent, value:r.cells[2].textContent}]));
   const original = await countryRows();
+  const missingCount = original.filter((r) => r.value === '—' && r.name !== 'Česko').length;
+  assert.equal(await page.locator('#compare-ranking tr.rank-missing').count(), missingCount ? 1 : 0);
+  assert.match(await page.locator('#year-ranking > summary').textContent(), /^Pořadí států \(\d+ s údajem/);
   const median = await page.locator('#compare-peer-value').textContent();
   const eu = new Set(data.countries.filter((c) => c.eu).map((c) => c.name));
   await list.getByLabel('Skupina států').selectOption('eu');
@@ -673,4 +683,35 @@ test('breadcrumb names the shown indicator and the search picks an indicator or 
   await field.fill('xyzxyz');
   await page.getByText('Nic nenalezeno', {exact:false}).waitFor();
   assert.equal(await field.getAttribute('aria-expanded'), 'false');
+});
+
+test('ranking shows the selected country, keeps values by the bars and shortens long charts on phones', async (t) => {
+  const page = await open(t, 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=dluh.dluh-hdp&typ=poradi');
+  const cz = page.locator('#annual-visual .zeb-radek[data-geo=CZ]');
+  await cz.waitFor();
+  // Okno žebříčku je posunuté tak, aby byl vybraný stát vidět.
+  const [list, row] = await Promise.all([page.locator('#annual-visual .zeb-seznam').boundingBox(), cz.boundingBox()]);
+  assert.ok(row.y >= list.y && row.y + row.height <= list.y + list.height, 'Česko je v zobrazeném výřezu');
+  // Hodnota stojí hned za koncem pruhu, ne v pevném sloupci u pravého okraje.
+  const [bar, label] = await Promise.all([cz.locator('.zeb-pruh').boundingBox(), cz.locator('.zeb-hodnota').boundingBox()]);
+  assert.ok(label.x >= bar.x + bar.width && label.x - (bar.x + bar.width) < 12);
+  // Tabulka pořadí je sbalená a nastavení grafu shrnuté do jednoho řádku.
+  assert.equal(await page.locator('#year-ranking').getAttribute('open'), null);
+  assert.equal(await page.locator('#annual-visual details.graf-nastaveni[open]').count(), 0);
+
+  // Telefon: bez vnitřního posuvu, prvních 20 států (a vybraný stát), zbytek na tlačítko.
+  const phone = await readerPage(t, 375, {hasTouch:true, isMobile:true});
+  for (const [type, rows] of [['poradi', '.zeb-radek[data-geo]'], ['zmena', 'svg.zm-svg [data-geo]'], ['teplo', '.tep-radek[data-geo]']]) {
+    await phone.goto(base + '#zobrazeni=' + (type === 'teplo' ? 'vyvoj&rada=' : 'srovnani&typ=') + type + '&stat=CZ&ukazatel=dluh.dluh-hdp');
+    const button = phone.locator('#annual-visual .graf-vsechny');
+    await button.waitFor();
+    const shown = await phone.locator('#annual-visual ' + rows).count();
+    assert.ok(shown >= 20 && shown <= 22, type + ': ' + shown);
+    assert.equal(await phone.locator('#annual-visual ' + rows + '[data-geo=CZ]').count(), 1);
+    assert.equal(await phone.evaluate(() => [...document.querySelectorAll('#annual-visual *')].filter((e) =>
+      e.scrollHeight > e.clientHeight + 2 && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY)).length), 0);
+    const total = Number((await button.textContent()).match(/\d+/)[0]);
+    await button.click();
+    await phone.waitForFunction(([sel, n]) => document.querySelectorAll('#annual-visual ' + sel).length === n, [rows, total]);
+  }
 });

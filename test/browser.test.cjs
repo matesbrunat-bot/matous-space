@@ -142,7 +142,8 @@ test("statistics menu lists only the seven browsing modes on the overview, finan
 test("finance menu marks the comparison mode while a topic indicator is open", async (t) => {
   const page = await routedPage(t);
   await page.goto(origin + "/statistiky/finance/#zobrazeni=srovnani&ukazatel=zdravi.doziti");
-  await page.locator("#compare-primary-value").waitFor();
+  // Odečet hodnot je u rozdílu vpravo nahoře (#compare-pair), samostatný pruh nad grafem je skrytý.
+  await page.locator("#compare-pair").waitFor();
   await page.waitForFunction(() => document.querySelector("#compare-item").value === "doziti");
   const menu = statisticsMenu(page);
   assert.deepEqual(await menu.locator('[aria-current="page"]').allTextContents(), ["Srovnání států"]);

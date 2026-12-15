@@ -52,6 +52,8 @@
   <link rel="stylesheet" href="grafy/matice.css?v=vice-1">
   <link rel="stylesheet" href="grafy/trojuhelnik.css?v=vice-1">
   <link rel="stylesheet" href="grafy/bivariat.css?v=vice-1">
+  <link rel="stylesheet" href="nad-grafem.css?v=g3-1">
+  <link rel="stylesheet" href="grafy/mobil-vypis.css?v=g3-1">
   <link rel="stylesheet" href="mapa-pohled.css?v=mapa-1">
   <link rel="stylesheet" href="navigace.css?v=nav-1">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=2">
@@ -201,7 +203,7 @@
             <details><summary>Jak číst graf · zdroje</summary><p>Každý bod představuje stát se zveřejněnými údaji pro obě osy ve zvoleném roce. Při volbě velikosti odpovídá plocha bodu třetímu ukazateli, barva ukazuje kontinent nebo čtvrtý ukazatel (světlá = nízká hodnota, tmavá = vysoká, prázdný kroužek = bez údaje). Posuvníkem nebo tlačítkem Přehrát projdeš roky, čára ukazuje dráhu vybraných států a přerušení řady v ní ponechává mezeru. Tažením obdélníku v grafu přiblížíš výřez. Šipkami přecházíš mezi body.</p><p id="scatter-method"></p><p id="scatter-sources"></p></details>
           </figure>
           <div class="comparison-foot">
-            <details class="comparison-ranking" id="year-ranking" open>
+            <details class="comparison-ranking" id="year-ranking">
               <summary>Pořadí států</summary>
               <div id="rank-tools" class="list-tools"></div>
               <div class="scroll"><table aria-label="Pořadí států podle vybraného ukazatele">
@@ -310,6 +312,7 @@
   <script src="pyramida.js?v=ux-1" defer></script>
   <script src="grafy-zaklad.js?v=mapa-1" defer></script>
   <script src="grafy.js?v=mapa-1" defer></script>
+  <script src="grafy/mobil-vypis.js?v=g3-1" defer></script>
   <script src="grafy/mapa-zaklad.js?v=mapa-1" defer></script>
   <!-- Každý typ grafu ve vlastním souboru, přihlásí se přes StatGrafy.registruj() -->
   <script src="grafy/zebricek.js?v=ux-1" defer></script>

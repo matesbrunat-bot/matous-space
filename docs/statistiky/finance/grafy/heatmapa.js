@@ -117,6 +117,13 @@
     const spojita = skala(vsechny, divergentni);
     const barva = spojita && kvantily ? tridy(spojita) : spojita;
 
+    // Na telefonu prvních 20 států a tlačítko pro zbytek (bez vnitřního posuvu).
+    const M = G.mobilVypis, klicVypisu = ['teplo', item.code, vyberStatu, razeni].join('.');
+    const celkemStatu = radky.length;
+    const vypis = M ? M.zkrat(radky, klicVypisu, (s) => s.country.code === prvni || s.country.code === druhy) : {polozky:radky, zkraceno:false};
+    const dalsiGeo = vypis.zkraceno ? radky.find((s) => !vypis.polozky.includes(s))?.country.code : null;
+    radky = vypis.polozky;
+
     // ---------- Ovládání ----------
     const vyberVolby = [['', 'Všechny státy'], ['eu', 'EU27'], ...Object.entries(G.oblastiNazvy), ['prvnich10', 'Prvních 10'], ['prvnich20', 'Prvních 20'], ['prvnich40', 'Prvních 40']];
     panel.append(G.lista(
@@ -127,7 +134,7 @@
       rezim === 'hodnota' ? G.prepinac('Střed', 'tep-stred', [[null, 'Nula'], ['median', 'Medián EU27']], stredMedian ? 'median' : null, href) : null
     ));
     const popisBarvy = {hodnota:stredMedian ? 'barva = odchylka od mediánu EU27' : 'barva = hodnota', zmena:'barva = změna proti předchozímu roku', poradi:'barva = pořadí ve výběru'}[rezim];
-    ctx.heading('Teplotní mapa', [radky.length + ' států', roky[0] + '–' + roky.at(-1), popisBarvy].join(' · '));
+    ctx.heading('Teplotní mapa', [celkemStatu + ' států', roky[0] + '–' + roky.at(-1), popisBarvy].join(' · '));
     if (!radky.length || !barva) { panel.append(deps.node('p', 'Ve zvoleném období a výběru nejsou žádné hodnoty.')); return; }
 
     // ---------- Rozměry ----------
@@ -146,7 +153,7 @@
     // ---------- Kreslení ----------
     const ram = G.html('div', 'tep-ram');
     const posuv = G.html('div', 'tep-posuv');
-    posuv.style.maxHeight = G.vyska(540, panel) + 'px';
+    if (!M?.bezPosuvu()) posuv.style.maxHeight = G.vyska(540, panel) + 'px';
     posuv.tabIndex = -1;
     const svg = G.svg('svg', {class:'graf-hlavni tep-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
       'aria-label':'Teplotní mapa · ' + item.name + ' · ' + roky[0] + '–' + roky.at(-1)});
@@ -244,6 +251,8 @@
     posuv.append(pevna, svg);
     ram.append(posuv);
     panel.append(ram);
+    if (vypis.zkraceno) M.tlacitko(panel, klicVypisu, celkemStatu, dalsiGeo);
+    M?.obnovFokus(panel);
     // Vybraný stát posunout do zorného pole.
     requestAnimationFrame(() => {
       const i = radky.findIndex((s) => s.country.code === prvni);

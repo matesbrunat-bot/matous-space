@@ -1,0 +1,8 @@
+/* Zkrácený výpis dlouhých grafů na telefonu (grafy/mobil-vypis.js). */
+.graf-vsechny { display:block; width:100%; min-height:2.75rem; margin:.6rem 0 .2rem; padding:.5rem .8rem; border:1px solid #8daaca; background:#e6effc;
+  color:var(--cover); font:600 .9rem/1.3 var(--sans,system-ui); cursor:pointer; }
+.graf-vsechny:hover { background:#c6ddfa; }
+/* Na telefonu tah prstem po grafu posouvá stránku: žádné zachytávání posuvu uvnitř grafů. */
+@media (max-width:640px) {
+  .visual-list, .zm-posuv, .tep-posuv { overscroll-behavior:auto; }
+}

@@ -419,6 +419,7 @@
     el('compare-axis').replaceChildren(labels);
   }
 
+  let rankingOpened = false;
   function ranking(rows, primaryCode, peerCode, params, year, section, item) {
     const body = document.createDocumentFragment();
     let place = 0;
@@ -438,7 +439,13 @@
         sourcesFor(r.country, section, item.code).filter(Boolean).join(' + ')])];
     if (gdpShare(section)) for (const line of exportRows.slice(1)) line[6] = '% HDP';
     el('chart-csv').disabled = !selected.length;
-    for (const {country, podil, poradi, stav} of selected) {
+    // Státy bez údaje (kromě vybraného a porovnávaného) se na konci sloučí do jednoho řádku.
+    const missingRows = selected.filter((r) => r.podil == null && r.code !== primaryCode && r.code !== peerCode);
+    const merged = new Set(missingRows);
+    const rankSummary = el('year-ranking').querySelector('summary');
+    const withData = selected.filter((r) => r.podil != null).length;
+    rankSummary.textContent = 'Pořadí států (' + withData + ' s údajem' + (selected.length > withData ? ', ' + (selected.length - withData) + ' bez údaje' : '') + ')';
+    for (const {country, podil, poradi, stav} of selected.filter((r) => !merged.has(r))) {
       const tr = node('tr');
       const isPrimary = country.code === primaryCode;
       if (isPrimary) tr.className = 'rank-primary';
@@ -457,7 +464,27 @@
       tr.append(node('td', poradi == null ? '—' : poradi + '.'), state, node('td', chartValue(podil, item)), node('td', stav));
       body.append(tr);
     }
+    if (merged.size) {
+      // Jeden řádek; stav údaje bez podrobností o účetním období (ty jsou v bublině u názvu).
+      const tr = node('tr'), state = node('th');
+      tr.className = 'rank-missing';
+      state.scope = 'row';
+      state.append(node('strong', 'Bez údaje (' + merged.size + '): '));
+      [...merged].forEach((r, i) => {
+        const name = node('span', r.nazev + (i < merged.size - 1 ? ', ' : ''));
+        if (r.stav) name.title = r.stav;
+        state.append(name);
+      });
+      const states = [...new Set([...merged].map((r) => (r.stav || '').split(' · ')[0]).filter(Boolean))];
+      tr.append(node('td', '—'), state, node('td', '—'), node('td', states.join(' / ')));
+      body.append(tr);
+    }
     rankList.showRows(el('compare-ranking'), body, 4);
+    // Tabulka je ve výchozím stavu sbalená; otevře se, když čtenář přijde s filtrem států.
+    if (!rankingOpened) {
+      rankingOpened = true;
+      if (rankList.filtered) el('year-ranking').open = true;
+    }
     return new Set(selected.map((r) => r.code));
   }
 
@@ -1877,6 +1904,9 @@
     } else {
       gap.replaceChildren(delta + ' ', node('small', gapUnit(row)));
     }
+    // Obě hodnoty u rozdílu (nahrazují samostatný pruh s odečtem nad grafem).
+    const pair = el('compare-pair') || el('year-gap').appendChild(Object.assign(node('span'), {id:'compare-pair', className:'compare-pair mono'}));
+    pair.textContent = country.name + ' ' + chartValue(primary.value, row) + ' · ' + referenceName + ' ' + chartValue(reference.value, row);
     el('compare-scale').hidden = tableMode || n === 0;
     const visible = ranking(rows, country.code, peer?.code, params, year, section, row);
     charts.render(type,{db,params,year,section,item:row,primary,peer,rows,available,visible,accounts,country,rezim:mapView ? 'pohled' : 'graf',
