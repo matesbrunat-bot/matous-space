@@ -791,7 +791,7 @@ test('budget book opens on the newest year with totals and converts amounts to %
   const perPerson = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0}).format(revenue / data.indicatorData[latest].CZ.obyvatele[0]);
   await page.waitForFunction((v) => document.querySelector('#TR .amount strong')?.textContent === v, perPerson).catch(() => {});
   assert.equal(await page.locator('#TR .amount strong').textContent(), perPerson);
-  // Proužky podílu mají v obou stranách stejné měřítko.
+  // Proužky podílu mají v obou stranách stejně dlouhou stopu (měřítko proužku je pro každou stranu vlastní).
   const widths = await page.locator('#ledger .mini-rule').evaluateAll((r) => [...new Set(r.map((e) => e.getBoundingClientRect().width))]);
   assert.equal(widths.length, 1);
 });
@@ -852,11 +852,11 @@ test('chart modules load only when needed and the module list matches the regist
   const page = await readerPage(t);
   const requests = [];
   page.on('request', (r) => requests.push(new URL(r.url()).pathname));
-  // Kniha nekreslí žádný z grafů: nestáhne žádný modul ani jeho styl.
+  // Kniha nekreslí žádný z grafů srovnání: stáhne jen vlastní grafy knihy (kniha-grafy), žádný modul ani jeho styl.
   await page.goto(base + '#zobrazeni=kniha&stat=CZ');
   await page.locator('#view:visible').waitFor();
   await page.waitForTimeout(600);
-  assert.deepEqual(requests.filter((p) => p.includes('/finance/grafy/') && !p.endsWith('/rozdeleni.css')), []);
+  assert.deepEqual(requests.filter((p) => p.includes('/finance/grafy/') && !p.endsWith('/rozdeleni.css') && !p.includes('/kniha-grafy.')), []);
   // Pohled Mapa stáhne jen rodinu map, ne grafy časových řad ani žebříček.
   await mode(page, 'mapa');
   await page.locator('.mapa-svg a[data-kod]').first().waitFor();
@@ -873,4 +873,29 @@ test('chart modules load only when needed and the module list matches the regist
     return {declared, registered};
   });
   assert.deepEqual(result.registered, result.declared);
+});
+
+test('budget book: one GDP for both sides, rest row, per-side bar scale, equation and chapters', async (t) => {
+  // Kostarika: příjmy − výdaje v % HDP musí dát saldo v % HDP (jedno HDP pro celý stát a rok).
+  const cr = await open(t, 'zobrazeni=kniha&stat=CR&rok=2024&kniha-meritko=hdp');
+  await cr.locator('#book-equation').waitFor();
+  const num = (s) => Number(s.replace(/\s/g, '').replace('−', '-').replace(',', '.'));
+  const [p, v, b] = await cr.locator('#book-equation strong').evaluateAll((e) => e.slice(0, 3).map((x) => x.textContent));
+  assert.ok(Math.abs(num(p) - num(v) - num(b)) < 0.15, p + ' − ' + v + ' ≠ ' + b);
+  // Daně z produktů: DPH a „Ostatní, bez rozpisu“ dají dohromady celek.
+  const cz = await open(t, 'zobrazeni=kniha&stat=CZ&rok=2024&prijmy=D21REC');
+  await cz.locator('#TR .ledger-rest').waitFor();
+  const shares = await cz.locator('#TR .row-share').evaluateAll((e) => e.map((x) => Number(x.textContent.match(/([\d,]+) %/)[1].replace(',', '.'))));
+  assert.ok(Math.abs(shares.reduce((a, c) => a + c, 0) - 100) < 0.3);
+  // Rozkliknutí příjmů nemění měřítko proužků u výdajů.
+  const scale = await cz.locator('#TE .bar-scale').textContent();
+  const fresh = await open(t, 'zobrazeni=kniha&stat=CZ&rok=2024');
+  assert.equal(await fresh.locator('#TE .bar-scale').textContent(), scale);
+  for (const id of ['kniha-saldo', 'kniha-sto', 'kniha-dluh', 'kniha-evropa']) await fresh.locator('#' + id).waitFor();
+  // Rok bez dat má vysvětlení a odkaz na poslední rok s údaji.
+  const missing = data.years.find((y) => !data.data[y]?.CZ?.gov_10a_main?.TR && !data.data[y]?.CZ?.gov_10a_main?.TE);
+  if (missing) {
+    const empty = await open(t, 'zobrazeni=kniha&stat=CZ&rok=' + missing);
+    await empty.locator('#book-empty a').waitFor();
+  }
 });

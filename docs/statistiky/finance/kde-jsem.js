@@ -125,7 +125,12 @@
       const zeme = vybrano('country'), rok = el('year')?.value;
       clanky.push({text:nazevPohledu, href:pohledHref(view)});
       if (zeme?.value) {
-        const strana = view === 'kniha' ? (params.get('strana') === 'TE' ? 'Výdaje' : 'Příjmy') : '';
+        // Na počítači jsou vidět obě strany knihy: v řádku stojí ta, ve které je otevřená položka.
+        const obeStrany = !window.matchMedia('(max-width: 40rem)').matches;
+        const vydajeOtevrene = ['vydaje', 'gfs_vydaje', 'ucel', 'cn_ucel'].some((klic) => params.has(klic));
+        const prijmyOtevrene = ['prijmy', 'gfs_prijmy'].some((klic) => params.has(klic));
+        const strana = view !== 'kniha' ? '' : !obeStrany ? (params.get('strana') === 'TE' ? 'Výdaje' : 'Příjmy') :
+          vydajeOtevrene && !prijmyOtevrene ? 'Výdaje' : prijmyOtevrene && !vydajeOtevrene ? 'Příjmy' : 'Příjmy a výdaje';
         clanky.push([{text:zeme.text, href:web + 'staty/#' + new URLSearchParams({stat:zeme.value}), title:'Karta státu ' + zeme.text}, {text:strana}, {text:rok}]);
       } else clanky.push([{text:'Všechny státy'}, {text:rok}]);
     }

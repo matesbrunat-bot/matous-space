@@ -220,7 +220,7 @@ a.scatter-kontinent:focus-visible .scatter-kontinent-zasah { stroke: #244fa6; st
 .leaf:last-child { padding-right: calc(var(--edge) - .3rem); background: var(--facing); }
 .leaf-heading, .branch-head, .fact { display: flex; justify-content: space-between; align-items: baseline; gap: .65rem; }
 .leaf-heading h2 { margin: 0; font-size: 1.07rem; font-weight: 500; line-height: 1.25; }
-.account-code { font-size: .76rem; color: var(--quiet); overflow-wrap: anywhere; }
+.account-code { font-size: .76rem; color: var(--quiet); white-space: nowrap; }
 .amount { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .65rem; margin: .2rem 0 .85rem; }
 .amount strong { font: 400 clamp(2.6rem,5.2vw,3.8rem)/1.07 var(--serif); letter-spacing: -.035em; color: var(--blue); }
 .amount small, .amount .flag { font-size: .78rem; color: var(--quiet); }
