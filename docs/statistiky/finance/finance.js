@@ -2261,7 +2261,7 @@
     return sentence.length > 112 ? sentence.slice(0, 110).replace(/\s+\S*$/, '') + '…' : sentence;
   }
 
-  function renderLeaf(section, params, accounts, currency, sideRoot, totalsOnly, measure = null, bases = {}) {
+  function renderLeaf(section, params, accounts, currency, sideRoot, totalsOnly, measure = null, bases = {}, source = section.source) {
     const key = section.id;
     const current = section.rows.find((row) => row.code === (totalsOnly ? section.root : params.get(key))) ||
       section.rows.find((row) => row.code === section.root);
@@ -2342,17 +2342,17 @@
       const values = list.map((row) => accounts[row.code]?.[1]).filter((value) => value != null);
       const whole = values.length ? values.reduce((a, b) => a + b, 0) : null;
       const title = styled('p', 'book-group mono', group.name);
-      const meta = db.sources[group.source];
+      const meta = db.sources[group.sources?.[source] || group.source];
       if (whole != null && meta) {
         title.append(styled('span', 'book-group-source', ' · ' + (meta.provider || 'Eurostat') + ' COFOG, součet ' +
           measured(whole, measure, bases) + ' ' + measureUnit(measure, currency)));
       }
       rows.append(title);
       if (whole == null) {
-        rows.append(styled('p', 'book-group-note', 'Za tento stát a rok rozpad podle účelu není. Eurostat ho zveřejňuje jen pro státy EU, Island, Norsko a Švýcarsko, a to asi o rok později než souhrnné údaje.'));
+        rows.append(styled('p', 'book-group-note', 'Za tento stát a rok rozpad podle účelu není. Eurostat ho zveřejňuje pro státy EU, Island, Norsko a Švýcarsko, OECD pro Spojené království, Japonsko, Izrael, Kolumbii, Kostariku a za rok 2022 Austrálii. Vychází asi o rok později než souhrnné údaje.'));
       } else {
         if (amount != null && Math.abs(whole - amount) > Math.max(1, Math.abs(amount) * .0005)) {
-          rows.append(styled('p', 'book-group-note', 'Rozpad pochází z tabulky výdajů podle účelu, kterou Eurostat aktualizuje zvlášť. Její součet se od částky nahoře liší o ' +
+          rows.append(styled('p', 'book-group-note', 'Rozpad pochází z tabulky výdajů podle účelu, kterou ' + (meta?.provider || 'Eurostat') + ' aktualizuje zvlášť. Její součet se od částky nahoře liší o ' +
             measured(Math.abs(whole - amount), measure, bases) + ' ' + measureUnit(measure, currency) + '. Procenta jsou z tohoto součtu.'));
         }
         addRows(list, whole);
@@ -2411,7 +2411,8 @@
       if (side === root) tab.setAttribute('aria-current', 'true');
       else tab.removeAttribute('aria-current');
       const cells = accounts(year, country, section);
-      renderLeaf(section, params, cells, currency, root, country.profile === 'weo', measure, bookBases(year, country, section, cells));
+      renderLeaf(section, params, cells, currency, root, country.profile === 'weo', measure, bookBases(year, country, section, cells),
+        sourceKey(country, section));
     }
     // Proužky podílu mají v obou stranách knihy společné měřítko podle největšího podílu.
     const bars = [...el('ledger').querySelectorAll('.mini-rule i[data-share]')];

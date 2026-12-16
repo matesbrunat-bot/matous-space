@@ -16,7 +16,7 @@ from eurostat import API, START_YEAR, Cube
 from kanada import CANADA_SOURCE, add_canada
 from mmf import COUNTRIES as IMF_COUNTRIES, add_imf
 from pokryti import add_population
-from polozky import REVENUE, SPENDING, TAXES, TAX_TOTAL
+from polozky import REVENUE, SOCIAL_BENEFIT_FUNCTIONS, SOCIAL_BENEFIT_PARENT, SPENDING, TAXES, TAX_TOTAL
 from svet import COUNTRIES as WORLD_COUNTRIES
 from weo import COUNTRIES as WEO_COUNTRIES, add_weo
 from ukazatele import add_indicators
@@ -72,10 +72,16 @@ def source_bytes(name, url, read_from=None, save_to=None, *, accept='*/*'):
     return body
 
 
+# Social benefits (D62) by COFOG function in OECD table 11, beside the expenditure total.
+BENEFITS_SECTION = 'davky'
+# Main D62PAY and the table 11 total may come from different vintages (Australia differs by up to 15 %).
+BENEFITS_MAX_GAP = 0.05
+
+
 def oecd_url(section):
-    flow, entry, _ = FLOWS[section]
-    trans = {'ucel':'OTE', 'bilance':'B9'}.get(section, '')
-    function = '' if section == 'ucel' else '_Z'
+    flow, entry, _ = FLOWS.get(section) or FLOWS['ucel']
+    trans = {'ucel':'OTE', 'bilance':'B9', BENEFITS_SECTION:'D62'}.get(section, '')
+    function = '' if section in ('ucel', BENEFITS_SECTION) else '_Z'
     key = '.'.join(['A', '+'.join(COUNTRIES), 'S13', '_Z', entry, trans, '_Z',
                     function, 'XDC', 'S', 'V', 'N', ''])
     return f'{OECD_API}{flow},/{key}?startPeriod={START_YEAR}&format=csvfile'
@@ -97,6 +103,44 @@ MAPPINGS = {
                                  'D51M':'D51A_C1', 'D51O':'D51B_C2'}),
     'bilance': {'B9':'B9'},
 }
+
+
+def add_oecd_benefits(meta, data, read, rates):
+    """Social benefits by purpose for OECD reporters with complete COFOG groups (the group 'ucel' under D62PAY)."""
+    flow, expenses = FLOWS['ucel'][0], FLOWS['vydaje'][0]
+    query = oecd_url(BENEFITS_SECTION)
+    values = {}
+    for row in csv.DictReader(io.StringIO(read(flow + '_D62.csv', query).decode('utf-8-sig'))):
+        year, reporter = row['TIME_PERIOD'], row['REF_AREA']
+        if (reporter not in COUNTRIES or row['TRANSACTION'] != 'D62' or row['SECTOR'] != 'S13'
+                or row['UNIT_MEASURE'] != 'XDC' or row['ACCOUNTING_ENTRY'] != 'D'):
+            raise ValueError(f'{flow}: unexpected social benefit series {reporter}/{year}')
+        if not year.isdecimal() or int(year) < START_YEAR or not row['OBS_VALUE']:
+            continue
+        values.setdefault((COUNTRIES[reporter][0], year), {})[row['EXPENDITURE']] = (
+            float(row['OBS_VALUE']) * 10 ** (int(row['UNIT_MULT']) - 6))
+    currencies = {geo:currency for geo, _, currency in COUNTRIES.values()}
+    published = 0
+    for (geo, year), cofog in sorted(values.items()):
+        total = cofog.get('_T')
+        cells = data.get(year, {}).get(geo, {}).get(expenses)
+        main = (cells or {}).get(SOCIAL_BENEFIT_PARENT, [None, None])[1]
+        rows = {code:sum(cofog[c] for c in parts if c in cofog) for code, parts, _ in SOCIAL_BENEFIT_FUNCTIONS
+                if any(c in cofog for c in parts)}
+        # Only a complete breakdown is published: Chile and Korea report division 10 without its groups,
+        # and a table 11 total far from D62PAY in table 12 would not describe the same benefits.
+        if (not total or not main or abs(sum(rows.values()) - total) > max(1, abs(total) * 1e-4)
+                or abs(total / main - 1) > BENEFITS_MAX_GAP):
+            continue
+        for code, value in rows.items():
+            cells[code] = observation(value, currencies[geo], year, rates)
+        published += 1
+    if not published:
+        raise ValueError(f'{flow}: no complete social benefit breakdown')
+    for section in meta['sections']:
+        for group in section.get('groups', []):
+            if group['id'] == 'ucel' and group['parent'] == SOCIAL_BENEFIT_PARENT:
+                group.setdefault('sources', {})[expenses] = flow
 
 
 def observation(value, currency, year, rates, flags=''):
@@ -217,6 +261,7 @@ def add_international(meta, data, read_from=None, save_to=None):
         meta['sources'][flow] = {'provider':'OECD', 'url':'https://data-explorer.oecd.org/vis?' + urlencode({
             'df[ag]':'OECD.SDD.NAD','df[ds]':'dsDisseminateFinalDMZ','df[id]':'DSD_NASEC10@' + flow}),
             'metadata':OECD_SITE, 'query':query, 'coverageIndicator':root}
+    add_oecd_benefits(meta, data, read, rates)
     add_canada(meta, data, read('10100005-eng.zip', CANADA_SOURCE), rates, observation)
     add_imf(meta, data, read, rates, observation)
     add_weo(meta, data, read, rates, observation)

@@ -213,6 +213,7 @@ Import čte 36 datových sad nebo tabulek od sedmi vydavatelů (pod OSN patří 
 | Eurostat | [spr_exp_fdi, fex, ffa, fho, fol, fsi, fsu, fun](https://ec.europa.eu/eurostat/web/social-protection/information-data) | ESSPROS, dávky v osmi oblastech (8 sad) | EU27, Island, Norsko, Švýcarsko |
 | OECD | [DF_TABLE12_REV, _EXP, _BAL](https://www.oecd.org/en/data/datasets/government-finances-and-public-sector-debt.html) | Příjmy, výdaje, saldo (3 sady) | Austrálie, Chile, Izrael, Japonsko, Jižní Korea, Kanada, Kolumbie, Kostarika, Mexiko, Nový Zéland, Spojené království, USA |
 | OECD | DF_TABLE10 | Daně | totéž |
+| OECD | DF_TABLE11 (transakce D62) | Sociální dávky podle účelu, uložené v `DF_TABLE12_EXP` jako řádky `D62PAY_GF…` | Spojené království, Japonsko, Izrael, Kolumbie, Kostarika, Austrálie (jen úplné roky) |
 | OECD | DF_TABLE11 | Výdaje podle účelu (COFOG) | totéž |
 | MMF | [GFS_SOO](https://data.imf.org/en/datasets/IMF.STA:GFS_SOO) | Vládní operace: příjmy, výdaje, saldo | Albánie, Čína, Filipíny, Indonésie, JAR, Saúdská Arábie, SAE, Thajsko, Turecko, Uzbekistán |
 | MMF | [GFS_COFOG](https://data.imf.org/en/datasets/IMF.STA:GFS_COFOG) | Výdaje podle účelu | totéž |
