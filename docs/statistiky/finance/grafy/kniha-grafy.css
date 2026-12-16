@@ -1,0 +1,92 @@
+/* Grafy Rozpočtové knihy (grafy/kniha-grafy.js): dlaždice, tok peněz, Kam jde 100 Kč, kalkulačka.
+   Vzhled jako ostatní grafy Statistik: povrch #f3f8ff, rámeček #afc7e5, nadpis serifem,
+   písmo DM Sans s číslicemi stejné šířky, stupnice 12/13/14/16 px (grafy-jednotne.css).
+   Barvy ploch nastavuje JS ze slovníku barev (barvy.css). */
+.kg {
+  --kg-povrch: #f3f8ff; --kg-ramecek: #afc7e5; --kg-cara: #d5e2f2;
+  --kg-sans: "DM Sans", system-ui, sans-serif;
+  position: relative; min-width: 0; color: var(--ink, #102d53);
+  font: 400 14px/1.45 var(--kg-sans); font-variant-numeric: tabular-nums;
+}
+.kg-figura { margin: 0; padding: clamp(.65rem, 1.8vw, 1.35rem); background: var(--kg-povrch); border: 1px solid var(--kg-ramecek); }
+.kg-hlava { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; margin-bottom: .6rem; }
+.kg-nadpis { color: var(--cover, #0e3085); font: 400 clamp(1.35rem, 2.2vw, 1.75rem)/1.1 var(--serif, "Instrument Serif", Georgia, serif); letter-spacing: -.02em; }
+.kg-celek { color: var(--quiet, #304f75); font-size: 13px; }
+
+.kg-plocha { position: relative; }
+.kg-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.kg-svg text { font-family: var(--kg-sans); font-variant-numeric: tabular-nums; pointer-events: none; }
+.kg-obrys { paint-order: stroke; stroke: var(--kg-povrch); stroke-width: 3px; stroke-linejoin: round; }
+
+/* Odkazy v SVG (dlaždice a pásy s rozpisem): viditelný fokus a jemné zvýraznění. */
+.kg-odkaz { cursor: pointer; }
+.kg-odkaz:focus { outline: none; }
+.kg-odkaz:focus-visible rect, .kg-odkaz:focus-visible path { stroke: #ecae41; stroke-width: 3px; }
+.kg-odkaz:hover rect:first-child, .kg-dlazdice-g:hover rect:first-child { filter: brightness(1.08); }
+.kg-pas { transition: fill-opacity .15s; }
+.kg-pas:hover, .kg-odkaz:hover .kg-pas, .kg-odkaz:focus-visible .kg-pas { fill-opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .kg-pas { transition: none; } }
+
+.kg-bublina { position: absolute; left: 0; top: 0; z-index: 5; max-width: min(19rem, 80vw); padding: .45rem .6rem; pointer-events: none;
+  background: #0e2b63; color: #f4f8ff; font: 13px/1.4 var(--kg-sans); box-shadow: 0 4px 14px rgb(14 43 99 / .25); }
+.kg-bublina strong { display: block; font-weight: 650; }
+.kg-bublina span { display: block; color: #c5daf7; }
+
+.kg-poznamka { margin: .55rem 0 0; color: var(--quiet, #304f75); font: 400 13px/1.45 var(--kg-sans); max-width: 75ch; }
+.kg-veta { margin: 0 0 .75rem; font-size: 16px; line-height: 1.45; max-width: 70ch; color: var(--ink, #102d53); }
+
+/* Skrytý text pro čtečky (tabulka jako alternativa grafu). */
+.kg-sr, .kg-sr-text { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Klíč barvy u seznamů. */
+.kg-klic { display: inline-block; flex: none; width: .8rem; height: .8rem; background: var(--barva); border: 1px solid #30558450; }
+.kg-klic-srafa { background: repeating-linear-gradient(45deg, var(--barva) 0 2px, #fbecec 2px 5px); }
+
+/* Tok: seznamy položek na úzké obrazovce. */
+.kg-tok-strana { margin: .2rem 0 .5rem; }
+.kg-tok-nadpis { margin: 0 0 .25rem; color: var(--quiet, #304f75); font-size: 13px; font-weight: 600; }
+.kg-tok-seznam, .kg-legenda { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.kg-tok-seznam { counter-reset: kg; }
+.kg-tok-seznam li { counter-increment: kg; display: grid; grid-template-columns: 1.3rem .8rem minmax(0, 1fr); column-gap: .4rem; align-items: baseline; padding: .18rem 0; border-bottom: 1px solid var(--kg-cara); }
+.kg-tok-seznam li::before { content: counter(kg); grid-row: 1 / span 2; font-weight: 600; text-align: right; }
+.kg-tok-seznam .kg-klic { grid-row: 1; align-self: center; }
+.kg-tok-seznam .kg-nazev { grid-column: 3; }
+.kg-tok-seznam .kg-hodnota { grid-column: 3; color: var(--quiet, #304f75); font-size: 12px; }
+.kg-tok-seznam a, .kg-legenda a { color: var(--cover, #0e3085); text-decoration-color: #9fb6d6; }
+.kg-tok .kg-svg { margin: .4rem auto; }
+
+/* Kam jde 100 Kč: mřížka a legenda vedle sebe, na úzké obrazovce pod sebou. */
+.kg-sto-telo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem 2rem; }
+.kg-sto-telo > .kg-plocha { flex: none; }
+.kg-legenda { flex: 1 1 14rem; display: grid; gap: 0; min-width: 0; }
+.kg-legenda li { display: flex; align-items: center; gap: .5rem; padding: .28rem 0; border-bottom: 1px solid var(--kg-cara); }
+.kg-legenda .kg-nazev { flex: 1 1 auto; min-width: 0; }
+.kg-legenda .kg-hodnota { font-weight: 600; white-space: nowrap; }
+
+/* Kalkulačka. */
+.kg-kalk-pole { display: grid; gap: .3rem; max-width: 34rem; margin-bottom: .9rem; }
+.kg-kalk-pole label { font-weight: 600; color: var(--cover, #0e3085); }
+.kg-kalk-pole input { width: min(14rem, 100%); padding: .45rem .6rem; border: 1px solid #829fc5; background: #fff; color: var(--ink, #102d53);
+  font: 600 16px/1.3 var(--kg-sans); font-variant-numeric: tabular-nums; }
+.kg-kalk-pole input:focus-visible { outline: 3px solid #ecae41; outline-offset: 2px; }
+.kg-kalk-pole small { color: var(--quiet, #304f75); font-size: 13px; }
+.kg-chyba { margin: 0; color: #9b2a2a; font-weight: 600; }
+.kg-kalk-tabulka { width: 100%; max-width: 44rem; border-collapse: collapse; font-size: 14px; }
+.kg-kalk-tabulka th, .kg-kalk-tabulka td { padding: .32rem .4rem; border-bottom: 1px solid var(--kg-cara); text-align: left; vertical-align: middle; }
+.kg-kalk-tabulka thead th { color: var(--quiet, #304f75); font-size: 12px; font-weight: 500; border-bottom-color: #94b2d8; }
+.kg-kalk-tabulka .cislo { text-align: right; white-space: nowrap; }
+.kg-kalk-tabulka tbody td.cislo:nth-child(2) { font-weight: 600; }
+.kg-kalk-tabulka td.cislo:last-child { color: var(--quiet, #304f75); font-size: 13px; }
+.kg-kalk-ucel { font-weight: 400; width: 60%; }
+.kg-kalk-nazev { display: flex; align-items: center; gap: .45rem; }
+.kg-pruh { display: block; height: 6px; margin-top: .25rem; width: var(--delka); min-width: 1px; background: var(--barva); border-radius: 0 3px 3px 0; }
+
+@media (max-width: 40rem) {
+  .kg-veta { font-size: 15px; }
+  .kg-kalk-tabulka { font-size: 13px; }
+  .kg-kalk-tabulka th, .kg-kalk-tabulka td { padding-inline: .25rem; }
+}
+@media print {
+  .kg-figura { border-color: #999; background: #fff; }
+  .kg-bublina { display: none; }
+}
