@@ -70,6 +70,25 @@ SPENDING = [
     ('D8', 'TE', 'Úprava při změnách nároků na důchod'),
 ]
 
+# Social benefits in cash (D62PAY) by purpose. Eurostat publishes them in the COFOG table
+# gov_10a_exp; they form a second breakdown of D62PAY beside the split by type above.
+# code, COFOG codes summed into the row, Czech label
+SOCIAL_BENEFIT_PARENT = 'D62PAY'
+SOCIAL_BENEFIT_TOTAL = 'TOTAL'
+SOCIAL_BENEFIT_FUNCTIONS = [
+    ('D62PAY_GF1002', ('GF1002',), 'Stáří (hlavně starobní důchody)'),
+    ('D62PAY_GF1001', ('GF1001',), 'Nemoc a invalidita'),
+    ('D62PAY_GF07', ('GF07',), 'Zdravotnictví'),
+    ('D62PAY_GF1003', ('GF1003',), 'Pozůstalí (vdovské a sirotčí důchody)'),
+    ('D62PAY_GF1004', ('GF1004',), 'Rodina a děti'),
+    ('D62PAY_GF1005', ('GF1005',), 'Nezaměstnanost'),
+    ('D62PAY_GF1006', ('GF1006',), 'Bydlení'),
+    ('D62PAY_GF1007', ('GF1007',), 'Sociální vyloučení a chudoba'),
+    ('D62PAY_GF1009', ('GF1008', 'GF1009'), 'Ostatní sociální ochrana'),
+    ('D62PAY_OST', ('GF01', 'GF02', 'GF03', 'GF04', 'GF05', 'GF06', 'GF08', 'GF09'),
+     'Ostatní účely (například studijní podpory)'),
+]
+
 TAX_TOTAL = 'D2_D5_D91_D61_M_D995'
 TAXES = [
     (TAX_TOTAL, None, 'Daně a čisté sociální příspěvky po odpočtu nedobytných částek'),

@@ -208,7 +208,7 @@ Import čte 36 datových sad nebo tabulek od sedmi vydavatelů (pod OSN patří 
 |---|---|---|---|
 | Eurostat | [gov_10a_main](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=en) | Hlavní účty vládních institucí: příjmy, výdaje, saldo | EU27, Island, Norsko, Švýcarsko |
 | Eurostat | [gov_10a_taxag](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table?lang=en) | Daně a sociální příspěvky | totéž |
-| Eurostat | [gov_10a_exp](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table?lang=en) | Výdaje podle účelu (COFOG) | totéž |
+| Eurostat | [gov_10a_exp](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table?lang=en) | Výdaje podle účelu (COFOG); druhým dotazem také sociální dávky D62 podle účelu, uložené v `gov_10a_main` jako řádky `D62PAY_GF…` se skupinou `ucel` | totéž |
 | Eurostat | [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en) | Deficit a dluh v oznámení EDP | EU27 |
 | Eurostat | [spr_exp_fdi, fex, ffa, fho, fol, fsi, fsu, fun](https://ec.europa.eu/eurostat/web/social-protection/information-data) | ESSPROS, dávky v osmi oblastech (8 sad) | EU27, Island, Norsko, Švýcarsko |
 | OECD | [DF_TABLE12_REV, _EXP, _BAL](https://www.oecd.org/en/data/datasets/government-finances-and-public-sector-debt.html) | Příjmy, výdaje, saldo (3 sady) | Austrálie, Chile, Izrael, Japonsko, Jižní Korea, Kanada, Kolumbie, Kostarika, Mexiko, Nový Zéland, Spojené království, USA |

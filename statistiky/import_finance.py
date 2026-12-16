@@ -10,23 +10,25 @@ from zoneinfo import ZoneInfo
 
 from eurostat import COUNTRIES, EU27, FILTERS, SOCIAL, START_YEAR, countries_for, load_sources, source_url
 from mezinarodni import add_international
-from polozky import REVENUE, SPENDING, TAXES, TAX_TOTAL
+from polozky import (REVENUE, SOCIAL_BENEFIT_FUNCTIONS, SOCIAL_BENEFIT_PARENT, SOCIAL_BENEFIT_TOTAL,
+                     SPENDING, TAXES, TAX_TOTAL)
 from uloziste import DATA_DIR, build_files, publish, release_lock, write_changed
 
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE.parent / 'docs' / 'statistiky' / 'finance' / 'finance-eu.json'
 MAIN, TAX, COFOG, EDP = 'gov_10a_main', 'gov_10a_taxag', 'gov_10a_exp', 'gov_10dd_edpt1'
+BENEFITS = 'gov_10a_exp_d62'
 UNITS = ('MIO_EUR', 'MIO_NAC')
 NATIONAL_CURRENCIES = {'CZ':'CZK', 'DK':'DKK', 'HU':'HUF', 'PL':'PLN', 'RO':'RON', 'SE':'SEK',
                        'IS':'ISK', 'NO':'NOK', 'CH':'CHF'}
-TOTALS = {MAIN:'TE', TAX:TAX_TOTAL, COFOG:'TOTAL', EDP:'B9', **dict.fromkeys(SOCIAL, 'SPR')}
+TOTALS = {MAIN:'TE', TAX:TAX_TOTAL, COFOG:'TOTAL', EDP:'B9', BENEFITS:SOCIAL_BENEFIT_TOTAL, **dict.fromkeys(SOCIAL, 'SPR')}
 
 
 def item_dimension(source):
     if source in SOCIAL:
         return 'spdep'
-    return 'cofog99' if source == COFOG else 'na_item'
+    return 'cofog99' if source in (COFOG, BENEFITS) else 'na_item'
 
 
 def catalog(cubes):
@@ -72,7 +74,39 @@ def catalog(cubes):
             known.add(code)
         result.append({'id':key, 'name':name, 'source':source, 'root':rows[0][0],
                        'rows':[{'code':k,'parent':p,'name':n} for k,p,n in rows]})
+    add_benefit_functions(next(s for s in result if s['id'] == 'vydaje'), cubes[BENEFITS])
     return result
+
+
+def add_benefit_functions(section, cube):
+    # A second, parallel breakdown of D62PAY: the rows carry a group and add up to the COFOG total
+    # of the same transaction, not necessarily to D62PAY from gov_10a_main (different vintages).
+    known = cube.indices['cofog99']
+    if SOCIAL_BENEFIT_TOTAL not in known or any(c not in known for _, codes, _ in SOCIAL_BENEFIT_FUNCTIONS for c in codes):
+        raise ValueError('Unexpected COFOG codes for social benefits')
+    rows = section['rows']
+    position = max(i for i, r in enumerate(rows) if r['code'] == SOCIAL_BENEFIT_PARENT or r['parent'] == SOCIAL_BENEFIT_PARENT) + 1
+    rows[position:position] = [{'code':code, 'parent':SOCIAL_BENEFIT_PARENT, 'name':name, 'group':'ucel'}
+                               for code, _, name in SOCIAL_BENEFIT_FUNCTIONS]
+    section['groups'] = [{'id':'ucel', 'parent':SOCIAL_BENEFIT_PARENT, 'source':COFOG,
+                          'name':'Podle účelu', 'typeName':'Podle druhu dávky'}]
+
+
+def benefit_cells(cube, year, geo):
+    cells, parts = {}, {}
+    for code, cofog, _ in SOCIAL_BENEFIT_FUNCTIONS:
+        observations = [compact_observation(cube, {'time':year, 'geo':geo, 'cofog99':c}) for c in cofog]
+        observations = [o for o in observations if o is not None]
+        if not observations:
+            continue
+        # A division without a value (flag m) counts as zero here; the check against the total decides.
+        amounts = [None if all(o[i] is None for o in observations) else round(sum(o[i] or 0 for o in observations), 6)
+                   for i in (0, 1)]
+        flags = [''.join(sorted(set(''.join(o[i] for o in observations if len(o) > 2)))) for i in (2, 3)]
+        cells[code] = amounts + flags if any(flags) else amounts
+        parts[code] = len(cofog)
+    total = compact_observation(cube, {'time':year, 'geo':geo, 'cofog99':SOCIAL_BENEFIT_TOTAL})
+    return cells, total, parts
 
 
 def verify_dataset(source, cube):
@@ -135,8 +169,10 @@ def consistency_checks(sections):
 def build(cubes):
     for source, cube in cubes.items():
         verify_dataset(source, cube)
+    cubes = dict(cubes)
+    benefits = cubes.pop(BENEFITS)
     years = sorted(set().union(*(c.indices['time'] for c in cubes.values())))
-    sections = catalog(cubes)
+    sections = catalog({**cubes, BENEFITS:benefits})
     codes = {source:[] for source in cubes}
     for section in sections:
         codes[section['source']].extend(r['code'] for r in section['rows'])
@@ -174,6 +210,24 @@ def build(cubes):
                 # Eurostat amounts arrive rounded. Some national accounts are rounded to whole millions.
                 tolerance = max(0.51, 0.051 * (1 + len(parts))) if source not in SOCIAL else 0.006 * (1 + len(parts))
                 verified += check_sum(country.get(source, {}), total, parts, tolerance, f'{geo}/{year}/{source}')
+            if MAIN in country:
+                # gov_10a_main has three of these rows too (old age, survivors, unemployment), sooner than COFOG.
+                # They alone would make a partial breakdown, so the rows come only from the complete COFOG table.
+                for code, _, _ in SOCIAL_BENEFIT_FUNCTIONS:
+                    country[MAIN].pop(code, None)
+            if year in benefits.indices['time'] and MAIN in country:
+                cells, total, parts = benefit_cells(benefits, year, geo)
+                # Publish the breakdown only when it is complete: its rows must add up to the COFOG total.
+                # A missing row is fine when it stands for zero; a partial early release is left out.
+                if cells and total and total[0] is not None:
+                    reported = [v[0] for v in cells.values() if v[0] is not None]
+                    # Each row sums up to 8 COFOG divisions rounded to 0.1 million EUR.
+                    tolerance = 0.051 * (1 + sum(parts.values()))
+                    if abs(sum(reported) - total[0]) <= tolerance:
+                        country[MAIN].update(cells)
+                        verified += 1
+                    elif len(reported) == len(SOCIAL_BENEFIT_FUNCTIONS):
+                        raise ValueError(f'{geo}/{year}/{BENEFITS}: {total[0]} vs {sum(reported)} million EUR')
             data[year][geo] = country
     # Default to the most recent year with functional and social detail for all members.
     # Individual cells (including deliberately withheld totals) may still be missing.

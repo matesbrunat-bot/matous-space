@@ -35,7 +35,11 @@ FILTERS = {
     'gov_10a_taxag': {'sector': 'S13'},
     'gov_10a_exp': {'sector': 'S13', 'na_item': 'TE'},
     **{k: {'spscheme': 'TOTAL', 'spdepm': 'TOTAL'} for k in SOCIAL},
+    # Social benefits (D62) by COFOG function: a second query of the same table.
+    'gov_10a_exp_d62': {'sector': 'S13', 'na_item': 'D62'},
 }
+# Query key -> Eurostat table when one table is read with two different filters.
+TABLES = {'gov_10a_exp_d62': 'gov_10a_exp'}
 API = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/'
 
 
@@ -44,7 +48,7 @@ def source_url(dataset):
         'lang': 'en', 'freq': 'A', 'sinceTimePeriod': str(START_YEAR),
         **FILTERS[dataset], 'unit': ['MIO_EUR', 'MIO_NAC'], 'geo': list(countries_for(dataset)),
     }
-    return API + dataset + '?' + urlencode(params, doseq=True)
+    return API + TABLES.get(dataset, dataset) + '?' + urlencode(params, doseq=True)
 
 
 def countries_for(dataset):

@@ -2266,7 +2266,9 @@
     const current = section.rows.find((row) => row.code === (totalsOnly ? section.root : params.get(key))) ||
       section.rows.find((row) => row.code === section.root);
     const obs = accounts[current.code], amount = obs?.[1];
-    const children = sortedChildren(section, current.code, accounts);
+    // Souběžné členění téže položky (např. dávky podle účelu vedle členění podle druhu) má vlastní skupinu řádků.
+    const groups = (section.groups || []).filter((group) => group.parent === current.code);
+    const children = sortedChildren(section, current.code, accounts).filter((row) => !groups.some((group) => group.id === row.group));
     const leaf = el(sideRoot);
     const heading = styled('div', 'leaf-heading');
     const title = node('h2');
@@ -2298,9 +2300,10 @@
     const rows = styled('div', 'book-rows');
     const signed = children.some((r) => ratio(accounts[r.code]?.[1], amount) < 0);
     rows.classList.toggle('signed', signed);
-    for (const child of children) {
+    if (groups.length && children.length) rows.append(styled('p', 'book-group mono', groups[0].typeName || 'Podle druhu'));
+    const addRows = (list, whole) => { for (const child of list) {
       const childObs = accounts[child.code], childAmount = childObs?.[1];
-      const fraction = ratio(childAmount, amount);
+      const fraction = ratio(childAmount, whole);
       // Řádek bez údaje a bez rozpisu nemá kam vést: je ztlumený a bez šipky.
       const empty = childAmount == null && !sortedChildren(section, child.code, accounts).some((r) => accounts[r.code]?.[1] != null);
       const row = empty ? styled('div', 'ledger-row ledger-empty') : viewLink({ [key]:child.code, ukazatel:chartKey(section, child.code) }, '', 'back-' + sideRoot);
@@ -2330,8 +2333,33 @@
       row.setAttribute('aria-label', child.name + ' · ' + shown + reportAmount(childObs, currency) + ' · podíl ' + formatShare(fraction));
       if (empty) { row.removeAttribute('aria-label'); row.title = child.name + ' · údaj nedostupný'; }
       rows.append(row);
+    } };
+    addRows(children, amount);
+    for (const group of groups) {
+      const all = sortedChildren(section, current.code, accounts).filter((row) => row.group === group.id);
+      // Nulové řádky souběžného členění jen vyjmenovat, aby nepřekryly nenulové.
+      const zero = all.filter((row) => accounts[row.code]?.[1] === 0), list = all.filter((row) => !zero.includes(row));
+      const values = list.map((row) => accounts[row.code]?.[1]).filter((value) => value != null);
+      const whole = values.length ? values.reduce((a, b) => a + b, 0) : null;
+      const title = styled('p', 'book-group mono', group.name);
+      const meta = db.sources[group.source];
+      if (whole != null && meta) {
+        title.append(styled('span', 'book-group-source', ' · ' + (meta.provider || 'Eurostat') + ' COFOG, součet ' +
+          measured(whole, measure, bases) + ' ' + measureUnit(measure, currency)));
+      }
+      rows.append(title);
+      if (whole == null) {
+        rows.append(styled('p', 'book-group-note', 'Za tento stát a rok rozpad podle účelu není. Eurostat ho zveřejňuje jen pro státy EU, Island, Norsko a Švýcarsko, a to asi o rok později než souhrnné údaje.'));
+      } else {
+        if (amount != null && Math.abs(whole - amount) > Math.max(1, Math.abs(amount) * .0005)) {
+          rows.append(styled('p', 'book-group-note', 'Rozpad pochází z tabulky výdajů podle účelu, kterou Eurostat aktualizuje zvlášť. Její součet se od částky nahoře liší o ' +
+            measured(Math.abs(whole - amount), measure, bases) + ' ' + measureUnit(measure, currency) + '. Procenta jsou z tohoto součtu.'));
+        }
+        addRows(list, whole);
+        if (zero.length) rows.append(styled('p', 'book-group-note', 'Nulové: ' + zero.map(shortName).join(', ') + '.'));
+      }
     }
-    if (!children.length) {
+    if (!children.length && !groups.length) {
       const facts = styled('dl', 'facts');
       if (current.name !== shortName(current)) fact(facts, 'Položka', current.name);
       fact(facts, 'Vykázaná částka', reportAmount(obs, currency));
