@@ -2414,16 +2414,22 @@
       renderLeaf(section, params, cells, currency, root, country.profile === 'weo', measure, bookBases(year, country, section, cells),
         sourceKey(country, section));
     }
-    // Proužky podílu mají v obou stranách knihy společné měřítko podle největšího podílu.
-    const bars = [...el('ledger').querySelectorAll('.mini-rule i[data-share]')];
-    const largest = Math.max(0, ...bars.map((bar) => Number(bar.dataset.share)));
-    const top = [.1, .2, .25, .4, .5, .6, .8, 1].find((step) => largest <= step) || 1;
-    for (const bar of bars) bar.style.width = Math.min(1, Number(bar.dataset.share) / top) * (bar.closest('.signed') ? 50 : 100) + '%';
-    for (const head of el('ledger').querySelectorAll('.branch-head > span:first-child')) {
-      if (head.textContent === 'Položka · podíl z celku' && bars.length) head.textContent += ' (proužek do ' + Math.round(top * 100) + ' %)';
+    // Proužky podílu mají v každé straně knihy vlastní měřítko podle jejího největšího podílu.
+    // Rozkliknutí příjmů tak nemění proužky ani popisek u výdajů (a naopak).
+    const steps = [.1, .2, .25, .4, .5, .6, .8, 1];
+    const tops = [];
+    for (const root of ['TR', 'TE']) {
+      const bars = [...el(root).querySelectorAll('.mini-rule i[data-share]')];
+      if (!bars.length) continue;
+      const largest = Math.max(0, ...bars.map((bar) => Number(bar.dataset.share)));
+      const top = steps.find((step) => largest <= step) || 1;
+      tops.push(top);
+      for (const bar of bars) bar.style.width = Math.min(1, Number(bar.dataset.share) / top) * (bar.closest('.signed') ? 50 : 100) + '%';
+      const head = el(root).querySelector('.branch-head');
+      if (head) head.lastElementChild.before(styled('span', 'bar-scale mono', '· proužek do ' + Math.round(top * 100) + ' %'));
     }
-    el('unit-explanation').textContent = (bars.length ? 'Procento a proužek u řádku ukazují podíl na právě otevřené položce. Obě strany knihy mají stejné měřítko, celý proužek je ' +
-      Math.round(top * 100) + ' %. ' : '') + (measure === 'hdp' ? 'Procento HDP je podíl položky na celých příjmech (výdajích) vynásobený příjmy (výdaji) vládních institucí v procentech HDP. ' :
+    el('unit-explanation').textContent = (tops.length ? 'Procento a proužek u řádku ukazují podíl na právě otevřené položce. Každá strana knihy má vlastní měřítko proužků, ' +
+      'jeho rozsah je uvedený v záhlaví seznamu. ' : '') + (measure === 'hdp' ? 'Procento HDP je podíl položky na celých příjmech (výdajích) vynásobený příjmy (výdaji) vládních institucí v procentech HDP. ' :
       measure === 'obyvatel' ? 'Částka na obyvatele je částka v národní měně vydělená počtem obyvatel státu ve stejném roce. ' : '') +
       'Pomlčka označuje chybějící údaj.';
     const balanceObs = accounts(year, country, {id:'bilance'}).B9, balance = balanceObs?.[1];
