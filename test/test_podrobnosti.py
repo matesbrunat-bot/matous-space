@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'statistiky'))
 from eurostat import Cube, source_url
-from import_finance import check_sum, detail_tolerance, verify_dataset
+from import_finance import EDP, add_details, check_sum, consistency_checks, detail_tolerance, verify_dataset
 from podrobnosti import DETAILS, check_cells, detail_cells
 
 
@@ -68,6 +68,56 @@ class SubsectorTest(unittest.TestCase):
         verify_dataset(self.SOURCE, cube(dims, values, geo=list(EU27)))
         with self.assertRaises(ValueError):
             verify_dataset(self.SOURCE, cube(dims, values, geo=['CZ', 'NO']))
+
+
+class DebtAndAssetsTest(unittest.TestCase):
+    def test_debt_by_instrument_is_read_with_the_edp_balance(self):
+        url = source_url(EDP)
+        for code in ('na_item=B9', 'na_item=GD&', 'na_item=GD_F31', 'na_item=GD_F42'):
+            self.assertIn(code, url)
+        self.assertIn((EDP, 'GD', ['GD_F2', 'GD_F3', 'GD_F4']), consistency_checks([]))
+
+    def test_holders_add_up_to_the_debt(self):
+        holders = ['S1_S2', 'S1', 'S12', 'S121', 'S122_S123', 'S124-S129', 'S11_S14_S15', 'S11', 'S14_S15', 'S2']
+        values = {('S1_S2',):100, ('S1',):70, ('S12',):60, ('S121',):0, ('S122_S123',):40, ('S124-S129',):20,
+                  ('S11_S14_S15',):10, ('S2',):30}
+        cells = detail_cells('gov_10dd_ggd', cube({'sector2':holders}, values), '2025', 'CZ')
+        self.assertEqual(cells['S2'], [30, 750])
+        # Households and corporations reported only together: that check is skipped, the others hold.
+        self.assertEqual(verify('gov_10dd_ggd', cells), 3)
+        values[('S2',)] = 35
+        with self.assertRaises(ValueError):
+            verify('gov_10dd_ggd', detail_cells('gov_10dd_ggd', cube({'sector2':holders}, values), '2025', 'CZ'))
+
+    def test_net_worth_and_unreported_instruments_count_as_zero(self):
+        instruments = ['BF90', 'F', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8']
+        values = {('ASS', 'F'):30, ('ASS', 'F2'):20, ('ASS', 'F5'):10, ('LIAB', 'F'):50, ('LIAB', 'F3'):50,
+                  ('LIAB', 'BF90'):-20}
+        values |= {(p, c):0 for p in ('ASS', 'LIAB') for c in ('F3', 'F4', 'F6', 'F7', 'F8', 'F2', 'F5') if (p, c) not in values}
+        flags = {('ASS', 'F1'):'m', ('LIAB', 'F1'):'m'}
+        data = cube({'finpos':['ASS', 'LIAB'], 'na_item':instruments}, values, flags)
+        cells = detail_cells('gov_10a_ggfa', data, '2025', 'CZ')
+        self.assertEqual(cells['BF90'], [-20, -500])
+        self.assertEqual(cells['ASS.F1'], [None, None, 'm', 'm'])
+        self.assertEqual(verify('gov_10a_ggfa', cells), 3)
+
+    def test_guarantees_in_national_currency_get_the_year_end_debt_rate(self):
+        self.assertIn('unit=MIO_NAC', source_url('gov_cl_guar'))
+        self.assertNotIn('unit=MIO_EUR', source_url('gov_cl_guar'))
+        values = {('S13', 'FGT'):4, ('S13', 'FGO_T'):4, ('S13', 'FGST'):0, ('S1311', 'FGT'):3, ('S1313', 'FGT'):1}
+        flags = {('S1312', 'FGT'):'m'}
+        data = cube({'sector':['S13', 'S1311', 'S1312', 'S1313'], 'na_item':['FGT', 'FGO_T', 'FGST']}, values, flags,
+                    units=('MIO_NAC',))
+        country = {EDP:{'GD':[10, 250]}}
+        sources = {'gov_cl_guar':{'coverage':{'2025':0}}}
+        add_details(country, {'gov_cl_guar':data}, '2025', 'CZ', sources)
+        cells = country['gov_cl_guar']
+        # The cube multiplies national amounts by 25; the debt gives 10 EUR for 250 national units.
+        self.assertEqual(cells['FGT'], [4.0, 100])
+        self.assertEqual(cells['S1311.FGT'], [3.0, 75])
+        self.assertNotIn('S1312.FGT', cells)
+        self.assertEqual(sources['gov_cl_guar']['coverage']['2025'], 1)
+        self.assertEqual(verify('gov_cl_guar', cells), 1)
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from eurostat import COUNTRIES, EU27, FILTERS, SOCIAL, START_YEAR, countries_for, load_sources, source_url
 from mezinarodni import add_international
-from podrobnosti import DETAILS, check_cells, detail_cells, source_info, units_for
+from podrobnosti import DEBT_CHECKS, DEBT_ITEMS, DETAILS, check_cells, detail_cells, source_info, units_for
 from polozky import (REVENUE, SOCIAL_BENEFIT_FUNCTIONS, SOCIAL_BENEFIT_PARENT, SOCIAL_BENEFIT_TOTAL,
                      SPENDING, TAXES, TAX_TOTAL)
 from uloziste import DATA_DIR, build_files, publish, release_lock, write_changed
@@ -158,6 +158,7 @@ def consistency_checks(sections):
         (TAX, TAX_TOTAL, ['D2_D5_D91','D61','-D995']),
         (TAX, 'D2_D5_D91', ['D2','D5','D91']),
         (TAX, 'D21', ['D211','D212','D214']),
+        *((EDP, total, parts) for total, parts in DEBT_CHECKS),
     ]
     for section in sections:
         rows, src = section['rows'], section['source']
@@ -184,7 +185,7 @@ def build(cubes):
     for section in sections:
         codes[section['source']].extend(r['code'] for r in section['rows'])
     codes[MAIN].append('B9')
-    codes[EDP].append('B9')
+    codes[EDP].extend(['B9', *(code for code, _ in DEBT_ITEMS)])
     checks = consistency_checks(sections)
     sources = {}
     for key, cube in cubes.items():
@@ -194,6 +195,7 @@ def build(cubes):
             'metadata':f'https://ec.europa.eu/eurostat/cache/metadata/en/{meta}_esms.htm',
             'query':source_url(key), 'coverage':dict.fromkeys(years, 0), 'coverageIndicator':TOTALS[key],
         }
+    sources[EDP]['items'] = {'B9':'Saldo (čisté půjčky / výpůjčky)', **dict(DEBT_ITEMS)}
     for key, cube in details.items():
         spec = DETAILS[key]
         sources[key] = {
@@ -225,6 +227,8 @@ def build(cubes):
             for source, total, parts in checks:
                 # Eurostat amounts arrive rounded. Some national accounts are rounded to whole millions.
                 tolerance = max(0.51, 0.051 * (1 + len(parts))) if source not in SOCIAL else 0.006 * (1 + len(parts))
+                if source == EDP:
+                    tolerance = detail_tolerance(parts)
                 verified += check_sum(country.get(source, {}), total, parts, tolerance, f'{geo}/{year}/{source}')
             if MAIN in country:
                 # gov_10a_main has three of these rows too (old age, survivors, unemployment), sooner than COFOG.
@@ -265,17 +269,20 @@ def build(cubes):
 
 
 def detail_tolerance(parts):
-    # Amounts in million EUR arrive rounded to one decimal place.
-    return max(0.51, 0.051 * (1 + len(parts)))
+    # Some states publish financial accounts rounded to whole millions: each amount may be off by half a million.
+    return 0.51 * (1 + len(parts))
 
 
 def add_details(country, details, year, geo, sources):
-    main = country.get(MAIN, {}).get('TR')
-    # Euro amount per unit of national currency, as Eurostat converted total revenue in the same year.
-    rate = main[0] / main[1] if main and main[0] is not None and main[1] else None
     for source, cube in details.items():
         if year not in cube.indices['time'] or geo not in cube.indices['geo']:
             continue
+        rate = None
+        if 'rateFrom' in DETAILS[source]:
+            # Euro amount per unit of national currency, as Eurostat converted another stock at the same year end.
+            other, code = DETAILS[source]['rateFrom']
+            cell = country.get(other, {}).get(code)
+            rate = cell[0] / cell[1] if cell and cell[0] is not None and cell[1] else None
         cells = detail_cells(source, cube, year, geo, rate)
         if cells:
             country[source] = cells

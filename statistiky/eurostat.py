@@ -11,7 +11,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from podrobnosti import DETAILS, units_for
+from podrobnosti import DEBT_ITEMS, DETAILS, units_for
 
 
 START_YEAR = 2015
@@ -33,7 +33,7 @@ SOCIAL = {
 }
 FILTERS = {
     'gov_10a_main': {'sector': 'S13'},
-    'gov_10dd_edpt1': {'sector': 'S13', 'na_item': 'B9'},
+    'gov_10dd_edpt1': {'sector': 'S13', 'na_item': ['B9', *(code for code, _ in DEBT_ITEMS)]},
     'gov_10a_taxag': {'sector': 'S13'},
     'gov_10a_exp': {'sector': 'S13', 'na_item': 'TE'},
     **{k: {'spscheme': 'TOTAL', 'spdepm': 'TOTAL'} for k in SOCIAL},

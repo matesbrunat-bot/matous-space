@@ -1,6 +1,6 @@
 # Struktura dat statistik
 
-Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 15. 12. 2026 (doplněna přesnost ukazatelů, společné příznaky a datum sestavení; srozumitelnější názvy a jednotky, pole `unitNote`, stránka O datech; doplněna daňová kvóta, připraveny mzdy, ceny bydlení a důchody). Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
+Popis toho, jak jsou uložená data statistik na matous.space, jak vznikají a odkud pocházejí. Stav k 16. 12. 2026 (doplněny sady pro Rozpočtovou knihu: vládní úrovně, dluh podle nástrojů a držitelů, finanční majetek, záruky; dříve doplněna přesnost ukazatelů, společné příznaky a datum sestavení; srozumitelnější názvy a jednotky, pole `unitNote`, stránka O datech; doplněna daňová kvóta, připraveny mzdy, ceny bydlení a důchody). Metodika jednotlivých zdrojů a výpočtů je v [README.md](README.md).
 
 ## Shrnutí
 
@@ -76,7 +76,7 @@ Společné definice pro celé vydání. Obsahuje všechna metadata úplného exp
 | `years`, `defaultYear` | Dostupné roky (2015 až 2026) a výchozí rok přehledu (2024), tedy poslední rok s úplným členěním. Rozpočtová kniha se bez zadaného roku otevírá na nejnovějším roce se souhrny příjmů a výdajů státu. |
 | `units`, `observationFields` | Jednotky rozpočtových částek `MIO_EUR` a `MIO_NAC` a pořadí polí v buňce rozpočtu. |
 | `sections` | Stromy rozpočtových položek (příjmy, výdaje, daně, účel výdajů, dávky): kód, český název, nadřazená položka a základ procent. |
-| `sources` | 23 rozpočtových sad: vydavatel, odkaz na data a metodiku, přesný dotaz a počty států s vykázaným celkem. Doplňkové sady pro Rozpočtovou knihu (viz [níže](#doplňkové-sady-pro-rozpočtovou-knihu)) mají navíc `shortName`, `name`, `note` (rozsah a výhrady), `table` (tabulka Eurostatu) a `items` (český název každého kódu). |
+| `sources` | 26 rozpočtových sad: vydavatel, odkaz na data a metodiku, přesný dotaz a počty států s vykázaným celkem. Doplňkové sady pro Rozpočtovou knihu (viz [níže](#doplňkové-sady-pro-rozpočtovou-knihu)) mají navíc `shortName`, `name`, `note` (rozsah a výhrady), `table` (tabulka Eurostatu) a `items` (český název každého kódu). |
 | `sourceProfiles` | Která tabulka OECD, MMF GFS nebo WEO slouží pro příjmy, výdaje, saldo, daně a účel. |
 | `exchangeRates` | Kurzová tabulka Eurostatu použitá pro převod do eur. |
 | `populationCoverage` | Za každý rok počet obyvatel světa, sledovaných zemí a zemí s úplnými fiskálními souhrny. |
@@ -129,8 +129,16 @@ Sady z modulu [podrobnosti.py](podrobnosti.py) nejsou ve stromech `sections`, kn
 | Sada (klíč) | Tabulka Eurostatu | Kódy | Státy a roky |
 |---|---|---|---|
 | `gov_10a_main_sub` | `gov_10a_main`, sektory S1311 až S1314 | `<úroveň>.<položka>`: úroveň `S1311` ústřední vláda, `S1312` spolkové země, `S1313` místní vláda, `S1314` fondy sociálního zabezpečení; položky `TR`, `D2REC`, `D5REC`, `D61REC`, `D7REC`, `D73REC`, `TE`, `D1PAY`, `D62PAY`, `P51G`, `D41PAY`, `D7PAY`, `D73PAY`, `B9`. Příklad `data["2025"]["CZ"]["gov_10a_main_sub"]["S1313.B9"]`. | EU27, Island, Norsko, Švýcarsko od 2015. Úroveň, kterou stát nemá (S1312 mají jen Belgie, Německo, Rakousko, Španělsko a Švýcarsko; S1314 nemají Malta a Norsko), v datech chybí celá. |
+| `gov_10dd_edpt1` (rozšířená sada salda EDP) | `gov_10dd_edpt1`, S13 | Vedle `B9` také konsolidovaný hrubý dluh v nominální hodnotě ke konci roku: `GD` celkem, `GD_F2` oběživo a vklady, `GD_F3` dluhové cenné papíry (`GD_F31` krátkodobé, `GD_F32` dlouhodobé), `GD_F4` úvěry (`GD_F41`, `GD_F42`). Import kontroluje `GD = F2 + F3 + F4` a obě podskupiny. | EU27 od 2015 |
+| `gov_10dd_ggd` | `gov_10dd_ggd`, S13, `GD`, všechny splatnosti | Držitelé dluhu podle sektoru `sector2`: `S1_S2` celkem, `S1` tuzemsko, `S12` finanční instituce (`S121` centrální banka, `S122_S123` banky, `S124-S129` ostatní finanční instituce), `S11_S14_S15` podniky a domácnosti (`S11`, `S14_S15`), `S2` zahraničí. Kontrolují se čtyři součty, chybějící část kontrolu přeskočí. | EU27 a Norsko; všichni od 2022, 2020 jen 18 a 2015–2019 jen 7 států |
+| `gov_10a_ggfa` | `gov_10a_ggfa`, S13, konsolidovaně, stavy (`STK`) | `BF90` čisté finanční jmění, `ASS.<nástroj>` finanční aktiva a `LIAB.<nástroj>` závazky pro `F` celkem a `F1` až `F8`. Kontroly `ASS.F` a `LIAB.F` jako součty nástrojů (nevykázaný nástroj s příznakem `m` = 0) a `BF90 = ASS.F − LIAB.F`. | EU27 a Norsko od 2015 |
+| `gov_cl_guar` | `gov_cl_guar`, S13 a S1311 až S1313 | Stav záruk: `FGT` celkem, `FGO_T` jednorázové, `FGO_PC` z toho za veřejné podniky, `FGST` standardizované; `S1311.FGT`, `S1312.FGT`, `S1313.FGT` podle úrovně. Kontrola `FGT = FGO_T + FGST`. Eurostat sadu vydává jen v národní měně; eura import přepočte kurzem ke konci roku, který Eurostat použil u dluhu `GD` (poměr EUR a národní měny v `gov_10dd_edpt1`). | EU27, 2015–2024 (rok 2025 vyjde později) |
 
 Každá úroveň je konsolidovaná jen uvnitř sebe. Součet úrovní proto není roven celku S13 ze `gov_10a_main`: převody mezi úrovněmi (běžné `D73REC`/`D73PAY`, kapitálové transfery) se v celku vyruší. U Česka 2024 dostaly kraje a obce od jiných úrovní 785,7 mld. Kč, tj. 76 % svých příjmů. Import u každé úrovně kontroluje, že `B9 = TR − TE`.
+
+Kontrolní čísla Česka (mld. Kč): dluh 2025 `GD` 3 787,3, z toho `GD_F3` 3 432,4 (`GD_F31` 163,4), `GD_F4` 320,8, `GD_F2` 34,0. Držitelé dluhu 2024 (celkem 3 488,5): banky 1 605,3, ostatní finanční instituce 779,2, zahraničí 869,2, domácnosti 130,9, podniky 103,9, ČNB 0. Finanční aktiva 2024 2 629,2, závazky 3 954,8, čisté finanční jmění −1 325,7. Záruky 2024 29,3 (ústřední vláda 28,4, obce 1,0).
+
+Součty kontroluje import stejně jako u ostatních sad (`check_sum`). Protože některé státy vykazují finanční účty a dluh zaokrouhlené na celé miliony, je tolerance u těchto sad 0,51 mil. EUR na každou sčítanou položku.
 
 ### Srovnání `srovnani/<ukazatel>.<otisk>.json`
 
@@ -210,17 +218,20 @@ Společnou navigaci všech tří stránek obsluhuje `finance/navigace.js` (s `na
 
 ## Zdroje dat
 
-Import čte 36 datových sad nebo tabulek od sedmi vydavatelů (pod OSN patří WPP i Program OSN pro rozvoj, UNDP). Data jsou od roku 2015.
+Import čte 39 datových sad nebo tabulek od sedmi vydavatelů (pod OSN patří WPP i Program OSN pro rozvoj, UNDP). Data jsou od roku 2015.
 
-### Rozpočty a veřejné finance (23 sad)
+### Rozpočty a veřejné finance (26 sad)
 
 | Vydavatel | Sada | Obsah | Státy |
 |---|---|---|---|
 | Eurostat | [gov_10a_main](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=en) | Hlavní účty vládních institucí: příjmy, výdaje, saldo | EU27, Island, Norsko, Švýcarsko |
 | Eurostat | [gov_10a_taxag](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table?lang=en) | Daně a sociální příspěvky | totéž |
 | Eurostat | [gov_10a_exp](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table?lang=en) | Výdaje podle účelu (COFOG); druhým dotazem také sociální dávky D62 podle účelu, uložené v `gov_10a_main` jako řádky `D62PAY_GF…` se skupinou `ucel` | totéž |
-| Eurostat | [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en) | Deficit a dluh v oznámení EDP | EU27 |
+| Eurostat | [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en) | Deficit a dluh v oznámení EDP: saldo B9 a dluh GD podle nástrojů | EU27 |
 | Eurostat | [gov_10a_main](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=en), sektory S1311 až S1314 (`gov_10a_main_sub`) | Vládní úrovně: hlavní položky příjmů a výdajů a saldo ústřední, regionální a místní vlády a fondů sociálního zabezpečení | EU27, Island, Norsko, Švýcarsko |
+| Eurostat | [gov_10dd_ggd](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_ggd/default/table?lang=en) | Kdo drží vládní dluh (sektor držitele) | EU27, Norsko |
+| Eurostat | [gov_10a_ggfa](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_ggfa/default/table?lang=en) | Finanční aktiva, závazky a čisté finanční jmění vládních institucí | EU27, Norsko |
+| Eurostat | [gov_cl_guar](https://ec.europa.eu/eurostat/databrowser/view/gov_cl_guar/default/table?lang=en) | Záruky vládních institucí | EU27 |
 | Eurostat | [spr_exp_fdi, fex, ffa, fho, fol, fsi, fsu, fun](https://ec.europa.eu/eurostat/web/social-protection/information-data) | ESSPROS, dávky v osmi oblastech (8 sad) | EU27, Island, Norsko, Švýcarsko |
 | OECD | [DF_TABLE12_REV, _EXP, _BAL](https://www.oecd.org/en/data/datasets/government-finances-and-public-sector-debt.html) | Příjmy, výdaje, saldo (3 sady) | Austrálie, Chile, Izrael, Japonsko, Jižní Korea, Kanada, Kolumbie, Kostarika, Mexiko, Nový Zéland, Spojené království, USA |
 | OECD | DF_TABLE10 | Daně | totéž |
