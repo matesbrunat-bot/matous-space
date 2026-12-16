@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 from eurostat import COUNTRIES, EU27, FILTERS, SOCIAL, START_YEAR, countries_for, load_sources, source_url
 from mezinarodni import add_international
+from podrobnosti import DETAILS, check_cells, detail_cells, source_info, units_for
 from polozky import (REVENUE, SOCIAL_BENEFIT_FUNCTIONS, SOCIAL_BENEFIT_PARENT, SOCIAL_BENEFIT_TOTAL,
                      SPENDING, TAXES, TAX_TOTAL)
 from uloziste import DATA_DIR, build_files, publish, release_lock, write_changed
@@ -112,9 +113,14 @@ def benefit_cells(cube, year, geo):
 def verify_dataset(source, cube):
     expected = {**FILTERS[source], 'freq':'A'}
     for dim, value in expected.items():
-        if set(cube.indices[dim]) != {value}:
+        found = set(cube.indices[dim])
+        # A list filter may come back without codes that the table does not have at all.
+        if not found or (found - set(value) if isinstance(value, list) else found != {value}):
             raise ValueError(f'{source}: unexpected filter {dim}')
-    if set(cube.indices['geo']) != set(countries_for(source)) or set(cube.indices['unit']) != set(UNITS):
+    geo, requested = set(cube.indices['geo']), set(countries_for(source))
+    # Supplementary tables cover all EU members, but not always Iceland, Norway or Switzerland.
+    countries_ok = EU27.keys() <= geo <= requested if source in DETAILS else geo == requested
+    if not countries_ok or set(cube.indices['unit']) != set(units_for(source)):
         raise ValueError(f'{source}: unexpected countries or units')
     if not cube.indices['time'] or any(not re.fullmatch(r'\d{4}', t) or int(t) < START_YEAR for t in cube.indices['time']):
         raise ValueError(f'{source}: invalid reference period')
@@ -171,6 +177,7 @@ def build(cubes):
         verify_dataset(source, cube)
     cubes = dict(cubes)
     benefits = cubes.pop(BENEFITS)
+    details = {source:cubes.pop(source) for source in DETAILS}
     years = sorted(set().union(*(c.indices['time'] for c in cubes.values())))
     sections = catalog({**cubes, BENEFITS:benefits})
     codes = {source:[] for source in cubes}
@@ -186,6 +193,15 @@ def build(cubes):
             'provider':'Eurostat', 'updated':cube.updated, 'url':f'https://ec.europa.eu/eurostat/databrowser/view/{key}/default/table?lang=en',
             'metadata':f'https://ec.europa.eu/eurostat/cache/metadata/en/{meta}_esms.htm',
             'query':source_url(key), 'coverage':dict.fromkeys(years, 0), 'coverageIndicator':TOTALS[key],
+        }
+    for key, cube in details.items():
+        spec = DETAILS[key]
+        sources[key] = {
+            'provider':'Eurostat', 'updated':cube.updated,
+            'url':f'https://ec.europa.eu/eurostat/databrowser/view/{spec["table"]}/default/table?lang=en',
+            'metadata':f'https://ec.europa.eu/eurostat/cache/metadata/en/{spec["metadata"]}_esms.htm',
+            'query':source_url(key), 'coverage':dict.fromkeys(years, 0), 'coverageIndicator':spec['total'],
+            'shortName':spec['name'], **source_info(key),
         }
     data = {}
     verified = 0
@@ -228,6 +244,10 @@ def build(cubes):
                         verified += 1
                     elif len(reported) == len(SOCIAL_BENEFIT_FUNCTIONS):
                         raise ValueError(f'{geo}/{year}/{BENEFITS}: {total[0]} vs {sum(reported)} million EUR')
+            add_details(country, details, year, geo, sources)
+            for source in details:
+                verified += sum(check_sum(check_cells(source, country.get(source, {})), total, parts, detail_tolerance(parts),
+                                          f'{geo}/{year}/{source}') for total, parts in DETAILS[source]['checks'])
             data[year][geo] = country
     # Default to the most recent year with functional and social detail for all members.
     # Individual cells (including deliberately withheld totals) may still be missing.
@@ -242,6 +262,25 @@ def build(cubes):
         'countries':countries, 'years':years, 'defaultYear':shared[-1], 'sources':sources, 'sections':sections,
     }
     return meta, data, verified
+
+
+def detail_tolerance(parts):
+    # Amounts in million EUR arrive rounded to one decimal place.
+    return max(0.51, 0.051 * (1 + len(parts)))
+
+
+def add_details(country, details, year, geo, sources):
+    main = country.get(MAIN, {}).get('TR')
+    # Euro amount per unit of national currency, as Eurostat converted total revenue in the same year.
+    rate = main[0] / main[1] if main and main[0] is not None and main[1] else None
+    for source, cube in details.items():
+        if year not in cube.indices['time'] or geo not in cube.indices['geo']:
+            continue
+        cells = detail_cells(source, cube, year, geo, rate)
+        if cells:
+            country[source] = cells
+        if amount(cells, DETAILS[source]['total']) is not None:
+            sources[source]['coverage'][year] += 1
 
 
 def snapshot_bytes(metadata, data, indicators):

@@ -76,7 +76,7 @@ Společné definice pro celé vydání. Obsahuje všechna metadata úplného exp
 | `years`, `defaultYear` | Dostupné roky (2015 až 2026) a výchozí rok přehledu (2024), tedy poslední rok s úplným členěním. Rozpočtová kniha se bez zadaného roku otevírá na nejnovějším roce se souhrny příjmů a výdajů státu. |
 | `units`, `observationFields` | Jednotky rozpočtových částek `MIO_EUR` a `MIO_NAC` a pořadí polí v buňce rozpočtu. |
 | `sections` | Stromy rozpočtových položek (příjmy, výdaje, daně, účel výdajů, dávky): kód, český název, nadřazená položka a základ procent. |
-| `sources` | 22 rozpočtových sad: vydavatel, odkaz na data a metodiku, přesný dotaz a počty států s vykázaným celkem. |
+| `sources` | 23 rozpočtových sad: vydavatel, odkaz na data a metodiku, přesný dotaz a počty států s vykázaným celkem. Doplňkové sady pro Rozpočtovou knihu (viz [níže](#doplňkové-sady-pro-rozpočtovou-knihu)) mají navíc `shortName`, `name`, `note` (rozsah a výhrady), `table` (tabulka Eurostatu) a `items` (český název každého kódu). |
 | `sourceProfiles` | Která tabulka OECD, MMF GFS nebo WEO slouží pro příjmy, výdaje, saldo, daně a účel. |
 | `exchangeRates` | Kurzová tabulka Eurostatu použitá pro převod do eur. |
 | `populationCoverage` | Za každý rok počet obyvatel světa, sledovaných zemí a zemí s úplnými fiskálními souhrny. |
@@ -121,6 +121,16 @@ Témata a jejich ukazatele:
 ```
 
 Buňka rozpočtu má pole v pořadí `observationFields`: částka v milionech EUR, částka v milionech národní měny a případné příznaky obou částek. Pro státy mimo Eurostat jsou místo `gov_10a_*` klíče `DF_TABLE*` (OECD), `GFS_*` nebo `WEO` (MMF) a `statcan_10100005` (Kanada).
+
+#### Doplňkové sady pro Rozpočtovou knihu
+
+Sady z modulu [podrobnosti.py](podrobnosti.py) nejsou ve stromech `sections`, kniha je čte přímo z listu `rozpocet` (nebo z `srovnani/rozpocty/<rok>`) jako `years[rok][sada][kód]`, v úplném exportu `data[rok][stát][sada][kód]`. Buňka má stejný tvar jako ostatní rozpočtové sady (miliony EUR, miliony národní měny, příznaky). Kód skládá souřadnice tabulky tečkou. České názvy kódů jsou v katalogu v `sources[sada].items`, výhrady v `sources[sada].note`.
+
+| Sada (klíč) | Tabulka Eurostatu | Kódy | Státy a roky |
+|---|---|---|---|
+| `gov_10a_main_sub` | `gov_10a_main`, sektory S1311 až S1314 | `<úroveň>.<položka>`: úroveň `S1311` ústřední vláda, `S1312` spolkové země, `S1313` místní vláda, `S1314` fondy sociálního zabezpečení; položky `TR`, `D2REC`, `D5REC`, `D61REC`, `D7REC`, `D73REC`, `TE`, `D1PAY`, `D62PAY`, `P51G`, `D41PAY`, `D7PAY`, `D73PAY`, `B9`. Příklad `data["2025"]["CZ"]["gov_10a_main_sub"]["S1313.B9"]`. | EU27, Island, Norsko, Švýcarsko od 2015. Úroveň, kterou stát nemá (S1312 mají jen Belgie, Německo, Rakousko, Španělsko a Švýcarsko; S1314 nemají Malta a Norsko), v datech chybí celá. |
+
+Každá úroveň je konsolidovaná jen uvnitř sebe. Součet úrovní proto není roven celku S13 ze `gov_10a_main`: převody mezi úrovněmi (běžné `D73REC`/`D73PAY`, kapitálové transfery) se v celku vyruší. U Česka 2024 dostaly kraje a obce od jiných úrovní 785,7 mld. Kč, tj. 76 % svých příjmů. Import u každé úrovně kontroluje, že `B9 = TR − TE`.
 
 ### Srovnání `srovnani/<ukazatel>.<otisk>.json`
 
@@ -202,7 +212,7 @@ Společnou navigaci všech tří stránek obsluhuje `finance/navigace.js` (s `na
 
 Import čte 36 datových sad nebo tabulek od sedmi vydavatelů (pod OSN patří WPP i Program OSN pro rozvoj, UNDP). Data jsou od roku 2015.
 
-### Rozpočty a veřejné finance (22 sad)
+### Rozpočty a veřejné finance (23 sad)
 
 | Vydavatel | Sada | Obsah | Státy |
 |---|---|---|---|
@@ -210,6 +220,7 @@ Import čte 36 datových sad nebo tabulek od sedmi vydavatelů (pod OSN patří 
 | Eurostat | [gov_10a_taxag](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_taxag/default/table?lang=en) | Daně a sociální příspěvky | totéž |
 | Eurostat | [gov_10a_exp](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_exp/default/table?lang=en) | Výdaje podle účelu (COFOG); druhým dotazem také sociální dávky D62 podle účelu, uložené v `gov_10a_main` jako řádky `D62PAY_GF…` se skupinou `ucel` | totéž |
 | Eurostat | [gov_10dd_edpt1](https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en) | Deficit a dluh v oznámení EDP | EU27 |
+| Eurostat | [gov_10a_main](https://ec.europa.eu/eurostat/databrowser/view/gov_10a_main/default/table?lang=en), sektory S1311 až S1314 (`gov_10a_main_sub`) | Vládní úrovně: hlavní položky příjmů a výdajů a saldo ústřední, regionální a místní vlády a fondů sociálního zabezpečení | EU27, Island, Norsko, Švýcarsko |
 | Eurostat | [spr_exp_fdi, fex, ffa, fho, fol, fsi, fsu, fun](https://ec.europa.eu/eurostat/web/social-protection/information-data) | ESSPROS, dávky v osmi oblastech (8 sad) | EU27, Island, Norsko, Švýcarsko |
 | OECD | [DF_TABLE12_REV, _EXP, _BAL](https://www.oecd.org/en/data/datasets/government-finances-and-public-sector-debt.html) | Příjmy, výdaje, saldo (3 sady) | Austrálie, Chile, Izrael, Japonsko, Jižní Korea, Kanada, Kolumbie, Kostarika, Mexiko, Nový Zéland, Spojené království, USA |
 | OECD | DF_TABLE10 | Daně | totéž |

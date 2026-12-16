@@ -11,6 +11,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from podrobnosti import DETAILS, units_for
+
 
 START_YEAR = 2015
 EU27 = {
@@ -37,16 +39,18 @@ FILTERS = {
     **{k: {'spscheme': 'TOTAL', 'spdepm': 'TOTAL'} for k in SOCIAL},
     # Social benefits (D62) by COFOG function: a second query of the same table.
     'gov_10a_exp_d62': {'sector': 'S13', 'na_item': 'D62'},
+    # Supplementary tables for the budget book (podrobnosti.py).
+    **{k: spec['filters'] for k, spec in DETAILS.items()},
 }
 # Query key -> Eurostat table when one table is read with two different filters.
-TABLES = {'gov_10a_exp_d62': 'gov_10a_exp'}
+TABLES = {'gov_10a_exp_d62': 'gov_10a_exp', **{k: spec['table'] for k, spec in DETAILS.items() if spec['table'] != k}}
 API = 'https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/'
 
 
 def source_url(dataset):
     params = {
         'lang': 'en', 'freq': 'A', 'sinceTimePeriod': str(START_YEAR),
-        **FILTERS[dataset], 'unit': ['MIO_EUR', 'MIO_NAC'], 'geo': list(countries_for(dataset)),
+        **FILTERS[dataset], 'unit': units_for(dataset), 'geo': list(countries_for(dataset)),
     }
     return API + TABLES.get(dataset, dataset) + '?' + urlencode(params, doseq=True)
 
