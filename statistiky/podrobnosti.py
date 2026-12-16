@@ -1,4 +1,4 @@
-"""Doplňkové tabulky Eurostatu pro Rozpočtovou knihu: vládní úrovně, dluh, finanční majetek a záruky.
+"""Doplňkové tabulky Eurostatu pro Rozpočtovou knihu: vládní úrovně, dluh, finanční majetek, záruky a toky s EU.
 
 Každá sada má vlastní klíč zdroje v `data[rok][stát]`. Kód položky skládá souřadnice tabulky
 do jednoho řetězce (například `S1311.TR`, `ASS.F2`), aby buňka měla stejný tvar jako ostatní
@@ -159,6 +159,18 @@ DETAILS = {
                  'Eurostat zveřejní později než dluh a saldo.'),
     },
 }
+
+
+# Toky z a do rozpočtu EU: řádky s protistranou S212 (instituce EU) v tabulce gov_10a_main za S13,
+# kterou import už stahuje celou. Odvod vlastních zdrojů D76PAY je ve stromu výdajů.
+EU_FLOWS = [
+    ('D3REC_S212', 'Dotace přijaté od institucí EU'),
+    ('D7REC_S212', 'Ostatní běžné transfery přijaté od institucí EU'),
+    ('D74REC_S212', 'z toho běžná mezinárodní spolupráce od institucí EU'),
+    ('D9REC_S212', 'Kapitálové transfery přijaté od institucí EU'),
+    ('D74PAY_S212', 'Běžná mezinárodní spolupráce placená institucím EU'),
+    ('D9PAY_S212', 'Kapitálové transfery placené institucím EU'),
+]
 
 
 def units_for(source):

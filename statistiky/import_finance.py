@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 from eurostat import COUNTRIES, EU27, FILTERS, SOCIAL, START_YEAR, countries_for, load_sources, source_url
 from mezinarodni import add_international
-from podrobnosti import DEBT_CHECKS, DEBT_ITEMS, DETAILS, check_cells, detail_cells, source_info, units_for
+from podrobnosti import DEBT_CHECKS, DEBT_ITEMS, DETAILS, EU_FLOWS, check_cells, detail_cells, source_info, units_for
 from polozky import (REVENUE, SOCIAL_BENEFIT_FUNCTIONS, SOCIAL_BENEFIT_PARENT, SOCIAL_BENEFIT_TOTAL,
                      SPENDING, TAXES, TAX_TOTAL)
 from uloziste import DATA_DIR, build_files, publish, release_lock, write_changed
@@ -184,7 +184,7 @@ def build(cubes):
     codes = {source:[] for source in cubes}
     for section in sections:
         codes[section['source']].extend(r['code'] for r in section['rows'])
-    codes[MAIN].append('B9')
+    codes[MAIN].extend(['B9', *(code for code, _ in EU_FLOWS)])
     codes[EDP].extend(['B9', *(code for code, _ in DEBT_ITEMS)])
     checks = consistency_checks(sections)
     sources = {}
@@ -196,6 +196,8 @@ def build(cubes):
             'query':source_url(key), 'coverage':dict.fromkeys(years, 0), 'coverageIndicator':TOTALS[key],
         }
     sources[EDP]['items'] = {'B9':'Saldo (čisté půjčky / výpůjčky)', **dict(DEBT_ITEMS)}
+    # Codes stored outside the section trees.
+    sources[MAIN]['items'] = {'B9':'Saldo (čisté půjčky / výpůjčky)', **dict(EU_FLOWS)}
     for key, cube in details.items():
         spec = DETAILS[key]
         sources[key] = {

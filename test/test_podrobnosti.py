@@ -6,7 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'statistiky'))
 from eurostat import Cube, source_url
 from import_finance import EDP, add_details, check_sum, consistency_checks, detail_tolerance, verify_dataset
-from podrobnosti import DETAILS, check_cells, detail_cells
+from podrobnosti import DETAILS, EU_FLOWS, check_cells, detail_cells
+from polozky import REVENUE, SPENDING
 
 
 def cube(dims, values, flags=None, geo=('CZ',), units=('MIO_EUR', 'MIO_NAC')):
@@ -118,6 +119,17 @@ class DebtAndAssetsTest(unittest.TestCase):
         self.assertNotIn('S1312.FGT', cells)
         self.assertEqual(sources['gov_cl_guar']['coverage']['2025'], 1)
         self.assertEqual(verify('gov_cl_guar', cells), 1)
+
+
+class EuFlowsTest(unittest.TestCase):
+    def test_eu_rows_are_extra_codes_of_the_main_accounts(self):
+        tree = {code for code, _, _ in REVENUE + SPENDING}
+        for code, name in EU_FLOWS:
+            self.assertTrue(code.endswith('_S212'), code)
+            self.assertNotIn(code, tree)
+            self.assertTrue(name)
+        # The main accounts are read without an item filter, so the EU rows need no new query.
+        self.assertNotIn('na_item', source_url('gov_10a_main'))
 
 
 if __name__ == '__main__':
