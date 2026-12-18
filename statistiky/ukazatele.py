@@ -5,6 +5,7 @@ import io
 import json
 import math
 import re
+import time
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 
@@ -100,6 +101,31 @@ def weo_indicators(series, sources, reporters, read, projections=None):
     return descriptions
 
 
+def wdi_pages(topic, query, read, attempts=3):
+    # The World Bank publishes a new WDI release gradually. If the release changes between
+    # pages of one download, start again from the first page so all rows come from one release.
+    for attempt in range(attempts):
+        rows = []
+        number = 1
+        release = None
+        while True:
+            page, batch = json.loads(read(f'ukazatele-WDI-{topic}-{number}.json', query + '&page=' + str(number)))
+            if int(page['page']) != number or not isinstance(batch, list):
+                raise ValueError(f'Unexpected WDI page {number} for {topic}: {page}')
+            page_release = (page.get('lastupdated'), int(page['total']), int(page['pages']))
+            if release is not None and release != page_release:
+                print(f'::warning::WDI {topic}: release changed during download '
+                      f'({release} -> {page_release}), attempt {attempt + 1}', flush=True)
+                break
+            release = page_release
+            rows.extend(batch)
+            if number >= int(page['pages']):
+                return page, rows
+            number += 1
+        time.sleep(30)
+    raise ValueError(f'WDI release for {topic} kept changing during download')
+
+
 def wdi_indicators(series, sources, countries, population_rows, read):
     # WDI includes demographic and ILO estimates. Use completed calendar years.
     last = datetime.now(timezone.utc).year - 1
@@ -109,20 +135,7 @@ def wdi_indicators(series, sources, countries, population_rows, read):
         requested = [key for key in metrics if key != 'SP.POP.TOTL']
         query = ('https://api.worldbank.org/v2/country/all/indicator/' + ';'.join(requested) +
                  '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json','per_page':18000}))
-        rows = []
-        number = 1
-        release = None
-        while True:
-            page, batch = json.loads(read(f'ukazatele-WDI-{topic}-{number}.json', query + '&page=' + str(number)))
-            page_release = (page.get('lastupdated'), int(page['total']), int(page['pages']))
-            if (int(page['page']) != number or not isinstance(batch, list)
-                    or (release is not None and release != page_release)):
-                raise ValueError(f'Unexpected WDI page for {topic}')
-            release = page_release
-            rows.extend(batch)
-            if number >= int(page['pages']):
-                break
-            number += 1
+        page, rows = wdi_pages(topic, query, read)
         if len(rows) != int(page['total']):
             raise ValueError(f'Incomplete WDI response for {topic}')
         rows = [r for r in rows if r['country']['id'] in names]

@@ -123,5 +123,29 @@ class WorldBankAndUnitedNationsTest(unittest.TestCase):
             list(demographic_indicators({}, {'CZE':'CZ'}, read))
 
 
+class WdiPagingTest(unittest.TestCase):
+    def test_download_restarts_when_release_changes_between_pages(self):
+        import ukazatele
+        def page(number, updated):
+            return json.dumps([{'page':number, 'pages':2, 'total':3, 'lastupdated':updated},
+                               [{'n':number, 'u':updated}] * (2 if number == 1 else 1)]).encode()
+        responses = iter([page(1, '2026-11-11'), page(2, '2026-12-16'), page(1, '2026-12-16'), page(2, '2026-12-16')])
+        with patch.object(ukazatele.time, 'sleep'):
+            meta, rows = ukazatele.wdi_pages('ekonomika', 'q', lambda name, url: next(responses))
+        self.assertEqual(meta['lastupdated'], '2026-12-16')
+        self.assertEqual({r['u'] for r in rows}, {'2026-12-16'})
+        self.assertEqual(len(rows), 3)
+
+    def test_download_fails_when_release_keeps_changing(self):
+        import ukazatele
+        counter = iter(range(100))
+        def read(name, url):
+            n = next(counter)
+            number = 1 if n % 2 == 0 else 2
+            return json.dumps([{'page':number, 'pages':2, 'total':2, 'lastupdated':str(n)}, [{}]]).encode()
+        with patch.object(ukazatele.time, 'sleep'), self.assertRaisesRegex(ValueError, 'kept changing'):
+            ukazatele.wdi_pages('ekonomika', 'q', read)
+
+
 if __name__ == '__main__':
     unittest.main()
