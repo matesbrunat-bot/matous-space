@@ -11,6 +11,7 @@ from urllib.parse import quote
 from eurostat import START_YEAR
 from ukazatele_katalog import AGE_BANDS, age_code
 from ukazatele_svet import EXTRA
+from zaloha import RangeCheck
 from zivotni_podminky import csv_records, csv_text
 
 
@@ -96,6 +97,7 @@ INDICATORS = {'MedianAgePop':(0, 80), 'CBR':(0, 80), 'CDR':(0, 80), 'NatChangeRT
 
 
 def indicator_cells(rows, countries, last, codes):
+    checks = {column:RangeCheck(f'WPP {column}', *INDICATORS[column]) for column in codes}
     cells = {}
     for row in rows:
         geo = countries.get(row['ISO3_code'])
@@ -108,11 +110,11 @@ def indicator_cells(rows, countries, last, codes):
             if row[column] == '':
                 continue
             value = float(row[column])
-            low, high = INDICATORS[column]
-            if not low <= value <= high:
-                raise ValueError(f'WPP {column} for {geo}/{row["Time"]} outside {low}–{high}: {value}')
-            values[code] = value
+            if checks[column].accepts(value, f'{row["ISO3_code"]}/{row["Time"]}'):
+                values[code] = value
         cells[row['Time'], geo] = values
+    for check in checks.values():
+        check.close()
     return cells
 
 

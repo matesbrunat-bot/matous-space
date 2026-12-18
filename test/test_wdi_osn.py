@@ -69,6 +69,15 @@ class WorldBankAndUnitedNationsTest(unittest.TestCase):
             responses[f'WDI-{key}.zip'] = wdi_zip(key, name, [('CZE', ['', '125', ''])])
             with self.assertRaisesRegex(ValueError, 'outside'):
                 list(wdi_files({}, {'CZE':'CZ'}, read, 2016))
+            # One implausible value in a long series (VEN 2015 R&D in December 2026) is left out with a warning.
+            many = {f'C{i:02d}':f'C{i:02d}' for i in range(60)}
+            responses[f'WDI-{key}.zip'] = wdi_zip(key, name, [(iso, ['', '30', '31']) for iso in many] +
+                                                  [('VEN', ['', '13703115849', '30'])])
+            with patch('builtins.print') as warn:
+                rows = list(wdi_files({}, {**many, 'VEN':'VE'}, read, 2016))
+            self.assertEqual(len(rows), 121)
+            self.assertNotIn(('2015', 'VE', 'gini', 13703115849.0, ''), rows)
+            self.assertIn('VEN/2015', warn.call_args.args[0])
             responses[f'WDI-{key}.zip'] = wdi_zip(key, name, [('CZE', ['', '25.9', ''])])
             with self.assertRaisesRegex(ValueError, 'incomplete'):
                 list(wdi_files({}, {'CZE':'CZ', 'SVK':'SK'}, read, 2016))

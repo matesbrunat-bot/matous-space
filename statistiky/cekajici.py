@@ -2,8 +2,9 @@
 
 Řady zatím nejsou v datech, protože při přípravě (prosinec 2026) nebyl Eurostat ze sandboxu dostupný.
 Denní import je zkusí stáhnout. Ukazatel se do katalogu zapne sám, až když zdroj vrátí ověřená data
-alespoň za MIN_COUNTRIES států. Když stažení nebo kontrola selže, import vypíše varování a pokračuje
-bez ukazatele. Ostatní data tím nejsou dotčena.
+alespoň za MIN_COUNTRIES států. Když stažení nebo kontrola selže, import vypíše varování a pokračuje.
+Ukazatel, který už předchozí export měl, si ponechá svá předchozí data (zaloha.py). Nový ukazatel zůstane
+vypnutý. Ostatní data tím nejsou dotčena.
 
 Řádky mají stejný tvar jako ukazatele_katalog.CATALOG a navíc téma, dotaz a převod hodnoty.
 """
@@ -13,6 +14,7 @@ import sys
 from urllib.parse import urlencode
 
 from eurostat import API, START_YEAR, Cube
+from zaloha import RangeCheck, fallback
 
 
 MIN_COUNTRIES = 10
@@ -56,6 +58,7 @@ def series(row, geos, read):
         if set(index) != ({wanted} if wanted else set(index)) or len(index) != 1:
             raise ValueError(f'{dataset}: dimenze {dim} má hodnoty {sorted(index)}, výběr {wanted}')
     cells = []
+    check = RangeCheck(dataset, low, high)
     for year in cube.indices['time']:
         if not year.isdecimal() or len(year) != 4 or int(year) < START_YEAR:
             raise ValueError(f'{dataset}: nečekané období {year}')
@@ -66,9 +69,9 @@ def series(row, geos, read):
             value, flags = cube.observation(time=year, geo=source_geo)
             if value is None or 'f' in flags:
                 continue
-            if not low <= value <= high:
-                raise ValueError(f'{dataset}: hodnota {value} pro {geo}/{year} mimo rozsah {low}–{high}')
-            cells.append((year, geo, code, round(value * scale, 6), flags))
+            if check.accepts(value, f'{geo}/{year}'):
+                cells.append((year, geo, code, round(value * scale, 6), flags))
+    check.close()
     if len({cell[1] for cell in cells}) < MIN_COUNTRIES:
         raise ValueError(f'{dataset}: data jen za {len({cell[1] for cell in cells})} států')
     source = {'provider':'Eurostat', 'shortName':dataset,
@@ -78,16 +81,23 @@ def series(row, geos, read):
     return cells, source
 
 
-def pending_indicators(sources, geos, read):
-    """Stáhne čekající řady. Vrátí (buňky, zapnuté řádky katalogu podle témat). Chyba zdroje import nezastaví."""
+def pending_indicators(sources, geos, read, previous=None):
+    """Stáhne čekající řady. Vrátí (buňky, zapnuté řádky katalogu podle témat). Chyba zdroje import nezastaví.
+    Řada, kterou už předchozí export (zaloha.Previous) zveřejnil, si při chybě ponechá svá předchozí data."""
     cells, enabled = [], {}
     for row in PENDING:
         code, topic, name, unit, dataset = row[:5]
         try:
             found, source = series(row, geos, read)
         except Exception as error:  # noqa: BLE001  Čekající zdroj nesmí shodit denní obnovu.
-            print(f'Varování: ukazatel {code} ({dataset}) zůstává vypnutý: {error}', file=sys.stderr)
-            continue
+            kept = previous.series([code], geos) if previous else {}
+            source = (previous.indicator_sources([dataset]) if previous else {}).get(dataset)
+            if not kept or not source:
+                print(f'Varování: ukazatel {code} ({dataset}) zůstává vypnutý: {error}', file=sys.stderr)
+                continue
+            fallback(f'Eurostat: {name} ({dataset})', error)
+            found = [(year, geo, code, cell[0], cell[1] if len(cell) > 1 else '')
+                     for year, states in kept.items() for geo, values in states.items() for cell in values.values()]
         cells.extend(found)
         sources[dataset] = source
         enabled.setdefault(topic, []).append((code, name, unit, dataset, *row[8:]))

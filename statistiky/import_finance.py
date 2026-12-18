@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+import copy
 import json
 import re
 from datetime import datetime
@@ -14,6 +15,7 @@ from podrobnosti import DEBT_CHECKS, DEBT_ITEMS, DETAILS, EU_FLOWS, check_cells,
 from polozky import (REVENUE, SOCIAL_BENEFIT_FUNCTIONS, SOCIAL_BENEFIT_PARENT, SOCIAL_BENEFIT_TOTAL,
                      SPENDING, TAXES, TAX_TOTAL)
 from uloziste import DATA_DIR, build_files, publish, release_lock, write_changed
+from zaloha import Previous, fallback, summary
 
 
 HERE = Path(__file__).resolve().parent
@@ -24,6 +26,8 @@ UNITS = ('MIO_EUR', 'MIO_NAC')
 NATIONAL_CURRENCIES = {'CZ':'CZK', 'DK':'DKK', 'HU':'HUF', 'PL':'PLN', 'RO':'RON', 'SE':'SEK',
                        'IS':'ISK', 'NO':'NOK', 'CH':'CHF'}
 TOTALS = {MAIN:'TE', TAX:TAX_TOTAL, COFOG:'TOTAL', EDP:'B9', BENEFITS:SOCIAL_BENEFIT_TOTAL, **dict.fromkeys(SOCIAL, 'SPR')}
+# Tables with their own section or amounts, in download order. The benefit and supplementary tables come after them.
+CORE = [source for source in FILTERS if source != BENEFITS and source not in DETAILS]
 
 
 def item_dimension(source):
@@ -32,21 +36,21 @@ def item_dimension(source):
     return 'cofog99' if source in (COFOG, BENEFITS) else 'na_item'
 
 
-def catalog(cubes):
+def catalog(cubes, failed, previous):
+    """Sections of the budget book. A table missing from `cubes` keeps its sections from the previous export.
+    A table whose categories do not form the expected tree moves from `cubes` to `failed`."""
     labels = json.loads((HERE / 'oblasti.json').read_text(encoding='utf-8'))
-    cofog = [('TOTAL', None, 'Výdaje podle účelu celkem')]
-    for code in sorted(cubes[COFOG].indices['cofog99']):
-        if re.fullmatch(r'GF\d{2}(\d{2})?', code):
-            parent = code[:4] if len(code) == 6 else 'TOTAL'
-            cofog.append((code, parent, labels['cofog'].get(code) or cubes[COFOG].labels['cofog99'][code]))
-    if len([code for code, parent, _ in cofog if parent == 'TOTAL']) != 10:
-        raise ValueError('Unexpected COFOG divisions')
-    sections = [
-        ('prijmy', 'Příjmy podle druhu', MAIN, REVENUE),
-        ('dane', 'Daně a sociální příspěvky', TAX, TAXES),
-        ('vydaje', 'Výdaje podle druhu', MAIN, SPENDING),
-        ('ucel', 'Výdaje podle účelu (COFOG)', COFOG, cofog),
-    ]
+
+    def cofog_rows():
+        cofog = [('TOTAL', None, 'Výdaje podle účelu celkem')]
+        for code in sorted(cubes[COFOG].indices['cofog99']):
+            if re.fullmatch(r'GF\d{2}(\d{2})?', code):
+                parent = code[:4] if len(code) == 6 else 'TOTAL'
+                cofog.append((code, parent, labels['cofog'].get(code) or cubes[COFOG].labels['cofog99'][code]))
+        if len([code for code, parent, _ in cofog if parent == 'TOTAL']) != 10:
+            raise ValueError('Unexpected COFOG divisions')
+        return cofog
+
     group_labels = {
         'CASH':'Peněžní dávky', 'CASH_P':'Pravidelné peněžní dávky',
         'CASH_LUMP':'Jednorázové peněžní dávky', 'KND':'Věcná plnění a služby',
@@ -54,7 +58,8 @@ def catalog(cubes):
         'KND_OUT':'Ambulantní péče', 'KND_OUT_DPR':'Přímo poskytnutá ambulantní péče',
         'KND_OUT_REMB':'Proplácené náklady na ambulantní péči',
     }
-    for source, function in SOCIAL.items():
+
+    def social_rows(source, function):
         items = cubes[source].indices['spdep']
         rows = [('SPR', None, 'Dávky a služby celkem – ' + function)]
         for code in sorted(items, key=items.get):
@@ -65,25 +70,64 @@ def catalog(cubes):
                 parent = parent.rpartition('_')[0]
             name = labels['benefits'].get(code) or group_labels.get(code) or cubes[source].labels['spdep'][code]
             rows.append((code, parent or 'SPR', name))
-        sections.append((source, function, source, rows))
+        return rows
+
+    specs = [
+        ('prijmy', 'Příjmy podle druhu', MAIN, lambda: REVENUE),
+        ('dane', 'Daně a sociální příspěvky', TAX, lambda: TAXES),
+        ('vydaje', 'Výdaje podle druhu', MAIN, lambda: SPENDING),
+        ('ucel', 'Výdaje podle účelu (COFOG)', COFOG, cofog_rows),
+        *((source, function, source, lambda source=source, function=function: social_rows(source, function))
+          for source, function in SOCIAL.items()),
+    ]
+    built = {}
+    for key, name, source, make in specs:
+        if source not in cubes:
+            continue
+        try:
+            rows = make()
+            known = set()
+            for code, parent, _ in rows:
+                if code in known or (parent and parent not in known) or code not in cubes[source].indices[item_dimension(source)]:
+                    raise ValueError(f'Invalid category hierarchy: {source}/{code}')
+                known.add(code)
+        except (KeyError, ValueError) as error:
+            failed[source] = error
+            del cubes[source]
+            continue
+        built[key] = {'id':key, 'name':name, 'source':source, 'root':rows[0][0],
+                      'rows':[{'code':k,'parent':p,'name':n} for k,p,n in rows]}
+    # The main accounts fill two sections: when one of them fails, both come from the previous export.
+    built = {key:section for key, section in built.items() if section['source'] in cubes}
+    if 'vydaje' in built:
+        try:
+            add_benefit_functions(built['vydaje'], cubes.get(BENEFITS))
+        except ValueError as error:
+            failed[BENEFITS] = error
+            del cubes[BENEFITS]
+            add_benefit_functions(built['vydaje'], None)
+    earlier = {section['id']:section for section in previous.meta.get('sections', [])}
     result = []
-    for key, name, source, rows in sections:
-        known = set()
-        for code, parent, _ in rows:
-            if code in known or (parent and parent not in known) or code not in cubes[source].indices[item_dimension(source)]:
-                raise ValueError(f'Invalid category hierarchy: {source}/{code}')
-            known.add(code)
-        result.append({'id':key, 'name':name, 'source':source, 'root':rows[0][0],
-                       'rows':[{'code':k,'parent':p,'name':n} for k,p,n in rows]})
-    add_benefit_functions(next(s for s in result if s['id'] == 'vydaje'), cubes[BENEFITS])
+    for key, _, source, _ in specs:
+        if key in built:
+            result.append(built[key])
+        elif key in earlier:
+            section = copy.deepcopy(earlier[key])
+            for group in section.get('groups', []):
+                group.pop('sources', None)  # Added again by the OECD accounts (mezinarodni.add_oecd_benefits).
+            result.append(section)
+        else:
+            raise ValueError(f'{source}: section {key} has no current data and no previous export')
     return result
 
 
 def add_benefit_functions(section, cube):
     # A second, parallel breakdown of D62PAY: the rows carry a group and add up to the COFOG total
     # of the same transaction, not necessarily to D62PAY from gov_10a_main (different vintages).
-    known = cube.indices['cofog99']
-    if SOCIAL_BENEFIT_TOTAL not in known or any(c not in known for _, codes, _ in SOCIAL_BENEFIT_FUNCTIONS for c in codes):
+    # Without the table (cube None) the rows stay and their amounts come from the previous export.
+    known = cube.indices['cofog99'] if cube is not None else None
+    if known is not None and (SOCIAL_BENEFIT_TOTAL not in known
+                              or any(c not in known for _, codes, _ in SOCIAL_BENEFIT_FUNCTIONS for c in codes)):
         raise ValueError('Unexpected COFOG codes for social benefits')
     rows = section['rows']
     position = max(i for i, r in enumerate(rows) if r['code'] == SOCIAL_BENEFIT_PARENT or r['parent'] == SOCIAL_BENEFIT_PARENT) + 1
@@ -173,22 +217,59 @@ def consistency_checks(sections):
     return checks
 
 
-def build(cubes):
-    for source, cube in cubes.items():
-        verify_dataset(source, cube)
+def build(cubes, previous=None, failed=None, report=True):
+    """Budget book from the Eurostat tables. A table that could not be read (listed in `failed`), has an unexpected
+    shape or categories keeps all its data from the previous export. A country and year whose amounts do not add up
+    keeps that table's previous amounts for the country and year, or has none. The other tables refresh."""
+    previous = previous or Previous()
+    failed = {} if failed is None else failed
     cubes = dict(cubes)
-    benefits = cubes.pop(BENEFITS)
-    details = {source:cubes.pop(source) for source in DETAILS}
-    years = sorted(set().union(*(c.indices['time'] for c in cubes.values())))
-    sections = catalog({**cubes, BENEFITS:benefits})
+    for source in list(cubes):
+        try:
+            verify_dataset(source, cubes[source])
+        except (KeyError, ValueError) as error:
+            failed[source] = error
+            del cubes[source]
+    sections = catalog(cubes, failed, previous)
+    if report:
+        for source in FILTERS:
+            if source not in cubes:
+                fallback(f'Eurostat: {source}', failed.get(source) or RuntimeError('table was not read'))
+    kept = previous.data
+
+    def earlier(year, geo, source):
+        return copy.deepcopy(kept.get(year, {}).get(geo, {}).get(source))
+
+    benefits = cubes.pop(BENEFITS, None)
+    details = {source:cubes.pop(source) for source in DETAILS if source in cubes}
+    # Years of the main tables; a restored table brings the years it had in the previous export.
+    years = sorted(set().union(*(c.indices['time'] for c in cubes.values()),
+                               *({year for year, states in kept.items() if any(source in r for r in states.values())}
+                                 for source in CORE if source not in cubes)))
     codes = {source:[] for source in cubes}
     for section in sections:
-        codes[section['source']].extend(r['code'] for r in section['rows'])
-    codes[MAIN].extend(['B9', *(code for code, _ in EU_FLOWS)])
-    codes[EDP].extend(['B9', *(code for code, _ in DEBT_ITEMS)])
-    checks = consistency_checks(sections)
+        if section['source'] in codes:
+            codes[section['source']].extend(r['code'] for r in section['rows'])
+    if MAIN in codes:
+        codes[MAIN].extend(['B9', *(code for code, _ in EU_FLOWS)])
+    if EDP in codes:
+        codes[EDP].extend(['B9', *(code for code, _ in DEBT_ITEMS)])
+    # Restored tables were verified when they were published.
+    checks = [check for check in consistency_checks(sections) if check[0] in cubes]
+
+    def restored_source(key):
+        if key not in previous.meta.get('sources', {}):
+            raise ValueError(f'{key}: no current data and no previous export')
+        info = copy.deepcopy(previous.meta['sources'][key])
+        info['coverage'] = dict.fromkeys(years, 0)
+        return info
+
     sources = {}
-    for key, cube in cubes.items():
+    for key in CORE:
+        if key not in cubes:
+            sources[key] = restored_source(key)
+            continue
+        cube = cubes[key]
         meta = 'spr' if key in SOCIAL else 'gov_10dd' if key == EDP else key
         sources[key] = {
             'provider':'Eurostat', 'updated':cube.updated, 'url':f'https://ec.europa.eu/eurostat/databrowser/view/{key}/default/table?lang=en',
@@ -198,7 +279,13 @@ def build(cubes):
     sources[EDP]['items'] = {'B9':'Saldo (čisté půjčky / výpůjčky)', **dict(DEBT_ITEMS)}
     # Codes stored outside the section trees.
     sources[MAIN]['items'] = {'B9':'Saldo (čisté půjčky / výpůjčky)', **dict(EU_FLOWS)}
-    for key, cube in details.items():
+    for key in DETAILS:
+        if key not in details:
+            # A supplementary table that was never published stays out of the book.
+            if key in previous.meta.get('sources', {}):
+                sources[key] = restored_source(key)
+            continue
+        cube = details[key]
         spec = DETAILS[key]
         sources[key] = {
             'provider':'Eurostat', 'updated':cube.updated,
@@ -207,54 +294,98 @@ def build(cubes):
             'query':source_url(key), 'coverage':dict.fromkeys(years, 0), 'coverageIndicator':spec['total'],
             'shortName':spec['name'], **source_info(key),
         }
+    benefit_codes = [code for code, _, _ in SOCIAL_BENEFIT_FUNCTIONS]
     data = {}
     verified = 0
+    problems = {}  # table -> errors of the countries and years whose amounts did not add up
+
+    def keep_earlier(country, year, geo, source, error):
+        # The country and year keep the table's amounts from the previous export, which were verified then.
+        problems.setdefault(source, []).append(error)
+        cells = earlier(year, geo, source)
+        if cells:
+            country[source] = cells
+        else:
+            country.pop(source, None)
+
     for year in years:
         data[year] = {}
         for geo in COUNTRIES:
             country = {}
-            for source, cube in cubes.items():
-                if year not in cube.indices['time']:
+            for source in CORE:
+                cube = cubes.get(source)
+                if cube is None:
+                    cells = earlier(year, geo, source) or {}
+                elif year not in cube.indices['time']:
                     continue
-                dim = item_dimension(source)
-                cells = {}
-                for code in codes[source]:
-                    item = compact_observation(cube, {'time':year, 'geo':geo, dim:code})
-                    if item is not None:
-                        cells[code] = item
+                else:
+                    dim = item_dimension(source)
+                    cells = {}
+                    for code in codes[source]:
+                        item = compact_observation(cube, {'time':year, 'geo':geo, dim:code})
+                        if item is not None:
+                            cells[code] = item
                 if cells:
                     country[source] = cells
                 if amount(cells, TOTALS[source]) is not None:
                     sources[source]['coverage'][year] += 1
+            failing = {}
             for source, total, parts in checks:
                 # Eurostat amounts arrive rounded. Some national accounts are rounded to whole millions.
                 tolerance = max(0.51, 0.051 * (1 + len(parts))) if source not in SOCIAL else 0.006 * (1 + len(parts))
                 if source == EDP:
                     tolerance = detail_tolerance(parts)
-                verified += check_sum(country.get(source, {}), total, parts, tolerance, f'{geo}/{year}/{source}')
-            if MAIN in country:
+                try:
+                    verified += check_sum(country.get(source, {}), total, parts, tolerance, f'{geo}/{year}/{source}')
+                except ValueError as error:
+                    failing.setdefault(source, error)
+            for source, error in failing.items():
+                keep_earlier(country, year, geo, source, error)
+            if MAIN in country and MAIN in cubes and MAIN not in failing:
                 # gov_10a_main has three of these rows too (old age, survivors, unemployment), sooner than COFOG.
                 # They alone would make a partial breakdown, so the rows come only from the complete COFOG table.
-                for code, _, _ in SOCIAL_BENEFIT_FUNCTIONS:
+                for code in benefit_codes:
                     country[MAIN].pop(code, None)
-            if year in benefits.indices['time'] and MAIN in country:
-                cells, total, parts = benefit_cells(benefits, year, geo)
-                # Publish the breakdown only when it is complete: its rows must add up to the COFOG total.
-                # A missing row is fine when it stands for zero; a partial early release is left out.
-                if cells and total and total[0] is not None:
-                    reported = [v[0] for v in cells.values() if v[0] is not None]
-                    # Each row sums up to 8 COFOG divisions rounded to 0.1 million EUR.
-                    tolerance = 0.051 * (1 + sum(parts.values()))
-                    if abs(sum(reported) - total[0]) <= tolerance:
-                        country[MAIN].update(cells)
-                        verified += 1
-                    elif len(reported) == len(SOCIAL_BENEFIT_FUNCTIONS):
-                        raise ValueError(f'{geo}/{year}/{BENEFITS}: {total[0]} vs {sum(reported)} million EUR')
-            add_details(country, details, year, geo, sources)
-            for source in details:
-                verified += sum(check_sum(check_cells(source, country.get(source, {})), total, parts, detail_tolerance(parts),
-                                          f'{geo}/{year}/{source}') for total, parts in DETAILS[source]['checks'])
+                old = None
+                if benefits is None:
+                    old = earlier(year, geo, MAIN) or {}
+                elif year in benefits.indices['time']:
+                    cells, total, parts = benefit_cells(benefits, year, geo)
+                    # Publish the breakdown only when it is complete: its rows must add up to the COFOG total.
+                    # A missing row is fine when it stands for zero; a partial early release is left out.
+                    if cells and total and total[0] is not None:
+                        reported = [v[0] for v in cells.values() if v[0] is not None]
+                        # Each row sums up to 8 COFOG divisions rounded to 0.1 million EUR.
+                        tolerance = 0.051 * (1 + sum(parts.values()))
+                        if abs(sum(reported) - total[0]) <= tolerance:
+                            country[MAIN].update(cells)
+                            verified += 1
+                        elif len(reported) == len(SOCIAL_BENEFIT_FUNCTIONS):
+                            problems.setdefault(BENEFITS, []).append(
+                                ValueError(f'{geo}/{year}/{BENEFITS}: {total[0]} vs {sum(reported)} million EUR'))
+                            old = earlier(year, geo, MAIN) or {}
+                if old:
+                    country[MAIN].update({code:old[code] for code in benefit_codes if code in old})
+            for source in DETAILS:
+                if source in details:
+                    add_details(country, {source:details[source]}, year, geo, sources)
+                    try:
+                        verified += sum(check_sum(check_cells(source, country.get(source, {})), total, parts,
+                                                  detail_tolerance(parts), f'{geo}/{year}/{source}')
+                                        for total, parts in DETAILS[source]['checks'])
+                    except ValueError as error:
+                        keep_earlier(country, year, geo, source, error)
+                elif source in sources:
+                    cells = earlier(year, geo, source)
+                    if cells:
+                        country[source] = cells
+                        if amount(cells, DETAILS[source]['total']) is not None:
+                            sources[source]['coverage'][year] += 1
             data[year][geo] = country
+    for source, errors in problems.items():
+        shown = '; '.join(str(error) for error in errors[:5]) + (f' (a {len(errors) - 5} dalších)' if len(errors) > 5 else '')
+        fallback(f'Eurostat: {source}, státy a roky s nesouhlasícími součty (zůstávají předchozí ověřené částky)',
+                 ValueError(shown))
     # Default to the most recent year with functional and social detail for all members.
     # Individual cells (including deliberately withheld totals) may still be missing.
     shared = [year for year in years if all(amount(data[year][geo].get(k, {}), TOTALS[k]) is not None
@@ -393,8 +524,16 @@ def main():
     parser.add_argument('--data-dir', type=Path, help='Also publish country sheets and comparison files here (automatic for the site output)')
     parser.add_argument('--portable', type=Path, help='Also export a self-contained HTML reader for offline use')
     args = parser.parse_args()
-    meta, data, verified = build(load_sources(args.read_cache, args.save_cache))
-    indicators = add_international(meta, data, args.read_cache, args.save_cache)
+    # Sources that fail today keep their last verified data from the current export (zaloha.py).
+    previous = Previous.load(args.output if args.output.is_file() else OUTPUT)
+    failed = {}
+    cubes = load_sources(args.read_cache, args.save_cache, failed)
+    try:
+        meta, data, verified = build(cubes, previous, failed)
+    except Exception as error:  # noqa: BLE001  The whole Eurostat book then stays as last published.
+        fallback('Eurostat: celá rozpočtová kniha (všechny tabulky zůstávají z předchozího vydání)', error)
+        meta, data, verified = build({}, previous, {}, report=False)
+    indicators = add_international(meta, data, args.read_cache, args.save_cache, previous)
     stamp_generated(args.output, meta, data, indicators)
     directory = args.data_dir or (DATA_DIR if args.output.resolve() == OUTPUT else None)
     if directory is not None:
@@ -409,6 +548,7 @@ def main():
     print(f'{len(meta["countries"])} countries, {len(data)} years, {len(meta["sources"])} budget datasets, {verified} reconciled Eurostat totals.')
     print(f'{len(meta["indicators"]["items"])} indicators, {sum(len(c) for y in indicators.values() for c in y.values())} country-year observations.')
     print(f'Latest common breakdown: {meta["defaultYear"]}. Data: {args.output}')
+    summary()
 
 
 if __name__ == '__main__':

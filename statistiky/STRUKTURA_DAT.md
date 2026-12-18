@@ -32,11 +32,28 @@ docs/statistiky/data/v1/
 
 Úloha [eurostat.yml](../.github/workflows/eurostat.yml) běží každý den v 11.37 pražského času a dělá postupně:
 
-1. `python3 statistiky/import_finance.py` stáhne všechna období od roku 2015, takže zachytí i revize starších let. Zkontroluje rozměry, jednotky, příznaky a součty. Při chybě stahování nebo nesouladu součtů úloha skončí a na webu zůstane předchozí vydání. Výjimkou je saldo OECD, které nesouhlasí s příjmy minus výdaji: zůstane zveřejněné s příznakem `x` a úloha vypíše varování.
+1. `python3 statistiky/import_finance.py` stáhne všechna období od roku 2015, takže zachytí i revize starších let. Zkontroluje rozměry, jednotky, příznaky a součty. Jeden selhaný zdroj běh nezastaví, viz [Výpadek zdroje](#výpadek-zdroje).
 2. `python3 statistiky/uloziste.py --check` ověří, že listy na disku přesně odpovídají exportu. Pak proběhnou testy v Pythonu ve složce [test](../test/).
 3. Do `docs/statistiky/finance/overeni.sha256` se zapíše kontrolní součet SHA-256 exportu.
-4. Pokud se něco změnilo, bot commitne `finance-eu.json`, `overeni.sha256` a `data/v1` do `main` a pushne.
-5. Úloha spustí nasazení GitHub Pages a porovná soubory na matous.space s ověřenými soubory (index, katalog, rozpočet Česka, naděje dožití, nezaměstnanost mladých, pitná voda a pyramida Toga).
+4. Pokud se něco změnilo, bot commitne `finance-eu.json`, `overeni.sha256` a `data/v1` do `main` a pushne. Když mezitím do `main` přibyl jiný commit, bot svůj commit přesune na něj a push zopakuje (nejvýš pětkrát). Změnil-li ten commit přímo data, bot je nepřepíše a obnoví je další běh.
+5. Úloha spustí nasazení GitHub Pages a porovná soubory na matous.space s ověřenými soubory (index, katalog, rozpočet Česka, naděje dožití, nezaměstnanost mladých, pitná voda a pyramida Toga). Čeká nejvýš deset minut a v polovině o nasazení požádá znovu.
+
+### Výpadek zdroje
+
+Import stahuje desítky sad od sedmi vydavatelů. Každý zdroj se obnovuje samostatně ([zaloha.py](zaloha.py)). Když zdroj selže, převezme import jeho poslední ověřená data z dosavadního `finance-eu.json` a ostatní zdroje obnoví normálně. Převzatá data nesou původní datum vydání zdroje. Selháním se myslí nedostupný server, poškozená nebo nečekaná odpověď, změna definice řady, nesouhlasící součty nebo příliš mnoho hodnot mimo věrohodný rozsah.
+
+| Část | Co při selhání zůstane z předchozího vydání |
+|---|---|
+| Tabulka Eurostatu (`gov_10a_main`, `gov_10dd_edpt1`, `gov_10a_taxag`, `gov_10a_exp`, `spr_exp_*`, `gov_10a_exp_d62` a čtyři doplňkové sady) | Celá tabulka: její oddíly, částky a údaje o zdroji. Hlavní účty `gov_10a_main` plní dva oddíly, při chybě zůstanou oba. |
+| Stát a rok, jehož součty v tabulce Eurostatu nesouhlasí | Jen částky této tabulky za stát a rok. Když je předchozí vydání nemělo, stát a rok v tabulce chybí. |
+| Kurzy Eurostatu | Kurzy a všechny rozpočty mimo Eurostat, které je potřebují. |
+| OECD, Statistics Canada, MMF GFS, MMF WEO (rozpočty) | Celý zdroj: jeho státy, oddíly, profily a částky. Výsledek zdroje se použije jen celý, nikdy z poloviny. |
+| Počet obyvatel Světové banky | Pokrytí světové populace a ukazatel počtu obyvatel. Kódy států pro ostatní zdroje pak určí katalog ISO kódů. |
+| Řada nebo téma ukazatelů (Eurostat v % HDP, WEO, každé téma WDI, každá řada WDI, každá tabulka ILOSTAT, pyramidy a ukazatele WPP, UNDP, čekající řady Eurostatu) | Data a údaje o zdroji jen této řady nebo tématu. |
+
+Ojedinělou hodnotu mimo věrohodný rozsah import vynechá s varováním, když jde nejvýš o tři hodnoty a nejvýš 1 % hodnot řady (například výdaje Venezuely na výzkum ve vydání WDI z prosince 2026). Víc takových hodnot znamená selhání řady. Stahování má dohromady 20 minut. Server, u kterého jedno stažení selhávalo déle než dvě minuty, se v tom běhu už nezkouší. Zdroje, na které nezbyl čas, zůstanou z předchozího vydání. Úloha má limit 45 minut.
+
+Každé převzetí a každou vynechanou hodnotu úloha vypíše jako varování GitHub Actions s průběhem chyby a na konci je shrne v souhrnu běhu. Import skončí chybou jen tehdy, když chybí i předchozí vydání, nebo při chybě v samotném programu. Saldo OECD, které nesouhlasí s příjmy minus výdaji, zůstane zveřejněné s příznakem `x` a úloha vypíše varování.
 
 Ručně lze listy znovu sestavit z existujícího exportu příkazem `python statistiky/uloziste.py` v kořeni repozitáře. Přepínač `--check` soubory jen ověří.
 

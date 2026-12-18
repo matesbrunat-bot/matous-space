@@ -6,6 +6,7 @@ import re
 
 from eurostat import START_YEAR
 from ukazatele_svet import CATALOG
+from zaloha import RangeCheck
 
 
 SITE = 'https://hdr.undp.org/data-center'
@@ -42,6 +43,7 @@ def human_development(sources, countries, read, last_year):
     codes = {key[4:]:code for rows in CATALOG.values() for code, _, _, key, _, _ in rows if key.startswith('HDR_')}
     if codes.keys() != SERIES.keys():
         raise ValueError('UNDP catalogue and expected series disagree')
+    checks = {key:RangeCheck(f'UNDP {edition} {key}', *SERIES[key]) for key in columns}
     seen = set()
     for row in table:
         iso = row['iso3']
@@ -51,17 +53,17 @@ def human_development(sources, countries, read, last_year):
             raise ValueError(f'UNDP {edition}: duplicate country {iso}')
         seen.add(iso)
         for key, cells in columns.items():
-            low, high = SERIES[key]
             for year, column in cells:
                 if row[column] == '':
                     continue
                 value = float(row[column])
-                if not low <= value <= high:
-                    raise ValueError(f'UNDP {edition}: {iso}/{key}/{year} value {value} outside {low}–{high}')
-                yield year, countries[iso], codes[key], value, ''
+                if checks[key].accepts(value, f'{iso}/{year}'):
+                    yield year, countries[iso], codes[key], value, ''
     # A few territories (for example Kosovo or Taiwan) are not part of the report.
     if len(seen) < 0.9 * len(countries):
         raise ValueError(f'UNDP {edition}: only {len(seen)} of {len(countries)} countries')
+    for check in checks.values():
+        check.close()
     for key in SERIES:
         sources['HDR_' + key] = {'provider':'OSN (UNDP)', 'shortName':f'Zpráva o lidském rozvoji {edition}',
                                  'url':SITE, 'metadata':DOWNLOADS, 'query':url, 'edition':edition}
