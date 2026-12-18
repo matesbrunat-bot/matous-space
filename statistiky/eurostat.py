@@ -4,14 +4,16 @@ import gzip
 import json
 import math
 import time
+import zlib
 from concurrent.futures import ThreadPoolExecutor
-from http.client import IncompleteRead
+from http.client import HTTPException
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from podrobnosti import DEBT_ITEMS, DETAILS, units_for
+from zaloha import download_allowed, download_failed, failing_slowly, pause
 
 
 START_YEAR = 2015
@@ -25,6 +27,14 @@ EU27 = {
     'SI': 'Slovinsko', 'ES': 'Španělsko', 'SE': 'Švédsko',
 }
 COUNTRIES = {**EU27, 'IS': 'Island', 'NO': 'Norsko', 'CH': 'Švýcarsko'}
+# ISO alpha-3 kódy pro mezinárodní zdroje, když nejsou k dispozici z odpovědi Světové banky.
+ISO3 = {
+    'BEL': 'BE', 'BGR': 'BG', 'CZE': 'CZ', 'DNK': 'DK', 'EST': 'EE', 'FIN': 'FI', 'FRA': 'FR',
+    'HRV': 'HR', 'IRL': 'IE', 'ITA': 'IT', 'CYP': 'CY', 'LTU': 'LT', 'LVA': 'LV', 'LUX': 'LU',
+    'HUN': 'HU', 'MLT': 'MT', 'DEU': 'DE', 'NLD': 'NL', 'POL': 'PL', 'PRT': 'PT', 'AUT': 'AT',
+    'ROU': 'RO', 'GRC': 'EL', 'SVK': 'SK', 'SVN': 'SI', 'ESP': 'ES', 'SWE': 'SE',
+    'ISL': 'IS', 'NOR': 'NO', 'CHE': 'CH',
+}
 SOCIAL = {
     'spr_exp_ffa': 'Rodina a děti', 'spr_exp_fol': 'Stáří',
     'spr_exp_fdi': 'Zdravotní postižení', 'spr_exp_fsu': 'Pozůstalí',
@@ -60,11 +70,14 @@ def countries_for(dataset):
 
 
 def download(dataset):
-    request = Request(source_url(dataset), headers={
+    url = source_url(dataset)
+    request = Request(url, headers={
         'Accept': 'application/json', 'Accept-Encoding': 'gzip',
         'User-Agent': 'matous.space/1.0 (Eurostat public finance importer)',
     })
+    started = time.monotonic()
     for attempt in range(4):
+        download_allowed(url)
         wait = 2 ** (attempt + 1)
         try:
             with urlopen(request, timeout=100) as response:
@@ -84,20 +97,29 @@ def download(dataset):
                 delay = error.headers.get('Retry-After', '')
                 wait = min(int(delay), 300) if delay.isdecimal() else 60
             problem = str(error)
-        except (URLError, TimeoutError, ConnectionError, IncompleteRead, EOFError) as error:
-            problem = str(error)
-        if attempt < 3:
-            time.sleep(wait)
+        except (OSError, HTTPException, EOFError, zlib.error) as error:
+            problem = str(error) or type(error).__name__
+        if attempt == 3 or failing_slowly(started):
+            break
+        pause(wait)
+    download_failed(url, started, problem)
     raise RuntimeError(f'{dataset}: {problem}')
 
 
-def load_sources(read_from=None, save_to=None):
+def load_sources(read_from=None, save_to=None, failed=None):
+    """Read all tables. With a `failed` dict, a table that cannot be read is recorded there instead of stopping the import."""
     def load(name):
-        if read_from:
-            raw = json.loads((Path(read_from) / (name + '.json')).read_bytes())
-        else:
-            raw = download(name)
-        cube = Cube(raw)
+        try:
+            if read_from:
+                raw = json.loads((Path(read_from) / (name + '.json')).read_bytes())
+            else:
+                raw = download(name)
+            cube = Cube(raw)
+        except Exception as error:  # noqa: BLE001  The caller decides which tables may fail.
+            if failed is None:
+                raise
+            failed[name] = error
+            return name, None
         if save_to:
             folder = Path(save_to)
             folder.mkdir(parents=True, exist_ok=True)
@@ -105,7 +127,7 @@ def load_sources(read_from=None, save_to=None):
         return name, cube
 
     with ThreadPoolExecutor(max_workers=3) as executor:
-        return dict(executor.map(load, FILTERS))
+        return {name: cube for name, cube in executor.map(load, FILTERS) if cube is not None}
 
 
 class Cube:

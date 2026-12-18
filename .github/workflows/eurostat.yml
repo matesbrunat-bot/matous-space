@@ -24,7 +24,8 @@ jobs:
   update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Downloads stop after 20 minutes (statistiky/zaloha.py); sources not read by then keep their previous data.
+    timeout-minutes: 45
     env:
       DATA_DIR: docs/statistiky
       PUBLIC_URL: https://matous.space/statistiky
@@ -40,6 +41,7 @@ jobs:
           python3 -m unittest discover -s test -p 'test_*.py'
 
       - name: Uložit ověřená data a měsíční kontrolní součet
+        id: save
         shell: bash
         working-directory: docs/statistiky/finance
         run: |
@@ -50,14 +52,32 @@ jobs:
           git add -- finance-eu.json overeni.sha256 ../data/v1
           if git diff --cached --quiet; then
             echo 'Data i záznam ověření jsou aktuální.'
+            echo 'published=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git -c user.name='github-actions[bot]' \
-              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-              commit -m 'Aktualizuj ověřená data Eurostatu'
-          git push origin HEAD:main
+          bot=(-c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com')
+          git "${bot[@]}" commit -m 'Aktualizuj ověřená data Eurostatu'
+          for attempt in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              echo 'published=true' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # Someone pushed to main during the run. The data commit goes on top of the new main,
+            # unless that push changed the data files too: then the next run refreshes them.
+            sleep $((attempt * 10))
+            git fetch origin main
+            if ! git diff --quiet HEAD~1 FETCH_HEAD -- finance-eu.json overeni.sha256 ../data/v1; then
+              echo '::warning title=Data nezapsána::Data na main mezitím změnil jiný commit. Další běh je obnoví.'
+              echo 'published=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git "${bot[@]}" rebase --onto FETCH_HEAD HEAD~1
+          done
+          echo 'Ověřená data se nepodařilo nahrát na main ani na pátý pokus.' >&2
+          exit 1
 
       - name: Zveřejnit změny a ověřit obsah na matous.space
+        if: steps.save.outputs.published == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -82,12 +102,19 @@ jobs:
             exit 0
           fi
           # A push with GITHUB_TOKEN does not start a branch-based Pages build.
-          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
-          for attempt in {1..30}; do
+          request_build() {
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent \
+              || echo '::warning::Žádost o sestavení GitHub Pages se nepodařila, čekám na probíhající sestavení.'
+          }
+          request_build
+          for attempt in {1..40}; do
             sleep 15
             if live_matches "$attempt"; then
               echo 'Zveřejněná data odpovídají ověřenému souboru.'
               exit 0
+            fi
+            if [ "$attempt" = 20 ]; then
+              request_build
             fi
           done
           echo 'Na matous.space se nepodařilo potvrdit nové vydání.' >&2

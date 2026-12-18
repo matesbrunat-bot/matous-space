@@ -1,5 +1,6 @@
 """Observed country indicators for the same atomic snapshot as the budget book."""
 
+import copy
 import csv
 import io
 import json
@@ -10,16 +11,17 @@ from datetime import datetime, timezone
 from urllib.parse import urlencode
 
 from cekajici import pending_indicators
-from eurostat import API, START_YEAR, Cube
+from eurostat import API, ISO3, START_YEAR, Cube
 from polozky import TAX_TOTAL
 from ukazatele_katalog import CATALOG, TOPICS, UNIT_NOTES
 from ukazatele_presnost import annotate
 from weo_makro import SERIES as WEO_MACRO, weo_macro
 from weo import FAQ, NO_HISTORY, URL as WEO_SITE, actual_limit, government_scope, reporting_period
-from svetova_banka import wdi_files
+from svetova_banka import wdi_file, wdi_rows
 from undp import human_development
 from wpp import demographic_indicators, population_pyramids
-from zivotni_podminky import country_codes, labour_surveys, living_conditions
+from zaloha import Previous, RangeCheck, fallback, merge_series
+from zivotni_podminky import ILO_FILTERS, country_codes, ilostat_catalogue, labour_survey, living_condition
 
 
 EDP = {'GD':'dluh-hdp', 'B9':'saldo-hdp'}
@@ -126,51 +128,68 @@ def wdi_pages(topic, query, read, attempts=3):
     raise ValueError(f'WDI release for {topic} kept changing during download')
 
 
+WDI_TOPICS = ('ekonomika', 'demografie', 'zdravi')
+POPULATION = 'SP.POP.TOTL'
+
+
+def wdi_metrics(topic, population=True):
+    """WDI series of one topic read through the indicator API. The population row comes from pokryti.py."""
+    metrics = {row[3]:row[0] for row in CATALOG[topic] if row[3] not in WEO_MACRO and '.' in row[3]}
+    if not population:
+        metrics.pop(POPULATION, None)
+    return metrics
+
+
 def wdi_indicators(series, sources, countries, population_rows, read):
+    for topic in WDI_TOPICS:
+        wdi_topic(series, sources, countries, population_rows, read, topic)
+
+
+def wdi_topic(series, sources, countries, population_rows, read, topic):
     # WDI includes demographic and ILO estimates. Use completed calendar years.
     last = datetime.now(timezone.utc).year - 1
     names = {('GR' if c['code'] == 'EL' else c['code']):c['code'] for c in countries}
-    for topic in ('ekonomika','demografie','zdravi'):
-        metrics = {row[3]:row[0] for row in CATALOG[topic] if row[3] not in WEO_MACRO and '.' in row[3]}
-        requested = [key for key in metrics if key != 'SP.POP.TOTL']
-        query = ('https://api.worldbank.org/v2/country/all/indicator/' + ';'.join(requested) +
-                 '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json','per_page':18000}))
-        page, rows = wdi_pages(topic, query, read)
-        if len(rows) != int(page['total']):
-            raise ValueError(f'Incomplete WDI response for {topic}')
-        rows = [r for r in rows if r['country']['id'] in names]
-        cells = {(r['country']['id'], r['indicator']['id'], r['date']) for r in rows}
-        periods = {r['date'] for r in rows}
-        if (not periods or len(cells) != len(rows) or len(cells) != len(names) * len(requested) * len(periods)
-                or {r['indicator']['id'] for r in rows} != set(requested)):
-            raise ValueError(f'Incomplete WDI response for {topic}')
-        if 'SP.POP.TOTL' in metrics:
-            rows.extend(r for r in population_rows if r['country']['id'] in names and START_YEAR <= int(r['date']) <= last)
-        for row in rows:
-            key, geo, year = row['indicator']['id'], row['country']['id'], row['date']
-            if key not in metrics or geo not in names or not re.fullmatch(r'\d{4}', year) or not START_YEAR <= int(year) <= last:
-                raise ValueError(f'Unexpected WDI cell {key}/{geo}/{year}')
-            if row['value'] is None or row.get('obs_status') == 'F':
-                continue
-            code = metrics[key]
-            flags = (row.get('obs_status') or '').lower()
-            if key == 'SL.UEM.TOTL.ZS':
-                flags = ''.join(sorted(set(flags + 'e')))
-            put(series, year, names[geo], code, row['value'] / DIVISORS.get(code, 1), flags)
-        for key in metrics:
-            sources[key] = {'provider':'Světová banka','shortName':'WDI','url':'https://data.worldbank.org/indicator/' + key,
-                'updated':page.get('lastupdated'), 'query':'https://api.worldbank.org/v2/country/all/indicator/' +
-                key + '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json'}),
-                'metadata':'https://databank.worldbank.org/metadataglossary/world-development-indicators/series/' + key}
-            if key == 'NY.GDP.PCAP.PP.KD':
-                labels = {row['indicator']['value'] for row in rows if row['indicator']['id'] == key}
-                match = re.search(r'constant (\d{4}) international', next(iter(labels))) if len(labels) == 1 else None
-                if not match:
-                    raise ValueError(f'Cannot identify the WDI purchasing-power price base in {labels}')
-                sources[key]['priceBase'] = match[1]
+    metrics = wdi_metrics(topic, population_rows is not None)
+    requested = [key for key in metrics if key != POPULATION]
+    query = ('https://api.worldbank.org/v2/country/all/indicator/' + ';'.join(requested) +
+             '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json','per_page':18000}))
+    page, rows = wdi_pages(topic, query, read)
+    if len(rows) != int(page['total']):
+        raise ValueError(f'Incomplete WDI response for {topic}')
+    rows = [r for r in rows if r['country']['id'] in names]
+    cells = {(r['country']['id'], r['indicator']['id'], r['date']) for r in rows}
+    periods = {r['date'] for r in rows}
+    if (not periods or len(cells) != len(rows) or len(cells) != len(names) * len(requested) * len(periods)
+            or {r['indicator']['id'] for r in rows} != set(requested)):
+        raise ValueError(f'Incomplete WDI response for {topic}')
+    if POPULATION in metrics:
+        rows.extend(r for r in population_rows if r['country']['id'] in names and START_YEAR <= int(r['date']) <= last)
+    for row in rows:
+        key, geo, year = row['indicator']['id'], row['country']['id'], row['date']
+        if key not in metrics or geo not in names or not re.fullmatch(r'\d{4}', year) or not START_YEAR <= int(year) <= last:
+            raise ValueError(f'Unexpected WDI cell {key}/{geo}/{year}')
+        if row['value'] is None or row.get('obs_status') == 'F':
+            continue
+        code = metrics[key]
+        flags = (row.get('obs_status') or '').lower()
+        if key == 'SL.UEM.TOTL.ZS':
+            flags = ''.join(sorted(set(flags + 'e')))
+        put(series, year, names[geo], code, row['value'] / DIVISORS.get(code, 1), flags)
+    for key in metrics:
+        sources[key] = {'provider':'Světová banka','shortName':'WDI','url':'https://data.worldbank.org/indicator/' + key,
+            'updated':page.get('lastupdated'), 'query':'https://api.worldbank.org/v2/country/all/indicator/' +
+            key + '?' + urlencode({'source':2,'date':f'{START_YEAR}:{last}','format':'json'}),
+            'metadata':'https://databank.worldbank.org/metadataglossary/world-development-indicators/series/' + key}
+        if key == 'NY.GDP.PCAP.PP.KD':
+            labels = {row['indicator']['value'] for row in rows if row['indicator']['id'] == key}
+            match = re.search(r'constant (\d{4}) international', next(iter(labels))) if len(labels) == 1 else None
+            if not match:
+                raise ValueError(f'Cannot identify the WDI purchasing-power price base in {labels}')
+            sources[key]['priceBase'] = match[1]
 
 
 def interest_burden(series, meta, data):
+    cells = []  # Written only after the whole calculation succeeded.
     for year, states in data.items():
         for country in meta['countries']:
             geo = country['code']
@@ -187,12 +206,17 @@ def interest_burden(series, meta, data):
             if interest and interest[1] is not None and receipt and receipt[1] is not None and receipt[1] > 0:
                 flags = ''.join(sorted({f for obs in (interest, receipt) for f in (obs[3] if len(obs) > 3 else '')}))
                 if 'f' not in flags:
-                    put(series, year, geo, 'uroky-prijmy', 100 * interest[1] / receipt[1], flags)
+                    cells.append((year, geo, 'uroky-prijmy', 100 * interest[1] / receipt[1], flags))
+    for cell in cells:
+        put(series, *cell)
 
 
 def tax_burden(series, meta, data):
     """Daňová kvóta: daně a čisté sociální příspěvky / celkové příjmy × příjmy v % HDP.
-    Stejný výpočet jako volba Procento HDP u daní na stránce. Jen státy s tabulkou daní (Eurostat, OECD)."""
+    Stejný výpočet jako volba Procento HDP u daní na stránce. Jen státy s tabulkou daní (Eurostat, OECD).
+    Kvóta mimo 5–60 % HDP je chyba dat: ojedinělá hodnota se vynechá, víc takových zastaví výpočet."""
+    check = RangeCheck('danova-kvota', 5, 60, inclusive=False)
+    cells = []  # Written only after the whole calculation succeeded.
     for year, states in data.items():
         for country in meta['countries']:
             geo = country['code']
@@ -206,42 +230,135 @@ def tax_burden(series, meta, data):
                 continue
             flags = {f for obs in (taxes, receipt) for f in (obs[3] if len(obs) > 3 else '')} | set(level[1] if len(level) > 1 else '')
             if 'f' not in flags and 0 < taxes[1] <= receipt[1]:
-                put(series, year, geo, 'danova-kvota', round(level[0] * taxes[1] / receipt[1], 1), ''.join(sorted(flags)))
+                value = round(level[0] * taxes[1] / receipt[1], 1)
+                if check.accepts(value, f'{geo}/{year}'):
+                    cells.append((year, geo, 'danova-kvota', value, ''.join(sorted(flags))))
+    check.close()
+    for cell in cells:
+        put(series, *cell)
 
 
-def add_indicators(meta, data, read, reporters, population_rows):
-    series, sources = {}, {}
+def catalogue_codes(prefix):
+    """Catalogue rows whose source series starts with the prefix: {code: source series}."""
+    return {row[0]:row[3] for rows in CATALOG.values() for row in rows if row[3].startswith(prefix)}
+
+
+def add_indicators(meta, data, read, reporters, population_rows, previous=None):
+    """Each source is refreshed on its own. A source that fails keeps its series from the previous export."""
+    previous = previous or Previous()
+    series, sources, periods = {}, {}, {}
+    known = {c['code'] for c in meta['countries']}
     eu = {c['code'] for c in meta['countries'] if c['eu']}
-    if set(reporters.values()) != {c['code'] for c in meta['countries'] if not c['eu']}:
-        raise ValueError('Country mappings disagree for WEO indicators')
-    eurostat_indicators(series, sources, eu, read)
-    periods = weo_indicators(series, sources, reporters, read)
-    wdi_indicators(series, sources, meta['countries'], population_rows, read)
-    countries = country_codes(meta['countries'], population_rows)
+    reporters = {iso:geo for iso, geo in reporters.items() if geo in known}
+
+    def refresh(name, fill, codes, keys, geos=None):
+        staged, found = {}, {}
+        try:
+            fill(staged, found)
+        except Exception as error:  # noqa: BLE001  One source must not stop the daily refresh.
+            fallback(name, error)
+            staged = previous.series(codes, known if geos is None else geos & known)
+            found = previous.indicator_sources(keys)
+            ok = False
+        else:
+            ok = True
+        merge_series(series, staged)
+        sources.update(found)
+        return ok
+
+    def observations(produce):
+        def fill(staged, found):
+            for cell in produce(found):
+                put(staged, *cell)
+        return fill
+
+    refresh('Eurostat: dluh, saldo, příjmy a výdaje v % HDP', lambda s, f: eurostat_indicators(s, f, eu, read),
+            [*EDP.values(), *ACCOUNTS.values()], ['gov_10dd_edpt1_GDP', 'gov_10a_main_GDP'], eu)
+    if not refresh('MMF WEO: dluh, saldo, příjmy a výdaje v % HDP',
+                   lambda s, f: periods.update(weo_indicators(s, f, reporters, read)),
+                   WEO.values(), ['WEO_GDP'], set(reporters.values())):
+        periods.update(previous.periods(WEO.values()))
+    for topic in WDI_TOPICS:
+        metrics = wdi_metrics(topic, population_rows is not None)
+        refresh(f'Světová banka WDI: téma {topic}',
+                lambda s, f, topic=topic: wdi_topic(s, f, meta['countries'], population_rows, read, topic),
+                metrics.values(), metrics)
+    if population_rows is None:
+        # The population download failed and was reported: its indicator keeps the previous data.
+        merge_series(series, previous.series([CATALOG['demografie'][1][0]], known))
+        sources.update(previous.indicator_sources([POPULATION]))
+        countries = None
+    else:
+        try:
+            countries = country_codes(meta['countries'], population_rows)
+        except Exception as error:  # noqa: BLE001
+            fallback('Světová banka: kódy států z odpovědi o počtu obyvatel (použity kódy ISO z katalogu)', error)
+            countries = None
+    if countries is None:
+        countries = {iso:geo for iso, geo in {**ISO3, **reporters}.items() if geo in known}
     last_year = datetime.now(timezone.utc).year - 1
-    for observations in (weo_macro(sources, periods, countries, MACRO, read),
-                         living_conditions(sources, countries, read, last_year),
-                         labour_surveys(sources, countries, read, last_year),
-                         population_pyramids(sources, countries, read),
-                         wdi_files(sources, countries, read, last_year),
-                         human_development(sources, countries, read, last_year),
-                         demographic_indicators(sources, countries, read)):
-        for cell in observations:
-            put(series, *cell)
-    interest_burden(series, meta, data)
-    tax_burden(series, meta, data)
+    staged_periods = copy.deepcopy(periods)
+    if refresh('MMF WEO: běžný účet, úspory, HDP na obyvatele v USD, primární a strukturální saldo, čistý dluh',
+               observations(lambda f: weo_macro(f, staged_periods, countries, MACRO, read)), MACRO.values(), MACRO):
+        periods.clear()
+        periods.update(staged_periods)
+    else:
+        for geo, entries in previous.periods(MACRO.values()).items():
+            periods.setdefault(geo, {}).update(entries)
+    for code, _, _, key, _, _ in CATALOG['podminky']:
+        refresh(f'Světová banka WDI: {key}',
+                observations(lambda f, code=code, key=key: living_condition(f, countries, read, last_year, code, key)),
+                [code], [key])
+    try:
+        toc = ilostat_catalogue(read)
+    except Exception as error:  # noqa: BLE001
+        fallback('ILOSTAT: katalog tabulek (všech osm tabulek trhu práce)', error)
+        toc = None
+    for key, selections in ILO_FILTERS.items():
+        if toc is None:
+            merge_series(series, previous.series(selections.values(), known))
+            sources.update(previous.indicator_sources([key]))
+            continue
+        refresh(f'ILOSTAT: {key}',
+                observations(lambda f, key=key, selections=selections:
+                             labour_survey(f, countries, read, last_year, toc, key, selections)),
+                selections.values(), [key])
+    refresh('OSN WPP: věkové pyramidy', observations(lambda f: population_pyramids(f, countries, read)),
+            [row[0] for row in CATALOG['vek']], ['WPP_AGE5'])
+    for code, key in wdi_rows():
+        refresh(f'Světová banka WDI: {key}',
+                observations(lambda f, code=code, key=key: wdi_file(f, countries, read, last_year, code, key)),
+                [code], [key])
+    development = catalogue_codes('HDR_')
+    refresh('UNDP: Zpráva o lidském rozvoji', observations(lambda f: human_development(f, countries, read, last_year)),
+            development, development.values())
+    demography = {code:key for code, key in catalogue_codes('WPP_').items() if key != 'WPP_AGE5'}
+    refresh('OSN WPP: demografické ukazatele', observations(lambda f: demographic_indicators(f, countries, read)),
+            demography, demography.values())
+    for name, compute, code in (('Úroky v % příjmů (výpočet z rozpočtů)', interest_burden, 'uroky-prijmy'),
+                                ('Daňová kvóta (výpočet z rozpočtů)', tax_burden, 'danova-kvota')):
+        try:
+            compute(series, meta, data)
+        except Exception as error:  # noqa: BLE001  The calculation writes nothing until it has succeeded.
+            fallback(name, error)
+            merge_series(series, previous.series([code], known))
     # Mzdy, ceny bydlení a důchody: v katalogu jen tehdy, když je zdroj opravdu vrátil (viz cekajici.py).
-    pending, enabled = pending_indicators(sources, {c['code'] for c in meta['countries']}, read)
+    pending, enabled = pending_indicators(sources, known, read, previous)
     for cell in pending:
         put(series, *cell)
     items = []
     for topic, rows in CATALOG.items():
         for code, name, unit, source, definition, detail in rows + enabled.get(topic, []):
             years = sorted(year for year, countries in series.items() if any(code in cells for cells in countries.values()))
-            if not years:
-                raise ValueError(f'No observations for {topic}/{code}')
+            try:
+                if not years:
+                    raise ValueError(f'No observations for {topic}/{code}')
+                text = definition.format_map(sources.get(source, {}))
+            except Exception as error:  # noqa: BLE001  A missing series leaves out only its own row.
+                fallback(f'Ukazatel {code} vynechán z katalogu', error)
+                continue
             items.append(dict(topic=topic, code=code, name=name, unit=unit, sourceCode=source, years=years,
-                              definition=definition.format_map(sources.get(source, {})), detail=detail))
+                              definition=text, detail=detail))
             if code in UNIT_NOTES:
                 items[-1]['unitNote'] = UNIT_NOTES[code]
     annotate(items, series)
