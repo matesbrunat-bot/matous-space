@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Coronary artery bifurcation · matous.space</title>
+  <meta name="description" content="A model of flow in the left coronary artery bifurcation compared with velocity maps measured by µPIV (Doutel et al., 2018). At 90% of points the model lies within one band of the colour scale of the measurement; the authors’ own simulation does so at 92%.">
+  <link rel="alternate" hreflang="cs" href="https://matous.space/portfolio/bifurkace/">
+  <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/bifurkace/">
+  <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/bifurkace/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="cs_CZ">
+  <meta property="og:title" content="Coronary artery bifurcation">
+  <meta property="og:description" content="Velocity maps from my model against µPIV measurements in a left coronary artery phantom. Agreement on a par with the authors’ own simulation.">
+  <meta property="og:image" content="https://matous.space/portfolio/bifurkace/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A coronary artery bifurcation coloured by wall shear stress.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../../assets/sekce.css?v=10">
+  <link rel="stylesheet" href="../../../portfolio/bifurkace/studie.css">
+  <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
+  <script src="../../../assets/site-menu.js?v=4" defer></script>
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Skip to content</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="site-logo" href="../../" data-sekce="portfolio" aria-label="matous.space – home"><span>matous<span class="tecka">.</span>space</span></a>
+      <nav class="lang-switch" aria-label="Language">
+        <a href="../../../portfolio/bifurkace/" lang="cs" hreflang="cs">CZ</a>
+        <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+      </nav>
+    </header>
+    <main id="obsah">
+      <header class="hero-full">
+        <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validation · Biomechanics</p>
+        <h1>Coronary artery bifurcation</h1>
+        <p class="hero-lead">I tested my model of flow in the left coronary artery bifurcation against <strong>a real experiment</strong>: a microscope measured the flow velocity in a transparent replica of the artery, and the model agrees with it at <strong>90%</strong> of 3,544 points, almost exactly as well as the experimenters’ own simulation at 92%.</p>
+        <figure class="field-sheet hero-anim">
+          <figcaption><span>Particles carried from the main stem into both branches</span><span>My model · 80/20 flow split · Re 250</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1280" height="800" fetchpriority="high" alt="Animation: the main stem of the artery comes in from below and splits into two branches. Fast orange streaks flow from the stem up and to the left into the anterior descending branch, which takes 80% of the flow. Only a few slow blue streaks enter the circumflex branch on the right, and along its outer wall the flow turns back.">
+        </figure>
+      </header>
+
+      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
+        <h2 id="galerie-nadpis" class="sr-only">Gallery</h2>
+        <div class="gallery">
+          <figure>
+            <img src="rovina-80-20.webp" width="800" height="940" loading="lazy" alt="Velocity in the mid-plane for an 80/20 split. A fast orange stream runs from the main stem into the left anterior descending branch; in the right circumflex branch there is a slow blue region with a curled streamline along the outer wall.">
+            <figcaption>80/20 split: the fast stream hugs the flow divider, and a slow vortex turns along the outer wall of the circumflex branch.</figcaption>
+          </figure>
+          <figure>
+            <img src="rovina-55-45.webp" width="800" height="940" loading="lazy" alt="Velocity in the mid-plane for a 55/45 split. The flow divides evenly between both branches and there is no slow region with a vortex.">
+            <figcaption>55/45 split according to Murray’s law: the flow divides evenly and the vortex disappears.</figcaption>
+          </figure>
+          <figure class="gallery-wide">
+            <img src="stena.webp" width="1200" height="750" loading="lazy" alt="The bifurcation wall coloured by shear stress. The flow divider and the inner wall of the anterior descending branch glow orange and red; the main stem and the circumflex branch are dark blue-green.">
+            <figcaption>Wall shear stress for the 80/20 split: over 10&nbsp;Pa at the flow divider and in the anterior descending branch, 3.5&nbsp;Pa in the main stem.</figcaption>
+          </figure>
+          <figure class="gallery-wide">
+            <img src="rez-vetvi.webp" width="1200" height="490" loading="lazy" alt="Three circular cross-sections through the anterior descending branch. The fast core lies to the left, on the flow-divider side, and white lines form two counter-rotating vortices, one above the other.">
+            <figcaption>Cross-sections of the anterior descending branch: the fast core sits on the flow-divider side (left), and the bend in the flow sets up two counter-rotating vortices.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
+        <h2 id="vyuziti-nadpis">Why it matters</h2>
+        <div>
+          <p>Atherosclerotic plaques in the coronary arteries do not form at random, but mainly where the flow slows down and recirculates, typically opposite the flow divider of a bifurcation. A validated model shows where wall shear is low and where the flow recirculates, and makes it possible to test how this changes with the branch angle or with the flow split.</p>
+        </div>
+      </section>
+
+      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="dukaz-nadpis">Evidence</h2>
+          <p>I compared the model with real measurements, not with another simulation. Along nine lines in the main stem and both branches, for both flow splits, it lies within the measured velocity band or in the band right next to it.</p>
+        </div>
+        <div class="text-band">
+          <p><strong>What was actually measured.</strong> The authors cast the bifurcation in transparent silicone at half the scale of a real coronary artery. It was perfused with a fluid of 52% dimethyl sulfoxide and 48% water seeded with 2&nbsp;µm fluorescent particles, and the flow into each branch was controlled by its own syringe pump. A camera recorded the laser-illuminated particles through a microscope, and their displacement between two flashes gave a velocity map, averaged over 100 image pairs for each flow rate. No measured velocity from the experiment went into my model, only the dimensions of the replica and the flow rates.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Agreement with measurement, all points (%)</dt><dd>90 <span>%</span></dd></div>
+          <div><dt>Authors’ simulation, for comparison (%)</dt><dd>92 <span>%</span></dd></div>
+          <div><dt>Entrance to the anterior branch, 80/20 split (%)</dt><dd>98 <span>%</span></dd></div>
+        </dl>
+        <p class="note" style="margin-top:.8rem">Agreement means that the model velocity lies no more than one band of the measurement’s colour scale away from the measured value. One band is 0.28 times the mean velocity in the main stem.</p>
+        <div class="proof-pair" style="grid-template-columns:minmax(0,1fr)">
+          <figure>
+            <img src="pasma-80-20.webp" width="2223" height="1812" loading="lazy" alt="Nine plots of velocity along lines in the main stem and both branches for the 80/20 split. The blue model line lies within the grey measurement bands and close to the orange steps of the authors’ simulation.">
+            <figcaption>80/20 split: in grey, the velocity band measured in the replica; in orange, the authors’ simulation; in blue, my model.</figcaption>
+          </figure>
+          <figure>
+            <img src="pasma-55-45.webp" width="2223" height="1812" loading="lazy" alt="The same for the 55/45 split. The model again follows both the measurement bands and the authors’ simulation.">
+            <figcaption>55/45 split: the model captures both the shift of the fast stream towards the flow divider and the slow region along the outer wall.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
+        <div class="section-heading">
+          <h2 id="postup-nadpis">How it works</h2>
+          <p>Why the flow clings to one wall past the flow divider, and how I built the model step by step.</p>
+        </div>
+        <div class="how-intro">
+          <p>Blood in the main stem flows fastest in the centre and comes to rest at the walls. When the stem divides, the fast core has a lot of inertia and cannot turn as sharply as the wall. It therefore shoots into the branch on the flow-divider side, while the slow blood near the outer wall separates and rolls up into a vortex. Centrifugal force in the bend also pushes the fast core outwards and the slower blood back around the circumference, so two counter-rotating vortices form in the branch cross-section. How strong all this is depends on the Reynolds number, the ratio of inertial to viscous forces. In this experiment it is 250, so the flow is calm and laminar.</p>
+          <dl class="facts">
+            <div><dt>Reynolds number (dimensionless)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
+            <div><dt>Wall shear stress in a straight tube (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math></dd></div>
+          </dl>
+          <p class="note">Ū is the mean velocity in the main stem (m/s), D its diameter (m), ρ the fluid density (kg/m³), μ its dynamic viscosity (Pa·s) and τ the wall shear stress (Pa).</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Geometry</h3>
+            <p>I built the phantom from the dimensions given in the paper: a main stem 2.25&nbsp;mm in diameter and branches of 1.85 and 1.72&nbsp;mm at an angle of 90°. The shape of the flow divider, which the paper does not specify numerically, I fitted to the outlines in its figures with a deviation of 0.03 to 0.05&nbsp;mm.</p>
+          </li>
+          <li>
+            <h3>Mesh</h3>
+            <p>I ran the simulation on three meshes from 0.27 to 1.23 million elements. The discretisation error estimated with the GCI method is below 3.4% for flow rates, velocities and pressure drop, and 5 to 9% for area-averaged wall shear stress.</p>
+          </li>
+          <li>
+            <h3>Model</h3>
+            <p>In a finite element simulation I solve steady three-dimensional flow of a fluid with a viscosity of 3.08&nbsp;mPa·s at a Reynolds number of 250. The inlet has a fully developed velocity profile, and the flow is divided between the branches in a prescribed ratio of 80/20, or 55/45 according to Murray’s law.</p>
+          </li>
+          <li>
+            <h3>Validation</h3>
+            <p>The wall shear stress in the straight main stem differs from the formula above by 0.03%. I converted the colour velocity maps from the paper into scale bands 0.28&nbsp;Ū wide, registered them onto the model geometry with an outline deviation of 19 to 44&nbsp;µm, and compared them with the model band in steps of 0.01&nbsp;mm. I evaluated the authors’ simulation in the same way. In the cross-section at the entrance to the anterior descending branch for the 80/20 split, agreement was 98%; the region faster than 2&nbsp;Ū covers 5% of the section in the model and 7% in the measurement.</p>
+          </li>
+        </ol>
+        <p class="limits"><strong>Model limitations.</strong> The flow is steady, without the heartbeat pulse, and the wall is rigid. I left out points closer than 60&nbsp;µm to the wall, because a measurement with a 0.42&nbsp;mm depth of field blurs the velocity there.</p>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>The measurements and simulation I compare against were published by E. Doutel, J. Carneiro, J. B. L. M. Campos and J. M. Miranda in <cite>European Journal of Mechanics B/Fluids</cite> 67 (2018). The simulation, the conversion of the maps and their processing for this portfolio are my own work.</p>
+      <nav aria-label="Sources">
+        <a href="https://doi.org/10.1016/j.euromechflu.2017.09.009">Original study</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
