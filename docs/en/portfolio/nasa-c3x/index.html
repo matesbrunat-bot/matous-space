@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Cooled turbine vane · matous.space</title>
+  <meta name="description" content="A heat conduction model of the cooled NASA C3X turbine vane. It reproduces the metal temperature measured by 75 thermocouples to within 1.0 to 1.2 K on average.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="Cooled turbine vane">
+  <meta property="og:description" content="A heat conduction model of the cooled NASA C3X vane: metal temperature within 1 K of the thermocouples.">
+  <meta property="og:image" content="https://matous.space/portfolio/nasa-c3x/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Temperature field in the steel of the cooled NASA C3X vane, with thermocouple locations.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="cs" href="https://matous.space/portfolio/nasa-c3x/">
+  <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/nasa-c3x/">
+  <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/nasa-c3x/">
+  <link rel="stylesheet" href="../../../assets/sekce.css?v=10">
+  <link rel="stylesheet" href="../../../portfolio/nasa-c3x/studie.css">
+  <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
+  <script src="../../../assets/site-menu.js?v=4" defer></script>
+  <style>.gallery .scan img{background:#fff;border:1px solid var(--line);padding:.8rem;box-sizing:border-box}</style>
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Skip to content</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="site-logo" href="../../" data-sekce="portfolio" aria-label="matous.space – home"><span>matous<span class="tecka">.</span>space</span></a>
+      <nav class="lang-switch" aria-label="Language">
+        <a href="../../../portfolio/nasa-c3x/" lang="cs" hreflang="cs">CZ</a>
+        <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+      </nav>
+    </header>
+    <main id="obsah">
+      <header class="hero-full">
+        <p class="trail"><a href="../#prumysl">Portfolio</a><span aria-hidden="true">/</span>Validation · Heat</p>
+        <h1>Cooled turbine vane</h1>
+        <p class="hero-lead">My model of the cooled NASA C3X vane computed the temperature of the steel in gas at around 800&nbsp;K so that it differs from NASA’s 75 thermocouples by only <strong>1.0 and 1.2&nbsp;K</strong> on average, in two runs that played no part in setting up the model.</p>
+        <figure class="field-sheet hero-anim">
+          <figcaption><span>Gas flows through a row of vanes while ten channels cool the steel inside</span><span>My model · run 157</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1280" height="608" fetchpriority="high" alt="Animation: three vanes side by side with gas arriving from above. Pale streaks flow around the leading edges, stretch out between the vanes as the gas accelerates almost to the speed of sound, and leave diagonally downwards. The steel of the vanes is coloured by temperature: purple and cool around the white cooling channels, with the trailing edge glowing orange.">
+        </figure>
+      </header>
+
+      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
+        <h2 id="galerie-nadpis" class="sr-only">Gallery</h2>
+        <div class="gallery">
+          <figure class="gallery-wide">
+            <img src="teplo.webp" width="1200" height="459" loading="lazy" alt="Animation of a vane cross-section coloured by temperature. White streaks travel inwards from the hot surface and converge on the cooling channels.">
+            <figcaption>Heat flows from the hot surface through the steel into the cooling channels. The streaks follow the direction of heat flux in my model.</figcaption>
+          </figure>
+          <figure>
+            <img src="pole-157.webp" width="1200" height="459" loading="lazy" alt="Temperature field in the steel of the vane for run 157. Around the perimeter, 75 circles coloured by the temperature NASA measured blend into the model’s field.">
+            <figcaption>Run 157: the field is my model, the circles are NASA’s thermocouples on the same scale. Where the model agrees, the circle blends in.</figcaption>
+          </figure>
+          <figure>
+            <img src="pole-113.webp" width="1200" height="459" loading="lazy" alt="Temperature field in the steel of the vane for run 113, cooler than run 157, with circles marking NASA’s thermocouples.">
+            <figcaption>Run 113 with cooler gas, 781&nbsp;K. The metal is at 524 to 616&nbsp;K.</figcaption>
+          </figure>
+          <figure class="gallery-wide">
+            <img src="../../../portfolio/nasa-c3x/sit.webp" width="2400" height="919" loading="lazy" alt="The computational mesh: fine triangles in the steel of the vane and coarser triangles in the gas, refined into thin layers near the vane surface.">
+            <figcaption>The mesh: dense in the steel, and in the gas refined near the surface, where the velocity changes most sharply.</figcaption>
+          </figure>
+          <figure class="gallery-wide scan">
+            <img src="../../../portfolio/nasa-c3x/nasa-obr7.webp" width="1908" height="685" loading="lazy" alt="Original drawing of the C3X vane cross-section from the NASA report, with ten numbered cooling channels.">
+            <figcaption>This is how NASA drew the vane in 1983. I placed all ten channels according to this drawing.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
+        <h2 id="vyuziti-nadpis">Why it matters</h2>
+        <div>
+          <p>The gas leaving the combustor is hotter than the steel of the vanes can withstand, and every few kelvin decide the life of the turbine. A designer therefore needs to know where the vane is hottest and how much cooling air it needs. A model that predicts the metal temperature to within one kelvin makes it possible to test the position and size of the channels on a computer rather than on a test rig.</p>
+        </div>
+      </section>
+
+      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="dukaz-nadpis">Evidence</h2>
+          <p>In both validation runs the model curve passes through the points of all 75 thermocouples: in run 113 it differs by 1.0&nbsp;K on average, with 74 of 75 locations within 3&nbsp;K; in run 157 by 1.2&nbsp;K, with 63 locations within 2&nbsp;K.</p>
+        </div>
+        <div class="proof-pair">
+          <figure>
+            <img src="teplota-113.webp" width="1200" height="540" loading="lazy" alt="Metal temperature along the pressure and suction sides of the vane in run 113. The model curve passes through the thermocouple points from 524 to 616 K.">
+            <figcaption>Run 113, gas at 781&nbsp;K: mean deviation 1.0&nbsp;K.</figcaption>
+          </figure>
+          <figure>
+            <img src="teplota-157.webp" width="1200" height="540" loading="lazy" alt="Metal temperature along the pressure and suction sides of the vane in run 157. The model curve passes through the thermocouple points from 567 to 659 K.">
+            <figcaption>Run 157, gas at 818&nbsp;K: mean deviation 1.2&nbsp;K. NASA’s thermocouples have an uncertainty of about ±1&nbsp;K.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
+        <div class="section-heading">
+          <h2 id="postup-nadpis">How it works</h2>
+          <p>Where heat enters the vane, where it leaves, and how I built the model step by step.</p>
+        </div>
+        <div class="how-intro">
+          <p>The hot gas transfers heat to the surface of the vane. How much depends on the temperature difference and on how fast and how turbulently the gas flows past the surface. That is why the leading edge, which the flow strikes head-on, is hot, and why the thin trailing edge, which the cooling cannot reach, is the hottest of all. Heat then flows through the steel towards the cooling channels, the faster the steeper the temperature drop, and in the channels it is carried away by air. The steady temperature of the steel is the one at which heat inflow and outflow balance at every point.</p>
+          <dl class="facts">
+            <div><dt>Heat from gas to surface (W/m²)</dt><dd><math class="vzorec"><mi>q</mi><mo>=</mo><mi>h</mi><mo>(</mo><msub><mi>T</mi><mi>gas</mi></msub><mo>−</mo><msub><mi>T</mi><mi>wall</mi></msub><mo>)</mo></math></dd></div>
+            <div><dt>Conduction through steel (W/m²)</dt><dd><math class="vzorec"><mi>q</mi><mo>=</mo><mi>k</mi><mfrac><mrow><mi>Δ</mi><mi>T</mi></mrow><mrow><mi>δ</mi></mrow></mfrac></math></dd></div>
+          </dl>
+          <p class="note">q is the heat flux (W/m²), h the heat transfer coefficient (W/(m²·K)), T the temperature (K), k the thermal conductivity of the steel (W/(m·K)), and ΔT the temperature difference (K) over a distance δ (m).</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Geometry</h3>
+            <p>I took the vane profile from the coordinate table in the NASA report and placed the ten cooling channels, 2 to 6.3&nbsp;mm in diameter, according to its drawing. The vane, made of type 310 stainless steel, has an axial chord of 78&nbsp;mm, and the vanes in the cascade are spaced 118&nbsp;mm apart.</p>
+          </li>
+          <li>
+            <h3>Mesh</h3>
+            <p>The steel cross-section is made of triangles with 35,574 nodes, fine mainly around the channels and at the thin trailing edge. The gas passage between two vanes has 22,154 nodes, with thin layers of elements at the surface for the boundary layer.</p>
+          </li>
+          <li>
+            <h3>Model</h3>
+            <p>In a finite element simulation I solve steady heat conduction in the steel. At the outer surface it takes heat from the gas according to the heat transfer coefficient that NASA derived from measurements for each run. In the channels the cooling air removes heat according to the flow rates and temperatures from the same report. The only tuned input is the thermal conductivity of the steel, which I determined from runs 158 and 159. It came out 15% lower than the general correlation for this steel suggests, in line with the manufacturer’s data. I compute the flow through the cascade separately, as a compressible gas with boundary-layer transition to turbulence.</p>
+          </li>
+          <li>
+            <h3>Verification</h3>
+            <p>I read the temperature at the locations of the 75 thermocouples around the vane. Runs 113 and 157 played no part in setting up the model and served only as a check. The surface pressure from my flow computation differs from NASA’s 27 pressure taps by 1.6% of the inlet pressure on average.</p>
+          </li>
+        </ol>
+        <p class="limits"><strong>Limits of the model.</strong> The cross-section is two-dimensional; I assume the temperature does not change along the height of the vane. I take the heat transfer from the gas from NASA’s measurements, so the model shows heat conduction in the steel, not an independent prediction of heating by the flow.</p>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>The measurements and the original computation were published by L. D. Hylton et al. in the report <cite>NASA CR-168015</cite> (1983). I used runs 113, 157, 158 and 159 and the heat transfer coefficients NASA derived from measurements. I carried out the computation and the processing for this portfolio myself.</p>
+      <nav aria-label="Sources">
+        <a href="https://ntrs.nasa.gov/citations/19830020105">NASA report</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
