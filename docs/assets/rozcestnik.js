@@ -26,6 +26,8 @@
     const value = data.querySelector('.data-now b');
     const year = data.querySelector('.data-now span');
     const final = [value.textContent, year.textContent];
+    // Anglický rozcestník (/en/) píše „44.2%“ a „in 2025“, český „44,2 %“ a „v roce 2025“.
+    const en = document.documentElement.lang.startsWith('en');
     const step = 170;
     let timers = [];
     let playing = false;
@@ -38,8 +40,8 @@
       data.classList.add('is-growing');
       bars.forEach((bar, i) => timers.push(setTimeout(() => {
         bars.forEach((b) => b.classList.toggle('is-current', b === bar));
-        value.textContent = bar.querySelector('b').textContent + ' %';
-        year.textContent = 'v roce ' + bar.querySelector('span').textContent;
+        value.textContent = bar.querySelector('b').textContent + (en ? '%' : ' %');
+        year.textContent = (en ? 'in ' : 'v roce ') + bar.querySelector('span').textContent;
       }, i * step + 120)));
       timers.push(setTimeout(() => {
         bars.forEach((b) => b.classList.remove('is-current'));

@@ -6,6 +6,11 @@
     ["statistiky", "statistiky", "statistiky/"],
   ];
 
+  // Přepínač jazyka: anglická verze webu žije pod /en/. Má-li stránka protějšek v druhém jazyce,
+  // uvádí ho v <link rel="alternate" hreflang>; jinak přepínač vede na úvodní rozcestník v tom jazyce.
+  const LANG = document.documentElement.lang.startsWith("en") ? "en" : "cs";
+  const alternate = (lang) => document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`)?.href;
+
   document.querySelectorAll(".site-logo").forEach((logo, index) => {
     const root = new URL(logo.getAttribute("href"), document.baseURI);
     const current = logo.dataset.sekce;
@@ -29,7 +34,25 @@
       if (key === current) link.setAttribute("aria-current", "true");
       list.append(link);
     }
-    menu.append(home, list);
+    const langs = document.createElement("div");
+    langs.className = "site-menu-jazyk";
+    langs.setAttribute("role", "group");
+    langs.setAttribute("aria-label", LANG === "en" ? "Language" : "Jazyk");
+    for (const [lang, label, name] of [["cs", "CZ", "Česky"], ["en", "EN", "English"]]) {
+      const link = document.createElement("a");
+      link.lang = lang;
+      link.hreflang = lang;
+      link.textContent = label;
+      link.title = name;
+      if (lang === LANG) {
+        link.href = location.href;
+        link.setAttribute("aria-current", "true");
+      } else {
+        link.href = alternate(lang) || new URL(lang === "en" ? "en/" : "", new URL("/", root)).href;
+      }
+      langs.append(link);
+    }
+    menu.append(home, list, langs);
     document.body.append(menu);
 
     logo.setAttribute("role", "button");

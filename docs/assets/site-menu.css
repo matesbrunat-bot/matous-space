@@ -89,6 +89,9 @@
 .site-menu .site-menu-sekce { display: flex; justify-content: center; gap: .4rem 1.6rem; width: 100%; padding-top: .55rem; border-top: 1px solid var(--logo-line); }
 .site-menu .site-menu-sekce a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .35rem; font-size: .98rem; font-weight: 650; }
 .site-menu .site-menu-sekce a[aria-current] { color: var(--logo-dot); }
+.site-menu .site-menu-jazyk { display: flex; gap: .3rem; padding: .2rem; border: 1px solid var(--logo-line); border-radius: 999px; font-size: .8rem; font-weight: 650; letter-spacing: .06em; }
+.site-menu .site-menu-jazyk a { display: grid; place-items: center; min-width: 2.6rem; min-height: 2rem; border-radius: 999px; color: var(--logo-muted); }
+.site-menu .site-menu-jazyk a[aria-current] { background: var(--logo-ink); color: var(--logo-bg); text-decoration: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .site-menu:not([hidden]) { animation: site-menu-in .16s ease-out; }

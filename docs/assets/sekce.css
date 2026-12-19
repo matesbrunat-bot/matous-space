@@ -50,6 +50,27 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
   place-items: center;
 }
 .hub-header .brand { font-size: clamp(2.5rem, 3.8vw, 4.4rem); white-space: nowrap; }
+/* Přepínač CZ/EN v pravém horním rohu rozcestníku (česká verze na /, anglická na /en/). */
+.lang-switch {
+  position: absolute;
+  z-index: 3;
+  top: calc((var(--frame-top) - 2.5rem) / 2);
+  right: var(--gutter);
+  display: flex;
+  padding: .2rem;
+  border: 1px solid #ffffff55;
+  border-radius: 999px;
+  background: #050c1966;
+  backdrop-filter: blur(6px);
+  font: 650 .82rem/1 var(--sans);
+  letter-spacing: .06em;
+}
+.lang-switch a { display: grid; place-items: center; min-width: 2.6rem; min-height: 2.1rem; border-radius: 999px; color: #e6eeff; text-decoration: none; }
+.lang-switch a:hover { color: #fff; background: #ffffff22; }
+.lang-switch a[aria-current] { color: #0b1a3a; background: #fff; }
+.lang-switch a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+/* Anglický rozcestník: sekce jsou zatím jen česky. */
+.gate .gate-lang { min-height: 0; margin-top: .55rem; font-size: .72rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; opacity: .78; }
 .gates {
   display: grid;
   /* The outside columns include the wings. The three inset frames have the same width. */
@@ -314,6 +335,8 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
   .hub-header { height: var(--mast-height); }
   .hub-header .brand { color: #fff; font-size: 2.65rem; }
   .hub-header .brand span { color: #b5d1ff; }
+  .lang-switch { top: calc((var(--mast-height) - 2.2rem) / 2); font-size: .72rem; }
+  .lang-switch a { min-width: 2.15rem; min-height: 1.8rem; }
   .gates { grid-template-columns: minmax(0,1fr); }
   .gate { --inset-start: var(--gutter); --inset-end: var(--gutter); min-height: clamp(13.5rem, 32svh, 23rem); }
   .gate-copy { align-self: end; max-width: 54%; padding: var(--copy-pad); }
@@ -342,3 +365,7 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
 
 /* Zlomky: čitatel nad jmenovatelem v plné velikosti (standard projektu) */
 math.zlomek { math-style: normal; }
+/* Na úzkém mobilu se logo uprostřed a přepínač jazyka vpravo nesmí dotknout. */
+@media (max-width: 24.5rem) {
+  .hub-header .brand { font-size: 2.25rem; }
+}
