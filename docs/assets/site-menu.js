@@ -1,24 +1,31 @@
 // Rozbalovací rozcestník pod logem matous.space. Bez JavaScriptu logo vede na úvodní stránku.
 (() => {
-  const SEKCE = [
+  // Přepínač jazyka: anglická verze webu žije pod /en/. Má-li stránka protějšek v druhém jazyce,
+  // uvádí ho v <link rel="alternate" hreflang>; jinak přepínač vede na úvodní rozcestník v tom jazyce.
+  const LANG = document.documentElement.lang.startsWith("en") ? "en" : "cs";
+
+  // Cesty jsou vůči kořeni webu. Anglicky je zatím jen Portfolio, ostatní sekce vedou na českou verzi.
+  const SEKCE = LANG === "en" ? [
+    ["vesmir", "astronomy", "vesmir/"],
+    ["portfolio", "portfolio", "en/portfolio/"],
+    ["statistiky", "statistics", "statistiky/"],
+  ] : [
     ["vesmir", "astronomie", "vesmir/"],
     ["portfolio", "portfolio", "portfolio/"],
     ["statistiky", "statistiky", "statistiky/"],
   ];
-
-  // Přepínač jazyka: anglická verze webu žije pod /en/. Má-li stránka protějšek v druhém jazyce,
-  // uvádí ho v <link rel="alternate" hreflang>; jinak přepínač vede na úvodní rozcestník v tom jazyce.
-  const LANG = document.documentElement.lang.startsWith("en") ? "en" : "cs";
   const alternate = (lang) => document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`)?.href;
 
   document.querySelectorAll(".site-logo").forEach((logo, index) => {
     const root = new URL(logo.getAttribute("href"), document.baseURI);
+    // Logo anglické stránky vede na /en/; kořen webu je o úroveň výš.
+    const siteRoot = LANG === "en" ? new URL("../", root) : root;
     const current = logo.dataset.sekce;
     const menu = document.createElement("nav");
     menu.className = "site-menu";
     menu.id = `site-menu-${index}`;
     menu.dataset.sekce = current;
-    menu.setAttribute("aria-label", "Rozcestník matous.space");
+    menu.setAttribute("aria-label", LANG === "en" ? "matous.space sections" : "Rozcestník matous.space");
     menu.hidden = true;
 
     const home = document.createElement("a");
@@ -29,7 +36,7 @@
     list.className = "site-menu-sekce";
     for (const [key, label, path] of SEKCE) {
       const link = document.createElement("a");
-      link.href = new URL(path, root).href;
+      link.href = new URL(path, siteRoot).href;
       link.textContent = label;
       if (key === current) link.setAttribute("aria-current", "true");
       list.append(link);
@@ -48,7 +55,7 @@
         link.href = location.href;
         link.setAttribute("aria-current", "true");
       } else {
-        link.href = alternate(lang) || new URL(lang === "en" ? "en/" : "", new URL("/", root)).href;
+        link.href = alternate(lang) || new URL(lang === "en" ? "en/" : "", siteRoot).href;
       }
       langs.append(link);
     }

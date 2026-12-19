@@ -270,6 +270,12 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
 .section-bar nav { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem clamp(1rem, 2.5vw, 2.4rem); }
 .section-bar nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .section-bar a:hover, .section-bar a[aria-current="page"] { text-decoration: underline; text-underline-offset: .4em; }
+/* Přepínač CZ/EN v liště sekce (Portfolio a jeho studie): světlá varianta přepínače z rozcestníku. */
+.section-bar .lang-switch { position: static; margin-left: auto; gap: 0; padding: .15rem; border-color: var(--rule); background: transparent; backdrop-filter: none; }
+.section-bar .lang-switch a { display: grid; place-items: center; min-width: 2.5rem; min-height: 2rem; color: var(--ink); }
+.section-bar .lang-switch a:hover { color: var(--ink); background: #00000010; text-decoration: none; }
+.section-bar .lang-switch a[aria-current] { color: #fff; background: var(--ink); text-decoration: none; }
+.section-bar .lang-switch a:focus-visible { outline-color: var(--accent); }
 .laboratory { --ink: #242f30; --accent: #a5472d; --rule: #d0d6ce; background: #fafbf8; }
 .lab-layout { display: grid; grid-template-columns: minmax(0,.65fr) minmax(0,1.45fr); align-items: center; gap: clamp(1.8rem, 5vw, 5rem); padding-top: clamp(2.2rem, 6vw, 6.5rem); }
 .lab-intro h1 { font: 400 clamp(4.8rem, 9.5vw, 10.2rem)/.95 var(--serif); letter-spacing: -.035em; }

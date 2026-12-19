@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Matouš’s portfolio of physics modelling and finite element simulations, each checked against measurements, published results or benchmarks.">
+    <meta name="theme-color" content="#fafbf8">
+    <title>Portfolio · matous.space</title>
+    <link rel="alternate" hreflang="cs" href="https://matous.space/portfolio/">
+    <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/">
+    <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/">
+    <link rel="stylesheet" href="../../assets/sekce.css?v=10">
+    <link rel="stylesheet" href="../../portfolio/portfolio.css">
+    <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
+    <script src="../../assets/site-menu.js?v=4" defer></script>
+  </head>
+  <body class="laboratory portfolio-page">
+    <div class="shell">
+      <header class="section-bar">
+        <a class="site-logo" href="../" data-sekce="portfolio" aria-label="matous.space – home"><span>matous<span class="tecka">.</span>space</span></a>
+        <nav class="lang-switch" aria-label="Language">
+          <a href="../../portfolio/" lang="cs" hreflang="cs">CZ</a>
+          <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+        </nav>
+      </header>
+      <main>
+        <header class="folio-intro">
+          <h1>Portfolio</h1>
+          <p>Physics modelling and finite element simulations.</p>
+          <nav class="folio-index" aria-label="Portfolio topics">
+            <a href="#validace">Validation <span>4</span></a>
+            <a href="#replikace">Replication <span>3</span></a>
+            <a href="#uceni">Learning <span>1</span></a>
+            <a href="#prumysl">Industry <span>1</span></a>
+            <a href="#zabava">Just for fun <span>0</span></a>
+          </nav>
+        </header>
+
+        <section id="validace" class="folio-section" aria-labelledby="validace-nadpis">
+          <div class="folio-heading">
+            <h2 id="validace-nadpis">Validation</h2>
+          </div>
+          <div class="folio-grid">
+            <a class="study-card" href="stehenni-tepna/">
+              <img src="../../portfolio/stehenni-tepna/proud.webp" width="1248" height="736" alt="Streamlines in a narrowed artery, with a fast jet just past the throat.">
+              <span class="card-body">
+                <span class="card-field">Biomechanics</span>
+                <strong>Pulsatile flow in a narrowed artery</strong>
+                <span class="card-question">How fast is the jet that forms just past a narrowing of the femoral artery?</span>
+                <span class="card-key"><b>3.32</b> vs <b>3.43</b> m/s · 3.4% difference</span>
+                <span class="card-meta">Simulation and optical measurement · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" href="bifurkace/">
+              <img src="../../portfolio/bifurkace/nahled.webp" width="1280" height="800" loading="lazy" alt="Branching coronary artery coloured by wall shear stress.">
+              <span class="card-body">
+                <span class="card-field">Biomechanics</span>
+                <strong>Branching coronary artery</strong>
+                <span class="card-question">Does my model match the velocities measured under a microscope in a transparent replica of the artery?</span>
+                <span class="card-key"><b>90%</b> of points within one band of the measurement</span>
+                <span class="card-meta">Simulation and µPIV measurement · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" href="textilni-antena/">
+              <img src="../../portfolio/textilni-antena/nahled.webp" width="1280" height="800" loading="lazy" alt="Instantaneous electric field around a textile antenna in free space and in a cross-section of an arm.">
+              <span class="card-body">
+                <span class="card-field">Electromagnetics</span>
+                <strong>Wearable textile antenna</strong>
+                <span class="card-question">Can my model predict where a measured felt antenna resonates in free space and on the arm?</span>
+                <span class="card-key">Resonance: <b>0.3%</b> difference, <b>2.3%</b> on the arm</span>
+                <span class="card-meta">Simulation and measurement · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" href="metapovrch/">
+              <img src="../../portfolio/metapovrch/nahled.webp" width="1280" height="800" loading="lazy" alt="Instantaneous electric field above the copper pattern of a metasurface at three resonances.">
+              <span class="card-body">
+                <span class="card-field">Electromagnetics</span>
+                <strong>Anchor-patterned metasurface</strong>
+                <span class="card-question">Can my model predict the frequencies at which a measured board with small copper anchors absorbs microwaves?</span>
+                <span class="card-key">Three resonances: <b>1.0</b>, <b>3.4</b> and <b>1.0%</b> difference</span>
+                <span class="card-meta">Simulation and measurement · December 2026</span>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <section id="replikace" class="folio-section" aria-labelledby="replikace-nadpis">
+          <div class="folio-heading">
+            <h2 id="replikace-nadpis">Replication</h2>
+          </div>
+          <div class="folio-grid">
+            <a class="study-card" href="vydut/">
+              <img src="../../portfolio/vydut/nahled.webp" width="1280" height="800" loading="lazy" alt="Cerebral aneurysm coloured by wall shear stress.">
+              <span class="card-body">
+                <span class="card-field">Biomechanics</span>
+                <strong>Cerebral aneurysm</strong>
+                <span class="card-question">Does my model give the same flow and wall shear stress as a published simulation?</span>
+                <span class="card-key">Velocity correlation of <b>0.996</b> with the authors’ results</span>
+                <span class="card-meta">Simulation and published data · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" href="stenoza/">
+              <img src="../../portfolio/stenoza/nahled.webp" width="1280" height="800" loading="lazy" alt="Fast jet past the constriction of a pipe and a recirculation zone at the wall.">
+              <span class="card-body">
+                <span class="card-field">Fluids</span>
+                <strong>Flow through a constricted pipe</strong>
+                <span class="card-question">Can my model reproduce a direct numerical simulation of the jet past a constriction?</span>
+                <span class="card-key">Centreline velocity: under <b>0.05%</b> difference</span>
+                <span class="card-meta">Simulation and published DNS · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" href="fibrin/">
+              <img src="../../portfolio/fibrin/nahled.webp" width="1280" height="800" loading="lazy" alt="Concentrations of thrombin, fibrinogen and fibrin monomer in a channel below a thrombin source.">
+              <span class="card-body">
+                <span class="card-field">Reactive flow</span>
+                <strong>Fibrin formation in flow</strong>
+                <span class="card-question">Does my reaction–transport model compute thrombin and fibrin correctly?</span>
+                <span class="card-key">Reactions vs exact solution: <b>0.0003%</b></span>
+                <span class="card-meta">Simulation and published data · December 2026</span>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <section id="uceni" class="folio-section" aria-labelledby="uceni-nadpis">
+          <div class="folio-heading">
+            <h2 id="uceni-nadpis">Learning</h2>
+          </div>
+          <div class="folio-grid">
+            <a class="study-card" href="obtekani-valce/">
+              <img src="../../portfolio/obtekani-valce/nahled.webp" width="1280" height="800" loading="lazy" alt="Vorticity behind a cylinder in a channel: alternately shed vortices of a Kármán vortex street.">
+              <span class="card-body">
+                <span class="card-field">Fluids</span>
+                <strong>Flow past a cylinder in a channel</strong>
+                <span class="card-question">Why does a cylinder start shedding vortices from alternate sides, and how do you compute it accurately?</span>
+                <span class="card-key">Drag at Re 20: <b>0.0002%</b> difference</span>
+                <span class="card-meta">Simulation and the DFG benchmark · December 2026</span>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <section id="prumysl" class="folio-section" aria-labelledby="prumysl-nadpis">
+          <div class="folio-heading">
+            <h2 id="prumysl-nadpis">Industry</h2>
+          </div>
+          <div class="folio-grid">
+            <a class="study-card" href="nasa-c3x/">
+              <img src="../../portfolio/nasa-c3x/nahled.webp" width="1280" height="800" loading="lazy" alt="Temperature field in the steel of a cooled turbine vane with ten cooling channels and thermocouple locations.">
+              <span class="card-body">
+                <span class="card-field">Heat transfer</span>
+                <strong>Cooled turbine vane</strong>
+                <span class="card-question">How hot does the metal of a vane get in a gas stream at around 800&nbsp;K?</span>
+                <span class="card-key">Metal temperature: <b>1.0</b> and <b>1.2&nbsp;K</b> difference at 75 sensors</span>
+                <span class="card-meta">Simulation and NASA measurements · December 2026</span>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <section id="zabava" class="folio-section is-empty" aria-labelledby="zabava-nadpis">
+          <div class="folio-heading">
+            <h2 id="zabava-nadpis">Just for fun</h2>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
