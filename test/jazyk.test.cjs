@@ -44,7 +44,6 @@ test('the English hub is in English and its tiles lead to the Czech sections', a
   assert.deepEqual(await page.locator('.gate h2').allInnerTexts(), ['Space', 'Portfolio', 'Statistics']);
   const links = await page.$$eval('.gate', (gates) => gates.map((g) => g.href));
   assert.deepEqual(links, [base + 'vesmir/', base + 'portfolio/', base + 'statistiky/']);
-  assert.equal(await page.locator('.gate-lang').count(), 3);
   // Obrázky se načtou i z podsložky /en/.
   await page.waitForFunction(() => [...document.images].filter((i) => i.currentSrc).every((i) => i.complete && i.naturalWidth > 0));
   // Animace dluhu píše anglický formát.

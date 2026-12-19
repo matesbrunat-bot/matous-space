@@ -69,8 +69,6 @@ a:focus-visible { outline: 3px solid #d06221; outline-offset: 4px; }
 .lang-switch a:hover { color: #fff; background: #ffffff22; }
 .lang-switch a[aria-current] { color: #0b1a3a; background: #fff; }
 .lang-switch a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-/* Anglický rozcestník: sekce jsou zatím jen česky. */
-.gate .gate-lang { min-height: 0; margin-top: .55rem; font-size: .72rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; opacity: .78; }
 .gates {
   display: grid;
   /* The outside columns include the wings. The three inset frames have the same width. */
