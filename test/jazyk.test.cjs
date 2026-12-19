@@ -38,12 +38,12 @@ test('both hubs declare each other with hreflang', async (t) => {
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
 });
 
-test('the English hub is in English and its tiles lead to the Czech sections', async (t) => {
+test('the English hub is in English and its tiles lead to the English Portfolio and the Czech sections', async (t) => {
   const page = await sitePage(t);
   await page.goto(base + 'en/');
   assert.deepEqual(await page.locator('.gate h2').allInnerTexts(), ['Space', 'Portfolio', 'Statistics']);
   const links = await page.$$eval('.gate', (gates) => gates.map((g) => g.href));
-  assert.deepEqual(links, [base + 'vesmir/', base + 'portfolio/', base + 'statistiky/']);
+  assert.deepEqual(links, [base + 'vesmir/', base + 'en/portfolio/', base + 'statistiky/']);
   // Obrázky se načtou i z podsložky /en/.
   await page.waitForFunction(() => [...document.images].filter((i) => i.currentSrc).every((i) => i.complete && i.naturalWidth > 0));
   // Animace dluhu píše anglický formát.
@@ -63,12 +63,24 @@ test('the hub switch moves between Czech and English', async (t) => {
   await page.waitForURL(base);
 });
 
-test('the logo menu offers English, which leads to the English hub until a section is translated', async (t) => {
+test('the logo menu offers English, which leads to the English Portfolio', async (t) => {
   const page = await sitePage(t);
   await page.goto(base + 'portfolio/');
   await page.locator('.site-logo').click();
   const menu = page.locator('.site-menu');
   assert.equal(await menu.locator('.site-menu-jazyk [aria-current]').innerText(), 'CZ');
   await menu.locator('.site-menu-jazyk a[lang="en"]').click();
-  await page.waitForURL(base + 'en/');
+  await page.waitForURL(base + 'en/portfolio/');
+});
+
+test('the English Portfolio links back to Czech and keeps other sections in Czech', async (t) => {
+  const page = await sitePage(t);
+  await page.goto(base + 'en/portfolio/');
+  assert.equal(await page.getAttribute('html', 'lang'), 'en');
+  assert.deepEqual(await alternates(page), [['cs', base + 'portfolio/'], ['en', base + 'en/portfolio/'], ['x-default', base + 'portfolio/']]);
+  await page.locator('.site-logo').click();
+  const sections = await page.$$eval('.site-menu-sekce a', (links) => links.map((l) => l.href));
+  assert.deepEqual(sections, [base + 'vesmir/', base + 'en/portfolio/', base + 'statistiky/']);
+  await page.locator('.section-bar .lang-switch a[lang="cs"]').click();
+  await page.waitForURL(base + 'portfolio/');
 });
