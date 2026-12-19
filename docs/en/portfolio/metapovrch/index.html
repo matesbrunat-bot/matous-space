@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Anchor-based metasurface · matous.space</title>
+  <meta name="description" content="A model of a triple-band microwave absorber with copper anchors compared with real measurements (Gallagher et al., 2023). The three resonances agree to within 1.0%, 3.4% and 1.0%.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="Anchor-based metasurface">
+  <meta property="og:description" content="A board patterned with copper anchors absorbs microwaves at three frequencies. My model matched the measured resonances to within 1.0%, 3.4% and 1.0%.">
+  <meta property="og:image" content="https://matous.space/portfolio/metapovrch/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Instantaneous electric field above the copper pattern of the metasurface at three resonances.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="cs" href="https://matous.space/portfolio/metapovrch/">
+  <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/metapovrch/">
+  <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/metapovrch/">
+  <link rel="stylesheet" href="../../../assets/sekce.css?v=10">
+  <link rel="stylesheet" href="../../../portfolio/metapovrch/studie.css">
+  <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
+  <script src="../../../assets/site-menu.js?v=4" defer></script>
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Skip to content</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="site-logo" href="../../" data-sekce="portfolio" aria-label="matous.space – home"><span>matous<span class="tecka">.</span>space</span></a>
+      <nav class="lang-switch" aria-label="Language">
+        <a href="../../../portfolio/metapovrch/" lang="cs" hreflang="cs">CZ</a>
+        <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+      </nav>
+    </header>
+    <main id="obsah">
+      <header class="hero-full">
+        <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validation · Electromagnetics</p>
+        <h1>Anchor-based metasurface</h1>
+        <p class="hero-lead">A board patterned with copper anchors absorbs microwaves at three frequencies. I compared my model with <strong>real measurements</strong>, and it matched all three resonances to within <strong>1.0%</strong>, <strong>3.4%</strong> and <strong>1.0%</strong> without being tuned to the measured data.</p>
+        <figure class="field-sheet hero-anim">
+          <figcaption><span>Electric field just above the copper over one period</span><span>My model · three resonances</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1280" height="800" fetchpriority="high" alt="Animation: three vertical crops of the same copper pattern of hexagons, squares and triangles. The field above the copper pulses orange and teal. At 4.11 GHz the edges of the hexagon light up, at 6.25 GHz the edges of the squares, and at 10.26 GHz the small triangles.">
+        </figure>
+      </header>
+
+      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
+        <h2 id="galerie-nadpis" class="sr-only">Gallery</h2>
+        <div class="gallery">
+          <figure class="gallery-wide">
+            <img src="../../../portfolio/metapovrch/motiv.webp" width="1200" height="750" loading="lazy" alt="Top view of a gold copper pattern on a green board: hexagons, squares and triangles, each with spokes from the centre to the corners and with broken sides. A dashed rhombus marks a single unit cell.">
+            <figcaption>The copper pattern on an FR4 board. The dashed rhombus with a 17.2&nbsp;mm side is the single unit cell the model computes; the rest of the board consists of its copies.</figcaption>
+          </figure>
+          <figure class="gallery-wide">
+            <img src="ztraty.webp" width="1600" height="700" loading="lazy" alt="Three maps of dissipated power in the middle of the FR4 board on a dark teal background. At 4.11 GHz the region under the hexagons glows yellow, at 6.25 GHz the region under the squares, and at 10.26 GHz the region under the triangles.">
+            <figcaption>Where the energy turns into heat: losses in the middle of the FR4 board. A different shape absorbs at each frequency.</figcaption>
+          </figure>
+          <figure>
+            <img src="../../../portfolio/metapovrch/kotvicka-hex.webp" width="800" height="800" loading="lazy" alt="Animation of a close-up of a hexagonal anchor at 4.11 GHz. Orange and teal fields alternate at the ends of the broken sides.">
+            <figcaption>Hexagon at 4.11&nbsp;GHz: charge sloshes between the ends of the broken sides.</figcaption>
+          </figure>
+          <figure>
+            <img src="../../../portfolio/metapovrch/kotvicka-troj.webp" width="800" height="800" loading="lazy" alt="Animation of a close-up of a triangular anchor at 10.26 GHz. A strong field pulses around the small triangle while the surrounding hexagon stays quiet.">
+            <figcaption>Triangle at 10.26&nbsp;GHz: only the small anchor resonates, while the surrounding shapes stay quiet.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
+        <h2 id="vyuziti-nadpis">What it is for</h2>
+        <div>
+          <p>A thin board that absorbs microwaves only at selected frequencies is useful wherever reflections get in the way: in antenna chambers, around radars, or in devices that interfere with each other. The authors also have the food industry in mind, where microwaves are used for heating, drying and pasteurisation. The shape of the anchors sets which frequency the board absorbs, and a validated model makes it possible to design a new surface without manufacturing dozens of samples.</p>
+        </div>
+      </section>
+
+      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="dukaz-nadpis">Evidence</h2>
+          <p>I compared the model with real measurements, not with another calculation. All three resonances lie within 3.4% of the measured ones.</p>
+        </div>
+        <div class="text-band">
+          <p><strong>What was actually measured.</strong> The authors etched the pattern into 35&nbsp;µm copper on a thin film and laid it on a 1.6&nbsp;mm FR4 board with a metal ground plane. They illuminated the sample, about 28 × 41&nbsp;cm in size, with a broadband antenna from a distance of 30&nbsp;cm, and a vector network analyser measured how much power is reflected back from the board between 2 and 18&nbsp;GHz. I tuned nothing to the measurements: I set the size of the cell and of the anchors only from the authors’ simulation of three samples, each carrying a single shape. I then computed the board with all three shapes as a prediction.</p>
+        </div>
+        <dl class="facts">
+          <div><dt>Hexagons, measured 4.07 GHz (%)</dt><dd>+1.0 <span>%</span></dd></div>
+          <div><dt>Squares, measured 6.05 GHz (%)</dt><dd>+3.4 <span>%</span></dd></div>
+          <div><dt>Triangles, measured 10.16 GHz (%)</dt><dd>+1.0 <span>%</span></dd></div>
+        </dl>
+        <p class="note" style="margin-top:.8rem">A resonance is the frequency at which the least power is reflected from the board. The measurement shows resonances at 4.07, 6.05 and 10.16&nbsp;GHz, and my model at 4.11, 6.26 and 10.26&nbsp;GHz.</p>
+        <div class="proof-pair" style="grid-template-columns:minmax(0,1fr)">
+          <figure>
+            <img src="dukaz-odrazivost.webp" width="1550" height="860" loading="lazy" alt="Plot of reflectance in decibels against frequency from 2 to 14 GHz. The black measurement and the teal model have sharp dips at 4.1, 6.1 to 6.3 and 10.2 GHz. Each dip is labelled with the measured and modelled frequency.">
+            <figcaption>The board with all three shapes: measurement in black, my model in teal.</figcaption>
+          </figure>
+          <figure>
+            <img src="dukaz-samostatne.webp" width="1550" height="540" loading="lazy" alt="Three reflectance plots for samples with a single shape. The teal model and the grey dashed curve of the authors’ simulation coincide, while the black measurement lies 3 to 4 percent lower.">
+            <figcaption>Samples with a single shape, which I used to set the size of the cell and the anchors (the authors’ simulation in grey, my model in teal, measurement in black).</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
+        <div class="section-heading">
+          <h2 id="postup-nadpis">How it works</h2>
+          <p>Why an anchor absorbs, and how I built the model step by step.</p>
+        </div>
+        <div class="how-intro">
+          <p>Each anchor is a small resonator. The incoming wave drives charge in the copper, and the charge sloshes between the ends of the broken sides. At the anchor’s natural frequency, which depends mainly on its size, the oscillation builds up and the field concentrates in the board beneath the copper, where the lossy FR4 turns it into heat. The metal ground plane transmits nothing, so whatever is not reflected is absorbed. The largest shape, the hexagon, resonates lowest and the smallest, the triangle, highest. The pattern has threefold symmetry, so at normal incidence the polarisation of the wave does not matter.</p>
+          <dl class="facts">
+            <div><dt>Absorptance (dimensionless)</dt><dd><math class="vzorec"><mi>A</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>|</mo><msub><mi>S</mi><mn>11</mn></msub><mo>|</mo></mrow><mn>2</mn></msup></math></dd></div>
+            <div><dt>Diffraction limit of a hexagonal lattice (Hz)</dt><dd><math class="vzorec"><msub><mi>f</mi><mi>d</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><msub><mi>c</mi><mn>0</mn></msub></mrow><mrow><msqrt><mn>3</mn></msqrt><mi>a</mi></mrow></mfrac></math></dd></div>
+          </dl>
+          <p class="note">S<sub>11</sub> is the reflection coefficient (dimensionless), c<sub>0</sub> the speed of light (m/s), and a the side of the cell (m). Below the frequency f<sub>d</sub>, here 20.1&nbsp;GHz, the wave is reflected only straight back, so it is enough to compute a single cell with periodic boundaries.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Geometry</h3>
+            <p>The dimensions of the anchors in the paper are ambiguous, so I fitted the pattern directly to the paper’s image of the unit cell: hexagons at the vertices of the rhombus, two triangles inside and three squares between them, with strips and gaps 0.5&nbsp;mm wide. I set the cell size of 17.2&nbsp;mm so that the hexagon-only sample resonates as in the authors’ simulation, and adjusted the squares and triangles in the same way.</p>
+          </li>
+          <li>
+            <h3>Model</h3>
+            <p>In a finite element simulation I solve Maxwell’s equations in the frequency domain for a single unit cell. The copper and the ground plane are perfect conductors, and the FR4 has a relative permittivity of 4.17 − 0.07i. Floquet periodic conditions link the sides of the cell, so it behaves like an infinite board, and a plane wave falls on it from a periodic port 12&nbsp;mm above the copper.</p>
+          </li>
+          <li>
+            <h3>Mesh and solution</h3>
+            <p>The mesh has 57,850 tetrahedra and 377&nbsp;thousand unknowns. I refined it until a further refinement shifts the resonances by only 0.15%. The sweep of 228 frequencies from 2 to 14&nbsp;GHz, in 10&nbsp;MHz steps near the resonances, took an hour.</p>
+          </li>
+          <li>
+            <h3>Validation</h3>
+            <p>I first computed the board with all three shapes and only then compared it with the measurement. When the shapes are combined, the measured resonances shift 2 to 7% lower than for the single-shape samples, and the model predicts this shift, which is why it agrees better than for the single-shape samples themselves.</p>
+          </li>
+        </ol>
+        <p class="limits"><strong>Limits of the model.</strong> The copper has zero thickness and zero losses, and the model does not include the thin film and adhesive under the pattern. This barely affects the positions of the resonances but does affect the depth of the dips: the model absorbs less than the real board, just like the authors’ simulation.</p>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>The metasurface was designed, built and measured by C. P. Gallagher, J. K. Hamilton, I. R. Hooper, J. R. Sambles, A. P. Hibbins, C. R. Lawrence and J. Bows in <cite>Scientific Reports</cite> 13 (2023), article 3641, under the CC&nbsp;BY&nbsp;4.0 licence. The measured data are freely available in the University of Exeter repository. I did the calculation and processing for the portfolio myself.</p>
+      <nav aria-label="Sources">
+        <a href="https://doi.org/10.1038/s41598-023-30386-5">Original study</a>
+        <a href="https://doi.org/10.24378/exe.4504">Authors’ data</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0 licence</a>
+      </nav>
+    </footer>
+  </div>
+</body>
+</html>
