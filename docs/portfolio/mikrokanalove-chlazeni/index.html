@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Mikrokanálové chlazení elektroniky · matous.space</title>
+  <meta name="description" content="Při zvýšení průtoku vody klesla teplota mědi u výstupu v experimentu o 32,7 °C. Můj model předpověděl pokles o 32,0 °C.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Mikrokanálové chlazení elektroniky">
+  <meta property="og:description" content="Při zvýšení průtoku vody klesla teplota mědi u výstupu v experimentu o 32,7 °C. Můj model předpověděl pokles o 32,0 °C.">
+  <meta property="og:image" content="https://matous.space/portfolio/mikrokanalove-chlazeni/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Teplota vody v pěti řezech kanálkem">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="cs" href="https://matous.space/portfolio/mikrokanalove-chlazeni/">
+  <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/mikrokanalove-chlazeni/">
+  <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/mikrokanalove-chlazeni/">
+  <link rel="stylesheet" href="../../assets/sekce.css?v=10">
+  <link rel="stylesheet" href="studie.css">
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
+  <script src="../../assets/site-menu.js?v=3" defer></script>
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Přejít na obsah</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="site-logo" href="../../index.html" data-sekce="portfolio" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
+      <nav class="lang-switch" aria-label="Jazyk">
+        <a href="./" lang="cs" hreflang="cs" aria-current="page">CZ</a>
+        <a href="../../en/portfolio/mikrokanalove-chlazeni/" lang="en" hreflang="en">EN</a>
+      </nav>
+    </header>
+    <main id="obsah">
+      <header class="hero-full">
+  <p class="trail"><a href="../#validace">Portfolio</a> / Validace · Přenos tepla</p>
+  <h1>Mikrokanálové chlazení elektroniky</h1>
+  <p class="lead">Při zvýšení průtoku vody klesla teplota mědi u výstupu v experimentu o 32,7 °C. Můj model předpověděl pokles o 32,0 °C.</p>
+  <figure class="experiment">
+    <div class="bar"><div class="switch" role="group" aria-label="Veličina"><button aria-pressed="true" data-mode="0">Teplota</button><button aria-pressed="false" data-mode="1">Rychlost</button></div><span>200 W/cm² · Re = 1220</span></div>
+    <div class="field"><img width="1920" height="838" src="teplota.webp" alt="Voda se ohřívá nejprve podél stěn kanálku.">
+    <img width="1920" height="838" src="rychlost.webp" alt="Voda je nejrychlejší uprostřed průřezu. " aria-hidden="true">
+    <div class="probe"></div></div>
+    <div class="positions"><button data-ix="0" aria-pressed="false">0,1 mm</button><button data-ix="1" aria-pressed="false">1 mm</button><button data-ix="2" aria-pressed="false">5 mm</button><button data-ix="3" aria-pressed="false">21,59 mm</button><button data-ix="4" aria-pressed="false">39,76 mm</button></div>
+    <div class="bar readout"><button id="pause">Pozastavit</button><strong id="value"></strong><span class="scale"><span>14 °C</span><i></i><span>80 °C</span></span></div>
+  </figure>
+  <p class="caption">Pět řezů vodou po směru proudění. Vyber polohu od vstupu nebo přepni na rychlost. Animace postupně zvýrazňuje řezy ustáleným proudem, rozestupy jsou schematické.</p>
+</header>
+<section>
+<h2>Stejný výkon, jiný průtok</h2>
+<p>V těchto podélných řezech teče voda zleva doprava úzkým pruhem nad mědí. Tři tmavé zářezy dole ukazují vzduchové drážky. Všechny řezy mají stejnou barevnou stupnici.</p>
+<div class="gallery">
+<figure><figcaption>200 W/cm² · Re = 442</figcaption><img loading="lazy" src="rez-b1.webp" width="1120" height="160" alt="Při pomalejším proudění dosáhne poslední sonda v modelu 120,3 °C."><p class="caption">Při pomalejším proudění dosáhne poslední sonda v modelu 120,3 °C.</p></figure>
+<figure><figcaption>200 W/cm² · Re = 1220</figcaption><img loading="lazy" src="rez-b3.webp" width="1120" height="160" alt="Vyšší průtok při stejném zatížení sníží teplotu na 88,3 °C."><p class="caption">Vyšší průtok při stejném zatížení sníží teplotu na 88,3 °C.</p></figure>
+<figure><figcaption>100 W/cm² · Re = 890</figcaption><img loading="lazy" src="rez-a2.webp" width="1120" height="160" alt="Při polovičním zatížení a středním průtoku namodeluji 56,4 °C."><p class="caption">Při polovičním zatížení a středním průtoku namodeluji 56,4 °C.</p></figure>
+</div><div class="scale"><span>14 °C</span><i></i><span>140 °C</span></div>
+</section>
+<section class="copy">
+<h2>Co chrání čip před přehřátím</h2>
+<p>Když navrhuji chlazení výkonové elektroniky, záleží mi hlavně na teplotě materiálu těsně pod čipem. Voda může odcházet z chladiče vlažná a měď být přitom horká. V jednom z těchto výpočtů má voda na výstupu v průměru 30,6 °C, ale poslední sonda v mědi ukazuje 88,3 °C.</p>
+</section>
+<section>
+<h2>Čtyři sondy v mědi</h2>
+<p>Weilin Qu a Issam Mudawar vložili do měděného bloku čtyři termočlánky. Při zatížení 200 W/cm² a zvýšení Reynoldsova čísla ze 442 na 1220 klesla teplota posledního z nich ze 114,0 na 81,3 °C. Ve stejných místech jsem odečetl teplotu z modelu.</p>
+<div class="proof"><figure><figcaption>100 W/cm²</figcaption><svg viewBox="0 0 450 330" role="img" aria-label="Teplota mědi při 100 W/cm²" xmlns="http://www.w3.org/2000/svg"><text x="6" y="22">°C</text><path d="M43 250.0H432" stroke="#d7ded9"/><text x="32" y="255.0" text-anchor="end">30</text><path d="M43 215.0H432" stroke="#d7ded9"/><text x="32" y="220.0" text-anchor="end">40</text><path d="M43 180.0H432" stroke="#d7ded9"/><text x="32" y="185.0" text-anchor="end">50</text><path d="M43 145.0H432" stroke="#d7ded9"/><text x="32" y="150.0" text-anchor="end">60</text><path d="M43 110.0H432" stroke="#d7ded9"/><text x="32" y="115.0" text-anchor="end">70</text><path d="M43 75.0H432" stroke="#d7ded9"/><text x="32" y="80.0" text-anchor="end">80</text><path d="M43 40.0H432" stroke="#d7ded9"/><text x="32" y="45.0" text-anchor="end">90</text><text x="61" y="270" text-anchor="middle">5 mm</text><text x="175" y="270" text-anchor="middle">16,59 mm</text><text x="289" y="270" text-anchor="middle">28,18 mm</text><text x="403" y="270" text-anchor="middle">39,76 mm</text><polyline points="61,164.9 175,122.7 289,83.3 403,49.3" stroke="#064f53" stroke-width="2.8" fill="none"/><circle cx="61" cy="154.1" r="5.6" stroke="white" stroke-width="1.6" fill="#064f53"><title>226 · TC1 · 57,4 °C</title></circle><circle cx="175" cy="121.5" r="5.6" stroke="white" stroke-width="1.6" fill="#064f53"><title>226 · TC2 · 66,7 °C</title></circle><circle cx="289" cy="80.9" r="5.6" stroke="white" stroke-width="1.6" fill="#064f53"><title>226 · TC3 · 78,3 °C</title></circle><circle cx="403" cy="48.1" r="5.6" stroke="white" stroke-width="1.6" fill="#064f53"><title>226 · TC4 · 87,7 °C</title></circle><text x="83" y="309" text-anchor="middle" fill="#064f53" font-weight="600">Re = 226</text><polyline points="61,216.2 175,192.2 289,173.7 403,157.7" stroke="#bc501e" stroke-width="2.8" fill="none"/><circle cx="61" cy="214.3" r="5.6" stroke="white" stroke-width="1.6" fill="#bc501e"><title>890 · TC1 · 40,2 °C</title></circle><circle cx="175" cy="199.6" r="5.6" stroke="white" stroke-width="1.6" fill="#bc501e"><title>890 · TC2 · 44,4 °C</title></circle><circle cx="289" cy="181.0" r="5.6" stroke="white" stroke-width="1.6" fill="#bc501e"><title>890 · TC3 · 49,7 °C</title></circle><circle cx="403" cy="163.2" r="5.6" stroke="white" stroke-width="1.6" fill="#bc501e"><title>890 · TC4 · 54,8 °C</title></circle><text x="228" y="309" text-anchor="middle" fill="#bc501e" font-weight="600">Re = 890</text><polyline points="61,227.8 175,207.2 289,192.0 403,178.8" stroke="#4369aa" stroke-width="2.8" fill="none"/><circle cx="61" cy="232.2" r="5.6" stroke="white" stroke-width="1.6" fill="#4369aa"><title>1454 · TC1 · 35,1 °C</title></circle><circle cx="175" cy="218.2" r="5.6" stroke="white" stroke-width="1.6" fill="#4369aa"><title>1454 · TC2 · 39,1 °C</title></circle><circle cx="289" cy="203.1" r="5.6" stroke="white" stroke-width="1.6" fill="#4369aa"><title>1454 · TC3 · 43,4 °C</title></circle><circle cx="403" cy="188.8" r="5.6" stroke="white" stroke-width="1.6" fill="#4369aa"><title>1454 · TC4 · 47,5 °C</title></circle><text x="373" y="309" text-anchor="middle" fill="#4369aa" font-weight="600">Re = 1454</text></svg></figure><figure><figcaption>200 W/cm²</figcaption><svg viewBox="0 0 450 330" role="img" aria-label="Teplota mědi při 200 W/cm²" xmlns="http://www.w3.org/2000/svg"><text x="6" y="22">°C</text><path d="M43 250.0H432" stroke="#d7ded9"/><text x="32" y="255.0" text-anchor="end">50</text><path d="M43 223.75H432" stroke="#d7ded9"/><text x="32" y="228.75" text-anchor="end">60</text><path d="M43 197.5H432" stroke="#d7ded9"/><text x="32" y="202.5" text-anchor="end">70</text><path d="M43 171.25H432" stroke="#d7ded9"/><text x="32" y="176.25" text-anchor="end">80</text><path d="M43 145.0H432" stroke="#d7ded9"/><text x="32" y="150.0" text-anchor="end">90</text><path d="M43 118.75H432" stroke="#d7ded9"/><text x="32" y="123.75" text-anchor="end">100</text><path d="M43 92.5H432" stroke="#d7ded9"/><text x="32" y="97.5" text-anchor="end">110</text><path d="M43 66.25H432" stroke="#d7ded9"/><text x="32" y="71.25" text-anchor="end">120</text><path d="M43 40.0H432" stroke="#d7ded9"/><text x="32" y="45.0" text-anchor="end">130</text><text x="61" y="270" text-anchor="middle">5 mm</text><text x="175" y="270" text-anchor="middle">16,59 mm</text><text x="289" y="270" text-anchor="middle">28,18 mm</text><text x="403" y="270" text-anchor="middle">39,76 mm</text><polyline points="61,183.5 175,137.4 289,98.7 403,65.4" stroke="#064f53" stroke-width="2.8" fill="none"/><circle cx="61" cy="188.1" r="5.6" stroke="white" stroke-width="1.6" fill="#064f53"><title>442 · TC1 · 73,6 °C</title></circle><circle cx="175" cy="151.6" r="5.6" stroke="white" stroke-width="1.6" fill="#064f53"><title>442 · TC2 · 87,5 °C</title></circle><circle cx="289" cy="111.7" r="5.6" stroke="white" stroke-width="1.6" fill="#064f53"><title>442 · TC3 · 102,7 °C</title></circle><circle cx="403" cy="82.0" r="5.6" stroke="white" stroke-width="1.6" fill="#064f53"><title>442 · TC4 · 114,0 °C</title></circle><text x="83" y="309" text-anchor="middle" fill="#064f53" font-weight="600">Re = 442</text><polyline points="61,213.8 175,178.2 289,150.4 403,126.1" stroke="#bc501e" stroke-width="2.8" fill="none"/><circle cx="61" cy="224.5" r="5.6" stroke="white" stroke-width="1.6" fill="#bc501e"><title>864 · TC1 · 59,7 °C</title></circle><circle cx="175" cy="195.7" r="5.6" stroke="white" stroke-width="1.6" fill="#bc501e"><title>864 · TC2 · 70,7 °C</title></circle><circle cx="289" cy="165.2" r="5.6" stroke="white" stroke-width="1.6" fill="#bc501e"><title>864 · TC3 · 82,3 °C</title></circle><circle cx="403" cy="143.4" r="5.6" stroke="white" stroke-width="1.6" fill="#bc501e"><title>864 · TC4 · 90,6 °C</title></circle><text x="228" y="309" text-anchor="middle" fill="#bc501e" font-weight="600">Re = 864</text><polyline points="61,226.1 175,194.4 289,170.4 403,149.3" stroke="#4369aa" stroke-width="2.8" fill="none"/><circle cx="61" cy="235.3" r="5.6" stroke="white" stroke-width="1.6" fill="#4369aa"><title>1220 · TC1 · 55,6 °C</title></circle><circle cx="175" cy="210.1" r="5.6" stroke="white" stroke-width="1.6" fill="#4369aa"><title>1220 · TC2 · 65,2 °C</title></circle><circle cx="289" cy="186.7" r="5.6" stroke="white" stroke-width="1.6" fill="#4369aa"><title>1220 · TC3 · 74,1 °C</title></circle><circle cx="403" cy="167.8" r="5.6" stroke="white" stroke-width="1.6" fill="#4369aa"><title>1220 · TC4 · 81,3 °C</title></circle><text x="373" y="309" text-anchor="middle" fill="#4369aa" font-weight="600">Re = 1220</text></svg></figure></div>
+<p class="caption">Body označují měření, čáry spojují výpočty v polohách sond. Vodorovná osa udává vzdálenost od vstupu. Každá barva představuje jeden průtok.</p>
+<p>Průměrná absolutní odchylka teploty mědi byla 1,76 °C při 100 W/cm² a 5,34 °C při 200 W/cm². Při vyšším zatížení předpovídám ve všech bodech teplejší měď. Změnu teploty s průtokem přesto model zachytí s rozdílem pouhých 0,7 °C mezi krajními průtoky na poslední sondě.</p>
+<details><summary>Všech 24 teplot a odchylek</summary>
+<p>V 18 z 24 bodů je chyba do 10 % oteplení nad vstupních 15 °C. Používám to jako orientační mez. Teploty jsem odečetl z obrázku 7 s odhadovanou nejistotou ±1 °C. ΔT je můj výpočet minus měření.</p>
+<div class="scroll"><table><thead><tr><th>W/cm²</th><th>Re [1]</th><th>x [mm]</th><th>Měření [°C]</th><th>Model [°C]</th><th>ΔT [K]</th></tr></thead><tbody>
+<tr><td>100</td><td>226</td><td>5,000</td><td>57,4</td><td>54,31</td><td>-3,09</td></tr>
+<tr><td>100</td><td>226</td><td>16,588</td><td>66,7</td><td>66,39</td><td>-0,32</td></tr>
+<tr><td>100</td><td>226</td><td>28,176</td><td>78,3</td><td>77,64</td><td>-0,66</td></tr>
+<tr><td>100</td><td>226</td><td>39,764</td><td>87,7</td><td>87,35</td><td>-0,35</td></tr>
+<tr><td>100</td><td>890</td><td>5,000</td><td>40,2</td><td>39,66</td><td>-0,54</td></tr>
+<tr><td>100</td><td>890</td><td>16,588</td><td>44,4</td><td>46,52</td><td>+2,12</td></tr>
+<tr><td>100</td><td>890</td><td>28,176</td><td>49,7</td><td>51,80</td><td>+2,10</td></tr>
+<tr><td>100</td><td>890</td><td>39,764</td><td>54,8</td><td>56,36</td><td>+1,56</td></tr>
+<tr><td>100</td><td>1454</td><td>5,000</td><td>35,1</td><td>36,34</td><td>+1,24</td></tr>
+<tr><td>100</td><td>1454</td><td>16,588</td><td>39,1</td><td>42,22</td><td>+3,12</td></tr>
+<tr><td>100</td><td>1454</td><td>28,176</td><td>43,4</td><td>46,56</td><td>+3,16</td></tr>
+<tr><td>100</td><td>1454</td><td>39,764</td><td>47,5</td><td>50,35</td><td>+2,85</td></tr>
+<tr><td>200</td><td>442</td><td>5,000</td><td>73,6</td><td>75,34</td><td>+1,74</td></tr>
+<tr><td>200</td><td>442</td><td>16,588</td><td>87,5</td><td>92,91</td><td>+5,41</td></tr>
+<tr><td>200</td><td>442</td><td>28,176</td><td>102,7</td><td>107,63</td><td>+4,93</td></tr>
+<tr><td>200</td><td>442</td><td>39,764</td><td>114,0</td><td>120,34</td><td>+6,34</td></tr>
+<tr><td>200</td><td>864</td><td>5,000</td><td>59,7</td><td>63,78</td><td>+4,08</td></tr>
+<tr><td>200</td><td>864</td><td>16,588</td><td>70,7</td><td>77,37</td><td>+6,67</td></tr>
+<tr><td>200</td><td>864</td><td>28,176</td><td>82,3</td><td>87,96</td><td>+5,66</td></tr>
+<tr><td>200</td><td>864</td><td>39,764</td><td>90,6</td><td>97,19</td><td>+6,59</td></tr>
+<tr><td>200</td><td>1220</td><td>5,000</td><td>55,6</td><td>59,09</td><td>+3,49</td></tr>
+<tr><td>200</td><td>1220</td><td>16,588</td><td>65,2</td><td>71,18</td><td>+5,98</td></tr>
+<tr><td>200</td><td>1220</td><td>28,176</td><td>74,1</td><td>80,31</td><td>+6,21</td></tr>
+<tr><td>200</td><td>1220</td><td>39,764</td><td>81,3</td><td>88,35</td><td>+7,05</td></tr>
+</tbody></table></div></details>
+</section>
+<section class="copy">
+<h2>Jak jsem chladič modeloval</h2>
+<ol><li><h3>Proč jsem vybral jediný kanálek</h3><p>Chladič v experimentu měl jednadvacet rovnoběžných kanálků. Abych mohl podrobně zachytit dění u stěn, vyřízl jsem v modelu jeden z nich spolu s polovinou měděného žebra na každé straně. Kanálek měří na šířku 231 µm, na výšku 713 µm a na délku 44,764 mm. Nad vodou leží polykarbonátový kryt. Po stranách předpokládám stejně zatížené sousedy.</p></li><li><h3>Jak se teplo dostane k vodě</h3><p>V experimentu dodávalo výkon dvanáct elektrických patron. V modelu jsem jej rozdělil mezi kanálky a přivedl přes čtyři měděné plochy na spodní straně. Oddělují je příčné drážky se vzduchem. Teplo se v mědi šíří i proti směru proudu vody, takže jednotlivé úseky se navzájem ovlivňují.</p></li><li><h3>Co se děje u stěny</h3><p>Voda vstupuje při 15 °C. U stěny se zastaví a ohřívá, rychlejší proud středem přináší chladnější vodu. Spojil jsem proto laminární proudění s přenosem tepla ve vodě i v pevných částech. S teplotou se mění viskozita vody a s ní i rozložení rychlosti.</p></li><li><h3>Jak jsem hlídal průtok</h3><p>Síť jsem zahustil u stěn a na vstupu. Na hraně kanálku se potkává předepsaná rychlost přítoku s nulovou rychlostí na stěně. Proto jsem kontroloval, kolik vody skutečně proteče celým průřezem. Po úpravě vstupního profilu odpovídá průtok požadovanému Reynoldsovu číslu. To je bezrozměrná veličina, kterou autoři rozlišují jednotlivé průtoky.</p></li><li><h3>Jak jsem ověřil předpověď</h3><p>Všech šest režimů jsem spočítal na sítích se 47 502 a 84 096 prvky. Největší změna teploty sondy byla 0,59 °C. Pro srovnání jsem všude použil jemnější z těchto sítí. Před číselným odečtem měření pro vyšší zatížení jsem výsledky uložil. Parametry jsem podle těchto bodů neupravoval.</p></li></ol>
+<p class="caption">Model předpokládá kapalnou vodu v celém kanálku. Výsledek platí pro chladič s rovnoměrným rozdělením vody a výkonu. Tlakové ztráty v přívodních a výstupních komorách jsem do něj nezahrnul.</p>
+</section>
+</main>
+<footer class="study-footer">
+<p>Experiment provedli W. Qu a I. Mudawar, <cite>International Journal of Heat and Mass Transfer</cite> 45 (2002), 2549–2565. Výpočet a zpracování pro portfolio jsem udělal sám.</p>
+<nav><a href="https://doi.org/10.1016/S0017-9310%2801%2900337-4">Původní studie</a><a href="https://engineering.purdue.edu/mudawar/files/articles-all/2002/2002_1.pdf#page=9">Měření v obr. 7</a><a href="data.csv">Porovnání v CSV</a></nav>
+</footer></div><script src="rezy.js" defer></script></body></html>

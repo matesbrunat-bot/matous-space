@@ -1,0 +1,64 @@
+.study-page {--forest:#163d38;--teal:#086762;--line:#cbd6cc;--subtle:#485e56;color:#23332d}
+.study-page .shell {max-width:84rem}
+.study-page .skip{position:absolute;left:-200vw}
+.study-page .skip:focus{left:1rem;top:1rem;z-index:10;background:white}
+.study-page .hero-full, .study-page main>section{padding:clamp(2rem,4vw,4rem) 0}
+.study-page main>section,.study-footer {border-top:1px solid var(--line)}
+.trail{font-size:.95rem;color:var(--subtle)}
+.trail a,.study-footer a{color:var(--teal);text-underline-offset:.2em}
+.study-page h1,.study-page h2{color:var(--forest);font:400 clamp(2.6rem,4.6vw,4.6rem)/1.07 var(--serif);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+.study-page .hero-full h1{font-size:clamp(3.1rem,6.6vw,6.6rem);margin:.21em 0;line-height:1.04}
+.study-page p:not(.trail){max-width:75ch;font-size:clamp(1rem,1.35vw,1.21rem);line-height:1.6;color:var(--subtle);margin:1rem 0}
+.study-page .hero-full p.lead{font-size:clamp(1.13rem,1.7vw,1.52rem);max-width:62ch;line-height:1.45;margin-bottom:1.6rem}
+.study-page p.caption:not(.trail){font-size:.95rem;max-width:90ch;margin:.75rem 0 0}
+.study-page figure{margin:0}
+.study-page img,.study-page svg{width:100%;height:auto;display:block}
+.experiment{background:#0b1c31;color:#f2f7fb;overflow:hidden;border-radius:.9rem;--glow:#78ded7}
+.bar,.positions,.switch,.scale{display:flex;align-items:center}
+.bar{padding:1rem 1.45rem;justify-content:space-between;font-size:clamp(.85rem,1.24vw,1.12rem);gap:1rem;flex-wrap:wrap}
+.switch{gap:.4rem}
+.experiment button{appearance:none;cursor:pointer;background:transparent;color:inherit;border:1px solid #6f899b;padding:.48rem .94rem;font:inherit;border-radius:2rem;min-height:40px}
+.experiment button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.experiment button:hover{border-color:var(--glow)}
+.experiment button[aria-pressed=true]{color:#102639;background:var(--glow);border-color:var(--glow)}
+.field{position:relative;background:#081626}
+.field img+img{position:absolute;inset:0;opacity:0;transition:opacity .4s}
+.speed .field img+img{opacity:1}
+.probe{position:absolute;box-sizing:border-box;width:12.6%;height:59%;border:2px solid #e6fffe;box-shadow:0 0 18px #65e5ff55;transform:skewY(-21.7deg);transition:left .7s ease,top .7s ease;pointer-events:none}
+.probe:not([style]){display:none}
+.positions{display:grid;grid-template-columns:repeat(5,1fr);padding:.45rem 5%;font-variant-numeric:tabular-nums}
+.positions button{font-size:clamp(.75rem,1.2vw,1.1rem);padding:.4rem 0;border-color:transparent;border-radius:.5rem}
+.bar strong{font-weight:500;min-width:12em;font-variant-numeric:tabular-nums}
+.scale{gap:.7rem;max-width:29rem;font-size:.95rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar .scale{flex:0 1 36%}
+.scale i{background:linear-gradient(to right,#15245a,#224aa6,#0686ba,#10b8bc,#74d5ac,#e6e98b,#ffbc52,#f55e36,#ad183c);height:.55rem;flex:1;min-width:5rem;border-radius:1rem}
+.speed .scale i{background:linear-gradient(to right,#102342,#19418f,#206bbe,#009eb6,#11c4b8,#69e1bd,#ffec94)}
+.gallery{display:grid;gap:1.6rem;margin:2rem 0 1rem}
+.gallery figcaption,.proof figcaption{font-weight:600;color:var(--forest);margin-bottom:.55rem}
+.gallery img{border-radius:.5rem}
+.study-page .gallery p.caption{margin-top:.25rem}
+.proof{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2rem}
+.proof figure{padding:1.1rem;background:#fff;border:1px solid var(--line);border-radius:.75rem}
+.proof svg{font:15px var(--sans);color:var(--forest)}
+details{background:#edf2eb;border-radius:.6rem;padding:1rem;margin-top:1.5rem}
+summary{cursor:pointer;font-weight:600;color:var(--forest)}
+.scroll{overflow:auto}
+.study-page table{border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap;text-align:right}
+.study-page th,.study-page td{padding:.45rem .7rem;border-bottom:1px solid var(--line)}
+.study-page tr:nth-child(4n) td{border-bottom-color:var(--forest)}
+.copy ol{padding:0;list-style-type:decimal-leading-zero;margin:2rem 0 0 2.4rem}
+.copy li::marker{font:1.1rem var(--sans);color:var(--teal)}
+.copy h3{font-size:1.32rem;font-weight:600}
+.copy li{padding-left:.5rem;margin-bottom:1.6rem}
+.study-page .copy li p{margin:.4rem 0 0}
+.study-footer{padding:2rem 0 3.5rem}
+.study-footer nav{display:flex;flex-wrap:wrap;gap:1rem 2rem}
+@media(max-width:48rem){
+ .proof{grid-template-columns:1fr}.proof figure{padding:.65rem}
+ .bar{padding:.8rem;gap:.45rem}.readout .scale{flex-basis:100%;max-width:none}
+ .positions{padding:.35rem 1%}.positions button{font-size:clamp(.62rem,2.65vw,.88rem)}
+ .probe{border-width:1px}.experiment .bar button{padding:.4rem .7rem}
+ .study-page .hero-full h1{font-size:clamp(2.25rem,10vw,4.2rem)}
+ .gallery img{border-radius:.2rem}.gallery{gap:1rem}
+}
+@media(prefers-reduced-motion:reduce){.field img+img,.probe{transition:none}}
