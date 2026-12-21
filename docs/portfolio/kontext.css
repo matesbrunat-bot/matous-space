@@ -11,11 +11,7 @@
   overflow-wrap: anywhere;
 }
 .study-page .hero-full p.context-intro {
-  max-width: 88ch;
   margin: 0 0 clamp(1.5rem, 2.8vw, 2.5rem);
-  font-size: clamp(1.05rem, 1.4vw, 1.28rem);
-  line-height: 1.58;
-  color: var(--subtle);
   text-wrap: pretty;
 }
 .study-page .hero-full p.context-intro#vyuziti { margin-bottom: 1em; }
@@ -27,24 +23,7 @@
   border-top: 1px solid var(--line);
   padding-top: clamp(1.5rem, 3vw, 2.6rem);
   margin: clamp(1.8rem, 3vw, 3rem) 0;
-  display: grid;
-  grid-template-columns: 1.06fr 1fr;
-  gap: 1rem clamp(2.5rem, 6vw, 6rem);
-  align-items: start;
 }
-.study-page .context-question h2 {
-  font: 400 clamp(2.1rem, 3.6vw, 3.6rem)/1.08 var(--serif);
-  color: var(--forest);
-  letter-spacing: -.02em;
-  text-wrap: balance;
-}
-.study-page .context-question p:not(.trail) {
-  font-size: clamp(1.07rem, 1.4vw, 1.25rem);
-  margin: 0;
-  line-height: 1.55;
-  color: var(--subtle);
-}
-.context-question strong { color: var(--forest); }
 .context-question a {
   display: inline-block;
   color: var(--teal);
@@ -63,14 +42,43 @@
   .study-page .context-art img { width: 333.333333%; transform: translateX(-1.666667%); }
   .context-art span:nth-child(2) img { transform: translateX(-35%); }
   .context-art span:nth-child(3) img { transform: translateX(-68.333333%); }
-  .context-question { grid-template-columns: minmax(0,1fr); gap: .85rem; }
   .study-page .hero-full h1 { font-size: clamp(2.25rem, 10.1vw, 4rem); }
   .study-page .trail { flex-wrap: wrap; row-gap: 0; }
 }
-.study-page .flow-heading {
-  margin-bottom: 1.6rem;
+
+/* Section titles and body copy share the same left edge and full measure. */
+.study-page main p:not(.trail, .caption),
+.study-page .text-band {
+  max-width: none;
+}
+.study-page main p:not(.trail, .caption, .note, .limits) {
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  line-height: 1.6;
+  color: var(--subtle);
+}
+.study-page main p:not(.trail, .caption) {
+  text-align: justify;
+  hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+}
+.study-page main h2 {
+  font: 400 clamp(2.25rem, 4.2vw, 4.25rem)/1.08 var(--serif);
   color: var(--forest);
-  font: 400 clamp(2.4rem, 4.5vw, 4.5rem)/1.06 var(--serif);
   letter-spacing: -.025em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
+.study-page .section-heading,
+.study-page .steps li {
+  display: block;
+}
+.study-page .section-heading h2,
+.study-page .context-question h2 {
+  margin-bottom: 1rem;
+}
+.study-page :is(.text-band, .how-intro) { margin-top: 1em; }
+.study-page .steps h3 { margin-bottom: .6rem; }
+.study-page .steps li { padding-top: 1.35rem; }
+.study-page .steps { gap: 1.8rem; }
+.study-page .context-question p { margin: 0; }
+.study-page .flow-heading { margin-bottom: 1.6rem; }

@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="../../../portfolio/bifurkace/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
-  <link rel="stylesheet" href="../../../portfolio/kontext.css">
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=2">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -47,7 +47,7 @@
     <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
   </a>
   <div class="context-question">
-    <h2>When does flow reverse near the artery wall?</h2>
+    <h2>Flow split</h2>
     <div>
       <p>I based the simulation on an experiment with a transparent silicone replica of the artery. I keep the geometry and total inflow fixed and vary how much fluid leaves through each branch. I then compare my calculated velocities with those the researchers measured by tracking tiny particles in the fluid.</p>
       <a href="#dukaz">Compare with the measurements <span aria-hidden="true">↓</span></a>
@@ -60,7 +60,7 @@
       </header>
 
       <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="flow-heading">How flow changes in the branches</h2>
+        <h2 id="galerie-nadpis" class="flow-heading">Flow velocity and wall shear stress</h2>
         <div class="gallery">
           <figure>
             <img src="rovina-80-20.webp" width="800" height="940" loading="lazy" alt="Velocity in the mid-plane for an 80/20 split. A fast orange stream runs from the main stem into the left anterior descending branch; in the right circumflex branch there is a slow blue region with a curled streamline along the outer wall.">
@@ -109,7 +109,7 @@
 
       <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
         <div class="section-heading">
-          <h2 id="postup-nadpis">How I modelled the bifurcation</h2>
+          <h2 id="postup-nadpis">Arterial flow model</h2>
           <p>Why does the fast stream hug the flow divider?</p>
         </div>
         <div class="how-intro">
@@ -122,15 +122,15 @@
         </div>
         <ol class="steps">
           <li>
-            <h3>Geometry</h3>
+            <h3>Bifurcation geometry</h3>
             <p>The inlet diameter is 2.25&nbsp;mm. The branches measure 1.85 and 1.72&nbsp;mm across and meet at 90°. The paper gives no dimensions for the divider tip. I fitted it to the published outlines within 0.03 to 0.05&nbsp;mm.</p>
           </li>
           <li>
-            <h3>Mesh</h3>
+            <h3>Computational mesh</h3>
             <p>I ran the simulation on three meshes from 0.27 to 1.23 million elements. The discretisation error estimated with the GCI method is below 3.4% for flow rates, velocities and pressure drop, and 5 to 9% for area-averaged wall shear stress.</p>
           </li>
           <li>
-            <h3>Model</h3>
+            <h3>Boundary conditions</h3>
             <p>I modelled steady 3D flow with finite elements at a Reynolds number of 250 and a viscosity of 3.08&nbsp;mPa·s. I imposed a fully developed inlet profile and two outlet splits, 80/20 and 55/45. The latter follows Murray’s law.</p>
           </li>
           <li>

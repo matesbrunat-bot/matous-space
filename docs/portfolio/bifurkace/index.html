@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=4" defer></script>
-  <link rel="stylesheet" href="../kontext.css">
+  <link rel="stylesheet" href="../kontext.css?v=2">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -47,7 +47,7 @@
     <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
   </a>
   <div class="context-question">
-    <h2>Kdy se proud u stěny tepny obrátí?</h2>
+    <h2>Rozdělení průtoku</h2>
     <div>
       <p>Vycházím z pokusu s průhlednou silikonovou replikou tepny. V modelu zachovávám tvar větvení i celkový přítok a měním jen to, kolik kapaliny odteče každou větví. Vypočtené rychlosti pak porovnávám s rychlostmi, které vědci určili z pohybu drobných částic v kapalině.</p>
       <a href="#dukaz">Jak vyšlo srovnání s měřením <span aria-hidden="true">↓</span></a>
@@ -60,7 +60,7 @@
       </header>
 
       <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="flow-heading">Jak se mění proudění ve větvích</h2>
+        <h2 id="galerie-nadpis" class="flow-heading">Rychlost proudění a smykové napětí</h2>
         <div class="gallery">
           <figure>
             <img src="rovina-80-20.webp" width="800" height="940" loading="lazy" alt="Rychlost ve středové rovině při dělení 80/20. Rychlý oranžový proud vede z kmene do levé přední větve, v pravé obvodové větvi je u vnější stěny pomalá modrá oblast se stočenou proudnicí.">
@@ -109,7 +109,7 @@
 
       <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
         <div class="section-heading">
-          <h2 id="postup-nadpis">Jak jsem větvení modeloval</h2>
+          <h2 id="postup-nadpis">Model proudění v tepně</h2>
           <p>Proč se proud za hrotem přimkne k jedné stěně a jak jsem model sestavil krok za krokem.</p>
         </div>
         <div class="how-intro">
@@ -122,19 +122,19 @@
         </div>
         <ol class="steps">
           <li>
-            <h3>Geometrie</h3>
+            <h3>Geometrie větvení</h3>
             <p>Fantom jsem sestavil z rozměrů v článku: kmen o průměru 2,25&nbsp;mm a větve 1,85 a 1,72&nbsp;mm svírající 90°. Tvar hrotu autoři číselně neuvádějí. Přizpůsobil jsem ho obrysům v článku s odchylkou 0,03 až 0,05&nbsp;mm.</p>
           </li>
           <li>
-            <h3>Síť</h3>
+            <h3>Výpočetní síť</h3>
             <p>Počítal jsem na třech sítích od 0,27 do 1,23 milionu prvků. Chyba sítě odhadnutá metodou GCI je u průtoků, rychlostí a tlakové ztráty do 3,4&nbsp;%, u plošně průměrovaného smyku 5 až 9&nbsp;%.</p>
           </li>
           <li>
-            <h3>Model</h3>
+            <h3>Okrajové podmínky</h3>
             <p>V simulaci metodou konečných prvků řeším ustálené trojrozměrné proudění kapaliny o viskozitě 3,08&nbsp;mPa·s při Reynoldsově čísle 250. Na vstupu je vyvinutý rychlostní profil a průtok se mezi větve dělí v předepsaném poměru 80/20, nebo 55/45 podle Murrayova zákona.</p>
           </li>
           <li>
-            <h3>Ověření</h3>
+            <h3>Ověření výsledků</h3>
             <p>Smyk na stěně přímého kmene se od vzorce výše liší o 0,03&nbsp;%. Barevné mapy rychlosti z článku jsem převedl na pásma škály široká 0,28&nbsp;Ū, umístil je na geometrii modelu s odchylkou obrysů 19 až 44&nbsp;µm a po krocích 0,01&nbsp;mm porovnal s pásmem modelu. Stejně jsem vyhodnotil i výpočet autorů. V řezu na vstupu do přední větve u dělení 80/20 vyšla shoda 98&nbsp;%, oblast rychlejší než 2&nbsp;Ū zabírá v modelu 5&nbsp;% plochy řezu, v měření 7&nbsp;%.</p>
           </li>
         </ol>
