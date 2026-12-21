@@ -84,23 +84,17 @@
 .study-page .flow-heading { margin-bottom: 1.6rem; }
 
 /* Equations and boundary conditions in the model description. */
-.model-laws {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.6rem 2.3rem;
-  margin: 1.6rem 0 1rem;
+.study-page .model > p math {
+  display: inline math;
+  math-style: compact;
+  font-size: 1.08em;
+  color: var(--forest);
+  margin-inline: .12em;
+  padding-block: .12em;
+  white-space: nowrap;
 }
-.model-laws > div { border-top: 2px solid var(--forest); padding-top: .9rem; }
-.model-laws dt { color: var(--forest); font-weight: 600; }
-.model-laws dd { margin: 0; }
-.model-laws math {
-  margin: 1rem 0 1.1rem;
-  color: var(--teal);
-  font-size: clamp(1.7rem, 2.6vw, 2.25rem);
-  math-style: normal;
-  text-align: start;
-}
-.study-page .model-laws dd p:not(.caption) { margin: 0; }
+.study-page .model > p math mfrac > * { font-size: .83em; }
+#vztahy { scroll-margin-top: 1rem; }
 /* Both articles use the same structure from the model introduction onwards. */
 .study-page .shell { max-width: 86rem; }
 .study-page main > section.model {
@@ -186,11 +180,4 @@
 @media (max-width: 42rem) {
   .bc-map > div { grid-template-columns: minmax(0,1fr); gap: .65rem; }
   .bc-map dd:first-of-type b { display: inline; margin-right: .25rem; }
-}
-@media (max-width: 48rem) {
-  .model-laws { grid-template-columns: minmax(0,1fr); }
-}
-@media (min-width: 48.01rem) {
-  .model-laws dd { display: grid; grid-template-rows: 7.6rem auto; }
-  .model-laws math { align-self: center; justify-self: start; }
 }

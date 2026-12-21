@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../../../portfolio/mikrokanalove-chlazeni/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
-  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=5">
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -107,18 +107,12 @@
 </section>
 <section id="postup" aria-labelledby="postup-nadpis" class="model">
   <h2 id="postup-nadpis">Computational model</h2>
-  <p>In the test rig, heat travels from electric cartridges through copper into water. I want to know how much heat the water carries away and how hot the copper remains at the four thermocouples. My three-dimensional model couples water flow to heat transport in the water, copper, cover and air slots.</p>
-  <p>I assume all 21 channels share the heat and flow equally. That lets me model a single interior channel and its surroundings. I solve for steady conditions at six combinations of flow and power. The water stays liquid. Its viscosity varies with temperature, so heating also changes the velocity profile.</p>
-  <h3 id="vztahy" data-step="01">Flow rate and water temperature rise</h3>
-  <p>At a fixed heating power, increasing the flow sends more water through the channel each second. Each gram absorbs less heat. I use the experimental Reynolds number to set the inlet speed and an energy balance to check the temperature rise along the channel. The temperature field in the block then gives the copper temperatures at the four probes.</p>
-<dl class="model-laws">
-  <div><dt>Reynolds number (dimensionless)</dt><dd><math><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><msub><mi>D</mi><mi>h</mi></msub></mrow><mi>μ</mi></mfrac></math><p>Re compares inertia with viscosity. I use it to set the mean speed Ū (m·s⁻¹) from inlet density ρ (kg·m⁻³), viscosity μ (Pa·s) and hydraulic diameter Dₕ&nbsp;=&nbsp;349&nbsp;µm.</p></dd></div>
-  <div><dt>Water temperature rise (K)</dt><dd><math><mi>ΔT</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>c</mi><mi>p</mi></msub></mrow></mfrac></math><p>At fixed absorbed power P (W), doubling mass flow ṁ (kg·s⁻¹) halves the temperature rise ΔT. I keep specific heat cₚ at 4,182&nbsp;J·kg⁻¹·K⁻¹.</p></dd></div>
-</dl>
-<p>At 200&nbsp;W·cm⁻² the water absorbed about <strong>42.66&nbsp;W</strong> per channel. Raising the flow from 0.237&nbsp;g·s⁻¹ to 0.655&nbsp;g·s⁻¹ reduced the temperature rise from 42.98&nbsp;K to 15.57&nbsp;K.</p>
-  <h3 id="geometrie" data-step="02">Geometry</h3>
+  <p>Heat flows from the cartridge heaters through the copper into the water. At a fixed power, increasing the flow reduces the temperature rise of the water. To see how this affects the copper temperatures at the four thermocouples, I couple water flow with heat transfer in the water, copper, cover and air slots in a single three-dimensional model. I assume all 21 channels share the flow and power equally, so I can model one interior channel and its surroundings.</p>
+  <p id="vztahy">I solve for steady conditions at six combinations of flow rate and heating power. I use the dimensionless Reynolds number <math display="inline"><mi mathvariant="normal">Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><msub><mi>D</mi><mi>h</mi></msub></mrow><mi>μ</mi></mfrac></math>, which compares inertial and viscous forces, to determine the mean inlet speed Ū (m·s⁻¹). The rectangular channel has a hydraulic diameter Dₕ&nbsp;=&nbsp;349&nbsp;µm. I keep water density constant at ρ&nbsp;=&nbsp;998.2&nbsp;kg·m⁻³ and evaluate dynamic viscosity μ (Pa·s) at 15&nbsp;°C at the inlet and at the local water temperature downstream.</p>
+  <p>The mass flow rate through a cross section of area A (m²) is <math display="inline"><mover><mi>m</mi><mo>˙</mo></mover><mo>=</mo><mi>ρ</mi><mi>A</mi><mover><mi>U</mi><mo>¯</mo></mover></math> (kg·s⁻¹). When the water absorbs power P (W) from the walls, its mean temperature rises by <math display="inline"><mrow><mi mathvariant="normal">Δ</mi><mi>T</mi></mrow><mo>=</mo><mfrac><mi>P</mi><mrow><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>c</mi><mi>p</mi></msub></mrow></mfrac></math> (K). The specific heat capacity of water cₚ is 4,182&nbsp;J·kg⁻¹·K⁻¹. At a heat flux of 200&nbsp;W·cm⁻², the water carried away about 42.66&nbsp;W per channel. When I increased the flow from 0.237&nbsp;g·s⁻¹ to 0.655&nbsp;g·s⁻¹, the temperature rise fell from 42.98&nbsp;K to 15.57&nbsp;K.</p>
+  <h3 id="geometrie" data-step="01">Geometry</h3>
   <p>The cell is 44.764&nbsp;mm long and 467&nbsp;µm wide. The channel measures 231 × 713&nbsp;µm in cross-section, with half a copper fin (118&nbsp;µm) on either side. A 12.7&nbsp;mm polycarbonate cover sits on the 6.35&nbsp;mm copper block. I reconstructed three air slots measuring 1.588 × 3.175&nbsp;mm from the available drawings and model data.</p>
-  <h3 id="okraje" data-step="03">Boundary conditions</h3>
+  <h3 id="okraje" data-step="02">Boundary conditions</h3>
   <figure class="boundary">
     <a href="okraje.svg?v=5" title="Open full diagram">
       <span><img src="okraje.svg?v=5" width="1440" height="628" loading="lazy" alt="Twelve cartridges heat four copper blocks. The longitudinal section shows the water path, heat input and cover losses. The cross-section shows the cuts through adjacent fins."></span>
@@ -181,9 +175,9 @@
 <p>I derive the target mean speed Ū from Re. Velocity vanishes around the perimeter, so I divide Ū by a dimensionless factor of 0.977932 on the reported mesh to obtain the prescribed interior value. The table distinguishes these two speeds.</p>
 <p>The authors prescribed 15&nbsp;°C at the inlet in their simulation. I use a mixed condition with inward conductive flux (W·m⁻²) ρ cₚ u (15&nbsp;°C − T), where u is inward speed in m·s⁻¹ and T is local water temperature in °C. Together with advection this supplies the energy of water entering at 15&nbsp;°C. I exclude pressure losses in both plenums.</p>
 </details>
-  <h3 id="sit" data-step="04">Computational mesh</h3>
+  <h3 id="sit" data-step="03">Computational mesh</h3>
   <p>I refined the mesh near walls and at the inlet. Where the inlet meets a stationary wall, velocity drops to zero. I normalised the profile to recover the target flow across the section.</p>
-  <h3 id="overeni" data-step="05">Validation</h3>
+  <h3 id="overeni" data-step="04">Validation</h3>
   <p>I ran each case with 47,502 and 84,096 elements. The largest change at a probe was 0.59 °C. I used the finer of those grids for all comparisons and saved the predictions before extracting the higher-load measurements from the published plot. I did not adjust model parameters to match those points.</p>
 </section>
 </main>

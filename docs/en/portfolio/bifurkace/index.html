@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="../../../portfolio/bifurkace/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
-  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=5">
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -109,18 +109,12 @@
 
       <section id="postup" aria-labelledby="postup-nadpis" class="model">
   <h2 id="postup-nadpis">Computational model</h2>
-  <p>The model represents fluid inside a transparent replica of the left coronary artery. I calculate how it flows through the trunk, turns into the branches and exerts shear on the walls. I use the experimental mixture of water and dimethyl sulfoxide, with a density of 1,057.5&nbsp;kg·m⁻³ and a dynamic viscosity of 3.08&nbsp;mPa·s.</p>
-  <p>I keep the geometry and inlet flow fixed and vary only the fraction leaving through the circumflex. This isolates the effect of flow division on the vortex. I model steady laminar flow of an incompressible Newtonian fluid, without the pulse of a beating heart.</p>
-  <h3 id="vztahy" data-step="01">Inlet flow and wall shear stress</h3>
-  <p>Both flow splits share the same straight inlet. I use the experimental Reynolds number to set the common flow rate. The velocity profile here is parabolic, so I can also calculate wall shear stress directly and use it to check the simulation upstream of the fork.</p>
-<dl class="model-laws">
-  <div><dt>Reynolds number (dimensionless)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math><p>Re compares inertia with viscous forces. At Re&nbsp;=&nbsp;250 the test fluid enters the 2.25&nbsp;mm inlet at a mean speed of 0.324&nbsp;m·s⁻¹. Multiplying by the inlet area gives 77.2&nbsp;mL·min⁻¹.</p></dd></div>
-  <div><dt>Wall shear stress in a straight tube (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math><p>The steeper the velocity gradient at the wall, the higher the shear stress. The formula gives 3.544&nbsp;Pa in the straight inlet and the model gives 3.543&nbsp;Pa. At the fork, inertia carries the fast core towards the divider and slower fluid can reverse near the outer wall. Here I use local velocity gradients to compute shear.</p></dd></div>
-</dl>
-<p class="note">Ū denotes mean inlet speed (m·s⁻¹), D inlet diameter (m) and τ wall shear stress (Pa). Fluid density ρ is 1,057.5&nbsp;kg·m⁻³ and viscosity μ is 3.08&nbsp;mPa·s.</p>
-  <h3 id="geometrie" data-step="02">Geometry</h3>
+  <p>Flow in the straight coronary artery inlet is fastest at the centre. At the fork, inertia carries this fast core towards the divider, while slower fluid near the outer wall can reverse direction and form a vortex. In my model of the transparent replica, I keep the inlet flow and geometry fixed and vary only the fraction leaving through the circumflex branch. I track how this affects the position of the vortex and the shear stress on the wall.</p>
+  <p id="vztahy">As in the experiment, I model steady laminar flow without a heartbeat. I treat the mixture of water and dimethyl sulfoxide as an incompressible Newtonian fluid with density ρ&nbsp;=&nbsp;1,057.5&nbsp;kg·m⁻³ and dynamic viscosity μ&nbsp;=&nbsp;3.08&nbsp;mPa·s. The dimensionless Reynolds number <math display="inline"><mi mathvariant="normal">Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math> relates mean speed to inlet diameter D. For Re&nbsp;=&nbsp;250 and D&nbsp;=&nbsp;2.25&nbsp;mm, the mean speed is Ū&nbsp;=&nbsp;0.324&nbsp;m·s⁻¹. Multiplying by the cross-sectional area A (m²) gives the volumetric flow rate <math display="inline"><mi>Q</mi><mo>=</mo><mi>A</mi><mover><mi>U</mi><mo>¯</mo></mover></math>. In both cases the inlet delivers 77.2&nbsp;mL·min⁻¹.</p>
+  <p>Fluid at the stationary wall is at rest. The more steeply velocity rises away from the wall, the higher the shear stress. The parabolic velocity profile in the straight inlet lets me check wall shear stress using <math display="inline"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math>. This gives 3.544&nbsp;Pa, compared with 3.543&nbsp;Pa in the model. At the fork, the profile changes shape, so I calculate shear stress from the local velocity gradient normal to the wall.</p>
+  <h3 id="geometrie" data-step="01">Geometry</h3>
   <p>The left main stem (LM) is 32.5&nbsp;mm long and 2.25&nbsp;mm in diameter. The anterior descending branch (LAD) measures 1.85&nbsp;mm across and turns 55° from the inlet axis. The circumflex (LCx) measures 1.72&nbsp;mm across and turns 35°. Each branch is 32&nbsp;mm long. I fitted the divider tip to the published outlines within 0.03 to 0.05&nbsp;mm.</p>
-  <h3 id="okraje" data-step="03">Boundary conditions</h3>
+  <h3 id="okraje" data-step="02">Boundary conditions</h3>
   <figure class="boundary">
     <a href="okraje.svg?v=5" title="Open full diagram">
       <span><img src="okraje.svg?v=5" width="1440" height="628" loading="lazy" alt="Two syringe pumps draw fluid from a silicone replica. The model has a bottom inlet, a pressure outlet on the left and a prescribed flow outlet on the right."></span>
@@ -158,9 +152,9 @@
 </tbody></table></div>
 <p>The second split follows Murray’s law. Both runs use the same developed inflow. The LAD pressure sets the reference for pressure differences in the model.</p>
 </details>
-  <h3 id="sit" data-step="04">Computational mesh</h3>
+  <h3 id="sit" data-step="03">Computational mesh</h3>
   <p>For the 80% and 20% split I compared three meshes with 0.27 to 1.23 million elements. Grid convergence estimates are at most 3.4% for flow rates, velocities and pressure drop and 5–9% for area-averaged shear stress.</p>
-  <h3 id="overeni" data-step="05">Validation</h3>
+  <h3 id="overeni" data-step="04">Validation</h3>
   <p>The wall shear stress in the straight main stem differs from the analytical solution by 0.03%. I converted the colour velocity maps from the paper into scale bands 0.28&nbsp;Ū wide, registered them onto the model geometry with an outline deviation of 19 to 44&nbsp;µm, and compared them with the model band in steps of 0.01&nbsp;mm. I evaluated the authors’ simulation in the same way. In the cross-section at the entrance to the anterior descending branch for the 80/20 split, agreement was 98%; the region faster than 2&nbsp;Ū covers 5% of the section in the model and 7% in the measurement.</p>
 <p class="note"><strong>Model limitations.</strong> The flow is steady, without the heartbeat pulse, and the wall is rigid. I left out points closer than 60&nbsp;µm to the wall, because a measurement with a 0.42&nbsp;mm depth of field blurs the velocity there.</p>
 </section>
