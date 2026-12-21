@@ -18,7 +18,7 @@
   <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/mikrokanalove-chlazeni/">
   <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/mikrokanalove-chlazeni/">
   <link rel="stylesheet" href="../../assets/sekce.css?v=10">
-  <link rel="stylesheet" href="studie.css">
+  <link rel="stylesheet" href="studie.css?v=2">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=3" defer></script>
   <link rel="stylesheet" href="../kontext.css?v=6">
@@ -51,24 +51,75 @@
       <a href="#dukaz">Porovnat všechny čtyři sondy <span aria-hidden="true">↓</span></a>
     </div>
   </div>
-  <figure class="experiment">
-    <div class="bar"><div class="switch" role="group" aria-label="Veličina"><button aria-pressed="true" data-mode="0">Teplota</button><button aria-pressed="false" data-mode="1">Rychlost</button></div><span>200 W/cm² · Re = 1220</span></div>
-    <div class="field"><img width="1920" height="838" src="teplota.webp" alt="Voda se ohřívá nejprve podél stěn kanálku.">
-    <img width="1920" height="838" src="rychlost.webp" alt="Voda je nejrychlejší uprostřed průřezu. " aria-hidden="true">
-    <div class="probe"></div></div>
-    <div class="positions"><button data-ix="0" aria-pressed="false">0,1 mm</button><button data-ix="1" aria-pressed="false">1 mm</button><button data-ix="2" aria-pressed="false">5 mm</button><button data-ix="3" aria-pressed="false">21,59 mm</button><button data-ix="4" aria-pressed="false">39,76 mm</button></div>
-    <div class="bar readout"><button id="pause">Pozastavit</button><strong id="value"></strong><span class="scale"><span>14 °C</span><i></i><span>80 °C</span></span></div>
+  <figure id="proud" class="experiment" aria-label="Průchod vody jedním mikrokanálkem">
+    <div class="flow-tools">
+      <div class="switch" role="group" aria-label="Barevná mapa"><button aria-pressed="true" data-mode="0">Teplota</button><button aria-pressed="false" data-mode="1">Rychlost</button></div>
+      <label>Režim <select id="flow-case">
+        <option value="B1">B1 · 200 W·cm⁻² · Re = 442</option>
+        <option value="B3">B3 · 200 W·cm⁻² · Re = 1220</option>
+        <option value="A2">A2 · 100 W·cm⁻² · Re = 890</option>
+      </select></label>
+    </div>
+    <div class="views">
+      <div class="sideview">
+        <div class="flow-title"><strong>Podélný řez vodou</strong><span>44,764 mm</span></div>
+        <div class="direction"><span>Přítok · 15 °C</span><i></i><span>Výstup · <span id="bulk">58,0 °C</span></span></div>
+        <div class="lid">Průhledný kryt</div>
+        <div class="river">
+          <canvas class="map" width="700" height="57" aria-label="Pole ve svislé rovině uprostřed šířky kanálku"></canvas>
+          <canvas id="particles" aria-hidden="true"></canvas>
+          <i class="slice"></i>
+        </div>
+        <div class="copper"><span>↑ ↑ ↑</span>Ohřev přes měděné dno<span>↑ ↑ ↑</span></div>
+        <div class="pick-label">Poloha příčného řezu od vstupu</div>
+        <div class="positions" role="group" aria-label="Poloha příčného řezu od vstupu"><button data-ix="0" aria-pressed="false">0,1<small> mm</small></button><button data-ix="1" aria-pressed="false">1<small> mm</small></button><button data-ix="2" aria-pressed="false">5<small> mm</small></button><button data-ix="3" aria-pressed="true">21,59<small> mm</small></button><button data-ix="4" aria-pressed="false">39,76<small> mm</small></button></div>
+      </div>
+      <div class="endview">
+        <div class="flow-title"><strong>Příčný řez</strong><span id="where"></span></div>
+        <div class="cross-wrap">
+          <div class="cut">
+            <div class="lid"></div>
+            <div class="ribs"><canvas class="map" width="50" height="153" aria-label="Pohled do kanálku ve směru proudu"></canvas></div>
+          </div>
+          <div class="section-info"><span>231 × 713 µm</span><strong id="value" aria-live="polite"></strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="local-value" hidden></div>
+    <div class="flow-legend"><span id="quantity"></span><div class="ramp"><i></i><div id="ticks"></div></div></div>
+    <div class="playback">
+      <button id="pause">Pozastavit</button>
+      <button id="pulse" aria-pressed="false">Vypustit řadu částic</button>
+      <select id="pace" aria-label="Zpomalení pohybu"><option value="250">250× pomaleji</option><option value="500">500× pomaleji</option><option value="1000">1000× pomaleji</option></select>
+      <span id="transit"></span>
+    </div>
+    <noscript><style>.experiment > :not(noscript){display:none}</style>Pro animaci zapni JavaScript. Podélné řezy s teplotami sond jsou níže.</noscript>
   </figure>
-  <p class="caption">Pět řezů vodou po směru proudění. Vyber polohu od vstupu nebo přepni na rychlost. Animace postupně zvýrazňuje řezy ustáleným proudem, rozestupy jsou schematické.</p>
+  <p class="caption">Bílé částice sledují vypočtený proud vody. Přepni z režimu B1 na B3. Při stejném ohřevu teče voda rychleji a odtéká chladnější. Vypusť řadu částic a sleduj, jak střed proudu předbíhá okraje.</p>
+  <p class="caption">Přejeď kurzorem nebo klepni do barevné mapy pro orientační odečet teploty a rychlosti. Pole je ustálené, pohybují se jen částice. Výška podélného řezu je zvětšená. Svislá čára označuje příčný řez ve zvolené vzdálenosti od vstupu. Na výstupu uvádím teplotu vody průměrovanou podle průtoku.</p>
 </header>
-<section>
+<section id="med">
 <h2>Teplota mědi pod kanálkem</h2>
-<p>V těchto podélných řezech teče voda zleva doprava úzkým pruhem nad mědí. Tři tmavé zářezy dole ukazují vzduchové drážky. Všechny řezy mají stejnou barevnou stupnici.</p>
+<p>Ve stejném podélném řezu teď ukazuji i celý měděný blok pod vodou. Voda proudí tenkým pruhem nahoře, pod bílou linkou je měď. Čtyři bloky přivádějí teplo zespodu. Tmavé mezery mezi nimi jsou vzduchové drážky. Značky TC1 až TC4 leží v místech termočlánků a ukazují vypočtenou teplotu mědi.</p>
+<div class="solid-scale"><strong>Teplota vody a mědi (°C)</strong><div class="ramp"><i></i><div><span>14</span><span>35</span><span>56</span><span>77</span><span>98</span><span>119</span><span>140</span></div></div></div>
 <div class="gallery">
-<figure><figcaption>200 W/cm² · Re = 442</figcaption><img loading="lazy" src="rez-b1.webp" width="1120" height="160" alt="Při pomalejším proudění dosáhne poslední sonda v modelu 120,3 °C."><p class="caption">Při pomalejším proudění dosáhne poslední sonda v modelu 120,3 °C.</p></figure>
-<figure><figcaption>200 W/cm² · Re = 1220</figcaption><img loading="lazy" src="rez-b3.webp" width="1120" height="160" alt="Při stejném zatížení a vyšším průtoku má voda na výstupu v průměru 30,6&nbsp;°C, zatímco měď u poslední sondy dosahuje 88,3&nbsp;°C."><p class="caption">Při stejném zatížení a vyšším průtoku má voda na výstupu v průměru 30,6&nbsp;°C, zatímco měď u poslední sondy dosahuje 88,3&nbsp;°C.</p></figure>
-<figure><figcaption>100 W/cm² · Re = 890</figcaption><img loading="lazy" src="rez-a2.webp" width="1120" height="160" alt="Při polovičním zatížení a středním průtoku vychází 56,4 °C."><p class="caption">Při polovičním zatížení a středním průtoku vychází 56,4 °C.</p></figure>
-</div><div class="scale"><span>14 °C</span><i></i><span>140 °C</span></div>
+<figure>
+  <figcaption><strong>B1 · 200 W·cm⁻² · Re = 442</strong><span>Voda →</span></figcaption>
+  <div class="solid"><img loading="lazy" src="rez-b1.webp" width="1120" height="160" alt="Podélná teplotní mapa vody a mědi, ohřev zespodu"><i style="left:11.1697%"></i><i style="left:37.0566%"></i><i style="left:62.9434%"></i><i style="left:88.8303%"></i></div>
+  <div class="readings"><span>TC1 <strong>75,3 °C</strong></span><span>TC2 <strong>92,9 °C</strong></span><span>TC3 <strong>107,6 °C</strong></span><span>TC4 <strong>120,3 °C</strong></span></div>
+</figure>
+<figure>
+  <figcaption><strong>B3 · 200 W·cm⁻² · Re = 1220</strong><span>Voda →</span></figcaption>
+  <div class="solid"><img loading="lazy" src="rez-b3.webp" width="1120" height="160" alt="Podélná teplotní mapa vody a mědi, ohřev zespodu"><i style="left:11.1697%"></i><i style="left:37.0566%"></i><i style="left:62.9434%"></i><i style="left:88.8303%"></i></div>
+  <div class="readings"><span>TC1 <strong>59,1 °C</strong></span><span>TC2 <strong>71,2 °C</strong></span><span>TC3 <strong>80,3 °C</strong></span><span>TC4 <strong>88,3 °C</strong></span></div>
+</figure>
+<figure>
+  <figcaption><strong>A2 · 100 W·cm⁻² · Re = 890</strong><span>Voda →</span></figcaption>
+  <div class="solid"><img loading="lazy" src="rez-a2.webp" width="1120" height="160" alt="Podélná teplotní mapa vody a mědi, ohřev zespodu"><i style="left:11.1697%"></i><i style="left:37.0566%"></i><i style="left:62.9434%"></i><i style="left:88.8303%"></i></div>
+  <div class="readings"><span>TC1 <strong>39,7 °C</strong></span><span>TC2 <strong>46,5 °C</strong></span><span>TC3 <strong>51,8 °C</strong></span><span>TC4 <strong>56,4 °C</strong></span></div>
+</figure>
+</div>
+<p class="caption">Při zatížení 200 W·cm⁻² klesla se zvýšením průtoku teplota mědi u poslední sondy ze 120,3 °C na 88,3 °C. V režimu B3 tak byla měď u této sondy téměř o 58 °C teplejší než voda na výstupu.</p>
 </section>
 <section id="dukaz">
 <h2>Srovnání s měřením</h2>
@@ -184,4 +235,4 @@
 <footer class="study-footer">
 <p>Experiment provedli W. Qu a I. Mudawar, <cite>International Journal of Heat and Mass Transfer</cite> 45 (2002), 2549–2565. Výpočet a zpracování pro portfolio jsem udělal sám.</p>
 <nav><a href="https://doi.org/10.1016/S0017-9310%2801%2900337-4">Původní studie</a><a href="https://engineering.purdue.edu/mudawar/files/articles-all/2002/2002_1.pdf#page=9">Měření v obr. 7</a><a href="data.csv">Porovnání v CSV</a></nav>
-</footer></div><script src="rezy.js" defer></script></body></html>
+</footer></div><script src="proud.js" defer></script><script src="rezy.js?v=2" defer></script></body></html>

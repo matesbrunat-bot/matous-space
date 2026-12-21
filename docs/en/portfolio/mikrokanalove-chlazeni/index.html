@@ -18,7 +18,7 @@
   <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/mikrokanalove-chlazeni/">
   <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/mikrokanalove-chlazeni/">
   <link rel="stylesheet" href="../../../assets/sekce.css?v=10">
-  <link rel="stylesheet" href="../../../portfolio/mikrokanalove-chlazeni/studie.css">
+  <link rel="stylesheet" href="../../../portfolio/mikrokanalove-chlazeni/studie.css?v=2">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
   <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
@@ -51,24 +51,75 @@
       <a href="#dukaz">Compare all four probes <span aria-hidden="true">↓</span></a>
     </div>
   </div>
-  <figure class="experiment">
-    <div class="bar"><div class="switch" role="group" aria-label="Quantity"><button aria-pressed="true" data-mode="0">Temperature</button><button aria-pressed="false" data-mode="1">Speed</button></div><span>200 W/cm² · Re = 1220</span></div>
-    <div class="field"><img width="1920" height="838" src="../../../portfolio/mikrokanalove-chlazeni/teplota.webp" alt="Water heats up first along the channel walls.">
-    <img width="1920" height="838" src="../../../portfolio/mikrokanalove-chlazeni/rychlost.webp" alt="Water moves fastest in the core. " aria-hidden="true">
-    <div class="probe"></div></div>
-    <div class="positions"><button data-ix="0" aria-pressed="false">0.1 mm</button><button data-ix="1" aria-pressed="false">1 mm</button><button data-ix="2" aria-pressed="false">5 mm</button><button data-ix="3" aria-pressed="false">21.59 mm</button><button data-ix="4" aria-pressed="false">39.76 mm</button></div>
-    <div class="bar readout"><button id="pause">Pause</button><strong id="value"></strong><span class="scale"><span>14 °C</span><i></i><span>80 °C</span></span></div>
+  <figure id="proud" class="experiment" aria-label="Water travelling through a single microchannel">
+    <div class="flow-tools">
+      <div class="switch" role="group" aria-label="Colour map"><button aria-pressed="true" data-mode="0">Temperature</button><button aria-pressed="false" data-mode="1">Speed</button></div>
+      <label>Case <select id="flow-case">
+        <option value="B1">B1 · 200 W·cm⁻² · Re = 442</option>
+        <option value="B3">B3 · 200 W·cm⁻² · Re = 1220</option>
+        <option value="A2">A2 · 100 W·cm⁻² · Re = 890</option>
+      </select></label>
+    </div>
+    <div class="views">
+      <div class="sideview">
+        <div class="flow-title"><strong>Water along the channel</strong><span>44.764 mm</span></div>
+        <div class="direction"><span>Inlet · 15 °C</span><i></i><span>Outlet · <span id="bulk">58.0 °C</span></span></div>
+        <div class="lid">Transparent cover</div>
+        <div class="river">
+          <canvas class="map" width="700" height="57" aria-label="Vertical plane through the centre of the channel"></canvas>
+          <canvas id="particles" aria-hidden="true"></canvas>
+          <i class="slice"></i>
+        </div>
+        <div class="copper"><span>↑ ↑ ↑</span>Heat through the copper base<span>↑ ↑ ↑</span></div>
+        <div class="pick-label">Cross section distance from inlet</div>
+        <div class="positions" role="group" aria-label="Cross section distance from inlet"><button data-ix="0" aria-pressed="false">0.1<small> mm</small></button><button data-ix="1" aria-pressed="false">1<small> mm</small></button><button data-ix="2" aria-pressed="false">5<small> mm</small></button><button data-ix="3" aria-pressed="true">21.59<small> mm</small></button><button data-ix="4" aria-pressed="false">39.76<small> mm</small></button></div>
+      </div>
+      <div class="endview">
+        <div class="flow-title"><strong>Cross section</strong><span id="where"></span></div>
+        <div class="cross-wrap">
+          <div class="cut">
+            <div class="lid"></div>
+            <div class="ribs"><canvas class="map" width="50" height="153" aria-label="Looking downstream into the channel"></canvas></div>
+          </div>
+          <div class="section-info"><span>231 × 713 µm</span><strong id="value" aria-live="polite"></strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="local-value" hidden></div>
+    <div class="flow-legend"><span id="quantity"></span><div class="ramp"><i></i><div id="ticks"></div></div></div>
+    <div class="playback">
+      <button id="pause">Pause</button>
+      <button id="pulse" aria-pressed="false">Release a row of particles</button>
+      <select id="pace" aria-label="Playback slowdown"><option value="250">250× slower</option><option value="500">500× slower</option><option value="1000">1000× slower</option></select>
+      <span id="transit"></span>
+    </div>
+    <noscript><style>.experiment > :not(noscript){display:none}</style>Enable JavaScript for the animation. Temperature maps and probe readings follow below.</noscript>
   </figure>
-  <p class="caption">Five sections along the flow. Choose a distance from the inlet or switch to speed. The animation highlights successive sections of steady flow. Spacing is schematic.</p>
+  <p class="caption">White particles follow the computed water flow. Switch from B1 to B3. At the same heat load, water flows faster and leaves cooler. Release a row of particles to see the centre pull ahead of the edges.</p>
+  <p class="caption">Hover over or tap either colour map to sample local temperature and speed. The field is steady and only the particles move. The longitudinal view exaggerates channel height. The vertical line marks the selected cross section measured from the inlet. Outlet temperature is a flow-weighted average.</p>
 </header>
-<section>
+<section id="med">
 <h2>Copper temperature beneath the channel</h2>
-<p>Water flows from left to right in the narrow strip above the copper. Three dark notches mark the air slots. All longitudinal sections share one temperature scale.</p>
+<p>The same longitudinal plane now includes the full copper block beneath the water. Water flows in the narrow strip at the top. Copper lies below the white line. Four blocks supply heat from below, separated by dark air slots. TC1 to TC4 mark the thermocouple positions and show the computed copper temperatures.</p>
+<div class="solid-scale"><strong>Water and copper temperature (°C)</strong><div class="ramp"><i></i><div><span>14</span><span>35</span><span>56</span><span>77</span><span>98</span><span>119</span><span>140</span></div></div></div>
 <div class="gallery">
-<figure><figcaption>200 W/cm² · Re = 442</figcaption><img loading="lazy" src="../../../portfolio/mikrokanalove-chlazeni/rez-b1.webp" width="1120" height="160" alt="At the lower flow rate the last probe reaches 120.3 °C in the model."><p class="caption">At the lower flow rate the last probe reaches 120.3 °C in the model.</p></figure>
-<figure><figcaption>200 W/cm² · Re = 1220</figcaption><img loading="lazy" src="../../../portfolio/mikrokanalove-chlazeni/rez-b3.webp" width="1120" height="160" alt="At the same heat load and a higher flow rate, the mean water temperature at the outlet is 30.6&nbsp;°C while the copper at the last probe reaches 88.3&nbsp;°C."><p class="caption">At the same heat load and a higher flow rate, the mean water temperature at the outlet is 30.6&nbsp;°C while the copper at the last probe reaches 88.3&nbsp;°C.</p></figure>
-<figure><figcaption>100 W/cm² · Re = 890</figcaption><img loading="lazy" src="../../../portfolio/mikrokanalove-chlazeni/rez-a2.webp" width="1120" height="160" alt="At half the load and an intermediate flow rate I predict 56.4 °C."><p class="caption">At half the load and an intermediate flow rate I predict 56.4 °C.</p></figure>
-</div><div class="scale"><span>14 °C</span><i></i><span>140 °C</span></div>
+<figure>
+  <figcaption><strong>B1 · 200 W·cm⁻² · Re = 442</strong><span>Water →</span></figcaption>
+  <div class="solid"><img loading="lazy" src="../../../portfolio/mikrokanalove-chlazeni/rez-b1.webp" width="1120" height="160" alt="Longitudinal temperature map of water and copper, heated from below"><i style="left:11.1697%"></i><i style="left:37.0566%"></i><i style="left:62.9434%"></i><i style="left:88.8303%"></i></div>
+  <div class="readings"><span>TC1 <strong>75.3 °C</strong></span><span>TC2 <strong>92.9 °C</strong></span><span>TC3 <strong>107.6 °C</strong></span><span>TC4 <strong>120.3 °C</strong></span></div>
+</figure>
+<figure>
+  <figcaption><strong>B3 · 200 W·cm⁻² · Re = 1220</strong><span>Water →</span></figcaption>
+  <div class="solid"><img loading="lazy" src="../../../portfolio/mikrokanalove-chlazeni/rez-b3.webp" width="1120" height="160" alt="Longitudinal temperature map of water and copper, heated from below"><i style="left:11.1697%"></i><i style="left:37.0566%"></i><i style="left:62.9434%"></i><i style="left:88.8303%"></i></div>
+  <div class="readings"><span>TC1 <strong>59.1 °C</strong></span><span>TC2 <strong>71.2 °C</strong></span><span>TC3 <strong>80.3 °C</strong></span><span>TC4 <strong>88.3 °C</strong></span></div>
+</figure>
+<figure>
+  <figcaption><strong>A2 · 100 W·cm⁻² · Re = 890</strong><span>Water →</span></figcaption>
+  <div class="solid"><img loading="lazy" src="../../../portfolio/mikrokanalove-chlazeni/rez-a2.webp" width="1120" height="160" alt="Longitudinal temperature map of water and copper, heated from below"><i style="left:11.1697%"></i><i style="left:37.0566%"></i><i style="left:62.9434%"></i><i style="left:88.8303%"></i></div>
+  <div class="readings"><span>TC1 <strong>39.7 °C</strong></span><span>TC2 <strong>46.5 °C</strong></span><span>TC3 <strong>51.8 °C</strong></span><span>TC4 <strong>56.4 °C</strong></span></div>
+</figure>
+</div>
+<p class="caption">At 200 W·cm⁻², higher flow reduced the copper temperature at the last probe from 120.3 °C to 88.3 °C. In B3 the copper at this probe was almost 58 °C warmer than the mean outlet water temperature.</p>
 </section>
 <section id="dukaz">
 <h2>Comparison with measurements</h2>
@@ -184,4 +235,4 @@
 <footer class="study-footer">
 <p>Experiment by W. Qu and I. Mudawar, <cite>International Journal of Heat and Mass Transfer</cite> 45 (2002), 2549–2565. I ran the simulation and prepared the portfolio material myself.</p>
 <nav><a href="https://doi.org/10.1016/S0017-9310%2801%2900337-4">Original study</a><a href="https://engineering.purdue.edu/mudawar/files/articles-all/2002/2002_1.pdf#page=9">Measurements in Fig. 7</a><a href="../../../portfolio/mikrokanalove-chlazeni/data.csv">Comparison CSV</a></nav>
-</footer></div><script src="../../../portfolio/mikrokanalove-chlazeni/rezy.js" defer></script></body></html>
+</footer></div><script src="../../../portfolio/mikrokanalove-chlazeni/proud.js" defer></script><script src="../../../portfolio/mikrokanalove-chlazeni/rezy.js?v=2" defer></script></body></html>
