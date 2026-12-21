@@ -23,6 +23,9 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=3" defer></script>
+  <link rel="stylesheet" href="../kontext.css?v=6">
+  <link rel="stylesheet" href="../pole.css">
+  <link rel="stylesheet" href="../sondy.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -38,102 +41,123 @@
       <header class="hero-full">
         <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Replikace · Tekutiny</p>
         <h1>Proudění zúženou trubicí</h1>
-        <p class="hero-lead">Za zúžením, které ubere 75&nbsp;% průřezu, vystřelí proud 4,6krát rychlejší, než je střední rychlost v trubici, a u stěny se za ním točí zpětný proud. Můj model se od přímé numerické simulace liší v rychlosti na ose nejvýš o <strong>0,05&nbsp;%</strong>.</p>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>Částice unášené proudem přes zúžení</span><span>Můj model · Re 500</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1280" height="334" fetchpriority="high" alt="Animace: trubice zleva doprava se zúžením vlevo. Částice v ose za hrdlem zrychlí do oranžového a červeného proudu, který se táhne celou délkou obrázku. U horní i dolní stěny za zúžením krouží pomalé modré částice pozpátku v zóně zpětného proudu.">
-        </figure>
-      </header>
+        <p class="context-intro" id="vyuziti">Když se průsvit tepny zmenší, krev zúženým místem zrychlí. Za ním se céva znovu rozšíří, ale rychlý proud ještě nějakou dobu pokračuje středem. U stěny přitom může krev téct opačně. Právě tam se mění směr třecí síly, kterou proud působí na stěnu.</p>
+  <p class="context-intro">Pro studium tohoto jevu stačí rovná trubice s hladkým zúžením. Odpadnou tak vlivy zakřivení cévy i větvení. Počítám proudění v podélném řezu trubicí, ve které se průměr v nejužším místě zmenší na polovinu.</p>
+  <a class="context-art" href="kontext.svg" title="Otevřít celé schéma">
+    <span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="Od zúžené tepny přes idealizovanou trubici k rychlému proudu v ose a zpětnému toku u stěny."></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+  </a>
+  <div class="context-question">
+    <h2>Rychlost v ose a zpětný tok</h2>
+    <p>Při stejném tvaru trubice měním bezrozměrné Reynoldsovo číslo Re. Sleduji, kam až dosáhne zpětný tok a ve kterém místě začne kapalina u stěny znovu proudit po směru hlavního proudu.</p>
+    <a href="#dukaz">Srovnání s DNS ↓</a>
+  </div>
+  <figure id="proud" class="lab explore tube">
+   <div class="fallback"><img src="hrdlo.webp" alt="Rychlost v ose a zpětný tok"></div>
+   <div class="active">
+    <div class="toolbar"><div class="buttons9"><strong>Re (bezrozměrné)</strong><button data-k="0">200</button><button data-k="1">500</button><button data-k="2">1000</button></div><span class="normal">Konec zpětného toku <b class="end"></b></span></div><div class="tube-head"><span>Směr proudění →</span><span>Hrdlo · 0 D</span><span>Poloměr 3,2×</span></div>
+   <div class="tube-map scene"><canvas width="1600" height="320" aria-label="Podélný řez. Šipkami posouvej řez v grafu." tabindex="0"></canvas>
+   <div class="throat"></div><div class="slice"></div><div class="zone"></div></div>
+    <div class="key9"><span class="range-note">Osová rychlost v násobcích U</span><div class="ramp9"><i></i><div class="ticks"><span>−0,5</span><span>1</span><span>2,5</span><span>4</span><span>5,5</span></div></div><span class="units">1</span></div>
+    <div class="line10">Bílá čára určuje polohu podél trubice. Rychlost odečítám v ose a smyk na stěně.</div>
+    <div class="trace9"><div class="signals"><span class="series-name">Poměry (bezrozměrné)</span><button data-m="0">Rychlost v ose<output aria-live="off"></output></button><button data-m="1">Smyk stěny<output aria-live="off"></output></button></div>
+     <div class="graph">
+       <div class="axis-y"></div>
+       <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+         <path class="baseline" stroke="#aacecf" stroke-dasharray="4 5"/>
+         <polyline stroke="#78e3d6" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
 
-      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Galerie</h2>
-        <div class="gallery">
-          <figure class="gallery-wide">
-            <img src="rust.webp" width="1280" height="286" loading="lazy" alt="Animace: Reynoldsovo číslo roste z 50 na 1000 a zpět. S ním se proud z hrdla protahuje doprava a čárkované proudnice zpětného proudu u stěny se natahují. Červená značka přilnutí proudu ke stěně se posouvá z 1,7 až na 21,4 průměru.">
-            <figcaption>Re od 50 do 1000: proud z hrdla doletí dál a zóna zpětného proudu se protáhne z 1,7 na 21,4 průměru. Každý snímek je samostatně spočítaný stav.</figcaption>
-          </figure>
-          <figure class="gallery-wide">
+       </svg>
+       <div class="cursor"><i></i></div><div class="axis-x"><span>−2 D</span><span>Poloha</span><span>14 D</span></div>
+       <input aria-label="Poloha" type="range" min="0" max="800" value="200" step="1">
+     </div>
+    </div>
+    <div class="playrow"><button class="pause">Přehrát</button><select aria-label="Rychlost přehrávání"><option value="1">1× </option><option value="0.5">0,5× </option><option value="2">2× </option></select><div class="presets"><button data-at="100">Hrdlo</button><button data-at="200">Za hrdlem</button><button data-at="600">Dál po proudu</button></div><span class="now"></span></div>
+   </div>
+  </figure>
+  <p class="caption">Přepni na smyk stěny a posouvej bílou čáru v obrázku nebo grafu. Záporný smyk označuje zpětný tok. Zlatá značka ukazuje, kde se proud znovu přimkne ke stěně. Pro Re&nbsp;=&nbsp;1&nbsp;000 (bezrozměrné) leží tento bod až za pravým okrajem. Částice sledují vypočtené ustálené pole. Volba tempa mění jen rychlost přehrávání. Vzdálenost z udávám v průměrech D od hrdla, osovou rychlost v násobcích střední vstupní rychlosti U a smyk v násobcích smyku v rovné trubici. Oba poměry jsou bezrozměrné. Čárkovaná linka v grafu smyku značí nulu.</p>
+</header>
+<section id="galerie" class="gallery-section" aria-labelledby="galerie-nadpis">
+  <h2 id="galerie-nadpis">Proud v hrdle a podél stěny</h2>
+  <div class="gallery">
+<figure class="gallery-wide">
             <img src="hrdlo.webp" width="1600" height="720" loading="lazy" alt="Hrdlo zblízka ve skutečném měřítku. Nahoře rychlost s proudnicemi: za hrdlem rychlé červené jádro, u stěn pomalé modré oblasti s čárkovanými uzavřenými proudnicemi. Dole vířivost: z okraje hrdla se táhnou dvě tenké barevné vrstvy, nahoře červená, dole modrá.">
             <figcaption>Hrdlo ve skutečném měřítku při Re 500: proud se odtrhne od stěny 0,21 průměru za středem zúžení a na okraji proudu vznikne tenká vrstva silné vířivosti.</figcaption>
           </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="stena.webp" width="1600" height="370" loading="lazy" alt="Vnitřní stěna trubice s odříznutou přední polovinou, obarvená smykovým napětím. V hrdle tmavě červený pruh, hned za ním modrý pruh záporného smyku, dál po proudu světle modrá stěna.">
             <figcaption>Vnitřní stěna s odříznutou přední polovinou, Re 500: smyk v hrdle 34krát větší než v nezúžené trubici, za ním záporný, protože proud u stěny teče zpět.</figcaption>
           </figure>
-          <figure>
-            <img src="sit.webp" width="800" height="375" loading="lazy" alt="Trojúhelníková síť v horní polovině hrdla. U zakřivené stěny jsou trojúhelníky výrazně menší než u osy.">
-            <figcaption>Výpočetní síť v hrdle: u stěny jsou trojúhelníky 4krát menší než uvnitř.</figcaption>
-          </figure>
-          <figure>
+<figure>
             <img src="delka.webp" width="800" height="560" loading="lazy" alt="Graf vzdálenosti přilnutí proudu za zúžením podle Reynoldsova čísla. Body modelu leží téměř na přímce od 1,7 průměru při Re 50 do 21,4 průměru při Re 1000. Kroužek DNS při Re 500 leží na bodě modelu.">
             <figcaption>Zóna zpětného proudu roste s Re téměř lineárně. Při Re 500 končí 11,31 průměru za zúžením, podle DNS 11,33.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">K čemu to je</h2>
-        <div>
-          <p>Zúžená tepna, stenóza, je typický následek aterosklerózy. V hrdle krev silně tře o stěnu a za ním se proud odtrhne a u stěny se vrací, což podporuje další ukládání plátu i vznik sraženin. Model ověřený na čisté geometrii je základ, na kterém se dá spolehlivě zkoumat, jak s mírou zúžení roste tlaková ztráta nebo smyk na stěně.</p>
-        </div>
-      </section>
-
-      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="dukaz-nadpis">Důkaz</h2>
-          <p>Rychlost na ose se od přímé numerické simulace (DNS) liší nejvýš o 0,05&nbsp;%, profily za zúžením o desetiny procenta střední rychlosti a smyk na stěně při Re 500 a 750 nejvýš o 0,12&nbsp;% smyku nezúžené trubice.</p>
-        </div>
-        <div class="proof-pair" style="grid-template-columns:minmax(0,1fr)">
-          <figure>
+          </figure>  </div>
+<details class="field-clip"><summary>Zpětný tok při změně Re (bezrozměrné)</summary><figure class="gallery-wide">
+            <img src="rust.webp" width="1280" height="286" loading="lazy" alt="Animace: Reynoldsovo číslo roste z 50 na 1000 a zpět. S ním se proud z hrdla protahuje doprava a čárkované proudnice zpětného proudu u stěny se natahují. Červená značka přilnutí proudu ke stěně se posouvá z 1,7 až na 21,4 průměru.">
+            <figcaption>Re od 50 do 1000: proud z hrdla doletí dál a zóna zpětného proudu se protáhne z 1,7 na 21,4 průměru. Každý snímek je samostatně spočítaný stav.</figcaption>
+          </figure></details>
+</section>
+<section id="dukaz" class="result-section" aria-labelledby="dukaz-nadpis">
+  <h2 id="dukaz-nadpis">Srovnání s přímou numerickou simulací</h2>
+  <p>Varghese a kolegové zveřejnili profily rychlosti z přímé numerické simulace (DNS) v řezech po jednom průměru trubice. Porovnávám stejné polohy v ose i napříč proudem. Pro bezrozměrné Re&nbsp;=&nbsp;500 se proud znovu přimkne ke stěně 11,31 D za hrdlem, v DNS je to 11,33 D.</p>
+  <p>Při nejvyšším bezrozměrném Re&nbsp;=&nbsp;1&nbsp;000 je rychlostní pole v DNS daleko za hrdlem mírně nesouměrné. Při srovnání s osově souměrným modelem proto průměruji obě poloviny profilu. Smyk na rovné stěně jsem pro DNS odvodil z průběhu rychlosti těsně u stěny.</p><div class="proof10"><figure>
             <img src="osa.webp" width="1400" height="760" loading="lazy" alt="Rychlost na ose podél trubice pro Re 500, 750 a 1000. Za hrdlem vyskočí ze 2 na asi 4,5 násobku střední rychlosti a pak klesá, pomaleji pro vyšší Re. Kroužky DNS leží na čarách modelu.">
             <figcaption>Rychlost na ose: čáry můj model, kroužky DNS. Největší rozdíl je 0,03&nbsp;% při Re 500 a 0,05&nbsp;% při Re 1000.</figcaption>
-          </figure>
-          <figure>
+          </figure><figure>
             <img src="profily.webp" width="1400" height="1350" loading="lazy" alt="Rychlostní profily v osmi řezech od 2 průměrů před zúžením po 14 za ním, pro Re 500, 750 a 1000. Čáry modelu procházejí kroužky DNS ve všech řezech.">
             <figcaption>Profily rychlosti v řezech před zúžením a za ním. Střední odchylka v řezu je nejvýš 0,13&nbsp;% střední rychlosti pro Re 500 a 750. Při Re 1000 za 11 průměry dosahuje 1,9&nbsp;%, protože DNS tam už není osově souměrná. Řezy uvnitř zúžení vynechávám, data DNS v nich nezachovávají průtok.</figcaption>
-          </figure>
-          <figure>
+          </figure><figure>
             <img src="wss.webp" width="1400" height="760" loading="lazy" alt="Smykové napětí na stěně. Vlevo v hrdle špička 34 až 46 násobků smyku nezúžené trubice. Vpravo za zúžením je smyk záporný a vrací se přes nulu, pro Re 500 kolem 11 průměrů. Kroužky odvozené z DNS leží na čarách.">
             <figcaption>Smykové napětí na stěně proti smyku nezúžené trubice <math class="zlomek"><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mi>U</mi></mrow><mrow><mi>D</mi></mrow></mfrac></math>. Kroužky jsem odvodil ze sklonu profilů DNS u stěny. Rozdíl je 0,03&nbsp;% τ₀ při Re 500, 0,12&nbsp;% při Re 750 a 2,3&nbsp;% při Re 1000, kde jsou profily DNS nesouměrné.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
-        <div class="section-heading">
-          <h2 id="postup-nadpis">Jak se to dělá</h2>
-          <p>Proč proud za zúžením vystřelí a odtrhne se od stěny a jak jsem model sestavil krok za krokem.</p>
-        </div>
-        <div class="how-intro">
-          <p>Kapalina je nestlačitelná, takže každým průřezem musí za sekundu protéct stejný objem. Hrdlo má čtvrtinovou plochu, proud v něm proto zrychlí v průměru čtyřikrát. Za hrdlem se trubice rozšiřuje a tlak roste. Pomalá kapalina u stěny proti němu nemá dost hybnosti, zastaví se a otočí, zatímco rychlé jádro letí dál jako volný proud. Jak daleko doletí, určuje Reynoldsovo číslo, poměr setrvačnosti a vazkosti. Do hodnoty 1000 zůstává proud v této trubici klidný a laminární.</p>
-          <dl class="facts">
-            <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>U</mi><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
-            <div><dt>Střední rychlost v hrdle (m/s)</dt><dd><math class="vzorec"><msub><mi>U</mi><mi>h</mi></msub><mo>=</mo><mi>U</mi><mfrac><mrow><msub><mi>A</mi><mn>0</mn></msub></mrow><mrow><msub><mi>A</mi><mi>h</mi></msub></mrow></mfrac><mo>=</mo><mn>4</mn><mi>U</mi></math></dd></div>
-          </dl>
-          <p class="note">U je střední rychlost v nezúžené trubici (m/s), D její průměr (m), A₀ a A<sub>h</sub> plocha průřezu trubice a hrdla (m²), ρ hustota kapaliny (kg/m³), μ její dynamická viskozita (Pa·s).</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometrie</h3>
-            <p>Trubice o průměru D má kosinové zúžení dlouhé dva průměry, v hrdle s polovičním průměrem, tedy čtvrtinovou plochou. Výpočetní oblast sahá 10 průměrů před zúžení a 60 za něj, protože při Re 1000 končí zpětný proud až 21 průměrů za hrdlem.</p>
-          </li>
-          <li>
-            <h3>Síť</h3>
-            <p>Úlohu jsem počítal na třech postupně zjemňovaných sítích. Nejjemnější má 179&nbsp;560 trojúhelníků, u stěny čtyřikrát menších než uvnitř. Chyba sítě odhadnutá metodou GCI je u všech sledovaných veličin pod 0,6&nbsp;%, včetně špičky smyku v hrdle.</p>
-          </li>
-          <li>
-            <h3>Model</h3>
-            <p>V simulaci metodou konečných prvků řeším ustálené osově souměrné proudění nestlačitelné kapaliny. Na vstupu je vyvinutý parabolický profil, na výstupu nulový tlak. Reynoldsovo číslo zvyšuji postupně od 50 do 1000, každé řešení startuje z předchozího. Pro animaci růstu zóny jsem stejnou úlohu přepočítal po krocích 25.</p>
-          </li>
-          <li>
-            <h3>Ověření</h3>
-            <p>Porovnávám s volně dostupnými profily přímé numerické simulace autorů, počítané metodou spektrálních prvků, v řezech po jednom průměru až 15 průměrů za zúžení. Při Re 1000 je jejich proud daleko za zúžením mírně nesouměrný, proto beru průměr obou polovin profilu. Smyk na stěně databáze neobsahuje, odvodil jsem ho z polynomu proloženého body profilu u stěny.</p>
-          </li>
-        </ol>
-        <p class="limits"><strong>Hranice modelu.</strong> Proud je ustálený a osově souměrný a stěna pevná. Model proto nezachytí trojrozměrné rozkmitání proudu, které DNS naznačuje při Re 1000 za 11 průměry. Smyk v hrdle nemá v datech DNS srovnání a opírá se o konvergenci sítě.</p>
-      </section>
+          </figure></div></section><section id="postup" class="model" aria-labelledby="postup-nadpis">
+  <h2 id="postup-nadpis">Výpočetní model</h2>
+  <p id="vztahy">Kapalina je nestlačitelná, takže každým průřezem projde za sekundu stejný objem. Střední rychlost <math display="inline"><mover><mi>U</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mrow><mi>Q</mi></mrow><mrow><mi>A</mi></mrow></mfrac></math> (m·s⁻¹) závisí na průtoku Q (m³·s⁻¹) a průtočné ploše A (m²). V hrdle zbývá čtvrtina původní plochy, a střední rychlost je proto čtyřnásobkem vstupní hodnoty U (m·s⁻¹). Rychlost v ose je ještě vyšší.</p>
+  <p>O tom, jak dlouho si proud za zúžením udrží rychlé jádro, rozhoduje poměr setrvačných a viskózních sil. Vyjadřuji ho bezrozměrným Reynoldsovým číslem <math display="inline"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>U</mi><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math>, kde ρ je hustota (kg·m⁻³), D průměr trubice (m) a μ dynamická viskozita (Pa·s). Výpočet řeším v bezrozměrném tvaru, takže nemusím zvolit konkrétní velikost cévy.</p>
+  <p>Pro plně vyvinutý proud v rovné trubici má smyk na stěně velikost <math display="inline"><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mi>U</mi></mrow><mrow><mi>D</mi></mrow></mfrac></math> (Pa). Touto hodnotou dělím místní smyk. Při bezrozměrném Re&nbsp;=&nbsp;500 vystoupí poměr v blízkosti hrdla přibližně na 34 a za hrdlem změní znaménko.</p>
+  <h3 id="geometrie" data-step="01">Geometrie</h3>
+  <p>Poloměr se mění podle kosinové křivky na délce 2 D. Hrdlo leží v poloze z&nbsp;=&nbsp;0 D. Počítám jednu polovinu podélného řezu od −10 D do 60 D. Pro zobrazení ji zrcadlím kolem osy.</p>
+  <h3 id="okraje" data-step="02">Okrajové podmínky</h3>
+  <figure class="boundary">
+    <a href="okraje.svg" title="Otevřít celé schéma">
+      <span><img src="okraje.svg" loading="lazy" width="1440" height="530" alt="Celá trubice a počítaná polovina s parabolickým vstupem, tlakovým výstupem, stěnou a osou souměrnosti."></span>
+      <span aria-hidden="true"><img src="okraje.svg" loading="lazy" width="1440" height="530" alt=""></span>
+    </a>
+    <figcaption>Konce trubice jsou v nákresu zkrácené. D je původní průměr trubice.</figcaption>
+  </figure>
+  <dl class="bc-map">
+    <div class="bc-item">
+      <dt><span style="--key:#0877aa">A</span>Vstup · −10 D</dt>
+      <dd><b>V zadání</b> Kapalina přitéká dlouhou rovnou trubicí.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Inlet → Velocity</strong> Zadávám složky rychlosti. Osová složka má plně vyvinutý parabolický profil, v ose 2 U a na stěně nulu. Radiální složka je nulová.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#00797d">B</span>Výstup · 60 D</dt>
+      <dd><b>V zadání</b> Za výpočetní oblastí trubice pokračuje.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Outlet → Pressure</strong> Referenční tlak je 0&nbsp;Pa. Potlačení zpětného toku je zapnuté, kolmý směr výtoku nevynucuji.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#bc4434">C</span>Stěna</dt>
+      <dd><b>V zadání</b> Pevná trubice má stejný povrch v hrdle i v rovných úsecích.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Wall → No slip</strong> Na celé stěně jsou normálová i tečná složka rychlosti nulové.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#193748">D</span>Osa trubice</dt>
+      <dd><b>V zadání</b> Druhá polovina řezu je zrcadlovým obrazem první.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Axial Symmetry</strong> Na ose je radiální rychlost nulová a osová rychlost má nulovou derivaci v radiálním směru.</span></dd>
+    </div>
+  </dl>
+  <p>Pro každý režim hledám ustálený stav. Postupně zvyšuji bezrozměrné Re od 50 do 1&nbsp;000 a předchozí řešení používám jako počáteční odhad dalšího. V bezrozměrném zadání jsou průměr, střední vstupní rychlost a hustota rovny jedné. Měním jen viskozitu.</p>
+<details><summary>Tři režimy v přehrávači</summary><div class="inputs" tabindex="0" role="region" aria-label="Tři režimy v přehrávači"><table><thead><tr><th>Re (1)</th><th>Viskozita (1)</th><th>Přilnutí (D)</th></tr></thead><tbody><tr><td>200</td><td>0,005</td><td>5,06</td></tr><tr><td>500</td><td>0,002</td><td>11,31</td></tr><tr><td>1000</td><td>0,001</td><td>21,41</td></tr></tbody></table></div></details>
+  <h3 id="sit" data-step="03">Výpočetní síť</h3>
+  <p>Výpočet jsem zopakoval na třech postupně zjemněných sítích. Nejjemnější obsahuje 179&nbsp;560 trojúhelníků. U stěny jsou prvky čtyřikrát menší než uvnitř proudu, abych zachytil velký gradient rychlosti.</p>
+<img class="mesh9" src="sit.webp" width="800" height="375" loading="lazy" alt="Trojúhelníková síť v horní polovině hrdla. U zakřivené stěny jsou trojúhelníky výrazně menší než u osy.">
+  <h3 id="overeni" data-step="04">Ověření výsledků</h3>
+  <p>Odhad diskretizační chyby metodou GCI je u sledovaných veličin pod 0,6&nbsp;%. Tím kontroluji i maximum smyku v hrdle, pro které v databázi chybí přímé srovnání. Osově souměrný model nezachytí trojrozměrné vychýlení proudu, které je v DNS patrné za 11 D při bezrozměrném Re&nbsp;=&nbsp;1&nbsp;000.</p>
+</section>
     </main>
     <footer class="study-footer">
+      <p><cite>Direct numerical simulation of stenotic flows. Part 1. Steady flow</cite></p>
       <p>Přímou numerickou simulaci publikovali S. S. Varghese, S. H. Frankel a P. F. Fischer v&nbsp;<cite>Journal of Fluid Mechanics</cite> 582 (2007). Použil jsem jejich databázi rychlostních profilů. Výpočet a zpracování pro portfolio jsem udělal sám.</p>
       <nav aria-label="Zdroje">
         <a href="https://doi.org/10.1017/S0022112007005848">Původní studie</a>
@@ -141,5 +165,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="mapa.js"></script>
+  <script defer src="../sondy.js"></script>
 </body>
 </html>

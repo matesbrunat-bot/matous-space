@@ -23,6 +23,9 @@
   <link rel="stylesheet" href="../../../portfolio/stenoza/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
+  <link rel="stylesheet" href="../../../portfolio/pole.css">
+  <link rel="stylesheet" href="../../../portfolio/sondy.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -38,102 +41,123 @@
       <header class="hero-full">
         <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Replication · Fluids</p>
         <h1>Flow through a constricted pipe</h1>
-        <p class="hero-lead">Downstream of a constriction that blocks 75&nbsp;% of the cross-section, a jet shoots out 4.6 times faster than the mean velocity in the pipe, and a reverse flow recirculates behind it at the wall. My model differs from the direct numerical simulation in centreline velocity by at most <strong>0.05&nbsp;%</strong>.</p>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>Particles carried by the flow through the constriction</span><span>My model · Re 500</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1280" height="334" fetchpriority="high" alt="Animation: a pipe running from left to right with a constriction on the left. Particles on the axis speed up behind the throat into an orange and red jet that stretches along the whole image. Near both the upper and lower walls behind the constriction, slow blue particles circle backwards in the recirculation zone.">
-        </figure>
-      </header>
+        <p class="context-intro" id="vyuziti">When an artery narrows, blood accelerates through the constriction. The artery then widens, but the fast stream continues down the middle. Near the wall, blood can flow backwards. The frictional force exerted on the wall reverses direction there.</p>
+  <p class="context-intro">A straight pipe with a smooth constriction isolates this effect from bends and branching. I model the flow in a longitudinal section of a pipe whose diameter falls to half its original value at the throat.</p>
+  <a class="context-art" href="kontext.svg" title="Open full diagram">
+    <span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="From a narrowed artery to a simplified pipe with a fast core and reverse flow near the wall."></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+  </a>
+  <div class="context-question">
+    <h2>Centreline velocity and reverse flow</h2>
+    <p>I vary the dimensionless Reynolds number Re while keeping the pipe shape fixed. I track how far reverse flow extends and where the fluid near the wall starts moving downstream again.</p>
+    <a href="#dukaz">Compare with DNS ↓</a>
+  </div>
+  <figure id="proud" class="lab explore tube">
+   <div class="fallback"><img src="hrdlo.webp" alt="Centreline velocity and reverse flow"></div>
+   <div class="active">
+    <div class="toolbar"><div class="buttons9"><strong>Re (dimensionless)</strong><button data-k="0">200</button><button data-k="1">500</button><button data-k="2">1000</button></div><span class="normal">Reattachment <b class="end"></b></span></div><div class="tube-head"><span>Flow direction →</span><span>Throat · 0 D</span><span>Radius 3.2×</span></div>
+   <div class="tube-map scene"><canvas width="1600" height="320" aria-label="Longitudinal section. Move the chart probe with arrow keys." tabindex="0"></canvas>
+   <div class="throat"></div><div class="slice"></div><div class="zone"></div></div>
+    <div class="key9"><span class="range-note">Axial velocity in multiples of U</span><div class="ramp9"><i></i><div class="ticks"><span>−0.5</span><span>1</span><span>2.5</span><span>4</span><span>5.5</span></div></div><span class="units">1</span></div>
+    <div class="line10">The white line marks the axial position. I sample velocity on the centreline and shear at the wall.</div>
+    <div class="trace9"><div class="signals"><span class="series-name">Ratios (dimensionless)</span><button data-m="0">Axis velocity<output aria-live="off"></output></button><button data-m="1">Wall shear<output aria-live="off"></output></button></div>
+     <div class="graph">
+       <div class="axis-y"></div>
+       <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+         <path class="baseline" stroke="#aacecf" stroke-dasharray="4 5"/>
+         <polyline stroke="#78e3d6" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
 
-      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Gallery</h2>
-        <div class="gallery">
-          <figure class="gallery-wide">
-            <img src="rust.webp" width="1280" height="286" loading="lazy" alt="Animation: the Reynolds number rises from 50 to 1000 and back. The jet from the throat stretches to the right with it, and the dashed streamlines of the reverse flow at the wall lengthen. A red marker for the reattachment point moves from 1.7 to as far as 21.4 diameters.">
-            <figcaption>Re from 50 to 1000: the jet from the throat reaches further and the recirculation zone stretches from 1.7 to 21.4 diameters. Each frame is a separately computed state.</figcaption>
-          </figure>
-          <figure class="gallery-wide">
+       </svg>
+       <div class="cursor"><i></i></div><div class="axis-x"><span>−2 D</span><span>Position</span><span>14 D</span></div>
+       <input aria-label="Position" type="range" min="0" max="800" value="200" step="1">
+     </div>
+    </div>
+    <div class="playrow"><button class="pause">Play</button><select aria-label="Playback speed"><option value="1">1× </option><option value="0.5">0.5× </option><option value="2">2× </option></select><div class="presets"><button data-at="100">Throat</button><button data-at="200">Downstream</button><button data-at="600">Further on</button></div><span class="now"></span></div>
+   </div>
+  </figure>
+  <p class="caption">Select Wall shear and move the white line in the map or the graph. Negative shear indicates reverse flow. The gold marker shows where the flow reattaches to the wall. At Re&nbsp;=&nbsp;1,000 (dimensionless) that point lies beyond the right edge. Particles follow a computed steady field. The playback control changes only how fast they travel on screen. Distance z from the throat is in pipe diameters D. I express axial velocity in multiples of the inlet mean U and shear in multiples of the straight-pipe wall shear. Both ratios are dimensionless. The dashed line on the shear graph marks zero.</p>
+</header>
+<section id="galerie" class="gallery-section" aria-labelledby="galerie-nadpis">
+  <h2 id="galerie-nadpis">Flow at the throat and along the wall</h2>
+  <div class="gallery">
+<figure class="gallery-wide">
             <img src="hrdlo.webp" width="1600" height="720" loading="lazy" alt="Close-up of the throat at true scale. Top: velocity with streamlines; behind the throat a fast red core, near the walls slow blue regions with dashed closed streamlines. Bottom: vorticity; two thin coloured layers trail from the edge of the throat, red at the top, blue at the bottom.">
             <figcaption>The throat at true scale at Re 500: the flow separates from the wall 0.21 diameters downstream of the constriction centre, and a thin layer of strong vorticity forms at the edge of the jet.</figcaption>
           </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="stena.webp" width="1600" height="370" loading="lazy" alt="The inner wall of the pipe with the front half cut away, coloured by wall shear stress. A dark red band in the throat, immediately followed by a blue band of negative shear, and a light blue wall further downstream.">
             <figcaption>The inner wall with the front half cut away, Re 500: shear in the throat is 34 times higher than in the unconstricted pipe, and negative behind it, because the flow near the wall runs backwards.</figcaption>
           </figure>
-          <figure>
-            <img src="sit.webp" width="800" height="375" loading="lazy" alt="Triangular mesh in the upper half of the throat. The triangles next to the curved wall are markedly smaller than those near the axis.">
-            <figcaption>The computational mesh in the throat: triangles at the wall are 4 times smaller than inside.</figcaption>
-          </figure>
-          <figure>
+<figure>
             <img src="delka.webp" width="800" height="560" loading="lazy" alt="Plot of the reattachment distance downstream of the constriction against the Reynolds number. The model points lie almost on a straight line from 1.7 diameters at Re 50 to 21.4 diameters at Re 1000. The DNS circle at Re 500 sits on the model point.">
             <figcaption>The recirculation zone grows almost linearly with Re. At Re 500 it ends 11.31 diameters downstream of the constriction; DNS gives 11.33.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">Why it matters</h2>
-        <div>
-          <p>A narrowed artery, a stenosis, is a typical consequence of atherosclerosis. In the throat the blood rubs hard against the wall; downstream of it the flow separates and runs back along the wall, which promotes further plaque build-up and the formation of clots. A model validated on a clean geometry is a reliable basis for studying how the pressure loss or the wall shear stress grows with the degree of narrowing.</p>
-        </div>
-      </section>
-
-      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="dukaz-nadpis">Evidence</h2>
-          <p>The centreline velocity differs from the direct numerical simulation (DNS) by at most 0.05&nbsp;%, the profiles downstream of the constriction by tenths of a percent of the mean velocity, and the wall shear stress at Re 500 and 750 by at most 0.12&nbsp;% of the unconstricted-pipe shear.</p>
-        </div>
-        <div class="proof-pair" style="grid-template-columns:minmax(0,1fr)">
-          <figure>
+          </figure>  </div>
+<details class="field-clip"><summary>Reverse flow as Re changes (dimensionless)</summary><figure class="gallery-wide">
+            <img src="rust.webp" width="1280" height="286" loading="lazy" alt="Animation: the Reynolds number rises from 50 to 1000 and back. The jet from the throat stretches to the right with it, and the dashed streamlines of the reverse flow at the wall lengthen. A red marker for the reattachment point moves from 1.7 to as far as 21.4 diameters.">
+            <figcaption>Re from 50 to 1000: the jet from the throat reaches further and the recirculation zone stretches from 1.7 to 21.4 diameters. Each frame is a separately computed state.</figcaption>
+          </figure></details>
+</section>
+<section id="dukaz" class="result-section" aria-labelledby="dukaz-nadpis">
+  <h2 id="dukaz-nadpis">Comparison with direct numerical simulation</h2>
+  <p>Varghese and colleagues published velocity profiles from direct numerical simulation (DNS) at intervals of one pipe diameter. I compare matching positions along the centreline and across the stream. At dimensionless Re&nbsp;=&nbsp;500 the flow reattaches 11.31 D downstream of the throat, compared with 11.33 D in DNS.</p>
+  <p>At the highest dimensionless Re&nbsp;=&nbsp;1,000 the DNS velocity field becomes slightly asymmetric far downstream. I average both halves of each profile for comparison with the axisymmetric model. I estimated DNS wall shear along the straight section from the near-wall velocity profiles.</p><div class="proof10"><figure>
             <img src="osa.webp" width="1400" height="760" loading="lazy" alt="Centreline velocity along the pipe for Re 500, 750 and 1000. Behind the throat it jumps from 2 to about 4.5 times the mean velocity and then decays, more slowly for higher Re. The DNS circles lie on the model lines.">
             <figcaption>Centreline velocity: lines are my model, circles DNS. The largest difference is 0.03&nbsp;% at Re 500 and 0.05&nbsp;% at Re 1000.</figcaption>
-          </figure>
-          <figure>
+          </figure><figure>
             <img src="profily.webp" width="1400" height="1350" loading="lazy" alt="Velocity profiles at eight sections from 2 diameters upstream of the constriction to 14 downstream, for Re 500, 750 and 1000. The model lines pass through the DNS circles at every section.">
             <figcaption>Velocity profiles at sections upstream and downstream of the constriction. The mean deviation per section is at most 0.13&nbsp;% of the mean velocity for Re 500 and 750. At Re 1000 it reaches 1.9&nbsp;% beyond 11 diameters, because the DNS is no longer axisymmetric there. I leave out the sections inside the constriction, where the DNS data do not conserve the flow rate.</figcaption>
-          </figure>
-          <figure>
+          </figure><figure>
             <img src="wss.webp" width="1400" height="760" loading="lazy" alt="Wall shear stress. On the left, in the throat, a peak of 34 to 46 times the unconstricted-pipe shear. On the right, downstream of the constriction, the shear is negative and returns through zero, at about 11 diameters for Re 500. The circles derived from DNS lie on the lines.">
             <figcaption>Wall shear stress relative to the unconstricted-pipe shear <math class="zlomek"><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mi>U</mi></mrow><mrow><mi>D</mi></mrow></mfrac></math>. I derived the circles from the slope of the DNS profiles at the wall. The difference is 0.03&nbsp;% of τ₀ at Re 500, 0.12&nbsp;% at Re 750 and 2.3&nbsp;% at Re 1000, where the DNS profiles are asymmetric.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
-        <div class="section-heading">
-          <h2 id="postup-nadpis">How it works</h2>
-          <p>Why the jet shoots out behind the constriction and separates from the wall, and how I built the model step by step.</p>
-        </div>
-        <div class="how-intro">
-          <p>The fluid is incompressible, so the same volume has to pass through every cross-section each second. The throat has a quarter of the area, so the flow in it speeds up four times on average. Downstream of the throat the pipe widens and the pressure rises. The slow fluid near the wall lacks the momentum to push against it, so it stops and turns back, while the fast core carries on as a free jet. How far it travels is set by the Reynolds number, the ratio of inertia to viscosity. Up to a value of 1000 the flow in this pipe stays steady and laminar.</p>
-          <dl class="facts">
-            <div><dt>Reynolds number (dimensionless)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>U</mi><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
-            <div><dt>Mean velocity in the throat (m/s)</dt><dd><math class="vzorec"><msub><mi>U</mi><mi>h</mi></msub><mo>=</mo><mi>U</mi><mfrac><mrow><msub><mi>A</mi><mn>0</mn></msub></mrow><mrow><msub><mi>A</mi><mi>h</mi></msub></mrow></mfrac><mo>=</mo><mn>4</mn><mi>U</mi></math></dd></div>
-          </dl>
-          <p class="note">U is the mean velocity in the unconstricted pipe (m/s), D its diameter (m), A₀ and A<sub>h</sub> the cross-sectional areas of the pipe and the throat (m²), ρ the density of the fluid (kg/m³), μ its dynamic viscosity (Pa·s).</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometry</h3>
-            <p>A pipe of diameter D has a cosine-shaped constriction two diameters long, with half the diameter, and so a quarter of the area, at the throat. The computational domain extends 10 diameters upstream of the constriction and 60 downstream, because at Re 1000 the reverse flow only ends 21 diameters behind the throat.</p>
-          </li>
-          <li>
-            <h3>Mesh</h3>
-            <p>I solved the problem on three successively refined meshes. The finest has 179,560 triangles, four times smaller at the wall than inside. The discretisation error estimated with the GCI method is below 0.6&nbsp;% for all the quantities monitored, including the peak shear in the throat.</p>
-          </li>
-          <li>
-            <h3>Model</h3>
-            <p>In a finite element simulation I solve steady axisymmetric flow of an incompressible fluid. The inlet has a fully developed parabolic profile and the outlet zero pressure. I raise the Reynolds number gradually from 50 to 1000, with each solution starting from the previous one. For the animation of the growing zone I recomputed the same problem in steps of 25.</p>
-          </li>
-          <li>
-            <h3>Validation</h3>
-            <p>I compare against the authors’ openly available profiles from their direct numerical simulation, computed with the spectral element method, at sections one diameter apart up to 15 diameters downstream of the constriction. At Re 1000 their flow is slightly asymmetric far downstream, so I take the average of the two halves of the profile. The database does not include the wall shear stress, so I derived it from a polynomial fitted to the profile points near the wall.</p>
-          </li>
-        </ol>
-        <p class="limits"><strong>Model limits.</strong> The flow is steady and axisymmetric and the wall rigid. The model therefore cannot capture the three-dimensional destabilisation of the jet that the DNS hints at beyond 11 diameters at Re 1000. The shear in the throat has no counterpart in the DNS data and relies on mesh convergence.</p>
-      </section>
+          </figure></div></section><section id="postup" class="model" aria-labelledby="postup-nadpis">
+  <h2 id="postup-nadpis">Computational model</h2>
+  <p id="vztahy">For an incompressible fluid the same volume crosses every section each second. Mean speed <math display="inline"><mover><mi>U</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mrow><mi>Q</mi></mrow><mrow><mi>A</mi></mrow></mfrac></math> (m·s⁻¹) depends on flow rate Q (m³·s⁻¹) and area A (m²). The throat has one quarter of the original area, so its mean speed is four times the inlet mean U (m·s⁻¹). The centreline is faster still.</p>
+  <p>The balance of inertia and viscosity determines how far the fast core travels. I describe it with the dimensionless Reynolds number <math display="inline"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>U</mi><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math>, where ρ is density (kg·m⁻³), D pipe diameter (m) and μ dynamic viscosity (Pa·s). The dimensionless formulation lets me study the flow without specifying the size of an artery.</p>
+  <p>Fully developed flow in a straight pipe gives a wall shear magnitude <math display="inline"><msub><mi>τ</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mi>U</mi></mrow><mrow><mi>D</mi></mrow></mfrac></math> (Pa). I divide local shear by this value. At dimensionless Re&nbsp;=&nbsp;500 the ratio reaches about 34 near the throat and changes sign downstream.</p>
+  <h3 id="geometrie" data-step="01">Geometry</h3>
+  <p>The radius follows a cosine curve over a length of 2 D. The throat is at z&nbsp;=&nbsp;0 D. I solve one half of the longitudinal section from −10 D to 60 D and mirror it about the axis for display.</p>
+  <h3 id="okraje" data-step="02">Boundary conditions</h3>
+  <figure class="boundary">
+    <a href="okraje.svg" title="Open full diagram">
+      <span><img src="okraje.svg" loading="lazy" width="1440" height="530" alt="The pipe and its modelled half-section showing the parabolic inlet, pressure outlet, wall and axis of symmetry."></span>
+      <span aria-hidden="true"><img src="okraje.svg" loading="lazy" width="1440" height="530" alt=""></span>
+    </a>
+    <figcaption>Both ends are shortened in the diagram. D denotes the original pipe diameter.</figcaption>
+  </figure>
+  <dl class="bc-map">
+    <div class="bc-item">
+      <dt><span style="--key:#0877aa">A</span>Inlet · −10 D</dt>
+      <dd><b>Benchmark</b> Fluid approaches through a long straight pipe.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Inlet → Velocity</strong> I prescribe velocity components. The fully developed parabolic axial profile runs from 2 U on the axis to zero at the wall. Radial velocity is zero.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#00797d">B</span>Outlet · 60 D</dt>
+      <dd><b>Benchmark</b> The pipe continues beyond the domain.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Outlet → Pressure</strong> I set the reference pressure to 0&nbsp;Pa and enable backflow suppression. I leave the outflow direction free.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#bc4434">C</span>Wall</dt>
+      <dd><b>Benchmark</b> The pipe is rigid along the straight sections and through the throat.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Wall → No slip</strong> Both normal and tangential velocity vanish along the entire wall.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#193748">D</span>Pipe axis</dt>
+      <dd><b>Benchmark</b> The other half of the section mirrors the first.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Axial Symmetry</strong> Radial velocity and the radial derivative of axial velocity vanish on the axis.</span></dd>
+    </div>
+  </dl>
+  <p>I solve a steady flow for each case. I increase the dimensionless Re from 50 to 1,000, starting each solve from the previous solution. The dimensionless diameter, mean inlet speed and density are all one. I vary viscosity alone.</p>
+<details><summary>Three cases in the player</summary><div class="inputs" tabindex="0" role="region" aria-label="Three cases in the player"><table><thead><tr><th>Re (1)</th><th>Viscosity (1)</th><th>Reattachment (D)</th></tr></thead><tbody><tr><td>200</td><td>0.005</td><td>5.06</td></tr><tr><td>500</td><td>0.002</td><td>11.31</td></tr><tr><td>1000</td><td>0.001</td><td>21.41</td></tr></tbody></table></div></details>
+  <h3 id="sit" data-step="03">Computational mesh</h3>
+  <p>I repeated the calculation on three successively finer meshes. The finest has 179,560 triangles. Elements at the wall are four times smaller than in the core to resolve the steep velocity gradient.</p>
+<img class="mesh9" src="sit.webp" width="800" height="375" loading="lazy" alt="Triangular mesh in the upper half of the throat. The triangles next to the curved wall are markedly smaller than those near the axis.">
+  <h3 id="overeni" data-step="04">Verification</h3>
+  <p>The grid convergence index (GCI) gives an estimated discretisation error below 0.6% for the quantities of interest. This also checks the peak throat shear, for which the database provides no direct comparison. The axisymmetric model cannot capture the three-dimensional deflection seen in DNS beyond 11 D at dimensionless Re&nbsp;=&nbsp;1,000.</p>
+</section>
     </main>
     <footer class="study-footer">
+      <p><cite>Direct numerical simulation of stenotic flows. Part 1. Steady flow</cite></p>
       <p>The direct numerical simulation was published by S. S. Varghese, S. H. Frankel and P. F. Fischer in <cite>Journal of Fluid Mechanics</cite> 582 (2007). I used their database of velocity profiles. I carried out the simulation and the processing for this portfolio myself.</p>
       <nav aria-label="Sources">
         <a href="https://doi.org/10.1017/S0022112007005848">Original study</a>
@@ -141,5 +165,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="../../../portfolio/stenoza/mapa.js"></script>
+  <script defer src="../../../portfolio/sondy.js"></script>
 </body>
 </html>

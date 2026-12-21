@@ -23,6 +23,9 @@
   <link rel="stylesheet" href="../../../portfolio/vydut/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
+  <link rel="stylesheet" href="../../../portfolio/pole.css">
+  <link rel="stylesheet" href="../../../portfolio/sondy.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -38,89 +41,126 @@
       <header class="hero-full">
         <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Replication · Biomechanics</p>
         <h1>Cerebral aneurysm</h1>
-        <p class="hero-lead">My model of pulsatile flow in an aneurysm at the tip of the basilar artery matches the authors’ published simulation with a velocity correlation of <strong>0.996</strong>, and wall shear stress in the sac comes out at 1.46&nbsp;Pa against their 1.43&nbsp;Pa.</p>
-        <figure class="field-sheet hero-anim hero-tall">
-          <figcaption><span>Particles carried by the blood over one cardiac cycle</span><span>My model · front view · slowed down 7×</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1280" height="1052" fetchpriority="high" alt="Animation: the basilar artery enters from the lower right and branches into four arteries at the top, with the round aneurysm sac sitting above the bifurcation. During systole the flow speeds up, orange streaks shoot from the artery into the sac, curl under its dome and leave through the side branches. In the resting phase they slow down to blue and keep circling inside the sac.">
-        </figure>
-      </header>
-
-      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Gallery</h2>
-        <div class="gallery">
-          <figure class="gallery-wide">
+        <p class="context-intro" id="vyuziti">When an artery bulges at a branch, some of the blood enters the resulting sac with each heartbeat. A vascular image shows its shape. To study the forces on the wall, I also want to know where blood enters the sac and how it circulates inside.</p>
+  <p class="context-intro">At the tip of the basilar artery the flow divides into several branches. Here an aneurysm sits directly in the path of the incoming stream. I reconstructed this section from published data and modelled the flow from the parent artery through the junction and sac to four outlets.</p>
+  <a class="context-art" href="kontext.svg" title="Open full diagram">
+    <span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="The basilar artery, the aneurysm at its tip and the sac region used to average blood speed."></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+  </a>
+  <div class="context-question">
+    <h2>Blood speed over one heartbeat</h2>
+    <p>Inflow peaks at about 466&nbsp;ms. Blood inside the sac continues to accelerate for a little longer. Mean speed in the sac peaks at 510&nbsp;ms in my simulation and at 530&nbsp;ms in the authors’ simulation.</p>
+    <a href="#dukaz">Compare with authors ↓</a>
+  </div>
+  <figure id="proud" class="lab explore sac">
+   <div class="fallback"><img src="rez.webp" alt="Blood speed over one heartbeat"></div>
+   <div class="active">
+    <div class="toolbar"><strong>Third pulse · 770 ms</strong><label><input type="checkbox" class="vectors" checked> In-plane direction</label></div><div class="dual"><div><div class="tag10">Branches · maximum along depth</div><div class="scene">
+    <canvas width="600" height="500" tabindex="0" aria-label="Branches · maximum along depth. Use arrow keys to explore speed."></canvas>
+    <svg viewBox="0 0 600 500" aria-hidden="true"><path d="M195 17V192H318V17Z" fill="none" stroke="#fddc93" stroke-width="2.6" stroke-dasharray="7 5"/>
+    <path d="M321 72h56" stroke="#fddc93" stroke-width="2"/><text x="390" y="81">Sac</text>
+    <path d="M312 452L254 347l-2 17m2 -17 15 7" fill="none" stroke="#8bf2dd" stroke-width="3"/><text x="186" y="422" class="accent">Inflow</text>
+    <path d="M467 455h83m-83 -6v12m83 -12v12" stroke="white" stroke-width="2"/><text x="508" y="443" text-anchor="middle">5 mm</text></svg><span class="sample" hidden></span></div></div><div><div class="tag10">Detail · section at 1.25 mm</div><div class="scene">
+    <canvas width="600" height="500" tabindex="0" aria-label="Detail · section at 1.25 mm. Use arrow keys to explore speed."></canvas>
+    <svg viewBox="0 0 600 500" aria-hidden="true"><path d="M90 13V383H337V13Z" stroke="#fddc93" fill="none" stroke-width="2.6" stroke-dasharray="7 5"/>
+    <path d="M461 455h100m-100 -6v12m100 -12v12" stroke="white" stroke-width="2"/><text x="511" y="443" text-anchor="middle">3 mm</text></svg><span class="sample" hidden></span></div></div></div>
+    <div class="key9"><span class="range-note">Speed</span><div class="ramp9"><i></i><div class="ticks"><span>0</span><span>19</span><span>38</span><span>57</span><span>76</span></div></div><span class="units">cm·s⁻¹</span></div>
+    <div class="line10">Mean speed in the entire sac volume marked in gold</div>
+    <div class="trace9"><div class="signals"><span class="series-name">Sac average</span><button data-k="0">My model<output aria-live="off"></output></button><button data-k="1">Authors<output aria-live="off"></output></button></div>
+     <div class="graph">
+       <div class="axis-y"></div>
+       <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+         <path class="baseline" stroke="#aacecf" stroke-dasharray="4 5"/>
+         <polyline stroke="#78e3d6" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
+         <polyline stroke="#ffbf6a" stroke-dasharray="6 4" fill="none" stroke-width="2.3"/>
+       </svg>
+       <div class="cursor"><i></i></div><div class="axis-x"><span>0 ms</span><span>Time</span><span>770 ms</span></div>
+       <input aria-label="Time" type="range" min="0" max="154" value="102" step="0.01">
+     </div>
+    </div>
+    <div class="playrow"><button class="pause">Play</button><select aria-label="Playback speed"><option value="0.16666666666666666">6× slower</option><option value="0.08333333333333333">12× slower</option><option value="0.3333333333333333">3× slower</option></select><div class="presets"><button data-at="93">Inflow</button><button data-at="102">Sac</button><button data-at="63">Minimum</button></div><span class="now"></span></div>
+   </div>
+  </figure>
+  <p class="caption">Select Inflow, then Sac. The first button jumps to the frame nearest peak inflow. The second shows the highest mean speed in the sac in the selected simulation. Switch between the two models to update the maps while keeping both curves visible. The overview shows the highest speed along each line of sight. The detail shows the plane at z&nbsp;=&nbsp;1.25&nbsp;mm with arrows indicating in-plane flow direction. The graph averages speed over 17,140 shared points throughout the sac. I interpolate linearly between 154 frames spaced 5&nbsp;ms apart. Tap a map for an approximate reading.</p>
+</header>
+<section id="galerie" class="gallery-section" aria-labelledby="galerie-nadpis">
+  <h2 id="galerie-nadpis">Flow in the sac and wall shear</h2>
+  <div class="gallery">
+<figure class="gallery-wide">
             <img src="rez.webp" width="1600" height="780" loading="lazy" alt="Two sections through the centre of the sac with white streamlines. At peak systole a fast orange jet enters the sac from below and a small vortex spins under the dome. In diastole the flow is slow and blue, and the large vortex on the left side of the sac persists.">
             <figcaption>Section through the centre of the sac: in systole the jet shoots into the sac and curls round; in diastole it slows down, but the vortex in the sac keeps circling.</figcaption>
           </figure>
-          <figure class="gallery-mid">
-            <img src="stena-tep.webp" width="1120" height="920" loading="lazy" alt="Animation of the aneurysm wall coloured by wall shear stress over the cardiac cycle. In systole the bifurcation and the side branches light up orange and yellow, while the sac stays dark purple with low shear.">
-            <figcaption>Wall shear stress over the cardiac cycle: the branches glow in systole, while the sac stays at low shear.</figcaption>
-          </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="tawss.webp" width="1600" height="1180" loading="lazy" alt="The whole aneurysm from the front and from the back, coloured by time-averaged wall shear stress. The sac and the region below it are dark, below 1 Pa; the side branches are orange, around 5 Pa.">
             <figcaption>Time-averaged wall shear stress from the front and the back: it is lowest in the sac and just below its neck.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">Why it matters</h2>
-        <div>
-          <p>According to large studies, about 3&nbsp;% of adults have an aneurysm in one of their cerebral arteries, and most of these never rupture. Clinicians are therefore looking for markers that identify the aneurysms worth treating. One of them is the wall shear stress exerted by the blood: persistently low and oscillating shear is associated with weakening of the wall. A validated simulation can compute it from the vessel geometry obtained from the patient’s imaging.</p>
-        </div>
-      </section>
-
-      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="dukaz-nadpis">Evidence</h2>
-          <p>At 40,540 points and over the whole cardiac cycle, the velocities of my model match the authors’ simulation with a correlation of 0.996, and the wall shear stress in the sac differs by 2&nbsp;%.</p>
-        </div>
-        <figure class="proof-main">
+          </figure>  </div>
+<details class="field-clip"><summary>Particle paths during a heartbeat</summary><figure class="field-sheet hero-anim hero-tall">
+          <figcaption><span>Particles carried by the blood over one cardiac cycle</span><span>My model · front view · slowed down 7×</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1280" height="1052" loading="lazy" alt="Animation: the basilar artery enters from the lower right and branches into four arteries at the top, with the round aneurysm sac sitting above the bifurcation. During systole the flow speeds up, orange streaks shoot from the artery into the sac, curl under its dome and leave through the side branches. In the resting phase they slow down to blue and keep circling inside the sac.">
+        </figure></details>
+<details class="field-clip"><summary>Wall shear over one pulse</summary><figure class="gallery-mid">
+            <img src="stena-tep.webp" width="1120" height="920" loading="lazy" alt="Animation of the aneurysm wall coloured by wall shear stress over the cardiac cycle. In systole the bifurcation and the side branches light up orange and yellow, while the sac stays dark purple with low shear.">
+            <figcaption>Wall shear stress over the cardiac cycle: the branches glow in systole, while the sac stays at low shear.</figcaption>
+          </figure></details>
+</section>
+<section id="dukaz" class="result-section" aria-labelledby="dukaz-nadpis">
+  <h2 id="dukaz-nadpis">Comparison with the published simulation</h2>
+  <p>Brindise and colleagues published velocities on a three-dimensional grid with 0.3&nbsp;mm spacing. I sampled my solution on the same grid. Across 40,540 common points over the pulse, the dimensionless correlation of the velocity components is 0.996. Averaging over the same sac points and the entire pulse gives 13.1 cm·s⁻¹ in my model and 12.8 cm·s⁻¹ in theirs.</p>
+  <p>I estimated wall shear stress for both simulations using the same method and sampling locations. The average magnitude over the pulse is 1.46&nbsp;Pa in the sac versus 1.43&nbsp;Pa in the reference. Computing it directly from the gradient on my own mesh gives 1.73&nbsp;Pa. Here the sampling method makes a larger difference than the choice of simulation.</p><div class="proof10"><figure class="proof-main">
           <img src="dukaz-rez.webp" width="1600" height="1340" loading="lazy" alt="Four velocity maps in a section through the sac: the authors’ simulation on the left, my model on the right, systole at the top, diastole at the bottom. The left and right columns show the same vortices and the same fast jet into the side branch.">
           <figcaption>The same section through the sac in the authors’ simulation and in my model, on the same colour scale.</figcaption>
-        </figure>
-        <figure class="proof-main">
-          <img src="dukaz-grafy.webp" width="1600" height="660" loading="lazy" alt="Left: mean velocity in the sac over the cardiac cycle; both curves rise from 7.5 to 20 cm/s and almost coincide. Right: scatter plot of wall shear stress in the sac; 3,357 points lie in a narrow band along the diagonal.">
-          <figcaption>Left, mean velocity in the sac, cycle-averaged 13.1 against 12.8&nbsp;cm/s. Right, shear stress at 3,357 points on the sac wall, rank correlation 0.99.</figcaption>
-        </figure>
-      </section>
-
-      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
-        <div class="section-heading">
-          <h2 id="postup-nadpis">How it works</h2>
-          <p>Why a vortex forms in the sac, and how I built the model step by step.</p>
-        </div>
-        <div class="how-intro">
-          <p>Blood arrives through the basilar artery and splits into four arteries at its tip. Directly above the bifurcation the wall has bulged out into a sac. The jet from the artery enters the sac along one wall, turns at the dome and returns along the other, so a vortex circulates inside the sac. The sac is wide, however, and the flow slows down in it, so the blood next to its wall is almost at rest and the shear there is several times lower than in the branches. Wall shear stress is the friction of the flowing blood against the wall: the faster the velocity grows away from the wall, the larger it is. With every heartbeat the flow accelerates and decelerates again, at a pace set by the Womersley number, the ratio of pulsatile inertia to viscosity.</p>
-          <dl class="facts">
-            <div><dt>Wall shear stress (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mi>μ</mi><mfrac><mrow><mo>∂</mo><mi>u</mi></mrow><mrow><mo>∂</mo><mi>n</mi></mrow></mfrac></math></dd></div>
-            <div><dt>Reynolds number (dimensionless)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
-          </dl>
-          <p class="note">u is the blood velocity along the wall (m/s), n the distance from the wall (m), Ū the mean velocity in the feeding artery (m/s), D its diameter (m), ρ the density of blood (kg/m³), μ its dynamic viscosity (Pa·s).</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometry</h3>
-            <p>The authors published their results but not the vessel geometry. I reconstructed the aneurysm surface from the 51,844 wall nodes of their computational mesh: it deviates from them by 0.04&nbsp;mm in the median and by at most 0.10&nbsp;mm.</p>
-          </li>
-          <li>
-            <h3>Mesh</h3>
-            <p>The mesh has 1.27 million elements no larger than 0.3&nbsp;mm. Six thin layers line the wall, because the shear stress is computed from how quickly the velocity grows right next to the wall.</p>
-            <img src="sit.webp" width="1600" height="760" loading="lazy" alt="A section of the computational mesh through the centre of the sac. Tiny triangles inside, and along the whole wall an orange band of six thin layers, clearly visible in the close-up on the right.">
-          </li>
-          <li>
-            <h3>Model</h3>
-            <p>In a finite element simulation I solve incompressible flow of blood with a density of 1060&nbsp;kg/m³ and a viscosity of 3.5&nbsp;mPa·s. I derived the flow rates through the inlet and the four branches from the authors’ velocity field: the inlet carries a mean flow of 3.4&nbsp;ml/s and 5.4&nbsp;ml/s at peak, and one cardiac cycle lasts 0.77&nbsp;s. I computed three cycles and evaluated the last one every 5&nbsp;ms.</p>
-          </li>
-          <li>
-            <h3>Validation</h3>
-            <p>I resampled my results onto the same 0.3&nbsp;mm grid as the authors’ results and computed the shear stress from both with the same method, so that the comparison is fair. The normalised velocity deviation is 11&nbsp;%, of which about 10&nbsp;% comes from the resampling itself. The low-shear regions overlap by 93&nbsp;%, and the oscillatory shear index is 0.010 in both.</p>
-          </li>
-        </ol>
-        <p class="limits"><strong>Model limits.</strong> The wall is rigid and the blood behaves as a Newtonian fluid, just as in the authors’ simulation. I compare against their simulation, not their measurements, because the exercise verifies the simulation set-up.</p>
-      </section>
+        </figure><figure class="proof-main">
+          <img src="dukaz-grafy.webp" width="1600" height="660" loading="lazy" alt="Left: mean velocity in the sac over the cardiac cycle; both curves rise from 7.5 to 20 cm·s⁻¹ and almost coincide. Right: scatter plot of wall shear stress in the sac; 3,357 points lie in a narrow band along the diagonal.">
+          <figcaption>Left, mean velocity in the sac, cycle-averaged 13.1 against 12.8&nbsp;cm·s⁻¹. Right, shear stress at 3,357 points on the sac wall, rank correlation 0.99.</figcaption>
+        </figure></div></section><section id="postup" class="model" aria-labelledby="postup-nadpis">
+  <h2 id="postup-nadpis">Computational model</h2>
+  <p id="vztahy">Inlet flow rate Q (m³·s⁻¹) changes over the pulse. Dividing by inlet area A (m²) gives mean speed <math display="inline"><mover><mi>U</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mrow><mi>Q</mi></mrow><mrow><mi>A</mi></mrow></mfrac></math> (m·s⁻¹). At the junction part of the stream turns into the sac and circulates before returning to the branches. I therefore track inflow separately from speed in the sac.</p>
+  <p>I model blood as an incompressible Newtonian fluid with density 1,060&nbsp;kg·m⁻³ and dynamic viscosity μ&nbsp;=&nbsp;3.5&nbsp;mPa·s. The wall is rigid. Blood is stationary at the wall. The faster tangential velocity u (m·s⁻¹) rises with distance n (m) from the wall, the higher the shear stress <math display="inline"><mi>τ</mi><mo>=</mo><mi>μ</mi><mfrac><mrow><mo>∂</mo><mi>u</mi></mrow><mrow><mo>∂</mo><mi>n</mi></mrow></mfrac></math> (Pa) in that direction.</p>
+  <p>I average the magnitude of wall shear stress over the pulse. Two sites with the same average may still differ in how often the flow reverses. I use the dimensionless oscillatory shear index to distinguish directional changes.</p>
+  <h3 id="geometrie" data-step="01">Geometry</h3>
+  <p>I reconstructed a closed surface using 51,844 wall nodes from the authors’ mesh. The median distance from those nodes to the new surface is 0.044&nbsp;mm and the maximum is 0.10&nbsp;mm.</p>
+  <h3 id="okraje" data-step="02">Boundary conditions</h3>
+  <figure class="boundary">
+    <a href="okraje.svg" title="Open full diagram">
+      <span><img src="okraje.svg" loading="lazy" width="1440" height="530" alt="Five vessel sections mapped to an inlet, a pressure outlet and three prescribed velocity outlets."></span>
+      <span aria-hidden="true"><img src="okraje.svg" loading="lazy" width="1440" height="530" alt=""></span>
+    </a>
+    <figcaption>Numbers 0 to 4 identify the sections in the data. Arrows mark flow direction. The branches are shortened.</figcaption>
+  </figure>
+  <dl class="bc-map">
+    <div class="bc-item">
+      <dt><span style="--key:#0877aa">A</span>Inlet · 0</dt>
+      <dd><b>Vessel</b> The basilar artery supplies an average of 3.36&nbsp;mL·s⁻¹.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Inlet → Velocity</strong> I impose a uniform normal velocity across the section from instantaneous flow rate and area. Tangential components are zero.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#00797d">B</span>Main outlet · 1</dt>
+      <dd><b>Vessel</b> Flow through this branch adjusts to the other branches.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Outlet → Pressure</strong> I set a reference pressure of 0&nbsp;Pa and enable backflow suppression. The solution determines the flow rate.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#bc4434">C</span>Outlets · 2, 3 and 4</dt>
+      <dd><b>Vessel</b> Each branch carries a different share of the inflow.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Outlet → Velocity</strong> I prescribe a separate waveform of uniform outward normal velocity on each section, using the branch flow rate and its cross-sectional area.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#193748">D</span>Vessel wall</dt>
+      <dd><b>Vessel</b> The interface between blood and tissue includes the entire sac.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Wall → No slip</strong> All velocity components are zero on every remaining surface. Blood cannot cross or slip along the wall.</span></dd>
+    </div>
+  </dl>
+  <p>I start from rest. I integrated the authors’ velocities across sections near the ends of the branches to obtain flow rates. The waveforms repeat every 770&nbsp;ms. A cosine ramp brings the prescribed velocities up to their full values over the first 50&nbsp;ms. I analyse the third pulse.</p>
+<details><summary>Prescribed flow rates after the initial ramp</summary><div class="inputs" tabindex="0" role="region" aria-label="Prescribed flow rates after the initial ramp"><table><thead><tr><th>Section</th><th>Minimum (ml·s⁻¹)</th><th>Mean (ml·s⁻¹)</th><th>Maximum (ml·s⁻¹)</th></tr></thead><tbody><tr><td>0</td><td>2.01</td><td>3.36</td><td>5.35</td></tr><tr><td>2</td><td>0.69</td><td>1.16</td><td>1.85</td></tr><tr><td>3</td><td>0.14</td><td>0.24</td><td>0.38</td></tr><tr><td>4</td><td>0.27</td><td>0.45</td><td>0.72</td></tr></tbody></table></div></details>
+  <h3 id="sit" data-step="03">Computational mesh</h3>
+  <p>The mesh has 1.27 million elements. I set a maximum tetrahedron size of 0.3&nbsp;mm and added six layers of prisms to resolve steep velocity gradients at the wall. The difference between direct and resampled shear estimates shows how sensitive the result is to spatial resolution.</p>
+<img class="mesh9" src="sit.webp" width="1600" height="760" loading="lazy" alt="A section of the computational mesh through the centre of the sac. Tiny triangles inside, and along the whole wall an orange band of six thin layers, clearly visible in the close-up on the right.">
+  <h3 id="overeni" data-step="04">Verification</h3>
+  <p>Integrating velocity over the individual sections reproduced the prescribed flow rates to within 0.5%. The normalised root mean square velocity error against the authors’ simulation is 11%. This comparison tests whether I can reproduce their numerical solution. The experimental part of the original study is outside this comparison.</p>
+</section>
     </main>
     <footer class="study-footer">
+      <p><cite>Multi-modality cerebral aneurysm haemodynamic analysis: in vivo 4D flow MRI, in vitro volumetric particle velocimetry and in silico computational fluid dynamics</cite></p>
       <p>The original simulation was published by M. C. Brindise and colleagues in <cite>Journal of the Royal Society Interface</cite> 16 (2019). Their data are openly available in the Purdue University repository under a CC0 licence. I carried out the simulation and the processing for this portfolio myself.</p>
       <nav aria-label="Sources">
         <a href="https://doi.org/10.1098/rsif.2019.0465">Original study</a>
@@ -128,5 +168,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="../../../portfolio/vydut/mapa.js"></script>
+  <script defer src="../../../portfolio/sondy.js"></script>
 </body>
 </html>

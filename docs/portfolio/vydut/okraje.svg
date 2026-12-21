@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="530" viewBox="0 0 1440 530" role="img" aria-labelledby="heading"><title id="heading">Výduť mozkové tepny · okrajové podmínky</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Předloha · řezy cévou</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(129 260) scale(0.96)">
+<path d="M5 5Q126 12 203 -18C246 -35 278 -27 310 -10Q372 14 460 8L459 48Q366 53 302 34L353 85L335 102Q290 60 272 50Q237 102 269 155L306 218L260 235Q235 187 215 147Q186 85 213 28L119 94L104 74L157 38Q96 51 3 46Z" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M198 -15C211 -47 162 -60 171 -121 C180 -183 258 -188 277 -136 C296 -85 248 -54 266 -19" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M200 -58H259" stroke="#00797d" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<path d="M279 207Q216 106 240 45" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M228 7 Q161 31 22 25" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M256 9Q349 35 442 28" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M185 32L125 76" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M270 25L331 80" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M260 235L306 218" stroke="#0877aa" stroke-width="7" fill="none" />
+<path d="M460 8L459 48" stroke="#00797d" stroke-width="7" fill="none" />
+<path d="M5 5L3 46M104 74L119 94M335 102L353 85" stroke="#bc4434" stroke-width="7" fill="none" />
+</g>
+<text x="420" y="510" text-anchor="middle" font-size="24" fill="#0877aa" font-weight="700">0</text>
+<text x="603" y="292" text-anchor="middle" font-size="24" fill="#00797d" font-weight="700">1</text>
+<text x="102" y="286" text-anchor="middle" font-size="24" fill="#bc4434" font-weight="700">2</text>
+<text x="480" y="377" text-anchor="middle" font-size="24" fill="#bc4434" font-weight="700">3</text>
+<text x="215" y="380" text-anchor="middle" font-size="24" fill="#bc4434" font-weight="700">4</text>
+<text x="502" y="150" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Vak výdutě</text>
+<path d="M467 163L395 163" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="395" cy="163" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+</g>
+<g transform="translate(720 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Model · předepsané veličiny</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(149 252) scale(0.87)">
+<path d="M5 5Q126 12 203 -18C246 -35 278 -27 310 -10Q372 14 460 8L459 48Q366 53 302 34L353 85L335 102Q290 60 272 50Q237 102 269 155L306 218L260 235Q235 187 215 147Q186 85 213 28L119 94L104 74L157 38Q96 51 3 46Z" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M198 -15C211 -47 162 -60 171 -121 C180 -183 258 -188 277 -136 C296 -85 248 -54 266 -19" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M200 -58H259" stroke="#00797d" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<path d="M279 207Q216 106 240 45" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M228 7 Q161 31 22 25" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M256 9Q349 35 442 28" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M185 32L125 76" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M270 25L331 80" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M260 235L306 218" stroke="#0877aa" stroke-width="7" fill="none" />
+<path d="M460 8L459 48" stroke="#00797d" stroke-width="7" fill="none" />
+<path d="M5 5L3 46M104 74L119 94M335 102L353 85" stroke="#bc4434" stroke-width="7" fill="none" />
+</g>
+<circle cx="64" cy="455" r="16" fill="#0877aa" stroke="#0877aa" stroke-width="2"/>
+<text x="64" y="462" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">A</text>
+<text x="90" y="462" text-anchor="start" font-size="22" fill="#0877aa" font-weight="650">0 · Inlet</text>
+<path d="M201 452L387 447" stroke="#0877aa" stroke-width="1.8" fill="none" />
+<circle cx="387" cy="447" r="4.7" fill="#0877aa" stroke="#fff" stroke-width="1.5"/>
+<circle cx="490" cy="176" r="16" fill="#00797d" stroke="#00797d" stroke-width="2"/>
+<text x="490" y="183" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">B</text>
+<text x="516" y="183" text-anchor="start" font-size="22" fill="#00797d" font-weight="650">1 · Outlet</text>
+<text x="568" y="217" text-anchor="middle" font-size="21" fill="#00797d" font-weight="550">0 Pa</text>
+<path d="M588 229L549 270" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="549" cy="270" r="4.7" fill="#00797d" stroke="#fff" stroke-width="1.5"/>
+<circle cx="59" cy="157" r="16" fill="#bc4434" stroke="#bc4434" stroke-width="2"/>
+<text x="59" y="164" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">C</text>
+<text x="85" y="164" text-anchor="start" font-size="22" fill="#bc4434" font-weight="650">2 · Outlet</text>
+<path d="M122 180L152 276" stroke="#bc4434" stroke-width="1.8" fill="none" />
+<circle cx="152" cy="276" r="4.7" fill="#bc4434" stroke="#fff" stroke-width="1.5"/>
+<circle cx="501" cy="381" r="16" fill="#bc4434" stroke="#bc4434" stroke-width="2"/>
+<text x="501" y="388" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">C</text>
+<text x="527" y="388" text-anchor="start" font-size="22" fill="#bc4434" font-weight="650">3 · Outlet</text>
+<path d="M487 369L449 334" stroke="#bc4434" stroke-width="1.8" fill="none" />
+<circle cx="449" cy="334" r="4.7" fill="#bc4434" stroke="#fff" stroke-width="1.5"/>
+<circle cx="75" cy="374" r="16" fill="#bc4434" stroke="#bc4434" stroke-width="2"/>
+<text x="75" y="381" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">C</text>
+<text x="101" y="381" text-anchor="start" font-size="22" fill="#bc4434" font-weight="650">4 · Outlet</text>
+<path d="M221 372L247 327" stroke="#bc4434" stroke-width="1.8" fill="none" />
+<circle cx="247" cy="327" r="4.7" fill="#bc4434" stroke="#fff" stroke-width="1.5"/>
+<circle cx="311" cy="493" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="311" y="500" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">D</text>
+<text x="337" y="500" text-anchor="start" font-size="22" fill="#193748" font-weight="650">Wall · No slip</text>
+<path d="M461 479L386 402" stroke="#193748" stroke-width="1.8" fill="none" />
+<circle cx="386" cy="402" r="4.7" fill="#193748" stroke="#fff" stroke-width="1.5"/>
+</g>
+</g></svg>

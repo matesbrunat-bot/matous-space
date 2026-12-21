@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" role="img" aria-labelledby="heading"><title id="heading">Proudění zúženou trubicí · použití a model</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<path d="M478 277H522" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M978 277H1022" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Zúžená tepna</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M56 202C187 202 288 180 439 200V375Q232 358 56 376Z" stroke="#bc4434" stroke-width="2" fill="#f8ddd1" />
+<path d="M56 224Q260 212 439 223V350Q182 339 56 354Z" stroke="#bc4434" stroke-width="2" fill="#fffafa" />
+<path d="M107 221 C174 219 175 273 244 264 S307 220 374 219M118 349 C195 349 199 309 252 308 S306 342 397 347" stroke="#bc4434" stroke-width="2" fill="#f2c090" />
+<path d="M73 287H418" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M239 240L200 151H138" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="239" cy="240" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="226" y="131" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Zmenšený průsvit</text>
+<text x="230" y="420" text-anchor="middle" font-size="21" fill="#0877aa" font-weight="550">Směr proudění →</text>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Zmenšením průřezu</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">proud zrychlí.</text>
+</g>
+<g transform="translate(500 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Model trubice</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(56 280) scale(0.69)">
+<path d="M0 -77H137C184 -77 195 -38 240 -38S300 -77 343 -77H560V77H343C300 77 285 38 240 38S184 77 137 77H0Z" stroke="none" stroke-width="0" fill="#def3fc" />
+<path d="M0 -77H137C184 -77 195 -38 240 -38S300 -77 343 -77H560" stroke="#193748" stroke-width="3" fill="none" />
+<path d="M0 77H137C184 77 195 38 240 38S300 77 343 77H560" stroke="#193748" stroke-width="3" fill="none" />
+<path d="M0 -77V77" stroke="#0877aa" stroke-width="4" fill="none" />
+<path d="M560 -77V77" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M0 0H560" stroke="#193748" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<path d="M7 -60h37.71023781413392" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M7 -31h80.4398718164952" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M7 0h96" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M7 31h80.4398718164952" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M7 60h37.71023781413392" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M147 -9H512" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M462 -55Q412 -72 337 -52" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M462 55Q412 72 337 52" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+</g>
+<path d="M39 226V333M33 226H48M33 333H48M222 254V306M216 254H228M216 306H228" stroke="#476573" stroke-width="2" fill="none" />
+<text x="58" y="207" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">D</text>
+<path d="M222 252V165H279" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="222" cy="252" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="331" y="171" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">0,5 D</text>
+<path d="M151 376H293M151 368V384M293 368V384" stroke="#476573" stroke-width="2" fill="none" />
+<text x="222" y="410" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">2 D</text>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Poloviční průměr znamená</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">čtvrtinovou plochu.</text>
+</g>
+<g transform="translate(1000 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">03</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Zpětný tok</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M48 261C151 261 137 193 232 193H448V377H232C137 377 151 309 48 309" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M73 283H425" stroke="#0877aa" stroke-width="5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M391 229Q313 186 203 227" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M391 344Q310 381 203 340" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<text x="300" y="152" text-anchor="middle" font-size="21" fill="#bc4434" font-weight="550">Návrat u stěny</text>
+<path d="M263 155V211" stroke="#bc4434" stroke-width="1.8" fill="none" />
+<circle cx="263" cy="211" r="4.7" fill="#bc4434" stroke="#fff" stroke-width="1.5"/>
+<text x="251" y="414" text-anchor="middle" font-size="21" fill="#0877aa" font-weight="550">Rychlé jádro</text>
+<path d="M180 407H145L133 284" stroke="#0877aa" stroke-width="1.8" fill="none" />
+<circle cx="133" cy="284" r="4.7" fill="#0877aa" stroke="#fff" stroke-width="1.5"/>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Uprostřed proudí kapalina vpřed,</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">u stěny se vrací.</text>
+</g>
+</g></svg>

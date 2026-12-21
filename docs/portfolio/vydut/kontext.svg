@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" role="img" aria-labelledby="heading"><title id="heading">Výduť mozkové tepny · použití a model</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<path d="M478 277H522" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M978 277H1022" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Tepny mozku</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M201 417Q193 390 176 360Q104 357 79 310Q44 264 86 205Q105 141 182 131Q236 93 305 124Q384 127 413 194Q456 239 420 300Q393 361 319 360Q286 385 294 417Z" stroke="#476573" stroke-width="2" fill="#eaf1f3" />
+<path d="M100 228Q150 197 167 237Q195 245 195 194M169 238Q132 273 151 312M106 287Q89 264 112 240M222 143Q262 163 226 202M283 151Q345 144 341 202Q387 193 404 230M368 268Q349 302 394 304M316 311Q285 317 301 343M80 310Q110 283 137 318" stroke="#476573" stroke-width="2" fill="none" />
+<g transform="translate(246 0) scale(1 1)">
+<path d="M0 359Q-22 385 -46 411M0 282Q-44 285 -66 320L-103 340M-55 307L-99 305M-47 296Q-76 248 -56 234L-72 205Q-28 213 -25 175M-72 205L-117 221L-141 194M-117 221L-132 251" stroke="#bc4434" stroke-width="6" fill="none" />
+</g>
+<g transform="translate(246 0) scale(-1 1)">
+<path d="M0 359Q-22 385 -46 411M0 282Q-44 285 -66 320L-103 340M-55 307L-99 305M-47 296Q-76 248 -56 234L-72 205Q-28 213 -25 175M-72 205L-117 221L-141 194M-117 221L-132 251" stroke="#bc4434" stroke-width="6" fill="none" />
+</g>
+<path d="M246 357V280" stroke="#bc4434" stroke-width="9" fill="none" />
+<circle cx="246" cy="279" r="22" fill="none" stroke="#00797d" stroke-width="3"/>
+<path d="M255 332H399L430 377" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="255" cy="332" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="351" y="407" text-anchor="middle" font-size="19" fill="#193748" font-weight="550">Bazilární tepna</text>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Tepna přivádí krev</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">do zadní části mozku.</text>
+</g>
+<g transform="translate(500 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Výduť ve větvení</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(61 251) scale(0.81)">
+<path d="M5 5Q126 12 203 -18C246 -35 278 -27 310 -10Q372 14 460 8L459 48Q366 53 302 34L353 85L335 102Q290 60 272 50Q237 102 269 155L306 218L260 235Q235 187 215 147Q186 85 213 28L119 94L104 74L157 38Q96 51 3 46Z" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M198 -15C211 -47 162 -60 171 -121 C180 -183 258 -188 277 -136 C296 -85 248 -54 266 -19" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M200 -58H259" stroke="#00797d" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<path d="M279 207Q216 106 240 45" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M228 7 Q161 31 22 25" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M256 9Q349 35 442 28" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M185 32L125 76" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M270 25L331 80" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+</g>
+<path d="M202 158H143L121 133" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="202" cy="158" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="116" y="119" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Vak</text>
+<path d="M268 204H341L363 168" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="268" cy="204" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="363" y="151" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Krček</text>
+<text x="173" y="403" text-anchor="middle" font-size="21" fill="#0877aa" font-weight="550">Přítok</text>
+<path d="M271 424L245 373" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Část krve při každém tepu</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">vtéká krčkem do vaku.</text>
+</g>
+<g transform="translate(1000 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">03</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Objem pro výpočet</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M116 416Q220 407 206 345C195 295 129 277 139 211C151 119 284 99 317 200C342 275 264 305 279 339Q292 379 389 391L385 450Q285 446 241 406Q210 458 119 458Z" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M156 306V136H324V306Z" stroke="#00797d" stroke-width="3" fill="#35bcb624" stroke-dasharray="7 6"/>
+<path d="M229 358C251 249 291 254 276 201C255 144 173 189 200 237Q209 252 241 238" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M327 138H381V118" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="327" cy="138" r="4.7" fill="#00797d" stroke="#fff" stroke-width="1.5"/>
+<text x="374" y="106" text-anchor="middle" font-size="20" fill="#00797d" font-weight="550">Průměr</text>
+<text x="387" y="296" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Hranice</text>
+<path d="M366 306H324" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="324" cy="306" r="4.7" fill="#00797d" stroke="#fff" stroke-width="1.5"/>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">V grafu průměruji rychlost</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">v objemu vaku nad krčkem.</text>
+</g>
+</g></svg>
