@@ -1,0 +1,123 @@
+<svg lang="en" xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" role="img" aria-labelledby="tit"><title id="tit">Left coronary artery bifurcation</title><defs>
+<marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="6.3" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker>
+<marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" refX="6.3" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker>
+<marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" refX="6.3" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker>
+<marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" refX="6.3" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker>
+<marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="6.3" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker>
+<marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="6.3" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker>
+<marker id="back" markerWidth="7" markerHeight="7" refX=".7" refY="3.5" orient="auto" viewBox="0 0 7 7"><path d="M7 0 0 3.5 7 7 5.7 3.5Z" fill="#193748"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif">
+<path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" />
+<path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" />
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text>
+<text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Coronary arteries</text>
+<path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" />
+<path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text>
+<text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Laboratory replica</text>
+<path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" />
+<path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text>
+<text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Simulated flow</text>
+<path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" />
+<path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<g transform="translate(-36 6)">
+<path d="M199 245Q175 214 178 161L172 131L209 125L219 176L231 207M193 314L191 379L222 379L235 330" stroke="#476573" stroke-width="2" fill="#dde9ee" />
+<path d="M296 230Q316 182 354 180L406 170L411 195L380 204L413 204L417 226L357 241Z" stroke="#476573" stroke-width="2" fill="#edf3f4" />
+<path d="M241 211C219 176 211 148 237 128L228 100L244 94L254 119L267 116L266 91L282 91L284 116L297 120L306 97L322 104L315 129Q341 144 338 192L331 224L303 213Q314 150 280 151Q249 154 281 203Z" stroke="#193748" stroke-width="2.4" fill="#f8ebe6" />
+<path d="M259 192C220 174 163 186 157 239C148 300 202 344 247 363C299 388 348 425 383 407C419 387 418 301 388 246C375 218 350 186 314 190Z" stroke="#193748" stroke-width="2.8" fill="#fbede8" />
+<path d="M203 202C223 224 205 255 170 269M231 350Q204 305 221 261M376 260Q391 307 376 347M326 398Q315 370 283 357" stroke="#dbbcb0" stroke-width="2" fill="none" />
+<path d="M239 233C252 212 247 180 234 165Q254 160 273 175Q304 142 359 147L361 178Q313 174 304 220L295 242" stroke="#193748" stroke-width="2.5" fill="#e1edf0" />
+<path d="M241 232Q270 251 294 242M171 202C186 175 213 177 238 200L225 218Q188 202 171 215M329 193Q354 182 375 217L370 232Q347 217 319 217Z" stroke="#476573" stroke-width="2" fill="#edf3f4" />
+<path d="M237 211C189 228 179 270 194 307M207 231Q182 236 165 260M190 280Q211 314 229 322" stroke="#b2552d" stroke-width="3.2" fill="none" />
+<path d="M313 191L326 222C352 229 369 238 391 266M326 222C309 261 337 282 329 316S348 375 361 397" stroke="#bc4434" stroke-width="7" fill="none" />
+<path d="M317 252Q284 274 283 309M323 280Q352 300 358 337M330 308Q294 323 295 350M348 229Q379 258 370 287M334 355Q321 373 326 381" stroke="#bc4434" stroke-width="3" fill="none" />
+<circle cx="326" cy="222" r="25" fill="none" stroke="#00797d" stroke-width="3"/>
+</g>
+<text x="382" y="131" fill="#00797d" font-size="21" font-weight="600" text-anchor="middle">Bifurcation</text>
+<path d="M388 143V172L311 216" stroke="#00797d" stroke-width="1.8" fill="none" marker-end="url(#m00797d)"/>
+<text x="208" y="453" fill="#bc4434" font-size="21" font-weight="600" text-anchor="middle">Left coronary artery</text>
+<path d="M217 427V389L287 313" stroke="#bc4434" stroke-width="1.8" fill="none" marker-end="url(#mbc4434)"/>
+<text x="250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Coronary arteries supply the heart muscle.</text>
+<text x="250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Flow splits where the artery branches.</text>
+<path d="M572 180H928V409H572Z" stroke="#476573" stroke-width="2.2" fill="#eaf4f3" />
+<path d="M572 409l12 10h356l-12-10M928 180l12 10v229l-12-10" stroke="#476573" stroke-width="1.8" fill="#c6e1de" />
+<path d="M720 409V323Q720 307 707 294L593 180H663L737 254Q750 267 763 254L837 180H902L793 289Q780 302 780 323V409" stroke="#0877aa" stroke-width="2.4" fill="#cde9f4" />
+<circle cx="731.76" cy="290.24" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="749.76" cy="271.76" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="736" cy="305" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="732.34" cy="274.86" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="766.34" cy="273.53999999999996" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="749" cy="312" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="732.92" cy="259.47999999999996" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="782.92" cy="275.32" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="762" cy="319" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="714.36" cy="263.24" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="780.36" cy="257.96000000000004" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="746" cy="326" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="714.94" cy="247.86" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="796.94" cy="259.74" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="759" cy="333" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="696.38" cy="251.62" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="794.38" cy="242.38" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="743" cy="340" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="696.96" cy="236.23999999999998" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="810.96" cy="244.16" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="756" cy="347" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="678.4" cy="240" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="808.4" cy="226.8" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="740" cy="354" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="678.98" cy="224.62" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="824.98" cy="228.57999999999998" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="753" cy="361" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="660.42" cy="228.38000000000002" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="822.42" cy="211.22" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="737" cy="368" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="661" cy="213" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="839" cy="213" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="750" cy="375" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="661.58" cy="197.61999999999998" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="855.58" cy="214.78" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="763" cy="382" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="643.02" cy="201.38" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="853.02" cy="197.42000000000002" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="747" cy="389" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="643.6" cy="186.00000000000003" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="869.6" cy="199.20000000000002" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<circle cx="760" cy="396" r="2.6" fill="#0877aa" stroke="none" stroke-width="0"/>
+<path d="M713 230q37 -37 74 0" stroke="#476573" stroke-width="1.6" fill="none" stroke-dasharray="6 6"/>
+<text x="750" y="205" fill="#193748" font-size="19" font-weight="600" text-anchor="middle">90°</text>
+<path d="M750 328V279" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M698 249l-45 -45" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M802 249l45 -45" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M720 345H699" stroke="#476573" stroke-width="1.4" fill="none" stroke-dasharray="6 6"/>
+<path d="M720 345h60" stroke="#193748" stroke-width="1.6" fill="none" marker-start="url(#back)" marker-end="url(#m193748)"/>
+<text x="643" y="352" fill="#193748" font-size="19" font-weight="600" text-anchor="middle">2.25 mm</text>
+<text x="731" y="127" fill="#193748" font-size="21" font-weight="600" text-anchor="middle">Clear silicone</text>
+<path d="M731 141V164L700 196" stroke="#193748" stroke-width="1.8" fill="none" marker-end="url(#m193748)"/>
+<text x="758" y="460" fill="#0877aa" font-size="21" font-weight="600" text-anchor="middle">Fluid with tracer particles</text>
+<path d="M760 436V392" stroke="#0877aa" stroke-width="1.8" fill="none" marker-end="url(#m0877aa)"/>
+<text x="750" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Researchers tracked particles to measure</text>
+<text x="750" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">the fluid velocity in the silicone replica.</text>
+<g transform="translate(0 36)">
+<path d="M1207 395V313Q1207 284 1188 265L1085 162L1135 112L1231 208Q1250 227 1269 208L1366 111L1413 158L1310 261Q1293 278 1293 310V395" stroke="#193748" stroke-width="2.7" fill="#eff7f7" />
+<path d="M1085 162L1135 112M1366 111L1413 158M1207 395H1293" stroke="#b1c6cb" stroke-width="1.6" fill="none" stroke-dasharray="6 6"/>
+<path d="M1218 375V316C1218 265 1170 233 1108 171" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#m00797d)"/>
+<path d="M1233 375V320C1233 259 1182 228 1118 161" stroke="#00797d" stroke-width="4" fill="none" marker-end="url(#m00797d)"/>
+<path d="M1248 375V314C1248 262 1215 246 1128 151" stroke="#00797d" stroke-width="5" fill="none" marker-end="url(#m00797d)"/>
+<path d="M1263 375V307C1263 247 1220 230 1138 141" stroke="#00797d" stroke-width="5" fill="none" marker-end="url(#m00797d)"/>
+<path d="M1276 375V300C1276 264 1260 245 1292 212L1365 134" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M1286 376V309C1285 265 1276 248 1312 212L1377 145" stroke="#0877aa" stroke-width="2.4" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M1355 190L1389 156" stroke="#0877aa" stroke-width="2" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M1312 241C1296 257 1299 236 1323 214C1350 189 1341 212 1322 231" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#mbc4434)"/>
+</g>
+<text x="1093" y="126" fill="#00797d" font-size="27" font-weight="700" text-anchor="middle">80%</text>
+<text x="1406" y="126" fill="#0877aa" font-size="27" font-weight="700" text-anchor="middle">20%</text>
+<text x="1102" y="292" fill="#00797d" font-size="19" font-weight="600" text-anchor="middle">Anterior<tspan x="1102" dy="21">descending</tspan><tspan x="1102" dy="21">branch</tspan></text>
+<text x="1410" y="302" fill="#0877aa" font-size="19" font-weight="600" text-anchor="middle">Circumflex</text>
+<text x="1393" y="373" fill="#bc4434" font-size="21" font-weight="600" text-anchor="middle">Reverse flow</text>
+<path d="M1393 345H1354L1317 282" stroke="#bc4434" stroke-width="1.8" fill="none" marker-end="url(#mbc4434)"/>
+<text x="1119" y="410" fill="#193748" font-size="21" font-weight="600" text-anchor="middle">Inlet</text>
+<path d="M1161 403H1202" stroke="#193748" stroke-width="1.8" fill="none" marker-end="url(#m193748)"/>
+<text x="1250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">A fifth of the flow enters the circumflex.</text>
+<text x="1250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">A vortex forms near its outer wall.</text>
+</g></svg>

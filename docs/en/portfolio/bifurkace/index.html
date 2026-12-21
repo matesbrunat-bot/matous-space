@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="../../../portfolio/bifurkace/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
+  <link rel="stylesheet" href="../../../portfolio/kontext.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -38,15 +39,27 @@
       <header class="hero-full">
         <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validation · Biomechanics</p>
         <h1>Coronary artery bifurcation</h1>
-        <p class="hero-lead">I tested my model of flow in the left coronary artery bifurcation against <strong>a real experiment</strong>: a microscope measured the flow velocity in a transparent replica of the artery, and the model agrees with it at <strong>90%</strong> of 3,544 points, almost exactly as well as the experimenters’ own simulation at 92%.</p>
+  <p class="context-intro" id="vyuziti">I compared the flow velocities I calculated for a left coronary artery bifurcation with measurements in a transparent replica. The coronary arteries carry blood to the heart muscle. When one branch receives less flow, fluid near its wall can reverse direction. This changes the force the flow exerts on the wall. A replica lets us vary the flow split while keeping the shape of the vessel fixed.</p>
+  <a class="context-art" href="kontext.svg" title="Open the full diagram">
+    <span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="The left coronary artery, a silicone replica with a 2.25 mm inlet and a flow model. The anterior descending branch receives 80% of the flow and the circumflex branch 20%. A vortex forms near the outer wall of the circumflex."></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+  </a>
+  <div class="context-question">
+    <h2>When does flow reverse near the artery wall?</h2>
+    <div>
+      <p>When the circumflex branch receives <strong>20%</strong> of the flow, a vortex forms near its outer wall in my model. At <strong>45%</strong>, the vortex disappears. I checked velocities at 3,544 points across both flow splits.</p>
+      <a href="#dukaz">Compare with the measurements <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
         <figure class="field-sheet hero-anim">
-          <figcaption><span>Particles carried from the main stem into both branches</span><span>My model · 80/20 flow split · Re 250</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1280" height="800" fetchpriority="high" alt="Animation: the main stem of the artery comes in from below and splits into two branches. Fast orange streaks flow from the stem up and to the left into the anterior descending branch, which takes 80% of the flow. Only a few slow blue streaks enter the circumflex branch on the right, and along its outer wall the flow turns back.">
+          <figcaption><span>Particle paths in the model</span><span>My model · 80/20 flow split · Re 250</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1280" height="800" loading="lazy" alt="Animation: the main stem of the artery comes in from below and splits into two branches. Fast orange streaks flow from the stem up and to the left into the anterior descending branch, which takes 80% of the flow. Only a few slow blue streaks enter the circumflex branch on the right, and along its outer wall the flow turns back.">
         </figure>
       </header>
 
       <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Gallery</h2>
+        <h2 id="galerie-nadpis" class="flow-heading">How flow changes in the branches</h2>
         <div class="gallery">
           <figure>
             <img src="rovina-80-20.webp" width="800" height="940" loading="lazy" alt="Velocity in the mid-plane for an 80/20 split. A fast orange stream runs from the main stem into the left anterior descending branch; in the right circumflex branch there is a slow blue region with a curled streamline along the outer wall.">
@@ -67,20 +80,13 @@
         </div>
       </section>
 
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">Why it matters</h2>
-        <div>
-          <p>Atherosclerotic plaques in the coronary arteries do not form at random, but mainly where the flow slows down and recirculates, typically opposite the flow divider of a bifurcation. A validated model shows where wall shear is low and where the flow recirculates, and makes it possible to test how this changes with the branch angle or with the flow split.</p>
-        </div>
-      </section>
-
       <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
         <div class="section-heading">
-          <h2 id="dukaz-nadpis">Evidence</h2>
-          <p>I compared the model with real measurements, not with another simulation. Along nine lines in the main stem and both branches, for both flow splits, it lies within the measured velocity band or in the band right next to it.</p>
+          <h2 id="dukaz-nadpis">Comparison with measurements</h2>
+          <p>At <strong>90%</strong> of 3,544 points my simulation fell in the same colour band as the measurement or one band away. The authors’ simulation reached <strong>92%</strong> by the same criterion.</p>
         </div>
         <div class="text-band">
-          <p><strong>What was actually measured.</strong> The authors cast the bifurcation in transparent silicone at half the scale of a real coronary artery. It was perfused with a fluid of 52% dimethyl sulfoxide and 48% water seeded with 2&nbsp;µm fluorescent particles, and the flow into each branch was controlled by its own syringe pump. A camera recorded the laser-illuminated particles through a microscope, and their displacement between two flashes gave a velocity map, averaged over 100 image pairs for each flow rate. No measured velocity from the experiment went into my model, only the dimensions of the replica and the flow rates.</p>
+          <p><strong>How the team measured velocity.</strong> The researchers pumped a mixture of 52% dimethyl sulfoxide and 48% water through a half-scale transparent silicone replica. A syringe pump controlled each outlet. A microscope camera tracked fluorescent particles 2&nbsp;µm in diameter between laser flashes. The team averaged 100 image pairs per flow setting. I used the geometry and flow rates as inputs and reserved the velocity maps for comparison.</p>
         </div>
         <dl class="facts">
           <div><dt>Agreement with measurement, all points (%)</dt><dd>90 <span>%</span></dd></div>
@@ -102,11 +108,11 @@
 
       <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
         <div class="section-heading">
-          <h2 id="postup-nadpis">How it works</h2>
-          <p>Why the flow clings to one wall past the flow divider, and how I built the model step by step.</p>
+          <h2 id="postup-nadpis">How I modelled the bifurcation</h2>
+          <p>Why does the fast stream hug the flow divider?</p>
         </div>
         <div class="how-intro">
-          <p>Blood in the main stem flows fastest in the centre and comes to rest at the walls. When the stem divides, the fast core has a lot of inertia and cannot turn as sharply as the wall. It therefore shoots into the branch on the flow-divider side, while the slow blood near the outer wall separates and rolls up into a vortex. Centrifugal force in the bend also pushes the fast core outwards and the slower blood back around the circumference, so two counter-rotating vortices form in the branch cross-section. How strong all this is depends on the Reynolds number, the ratio of inertial to viscous forces. In this experiment it is 250, so the flow is calm and laminar.</p>
+          <p>Flow is fastest in the centre and stops at the wall. Inertia carries the fast core towards the divider. At the outer wall, slower fluid can separate and form a vortex. Across the branch, the bend drives fast fluid outwards and slower fluid back along the wall, forming two counter-rotating vortices. The Reynolds number compares inertial and viscous forces. At 250 the flow here is laminar.</p>
           <dl class="facts">
             <div><dt>Reynolds number (dimensionless)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
             <div><dt>Wall shear stress in a straight tube (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math></dd></div>
@@ -116,7 +122,7 @@
         <ol class="steps">
           <li>
             <h3>Geometry</h3>
-            <p>I built the phantom from the dimensions given in the paper: a main stem 2.25&nbsp;mm in diameter and branches of 1.85 and 1.72&nbsp;mm at an angle of 90°. The shape of the flow divider, which the paper does not specify numerically, I fitted to the outlines in its figures with a deviation of 0.03 to 0.05&nbsp;mm.</p>
+            <p>The inlet diameter is 2.25&nbsp;mm. The branches measure 1.85 and 1.72&nbsp;mm across and meet at 90°. The paper gives no dimensions for the divider tip. I fitted it to the published outlines within 0.03 to 0.05&nbsp;mm.</p>
           </li>
           <li>
             <h3>Mesh</h3>
@@ -124,7 +130,7 @@
           </li>
           <li>
             <h3>Model</h3>
-            <p>In a finite element simulation I solve steady three-dimensional flow of a fluid with a viscosity of 3.08&nbsp;mPa·s at a Reynolds number of 250. The inlet has a fully developed velocity profile, and the flow is divided between the branches in a prescribed ratio of 80/20, or 55/45 according to Murray’s law.</p>
+            <p>I modelled steady 3D flow with finite elements at a Reynolds number of 250 and a viscosity of 3.08&nbsp;mPa·s. I imposed a fully developed inlet profile and two outlet splits, 80/20 and 55/45. The latter follows Murray’s law.</p>
           </li>
           <li>
             <h3>Validation</h3>

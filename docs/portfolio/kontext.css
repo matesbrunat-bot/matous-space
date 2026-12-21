@@ -1,0 +1,75 @@
+/* Shared opening for studies with a three-part 1500 × 568 diagram. */
+.study-page .hero-full {
+  padding-block: clamp(1.7rem, 3.2vw, 3rem) clamp(2rem, 4vw, 4rem);
+}
+.study-page .hero-full h1 {
+  margin: .2em 0 .24em;
+  font: 400 clamp(2.4rem, 6.35vw, 6rem)/1.04 var(--serif);
+  color: var(--forest);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.study-page .hero-full p.context-intro {
+  max-width: 88ch;
+  margin: 0 0 clamp(1.5rem, 2.8vw, 2.5rem);
+  font-size: clamp(1.05rem, 1.4vw, 1.28rem);
+  line-height: 1.58;
+  color: var(--subtle);
+  text-wrap: pretty;
+}
+.context-art { display: block; cursor: zoom-in; background: white; }
+.context-art span { display: block; overflow: hidden; }
+.context-art span + span { display: none; }
+.study-page .context-art img { display: block; width: 100%; max-width: none; height: auto; }
+.context-question {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(1.5rem, 3vw, 2.6rem);
+  margin: clamp(1.8rem, 3vw, 3rem) 0;
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+  gap: 1rem clamp(2.5rem, 6vw, 6rem);
+  align-items: start;
+}
+.study-page .context-question h2 {
+  font: 400 clamp(2.1rem, 3.6vw, 3.6rem)/1.08 var(--serif);
+  color: var(--forest);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.study-page .context-question p:not(.trail) {
+  font-size: clamp(1.07rem, 1.4vw, 1.25rem);
+  margin: 0;
+  line-height: 1.55;
+  color: var(--subtle);
+}
+.context-question strong { color: var(--forest); }
+.context-question a {
+  display: inline-block;
+  color: var(--teal);
+  text-decoration-thickness: 1px;
+  padding: .6rem 0;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.context-question a:hover { text-decoration-thickness: 2px; }
+#dukaz { scroll-margin-top: 1rem; }
+.study-page .hero-anim { margin-top: 0; }
+@media (max-width: 60rem) {
+  /* Show 450 units from each 500-unit panel, leaving the connecting arrows out. */
+  .context-art { max-width: 27rem; margin-inline: auto; }
+  .context-art span + span { display: block; border-top: 1px solid var(--line); }
+  .study-page .context-art img { width: 333.333333%; transform: translateX(-1.666667%); }
+  .context-art span:nth-child(2) img { transform: translateX(-35%); }
+  .context-art span:nth-child(3) img { transform: translateX(-68.333333%); }
+  .context-question { grid-template-columns: minmax(0,1fr); gap: .85rem; }
+  .study-page .hero-full h1 { font-size: clamp(2.25rem, 10.1vw, 4rem); }
+  .study-page .trail { flex-wrap: wrap; row-gap: 0; }
+}
+.study-page .flow-heading {
+  margin-bottom: 1.6rem;
+  color: var(--forest);
+  font: 400 clamp(2.4rem, 4.5vw, 4.5rem)/1.06 var(--serif);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}

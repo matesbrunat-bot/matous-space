@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=4" defer></script>
+  <link rel="stylesheet" href="../kontext.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -38,15 +39,27 @@
       <header class="hero-full">
         <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validace · Biomechanika</p>
         <h1>Větvení věnčité tepny</h1>
-        <p class="hero-lead">Můj model proudění ve větvení levé věnčité tepny jsem postavil proti <strong>skutečnému pokusu</strong>: v průhledné replice tepny mikroskop změřil rychlost proudu a model s ním souhlasí v <strong>90&nbsp;%</strong> ze 3&nbsp;544 bodů, téměř stejně jako výpočet samotných autorů pokusu s 92&nbsp;%.</p>
+  <p class="context-intro" id="vyuziti">Rychlosti proudění ve větvení levé věnčité tepny jsem porovnal s měřením v průhledné replice. Věnčité tepny zásobují srdeční sval krví. Když do jedné větve proudí méně krve, část proudu se může u její stěny obrátit. Tím se mění i síla, kterou krev působí na stěnu. Na replice lze měnit rozdělení průtoku a přitom zachovat stejný tvar cévy.</p>
+  <a class="context-art" href="kontext.svg" title="Otevřít celý nákres">
+    <span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="Levá věnčitá tepna na srdci, silikonová replika s kmenem o průměru 2,25 mm a model větvení. Do přední větve míří 80 % průtoku, do obvodové 20 %. U vnější stěny obvodové větve vzniká vír."></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+  </a>
+  <div class="context-question">
+    <h2>Kdy se proud u stěny tepny obrátí?</h2>
+    <div>
+      <p>Když do obvodové větve míří <strong>20&nbsp;%</strong> průtoku, v modelu se u její vnější stěny tvoří vír. Při podílu <strong>45&nbsp;%</strong> vír mizí. Rychlosti pro obě rozdělení jsem ověřil ve 3&nbsp;544 bodech.</p>
+      <a href="#dukaz">Jak vyšlo srovnání s měřením <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
         <figure class="field-sheet hero-anim">
-          <figcaption><span>Částice unášené krví z kmene do obou větví</span><span>Můj model · dělení 80/20 · Re 250</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1280" height="800" fetchpriority="high" alt="Animace: kmen tepny přichází zdola a dělí se na dvě větve. Rychlé oranžové čárky proudí z kmene doleva nahoru do přední větve, která bere 80 % průtoku. Do pravé obvodové větve odchází jen málo pomalých modrých čárek a u její vnější stěny se proud stáčí zpět.">
+          <figcaption><span>Pohyb částic v modelu větvení</span><span>Můj model · dělení 80/20 · Re 250</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1280" height="800" loading="lazy" alt="Animace: kmen tepny přichází zdola a dělí se na dvě větve. Rychlé oranžové čárky proudí z kmene doleva nahoru do přední větve, která bere 80 % průtoku. Do pravé obvodové větve odchází jen málo pomalých modrých čárek a u její vnější stěny se proud stáčí zpět.">
         </figure>
       </header>
 
       <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Galerie</h2>
+        <h2 id="galerie-nadpis" class="flow-heading">Jak se mění proudění ve větvích</h2>
         <div class="gallery">
           <figure>
             <img src="rovina-80-20.webp" width="800" height="940" loading="lazy" alt="Rychlost ve středové rovině při dělení 80/20. Rychlý oranžový proud vede z kmene do levé přední větve, v pravé obvodové větvi je u vnější stěny pomalá modrá oblast se stočenou proudnicí.">
@@ -54,7 +67,7 @@
           </figure>
           <figure>
             <img src="rovina-55-45.webp" width="800" height="940" loading="lazy" alt="Rychlost ve středové rovině při dělení 55/45. Proud se dělí rovnoměrně do obou větví a pomalá oblast s vírem chybí.">
-            <figcaption>Dělení 55/45 podle Murrayova zákona: proud se rozdělí rovnoměrně a vír zmizí.</figcaption>
+            <figcaption>Dělení 55/45 podle Murrayova zákona: proud se rozdělí vyrovnaněji a vír zmizí.</figcaption>
           </figure>
           <figure class="gallery-wide">
             <img src="stena.webp" width="1200" height="750" loading="lazy" alt="Stěna větvení obarvená smykovým napětím. Na hrotu větvení a podél vnitřní stěny přední větve svítí oranžová a červená, kmen a obvodová větev jsou tmavě modrozelené.">
@@ -67,20 +80,13 @@
         </div>
       </section>
 
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">K čemu to je</h2>
-        <div>
-          <p>Aterosklerotické pláty v srdečních tepnách nevznikají náhodně, ale hlavně tam, kde proud zpomalí a stočí se, typicky naproti hrotu větvení. Ověřený model ukáže, kde na stěně je smyk nízký a kde proud víří, a dovolí zkoušet, jak se to změní s úhlem větví nebo s rozdělením průtoku.</p>
-        </div>
-      </section>
-
       <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
         <div class="section-heading">
-          <h2 id="dukaz-nadpis">Důkaz</h2>
-          <p>Model jsem porovnal se skutečným měřením, ne s jiným výpočtem. Podél devíti čar v kmeni a obou větvích leží u obou dělení průtoku v pásmu naměřené rychlosti nebo hned vedle něj.</p>
+          <h2 id="dukaz-nadpis">Srovnání s měřením</h2>
+          <p>V <strong>90&nbsp;%</strong> ze 3&nbsp;544 bodů se můj výpočet vešel do stejného nebo sousedního barevného pásma jako měření. Výpočet autorů dosáhl podle stejného kritéria <strong>92&nbsp;%</strong>.</p>
         </div>
         <div class="text-band">
-          <p><strong>Co se doopravdy měřilo.</strong> Autoři odlili větvení tepny z průhledného silikonu v polovičním měřítku skutečné věnčité tepny. Protékala jím kapalina z 52&nbsp;% dimethylsulfoxidu a 48&nbsp;% vody s fluorescenčními částicemi o průměru 2&nbsp;µm a průtok do každé větve hlídala vlastní injekční pumpa. Částice osvětlené laserem snímala kamera přes mikroskop a z jejich posunu mezi dvěma záblesky vznikla mapa rychlosti, pro každý průtok ze 100 dvojic snímků. Do mého modelu z pokusu nevstoupila žádná naměřená rychlost, jen rozměry repliky a průtoky.</p>
+          <p><strong>Jak vznikla mapa rychlosti.</strong> Autoři odlili větvení tepny z průhledného silikonu v polovičním měřítku skutečné věnčité tepny. Protékala jím kapalina z 52&nbsp;% dimethylsulfoxidu a 48&nbsp;% vody s fluorescenčními částicemi o průměru 2&nbsp;µm a průtok do každé větve hlídala vlastní injekční pumpa. Částice osvětlené laserem snímala kamera přes mikroskop a z jejich posunu mezi dvěma záblesky vznikla mapa rychlosti, pro každý průtok ze 100 dvojic snímků. Do mého modelu z pokusu nevstoupila žádná naměřená rychlost, jen rozměry repliky a průtoky.</p>
         </div>
         <dl class="facts">
           <div><dt>Shoda s měřením, všechny body (%)</dt><dd>90 <span>%</span></dd></div>
@@ -102,7 +108,7 @@
 
       <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
         <div class="section-heading">
-          <h2 id="postup-nadpis">Jak se to dělá</h2>
+          <h2 id="postup-nadpis">Jak jsem větvení modeloval</h2>
           <p>Proč se proud za hrotem přimkne k jedné stěně a jak jsem model sestavil krok za krokem.</p>
         </div>
         <div class="how-intro">
@@ -116,7 +122,7 @@
         <ol class="steps">
           <li>
             <h3>Geometrie</h3>
-            <p>Fantom jsem sestavil z rozměrů v článku: kmen o průměru 2,25&nbsp;mm a větve 1,85 a 1,72&nbsp;mm svírající 90°. Tvar hrotu, který článek číselně neuvádí, jsem nafitoval na obrysy z jeho obrázků s odchylkou 0,03 až 0,05&nbsp;mm.</p>
+            <p>Fantom jsem sestavil z rozměrů v článku: kmen o průměru 2,25&nbsp;mm a větve 1,85 a 1,72&nbsp;mm svírající 90°. Tvar hrotu autoři číselně neuvádějí. Přizpůsobil jsem ho obrysům v článku s odchylkou 0,03 až 0,05&nbsp;mm.</p>
           </li>
           <li>
             <h3>Síť</h3>
