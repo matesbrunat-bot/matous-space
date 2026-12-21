@@ -22,6 +22,9 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=3" defer></script>
+  <link rel="stylesheet" href="../kontext.css?v=6">
+  <link rel="stylesheet" href="../pole.css">
+  <link rel="stylesheet" href="../panel.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -37,107 +40,85 @@
       <header class="hero-full">
         <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validace · Elektromagnetismus</p>
         <h1>Textilní anténa na tělo</h1>
-        <p class="hero-lead">Můj model ohebné antény z filcu a džínoviny jsem postavil proti <strong>skutečnému měření</strong> vektorovým analyzátorem: obě rezonance ve volném prostoru trefil s odchylkou <strong>0,3&nbsp;%</strong> a na paži, kterou jsem předpověděl předem a bez ladění, s odchylkou nejvýš <strong>2,3&nbsp;%</strong>.</p>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>Vlna, kterou anténa vysílá, během jedné periody</span><span>Můj model · volný prostor a paže</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1280" height="800" fetchpriority="high" alt="Animace: dva kruhové řezy prostorem kolem antény. Vlevo anténa z boku ve volném prostoru při 5,43 GHz, od pásku se střídavě odpoutávají oranžové a tyrkysové laloky pole. Vpravo příčný řez anténou nad paží při 2,35 GHz, pole se ohýbá kolem soustředných kruhů kůže, tuku a svalu a do svalu téměř neproniká.">
-        </figure>
-      </header>
-
-      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Galerie</h2>
-        <div class="gallery">
-          <figure class="gallery-wide">
+        <p class="context-intro" id="vyuziti">U snímače všitého do rukávu zbývá na anténu jen několik centimetrů. Navíc se těsně pod ní nachází paže. Část pole proniká do tkání, takže anténa může po nasazení na tělo pracovat na jiném kmitočtu než při zkoušce ve volném prostoru.</p>
+<p class="context-intro">Autoři vyrobili dvoupásmovou anténu z měděného pásku na filcu. Na konci se pásek několikrát obrací, aby se dlouhá vodivá cesta vešla na malou plochu. Modeluji celou anténu nejprve samostatně a potom nad válcovým modelem paže.</p>
+<a class="context-art" href="kontext.svg" title="Otevřít celé schéma"><span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="Od snímače na rukávu přes měděný meandr k příčnému řezu anténou a paží."></span><span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt=""></span><span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt=""></span></a>
+<div class="context-question"><h2>Elektrické pole v okolí antény</h2><p>Řez vedu napříč anténou v polovině její délky. Žlutě je vyznačený měděný pásek a bíle textilní podklad. V obou pásmech porovnávám pole ve volném prostoru a nad paží. Posun rezonancí ověřuji proti měření na prototypu.</p><a href="#dukaz">Srovnání s měřením prototypu ↓</a></div>
+<figure id="proud" class="lab instrument mode4">
+  <div class="fallback"><img src="proud.webp" loading="lazy" alt="Kolmá složka pole v bílém bodě"></div>
+  <div class="active">
+    <div class="toolbar"><div class="buttons9"><button data-case="0">Volně · 2,37 GHz</button><button data-case="1">Volně · 5,43 GHz</button><button data-case="2">Paže · 2,35 GHz</button><button data-case="3">Paže · 5,47 GHz</button></div><strong>Příčný řez v polovině délky</strong></div>
+    <div class="layout11">
+    <div><div class="map11" style="aspect-ratio:1.25">
+     <canvas width="900" height="720" tabindex="0" aria-label="Kolmá složka pole v bílém bodě. Posun šipkami."></canvas><span class="pin11 "  style="left:18%;top:21%">Pásek</span><span class="pin11 " data-for="2,3" style="left:50%;top:69%">Paže</span>
+    </div>
+    <div class="key9"><span class="range-note">Elektrické pole E<sub>z</sub></span><div class="ramp9"><i></i><div class="ticks"></div></div><span class="units">V·m⁻¹</span></div></div>
+    <div class="side11"><div class="head11">Kolmá složka pole v bílém bodě (V·m⁻¹)</div><div class="site11"></div>
+    <div class="read11"><span><b>Sonda</b><output aria-live="off"></output></span></div>
+    <div class="graph">
+     <div class="axis-y"></div>
+     <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="baseline" stroke="#aec9d9" stroke-dasharray="4 4"/><polyline fill="none" stroke="#78e3d6" stroke-width="2.3" stroke-linejoin="round"/></svg>
+     <div class="cursor"><i class="value11"></i></div><div class="axis-x"><span>0°</span><span>Fáze</span><span>360°</span></div>
+     <input type="range" min="0" step="1" aria-label="Kolmá složka pole v bílém bodě">
+    </div>
+    <div class="jump11"><button data-at="0">0°</button><button data-at="90">90°</button><button data-at="180">180°</button><span class="now"></span></div></div></div>
+    <div class="playrow"><button class="pause">Přehrát</button><label>Tempo <select aria-label="Tempo"><option value="1">1×</option><option value="0.5">0,5×</option><option value="2">2×</option></select></label>
+    <span class="note11">Řez 120 × 96 mm</span></div>
+  </div>
+ </figure>
+ <p class="caption">Klepnutím přesuň sondu v řezu. Při změně režimu se vrátí 10&nbsp;mm nad střed desky. Průběh jedné periody počítám z komplexní amplitudy. Modrá směřuje dolů a oranžová nahoru. Odmocninová stupnice sytí barvy za mezí ±48 V·m⁻¹. Graf ukazuje i vyšší hodnoty. Tmavá plocha za kruhovou hranicí výpočtu je bez dat.</p>
+</header>
+<section id="galerie" class="gallery-section" aria-labelledby="galerie-nadpis"><h2 id="galerie-nadpis">Vrstvy antény a proud na pásku</h2><div class="gallery">
+<figure class="gallery-wide">
             <img src="vrstvy.webp" width="1200" height="750" loading="lazy" alt="Rozložený pohled na vrstvy antény: nahoře měděný pásek zakončený meandrem, pod ním deska filcu, pod ní šedá zem z vodivé textilie a vespod modrá džínovina.">
             <figcaption>Anténa 50 × 37,2&nbsp;mm: měděný pásek s meandrem na filcu, pod ním zem z vodivé textilie a džínovina.</figcaption>
           </figure>
-          <figure>
-            <img src="paze.webp" width="800" height="800" loading="lazy" alt="Animace příčného řezu paží při 5,47 GHz. Nad anténou se střídají široké oranžové a tyrkysové laloky, uvnitř kruhů paže je pole slabé a světlé.">
-            <figcaption>Na paži při 5,47&nbsp;GHz: sval vlnu pohlcuje, anténa proto vyzařuje hlavně od těla.</figcaption>
-          </figure>
-          <figure>
-            <img src="filc.webp" width="800" height="940" loading="lazy" alt="Pohled shora na desku antény. Pole ve filcu svítí žlutozeleně pod páskem a nejjasněji kolem meandru, okolí je modrofialové.">
-            <figcaption>Elektrické pole uvnitř filcu při 5,43&nbsp;GHz: nejsilnější je pod páskem a kolem meandru.</figcaption>
-          </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="proud.webp" width="1200" height="750" loading="lazy" alt="Dvě desky antény na tmavém pozadí. Proud na mědi svítí růžově a oranžově hlavně v ramenech meandru. Při 5,43 GHz je pásek těsně pod meandrem černý, proud tam téměř nulový.">
             <figcaption>Proud na mědi u obou rezonancí. Při 5,43&nbsp;GHz má pásek pod meandrem uzel, horní pásmo tedy obstarává hlavně meandr.</figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">K čemu to je</h2>
-        <div>
-          <p>Anténa našitá na oblečení může odesílat data z čidel na těle, třeba tep, dech nebo pohyb pacienta, přes Wi-Fi bez tvrdé desky plošných spojů. Tělo ale anténu rozladí a část výkonu pohltí. Ověřený model ukáže předem, jestli anténa na paži nebo hrudi zůstane v pásmu, a dovolí zkoušet jiné látky, tloušťky nebo vzdálenost od kůže bez výroby dalších vzorků.</p>
-        </div>
-      </section>
-
-      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="dukaz-nadpis">Důkaz</h2>
-          <p>Model jsem porovnal se skutečným měřením, ne s jiným výpočtem. Obě rezonance leží ve volném prostoru i na paži hluboko uvnitř předem stanovené hranice ±5&nbsp;%.</p>
-        </div>
-        <div class="text-band">
-          <p><strong>Co se doopravdy měřilo.</strong> Autoři anténu ušili z filcu tloušťky 1,5&nbsp;mm, měděné pásky a vodivé textilie, podložili ji džínovinou a připájeli konektor. Vektorový analyzátor Keysight PNA-X změřil, kolik výkonu se od antény odrazí zpět, nejdřív s anténou volně v prostoru, pak přiloženou na paži dobrovolníka o průměru 50&nbsp;mm. Zisk měřili v bezodrazové komoře. Křivky jsem z obrázků článku digitalizoval s přesností 0,02&nbsp;GHz. Podle měření jsem nic neladil: nejisté rozměry jsem nastavil jen podle výpočtu autorů a pravidlo výběru zapsal předem. Předpověď pro paži jsem uložil s digitálním otiskem dřív, než jsem naměřenou křivku vůbec otevřel.</p>
-        </div>
-        <dl class="facts">
-          <div><dt>Volný prostor, dolní a horní rezonance (%)</dt><dd>−0,3 / +0,2 <span>%</span></dd></div>
-          <div><dt>Paže 50 mm, předpověď naslepo (%)</dt><dd>−1,7 / −2,3 <span>%</span></dd></div>
-          <div><dt>Zisk proti měření, dolní a horní pásmo (dB)</dt><dd>−0,4 / −0,8 <span>dB</span></dd></div>
-        </dl>
-        <p class="note" style="margin-top:.8rem">Rezonance je frekvence, při které se od antény odrazí nejméně výkonu. Ve volném prostoru ji měření ukazuje při 2,372 a 5,425&nbsp;GHz, můj model při 2,365 a 5,434&nbsp;GHz. Výpočet autorů článku se od měření liší o 5,1 a 5,3&nbsp;%.</p>
-        <div class="proof-pair" style="grid-template-columns:minmax(0,1fr)">
-          <figure>
+</div>
+<details class="field-clip"><summary>Pole v řezu paží</summary><figure>
+            <img src="paze.webp" width="800" height="800" loading="lazy" alt="Animace příčného řezu paží při 5,47 GHz. Nad anténou se střídají široké oranžové a tyrkysové laloky, uvnitř kruhů paže je pole slabé a světlé.">
+            <figcaption>Na paži při 5,47&nbsp;GHz: sval vlnu pohlcuje, anténa proto vyzařuje hlavně od těla.</figcaption>
+          </figure></details>
+<details class="field-clip"><summary>Pole uvnitř filcu</summary><figure>
+            <img src="filc.webp" width="800" height="940" loading="lazy" alt="Pohled shora na desku antény. Pole ve filcu svítí žlutozeleně pod páskem a nejjasněji kolem meandru, okolí je modrofialové.">
+            <figcaption>Elektrické pole uvnitř filcu při 5,43&nbsp;GHz: nejsilnější je pod páskem a kolem meandru.</figcaption>
+          </figure></details>
+</section>
+<section id="dukaz" class="result-section" aria-labelledby="dukaz-nadpis"><h2 id="dukaz-nadpis">Srovnání s měřením prototypu</h2><p>Ali a kolegové připojili anténu k vektorovému analyzátoru a změřili odraz na napájecím konektoru. Měření zopakovali na paži dobrovolníka o průměru 50&nbsp;mm. Z publikovaných křivek jsem odečetl kmitočty s přesností přibližně 0,02 GHz.</p><p>Ve volném prostoru vycházejí minima při 2,365 GHz a 5,434 GHz oproti naměřeným 2,372 GHz a 5,425 GHz. Pro paži jsem před odečtením měření uložil předpověď 2,35 GHz a 5,47 GHz. Autoři naměřili 2,39 GHz a 5,60 GHz. Největší rozdíl na paži je 2,3&nbsp;%.</p><div class="check11">
+<figure>
             <img src="s11-volny-prostor.webp" width="1552" height="937" loading="lazy" alt="Graf činitele odrazu v decibelech proti frekvenci od 1,5 do 6,5 GHz. Tyrkysová křivka modelu a černá křivka měření mají ostré poklesy u 2,37 a 5,43 GHz, uvnitř žlutých pásů Wi-Fi. Šedá čárkovaná křivka výpočtu autorů je posunutá doleva a doprava.">
             <figcaption>Volný prostor: černě měření, tyrkysově můj model, šedě výpočet autorů. Obě pásma Wi-Fi (žlutě) model pokryje stejně jako měření.</figcaption>
           </figure>
-          <figure>
+<figure>
             <img src="s11-paze.webp" width="1552" height="939" loading="lazy" alt="Graf činitele odrazu na paži. Oranžová předpověď modelu má minima u 2,35 a 5,47 GHz, černé měření u 2,39 a 5,60 GHz.">
             <figcaption>Paže o průměru 50&nbsp;mm: černě měření, oranžově předpověď mého modelu spočítaná předem. Obě rezonance sedí do 2,3&nbsp;%.</figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
-        <div class="section-heading">
-          <h2 id="postup-nadpis">Jak se to dělá</h2>
-          <p>Proč má jeden pásek dvě rezonance a jak jsem model sestavil krok za krokem.</p>
-        </div>
-        <div class="how-intro">
-          <p>Pásek nad zemí funguje jako monopól: rezonuje, když se do jeho délky vejde zhruba čtvrtina vlnové délky. Ve filcu je vlna o něco kratší než ve vzduchu, protože filc má relativní permitivitu 1,3. Meandr na konci pásku přidává druhou, kratší cestu proudu, a tak vznikne druhá rezonance kolem 5,4&nbsp;GHz. Míru přizpůsobení udává činitel odrazu: pod −10&nbsp;dB se od antény vrací méně než desetina výkonu.</p>
-          <dl class="facts">
-            <div><dt>Činitel odrazu (bezrozměrný)</dt><dd><math class="vzorec"><msub><mi>S</mi><mn>11</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mi>in</mi></msub><mo>−</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow><mrow><msub><mi>Z</mi><mi>in</mi></msub><mo>+</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow></mfrac></math></dd></div>
-            <div><dt>Rezonance čtvrtvlnného monopólu (Hz)</dt><dd><math class="vzorec"><mi>f</mi><mo>≈</mo><mfrac><mrow><msub><mi>c</mi><mn>0</mn></msub></mrow><mrow><mn>4</mn><mi>L</mi><msqrt><msub><mi>ε</mi><mi>ef</mi></msub></msqrt></mrow></mfrac></math></dd></div>
-          </dl>
-          <p class="note">Z<sub>in</sub> je vstupní impedance antény (Ω), Z<sub>0</sub> = 50&nbsp;Ω impedance napájení, c<sub>0</sub> rychlost světla (m/s), L délka zářiče (m), ε<sub>ef</sub> efektivní relativní permitivita okolí pásku (bezrozměrná).</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometrie</h3>
-            <p>Rozměry desky, pásku, meandru a země jsem vzal z tabulky článku. Šířku pásku a tvar meandru článek neuvádí, a tak jsem je změřil z obrázku: pět ramen širokých 0,73&nbsp;mm a pásek široký 5,6 až 6,4&nbsp;mm. Z těchto variant jsem vybral šířku 5,6&nbsp;mm pravidlem stanoveným předem, podle výpočtu autorů.</p>
-          </li>
-          <li>
-            <h3>Model</h3>
-            <p>V simulaci metodou konečných prvků řeším Maxwellovy rovnice v kmitočtové oblasti od 1,5 do 6,5&nbsp;GHz po 10&nbsp;MHz. Měď a zem jsou dokonalé vodiče, filc a džínovina ztrátová dielektrika, konektor nahrazuje brána 50&nbsp;Ω na hraně desky. Anténu obklopuje koule vzduchu s pohlcující vrstvou, ze které počítám i vyzařovací diagram a zisk.</p>
-          </li>
-          <li>
-            <h3>Paže</h3>
-            <p>Paži jsem nahradil válcem o průměru 50&nbsp;mm ze tří vrstev: kůže 4&nbsp;mm, tuk 8&nbsp;mm a sval, s permitivitou a vodivostí tkání pro obě pásma. Anténa leží 10&nbsp;mm nad kůží, zemí k paži.</p>
-          </li>
-          <li>
-            <h3>Síť a výpočet</h3>
-            <p>Ve volném prostoru má síť 243&nbsp;tisíc čtyřstěnů a 1,5&nbsp;milionu neznámých, na paži 393&nbsp;tisíc čtyřstěnů a 2,5&nbsp;milionu neznámých. Adaptivní rozmítání frekvence složí celé pásmo z asi 30 přesných řešení, výpočet na paži trval necelé 3&nbsp;hodiny.</p>
-          </li>
-          <li>
-            <h3>Ověření</h3>
-            <p>Polohu rezonancí, pokrytí pásem Wi-Fi a zisk jsem porovnal s měřením podle kritéria zapsaného před výpočtem. Když permitivitu filcu změním v rozsahu 1,2 až 1,5, zůstanou obě rezonance stále nejvýš 2,4&nbsp;% od měření.</p>
-          </li>
-        </ol>
-        <p class="limits"><strong>Hranice modelu.</strong> Paže je pravidelný válec, ne skutečná ruka, a anténa je plochá. Ztráty v mědi a ve vodivé textilii model zanedbává.</p>
-      </section>
-    </main>
-    <footer class="study-footer">
+</div></section>
+<section class="model" id="postup" aria-labelledby="postup-nadpis"><h2 id="postup-nadpis">Výpočetní model</h2>
+<p id="vztahy">Napájení rozkmitá proud v pásku. Při nižší rezonanci se chová podobně jako čtvrtvlnný monopól. Meandr mění rozložení proudu a umožní druhou rezonanci v horním pásmu. Přítomnost paže mění elektrické vlastnosti okolí a část energie se v tkáních ztrácí.</p>
+<p>Na napájecí bráně počítám bezrozměrný činitel odrazu <math display="inline"><msub><mi>S</mi><mn>11</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mi>in</mi></msub><mo>−</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow><mrow><msub><mi>Z</mi><mi>in</mi></msub><mo>+</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow></mfrac></math>. Vstupní impedance Z<sub>in</sub> (Ω) se s kmitočtem mění. Čím blíž je referenční hodnotě Z₀&nbsp;=&nbsp;50 Ω, tím menší část výkonu se vrací ke zdroji.</p>
+<p>V grafu vynáším velikost odrazu v decibelech. Při −10 dB se vrací desetina výkonu. Zbytek se může vyzářit nebo pohltit v materiálech, takže z odrazu samotného nelze určit, kolik energie skutečně odešlo jako rádiová vlna.</p>
+<h3 id="geometrie" data-step="01">Geometrie</h3>
+<p>Deska měří 50 × 37,2&nbsp;mm. Na filcu tloušťky 1,5&nbsp;mm leží pásek široký 5,6&nbsp;mm zakončený pěti rameny meandru. Pod filcem je částečná zem a džínovina tloušťky 0,7&nbsp;mm. Mezi spodní stranou textilie a kůží ponechávám mezeru 10&nbsp;mm.</p>
+<h3 id="okraje" data-step="02">Okrajové podmínky</h3>
+<figure class="boundary"><a class="boundary-art" href="okraje.svg" title="Otevřít celé schéma"><span><img src="okraje.svg" width="1440" height="530" loading="lazy" alt="Napájení, Pásek a zem, Vnější oblast, Rozhraní materiálů"></span><span aria-hidden="true"><img src="okraje.svg" width="1440" height="530" loading="lazy" alt=""></span></a><figcaption>Pohled na vyrobenou anténu a řez výpočetní oblastí. Vrstvy jsou pro čitelnost zvětšené.</figcaption></figure>
+<dl class="bc-map">
+<div class="bc-item"><dt><span style="--key:#0877aa">A</span>Napájení</dt><dd><b>V praxi</b> Konektor přivádí signál mezi pásek a zem.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Lumped Port → Uniform</strong> Mezi začátek pásku a zem vkládám rovnoměrnou bránu s napětím 1 V a referenční impedancí 50 Ω. Na ní vyhodnocuji S₁₁.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#00797d">B</span>Pásek a zem</dt><dd><b>V praxi</b> Měděný pásek a vodivá textilie vedou proud.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Perfect Electric Conductor</strong> Na pásku, meandru i částečné zemi je tečná složka elektrického pole nulová. Konečný odpor vodičů v základním modelu zanedbávám.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#bc4434">C</span>Vnější oblast</dt><dd><b>V praxi</b> Vlna může od antény odcházet do prostoru.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Perfectly Matched Layer</strong> Kouli vzduchu o poloměru 60&nbsp;mm, u paže 75&nbsp;mm, obklopuji sférickou pohlcující vrstvou tloušťky 15&nbsp;mm. Za ní výpočetní oblast uzavírá výchozí podmínka dokonalého vodiče.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#193748">D</span>Rozhraní materiálů</dt><dd><b>V praxi</b> Pole prochází textilem, vzduchem i tkáněmi.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Continuity</strong> Mimo vodiče zajišťuje společná síť spojitost tečných složek elektrického a magnetického pole. Válcovou paži tvoří 4&nbsp;mm kůže, 8&nbsp;mm tuku a svalové jádro.</span></dd></div>
+</dl>
+<p>V obou polohách řeším Maxwellovy rovnice v kmitočtové oblasti. Filc a džínovinu popisuji jako ztrátová dielektrika. U tkání zohledňuji permitivitu i elektrickou vodivost.</p>
+<h3 id="sit" data-step="03">Výpočetní síť</h3>
+<p>Volná anténa má v modelu přibližně 243&nbsp;000 čtyřstěnů, s paží 393&nbsp;000. Nejdrobnější prvky soustřeďuji k meandru a bráně. Adaptivním výpočtem pokrývám rozsah 1,5 až 6,5 GHz s výstupním krokem 10 MHz.</p>
+<h3 id="overeni" data-step="04">Ověření výsledků</h3>
+<p>Šířku pásku a rozměry meandru jsem odhadl z obrázků článku. Variantu jsem vybral podle výpočtu autorů před porovnáním s měřením. Při zahrnutí konečné vodivosti textilní země se v kontrolním výpočtu rezonance posunuly jen o 2 MHz.</p>
+</section>
+</main>
+    <footer class="study-footer"><p><cite>Design and Evaluation of a Flexible Dual-Band Meander Line Monopole Antenna for On- and Off-Body Healthcare Applications.</cite></p>
       <p>Anténu navrhli, vyrobili a změřili S. M. Ali, C. Sovuthy, S. Noghanian, Z. Ali, Q. H. Abbasi, M. A. Imran, T. Saeidi a S. Socheatra v&nbsp;<cite>Micromachines</cite> 12 (2021), článek 475, pod licencí CC&nbsp;BY&nbsp;4.0. Výpočet a zpracování pro portfolio jsem udělal sám.</p>
       <nav aria-label="Zdroje">
         <a href="https://doi.org/10.3390/mi12050475">Původní studie</a>
@@ -146,5 +127,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="../textilni-antena/pole-web.js"></script>
+  <script defer src="../panel.js"></script>
 </body>
 </html>

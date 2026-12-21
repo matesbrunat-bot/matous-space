@@ -24,6 +24,8 @@
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=4" defer></script>
   <link rel="stylesheet" href="../kontext.css?v=6">
+  <link rel="stylesheet" href="../pole.css">
+  <link rel="stylesheet" href="../panel.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -53,10 +55,29 @@
       <a href="#dukaz">Jak vyšlo srovnání s měřením <span aria-hidden="true">↓</span></a>
     </div>
   </div>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>Pohyb částic v modelu větvení</span><span>Můj model · dělení 80/20 · Re 250</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1280" height="800" loading="lazy" alt="Animace: kmen tepny přichází zdola a dělí se na dvě větve. Rychlé oranžové čárky proudí z kmene doleva nahoru do přední větve, která bere 80 % průtoku. Do pravé obvodové větve odchází jen málo pomalých modrých čárek a u její vnější stěny se proud stáčí zpět.">
-        </figure>
+        <figure id="proud" class="lab instrument mode0">
+  <div class="fallback"><img src="rovina-80-20.webp" loading="lazy" alt="Rychlost napříč větvemi 3 mm od středu větvení"></div>
+  <div class="active">
+    <div class="toolbar"><div class="buttons9"><button data-case="0">80 % · 20 %</button><button data-case="1">55 % · 45 %</button></div><strong>Průtok do LAD a LCx</strong></div>
+    <div class="layout11">
+    <div><div class="map11" style="aspect-ratio:1.25">
+     <canvas width="900" height="720" tabindex="0" aria-label="Rychlost napříč větvemi 3 mm od středu větvení. Posun šipkami."></canvas><span class="pin11 "  style="left:16%;top:24%">Přítok →</span><span class="pin11 "  style="left:86%;top:12%">LAD</span><span class="pin11 gold"  style="left:85%;top:65%">LCx</span>
+    </div>
+    <div class="key9"><span class="range-note">Velikost rychlosti</span><div class="ramp9"><i></i><div class="ticks"></div></div><span class="units">m·s⁻¹</span></div></div>
+    <div class="side11"><div class="head11">Rychlost napříč větvemi 3 mm od středu větvení (m·s⁻¹)</div><div class="site11"></div>
+    <div class="read11"><span><b>LAD</b><output aria-live="off"></output></span><span><b>LCx</b><output aria-live="off"></output></span></div>
+    <div class="graph">
+     <div class="axis-y"></div>
+     <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="baseline" stroke="#aec9d9" stroke-dasharray="4 4"/><polyline fill="none" stroke="#78e3d6" stroke-width="2.3" stroke-linejoin="round"/><polyline fill="none" stroke="#ffd07e" stroke-width="2.3" stroke-linejoin="round"/></svg>
+     <div class="cursor"><i class="value11"></i><i class="value11"></i></div><div class="axis-x"><span>−0,8 mm</span><span>Řez</span><span>0,8 mm</span></div>
+     <input type="range" min="0" step="1" aria-label="Rychlost napříč větvemi 3 mm od středu větvení">
+    </div>
+    <div class="jump11"><button data-at="0">−0,8 mm</button><button data-at="40">Osa</button><button data-at="80">+0,8 mm</button><span class="now"></span></div></div></div>
+    <div class="playrow"><button class="pause">Přehrát</button><label>Tempo <select aria-label="Tempo"><option value="1">1×</option><option value="0.5">0,5×</option><option value="2">2×</option></select></label>
+    <span class="note11">Částice · ustálené pole</span></div>
+  </div>
+ </figure>
+ <p class="caption">Klepni na některou z barevných úseček nebo posuň ukazatel v grafu. Obě sondy mají stejnou vzdálenost od osy své větve. Záporný směr míří po pravici pozorovatele hledícího po proudu. Částice sledují složky vypočtené rychlosti ve středové rovině ustáleného proudění. Barva udává velikost celého vektoru.</p>
       </header>
 
       <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
@@ -166,5 +187,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="../bifurkace/pole-web.js"></script>
+  <script defer src="../panel.js"></script>
 </body>
 </html>

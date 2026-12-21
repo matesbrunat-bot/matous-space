@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" role="img" aria-labelledby="heading"><title id="heading">Vznik fibrinu · použití a model</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<path d="M478 276H522" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M978 276H1022" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Cévní stěna</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M55 170H198L225 185L239 168L257 187L285 170H442V361H55Z" stroke="#193748" stroke-width="2" fill="#fff6f1" />
+<path d="M55 149H198L205 171H55ZM292 149H442V171H286ZM55 360H442V383H55Z" stroke="#bc4434" stroke-width="2" fill="#f5c5b7" />
+<path d="M204 175q-18 25 6 46t-4 30M200 186l42 10 36 -7" stroke="#b2552d" stroke-width="2" fill="none" />
+<path d="M220 175q-18 25 6 46t-4 30M200 198l42 10 36 -7" stroke="#b2552d" stroke-width="2" fill="none" />
+<path d="M236 175q-18 25 6 46t-4 30M200 210l42 10 36 -7" stroke="#b2552d" stroke-width="2" fill="none" />
+<path d="M252 175q-18 25 6 46t-4 30M200 222l42 10 36 -7" stroke="#b2552d" stroke-width="2" fill="none" />
+<path d="M268 175q-18 25 6 46t-4 30M200 234l42 10 36 -7" stroke="#b2552d" stroke-width="2" fill="none" />
+<ellipse cx="121" cy="248" rx="29" ry="12" transform="rotate(-13 121 248)" fill="#f3a899" stroke="#ad473a" stroke-width="2"/>
+<ellipse cx="322" cy="277" rx="29" ry="12" transform="rotate(25 322 277)" fill="#f3a899" stroke="#ad473a" stroke-width="2"/>
+<ellipse cx="160" cy="321" rx="29" ry="12" transform="rotate(9 160 321)" fill="#f3a899" stroke="#ad473a" stroke-width="2"/>
+<ellipse cx="384" cy="211" rx="29" ry="12" transform="rotate(-22 384 211)" fill="#f3a899" stroke="#ad473a" stroke-width="2"/>
+<ellipse cx="355" cy="331" rx="29" ry="12" transform="rotate(-12 355 331)" fill="#f3a899" stroke="#ad473a" stroke-width="2"/>
+<path d="M86 285H253" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<text x="254" y="119" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Fibrinová síť</text>
+<path d="M255 126L249 213" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="249" cy="213" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Proud odnáší rozpuštěné látky</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">z místa poranění.</text>
+</g>
+<g transform="translate(500 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Mikrokanál</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="80" y="201" width="333" height="130" rx="9" stroke="#193748" stroke-width="2" fill="#eaf1f3"/>
+<rect x="80" y="248" width="333" height="38" rx="0" stroke="#0877aa" stroke-width="2" fill="#def3fc"/>
+<rect x="174" y="151" width="73" height="97" rx="0" stroke="#bc4434" stroke-width="2" fill="#f9d8bd"/>
+<path d="M174 248H247" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M182 181v74" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M200 181v74" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M218 181v74" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M236 181v74" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M51 267H149" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M335 267H449" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<text x="210" y="130" text-anchor="middle" font-size="21" fill="#bc4434" font-weight="550">Trombin</text>
+<path d="M79 356V378M413 356V378M79 367H413" stroke="#476573" stroke-width="2" fill="none" />
+<text x="246" y="403" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">1 mm</text>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Krátká část horní stěny</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">přivádí do proudu enzym.</text>
+</g>
+<g transform="translate(1000 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">03</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Poloha sond</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(50 222) scale(0.71)">
+<rect x="0" y="0" width="560" height="130" rx="0" stroke="#193748" stroke-width="2" fill="#def3fc"/>
+<path d="M0 0V130" stroke="#0877aa" stroke-width="5" fill="none" />
+<path d="M560 0V130" stroke="#00797d" stroke-width="5" fill="none" />
+<path d="M140 0H280" stroke="#bc4434" stroke-width="7" fill="none" />
+<path d="M140 6C230 70 385 65 559 91V6Z" stroke="none" stroke-width="0" fill="#ffd6b0" />
+<path d="M154 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M182 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M210 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M238 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M266 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M12 19h32" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 42h80" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 65h96" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 88h80" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 111h32" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M318 99H513" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<circle cx="158" cy="12" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="177" cy="14" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="196" cy="28" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="215" cy="21" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="234" cy="32" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="253" cy="16" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="272" cy="24" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="291" cy="32" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="310" cy="40" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="329" cy="48" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="348" cy="14" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="367" cy="19" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="386" cy="24" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="405" cy="29" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="424" cy="34" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="443" cy="43" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="462" cy="60" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="481" cy="21" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="500" cy="38" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="519" cy="55" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="538" cy="16" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+</g>
+<circle cx="199" cy="231" r="6" fill="#00797d" stroke="#fff" stroke-width="2"/>
+<circle cx="308" cy="231" r="6" fill="#00797d" stroke="#fff" stroke-width="2"/>
+<path d="M199 231V374H133" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="199" cy="231" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<path d="M308 231V374H369" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="308" cy="231" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="136" y="405" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">A · 125 µm</text>
+<text x="367" y="405" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">B · 400 µm</text>
+<text x="199" y="150" text-anchor="middle" font-size="21" fill="#bc4434" font-weight="550">Zdroj</text>
+<text x="362" y="191" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">50 µm</text>
+<path d="M426 222V314M418 222H434M418 314H434" stroke="#193748" stroke-width="2" fill="none" />
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Oba body leží 5 µm</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">pod horní stěnou.</text>
+</g>
+</g></svg>

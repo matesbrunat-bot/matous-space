@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="530" viewBox="0 0 1440 530" role="img" aria-labelledby="heading"><title id="heading">Textile antenna · boundary conditions</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Experiment · antenna feed</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="60" y="200" width="215" height="145" rx="8" stroke="#193748" stroke-width="2" fill="#eaf1f3"/>
+<rect x="78" y="215" width="126" height="87" rx="0" stroke="#193748" stroke-width="2" fill="#193748"/>
+<path d="M88 232Q107 233 116 279Q122 291 130 246T150 239Q163 243 166 271T182 243L195 234" stroke="#00797d" stroke-width="4" fill="none" />
+<circle cx="236" cy="245" r="14" fill="#fff" stroke="#193748" stroke-width="2"/>
+<circle cx="235" cy="319" r="11" fill="#fff" stroke="#193748" stroke-width="2"/>
+<path d="M235 319V383Q234 451 324 451H433Q502 451 502 395" stroke="#193748" stroke-width="5" fill="none" />
+<rect x="411" y="129" width="182" height="251" rx="0" stroke="#193748" stroke-width="2" fill="#e8efdf"/>
+<rect x="411" y="322" width="182" height="58" rx="0" stroke="#476573" stroke-width="2" fill="#b1bfc5"/>
+<path d="M502 378V203" stroke="#b2552d" stroke-width="23" fill="none" />
+<path d="M502 202H488V191H516V180H488V169H516V158H488V147H516" stroke="#b2552d" stroke-width="4" fill="none" />
+<rect x="487" y="373" width="30" height="26" rx="4" stroke="#b2552d" stroke-width="2" fill="#f4c299"/>
+<text x="167" y="175" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Network analyser</text>
+<text x="347" y="309" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Ground</text>
+<path d="M346 324L427 347" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="427" cy="347" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="361" y="425" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">50 Ω</text>
+</g>
+<g transform="translate(720 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Model · feed section</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<circle cx="343" cy="303" r="192" fill="#ffe0d3" stroke="#bc4434" stroke-width="2"/>
+<circle cx="343" cy="303" r="160" fill="#f6fcff" stroke="#476573" stroke-width="2"/>
+<circle cx="345" cy="355" r="91" fill="#f5c2a7" stroke="#b2552d" stroke-width="2"/>
+<circle cx="345" cy="355" r="76.44" fill="#ffe8b1" stroke="#b2552d" stroke-width="2"/>
+<circle cx="345" cy="355" r="47.32" fill="#d98979" stroke="#b2552d" stroke-width="2"/>
+<rect x="231" y="199" width="224" height="29" rx="0" stroke="#193748" stroke-width="2" fill="#eaf1f3"/>
+<path d="M231 197H388M231 228H302" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M231 200V225" stroke="#0877aa" stroke-width="8" fill="none" />
+<circle cx="64" cy="156" r="16" fill="#0877aa" stroke="#0877aa" stroke-width="2"/>
+<text x="64" y="163" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">A</text>
+<text x="90" y="163" text-anchor="start" font-size="22" fill="#0877aa" font-weight="650">Port</text>
+<path d="M122 177L231 213" stroke="#0877aa" stroke-width="1.8" fill="none" />
+<circle cx="231" cy="213" r="4.7" fill="#0877aa" stroke="#fff" stroke-width="1.5"/>
+<circle cx="459" cy="127" r="16" fill="#bc4434" stroke="#bc4434" stroke-width="2"/>
+<text x="459" y="134" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">B</text>
+<text x="485" y="134" text-anchor="start" font-size="22" fill="#bc4434" font-weight="650">PEC</text>
+<path d="M449 147L378 197" stroke="#bc4434" stroke-width="1.8" fill="none" />
+<circle cx="378" cy="197" r="4.7" fill="#bc4434" stroke="#fff" stroke-width="1.5"/>
+<path d="M493 150L481 251L292 228" stroke="#bc4434" stroke-width="1.8" fill="none" />
+<circle cx="292" cy="228" r="4.7" fill="#bc4434" stroke="#fff" stroke-width="1.5"/>
+<circle cx="548" cy="423" r="16" fill="#bc4434" stroke="#bc4434" stroke-width="2"/>
+<text x="548" y="430" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">C</text>
+<text x="574" y="430" text-anchor="start" font-size="22" fill="#bc4434" font-weight="650">PML</text>
+<path d="M527 416L498 390" stroke="#bc4434" stroke-width="1.8" fill="none" />
+<circle cx="498" cy="390" r="4.7" fill="#bc4434" stroke="#fff" stroke-width="1.5"/>
+<circle cx="63" cy="399" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="63" y="406" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">D</text>
+<text x="89" y="406" text-anchor="start" font-size="22" fill="#193748" font-weight="650"></text>
+<path d="M83 399L272 372" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="272" cy="372" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="111" y="454" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Continuity</text>
+</g>
+</g></svg>

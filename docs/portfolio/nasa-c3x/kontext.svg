@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" role="img" aria-labelledby="heading"><title id="heading">Lopatka NASA C3X · použití a model</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<path d="M478 276H522" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M978 276H1022" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Stupeň turbíny</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="65" y="136" width="380" height="20" rx="0" stroke="#193748" stroke-width="2" fill="#eaf1f3"/>
+<rect x="65" y="382" width="380" height="22" rx="0" stroke="#193748" stroke-width="2" fill="#eaf1f3"/>
+<path d="M162 168q31 -19 48 10l26 51q-31 -26 -67 -31q-22 -8 -7 -30Z" stroke="#00797d" stroke-width="2" fill="#def3fc" />
+<path d="M343 168q-31 -19 -48 10l-26 51q31 -26 67 -31q22 -8 7 -30Z" stroke="#193748" stroke-width="2" fill="#eaf1f3" />
+<path d="M69 200H142" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M162 248q31 -19 48 10l26 51q-31 -26 -67 -31q-22 -8 -7 -30Z" stroke="#00797d" stroke-width="2" fill="#def3fc" />
+<path d="M343 248q-31 -19 -48 10l-26 51q31 -26 67 -31q22 -8 7 -30Z" stroke="#193748" stroke-width="2" fill="#eaf1f3" />
+<path d="M69 280H142" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M162 328q31 -19 48 10l26 51q-31 -26 -67 -31q-22 -8 -7 -30Z" stroke="#00797d" stroke-width="2" fill="#def3fc" />
+<path d="M343 328q-31 -19 -48 10l-26 51q31 -26 67 -31q22 -8 7 -30Z" stroke="#193748" stroke-width="2" fill="#eaf1f3" />
+<path d="M69 360H142" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<text x="160" y="115" text-anchor="middle" font-size="20" fill="#00797d" font-weight="550">Rozváděč</text>
+<text x="329" y="115" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Rotor</text>
+<path d="M388 212V316" stroke="#476573" stroke-width="3" fill="none" marker-end="url(#a476573)"/>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Stojící lopatky usměrňují</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">horký plyn k rotoru.</text>
+</g>
+<g transform="translate(500 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Chlazená lopatka</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M127 215L383 154V367L127 428Z" stroke="#193748" stroke-width="2" fill="#eaf1f3" />
+<path d="M127 215L245 228L270 439L127 428Z" stroke="#193748" stroke-width="2" fill="#bdcfd5" />
+<path d="M127 215Q213 192 286 138C323 108 390 123 383 154C365 200 237 231 127 215Z" stroke="#193748" stroke-width="2" fill="#eff5f5" />
+<ellipse cx="165" cy="208" rx="4" ry="4" fill="#0877aa"/>
+<ellipse cx="186" cy="201.6" rx="4.7" ry="4" fill="#0877aa"/>
+<path d="M186 146.6v47" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<ellipse cx="207" cy="195.2" rx="5.4" ry="4" fill="#0877aa"/>
+<ellipse cx="228" cy="188.8" rx="6.1" ry="4" fill="#0877aa"/>
+<path d="M228 133.8v47" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<ellipse cx="249" cy="182.4" rx="6.8" ry="4" fill="#0877aa"/>
+<ellipse cx="270" cy="176" rx="7.5" ry="4" fill="#0877aa"/>
+<path d="M270 121v47" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<ellipse cx="291" cy="169.6" rx="8.2" ry="4" fill="#0877aa"/>
+<ellipse cx="312" cy="163.2" rx="8.899999999999999" ry="4" fill="#0877aa"/>
+<path d="M312 108.19999999999999v47" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<ellipse cx="333" cy="156.8" rx="9.6" ry="4" fill="#0877aa"/>
+<ellipse cx="354" cy="150.4" rx="10.3" ry="4" fill="#0877aa"/>
+<path d="M354 95.4v47" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M95 339L414 265L436 293L106 374Z" stroke="#00797d" stroke-width="2" fill="#48a8a430" stroke-dasharray="7 6"/>
+<text x="335" y="417" text-anchor="middle" font-size="21" fill="#00797d" font-weight="550">Řez</text>
+<path d="M342 394L327 302" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="327" cy="302" r="4.7" fill="#00797d" stroke="#fff" stroke-width="1.5"/>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Chladicí vzduch proudí</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">podél výšky lopatky.</text>
+</g>
+<g transform="translate(1000 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">03</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Průřez C3X</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M397.98 158.25L413.79 166.53L428.22 177.67L438.49 192.66L441.87 210.48L437.62 228.13L427.55 243.31L414.05 255.60L398.78 265.63L382.64 274.21L366.07 281.94L349.28 289.16L332.33 296.04L315.27 302.62L298.13 308.98L280.93 315.17L263.68 321.22L246.39 327.19L229.08 333.07L211.75 338.89L194.39 344.66L177.02 350.35L159.60 355.97L142.16 361.48L124.69 366.86L107.17 372.07L89.58 377.07L71.92 381.81L54.22 386.22L52.84 386.36L51.47 386.12L50.23 385.52L49.19 384.61L48.44 383.45L48.02 382.14L47.97 380.76L48.30 379.42L48.99 378.21L49.96 377.23L51.17 376.55L63.53 371.64L75.90 366.59L88.21 361.42L100.46 356.13L112.66 350.70L124.79 345.14L136.85 339.43L148.84 333.57L160.76 327.56L172.59 321.36L184.32 314.99L195.94 308.43L207.44 301.66L218.82 294.69L230.06 287.49L241.15 280.05L252.06 272.38L262.79 264.45L273.31 256.24L283.61 247.76L293.67 238.99L303.46 229.93L312.96 220.56L322.17 210.90L331.04 200.94L339.57 190.67L347.75 180.14L355.26 169.80L357.98 166.39L361.12 163.35L364.61 160.74L368.41 158.59L372.44 156.92L376.65 155.78L380.97 155.19L385.34 155.14L389.67 155.64L393.91 156.68Z" stroke="#193748" stroke-width="2.5" fill="#e1e9ed" />
+<circle cx="408.07272" cy="216.26016" r="9.324" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="380.4796" cy="187.82048" r="9.324" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="357.34424" cy="236.95056" r="9.324" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="319.43255999999997" cy="263.05183999999997" r="9.324" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="280.78679999999997" cy="285.63368" r="9.324" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="239.22248" cy="306.9516" r="9.324" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="198.67936" cy="325.73576" r="9.324" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="156.0672" cy="343.39216" r="4.588" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="113.7688" cy="359.9356" r="4.588" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="70.52024" cy="375.6236" r="2.9304" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<text x="157" y="150" text-anchor="middle" font-size="21" fill="#0877aa" font-weight="550">Kanálky</text>
+<path d="M168 167L240 307" stroke="#0877aa" stroke-width="1.8" fill="none" />
+<circle cx="240" cy="307" r="4.7" fill="#0877aa" stroke="#fff" stroke-width="1.5"/>
+<text x="355" y="399" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Ocel 310</text>
+<path d="M359 374L313 276" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="313" cy="276" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">V řezu počítám vedení tepla</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">od povrchu k deseti kanálkům.</text>
+</g>
+</g></svg>

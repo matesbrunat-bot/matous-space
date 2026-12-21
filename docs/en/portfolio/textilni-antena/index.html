@@ -22,6 +22,9 @@
   <link rel="stylesheet" href="../../../portfolio/textilni-antena/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
+  <link rel="stylesheet" href="../../../portfolio/pole.css">
+  <link rel="stylesheet" href="../../../portfolio/panel.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -37,107 +40,85 @@
       <header class="hero-full">
         <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validation · Electromagnetics</p>
         <h1>Wearable textile antenna</h1>
-        <p class="hero-lead">I tested my model of a flexible felt and denim antenna against <strong>real measurements</strong> from a vector network analyser. It hit both resonances in free space to within <strong>0.3%</strong>, and on an arm, which I predicted in advance without any tuning, to within <strong>2.3%</strong> at most.</p>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>The wave radiated by the antenna over one period</span><span>My model · free space and arm</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1280" height="800" fetchpriority="high" alt="Animation: two circular cross-sections of the space around the antenna. On the left, a side view of the antenna in free space at 5.43 GHz, with alternating orange and teal field lobes detaching from the strip. On the right, a cross-section of the antenna above an arm at 2.35 GHz; the field bends around the concentric circles of skin, fat and muscle and barely penetrates the muscle.">
-        </figure>
-      </header>
-
-      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Gallery</h2>
-        <div class="gallery">
-          <figure class="gallery-wide">
+        <p class="context-intro" id="vyuziti">A sensor sewn into a sleeve leaves only a few centimetres for its antenna. An arm lies just underneath it. Part of the field penetrates tissue, so the antenna may operate at a different frequency when worn than when tested in free space.</p>
+<p class="context-intro">The authors made a dual-band antenna from a copper strip on felt. The tip folds back several times to fit a long conductive path into a small area. I model the whole antenna first on its own and then above a cylindrical arm.</p>
+<a class="context-art" href="kontext.svg" title="Open full diagram"><span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="From a sleeve sensor and a meandering copper strip to a cross-section through the antenna and arm."></span><span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt=""></span><span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt=""></span></a>
+<div class="context-question"><h2>Electric field around the antenna</h2><p>The section crosses the antenna halfway along its length. Yellow marks the copper strip and white the textile. I compare fields in free space and over the arm in both bands, then check resonance shifts against prototype measurements.</p><a href="#dukaz">Comparison with prototype measurements ↓</a></div>
+<figure id="proud" class="lab instrument mode4">
+  <div class="fallback"><img src="proud.webp" loading="lazy" alt="Normal field component at the white dot"></div>
+  <div class="active">
+    <div class="toolbar"><div class="buttons9"><button data-case="0">Free · 2.37 GHz</button><button data-case="1">Free · 5.43 GHz</button><button data-case="2">Arm · 2.35 GHz</button><button data-case="3">Arm · 5.47 GHz</button></div><strong>Transverse mid-length section</strong></div>
+    <div class="layout11">
+    <div><div class="map11" style="aspect-ratio:1.25">
+     <canvas width="900" height="720" tabindex="0" aria-label="Normal field component at the white dot. Use arrow keys."></canvas><span class="pin11 "  style="left:18%;top:21%">Strip</span><span class="pin11 " data-for="2,3" style="left:50%;top:69%">Arm</span>
+    </div>
+    <div class="key9"><span class="range-note">Electric field E<sub>z</sub></span><div class="ramp9"><i></i><div class="ticks"></div></div><span class="units">V·m⁻¹</span></div></div>
+    <div class="side11"><div class="head11">Normal field component at the white dot (V·m⁻¹)</div><div class="site11"></div>
+    <div class="read11"><span><b>Probe</b><output aria-live="off"></output></span></div>
+    <div class="graph">
+     <div class="axis-y"></div>
+     <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="baseline" stroke="#aec9d9" stroke-dasharray="4 4"/><polyline fill="none" stroke="#78e3d6" stroke-width="2.3" stroke-linejoin="round"/></svg>
+     <div class="cursor"><i class="value11"></i></div><div class="axis-x"><span>0°</span><span>Phase</span><span>360°</span></div>
+     <input type="range" min="0" step="1" aria-label="Normal field component at the white dot">
+    </div>
+    <div class="jump11"><button data-at="0">0°</button><button data-at="90">90°</button><button data-at="180">180°</button><span class="now"></span></div></div></div>
+    <div class="playrow"><button class="pause">Play</button><label>Speed <select aria-label="Speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="2">2×</option></select></label>
+    <span class="note11">Section 120 × 96 mm</span></div>
+  </div>
+ </figure>
+ <p class="caption">Tap the section to move the probe. Each change of case returns it to 10&nbsp;mm above the centre of the board. I reconstruct a single period from the complex amplitude. Blue points down and orange up. The square-root colour scale saturates at ±48 V·m⁻¹. The graph retains higher values. The dark area outside the circular domain has no data.</p>
+</header>
+<section id="galerie" class="gallery-section" aria-labelledby="galerie-nadpis"><h2 id="galerie-nadpis">Antenna layers and strip current</h2><div class="gallery">
+<figure class="gallery-wide">
             <img src="vrstvy.webp" width="1200" height="750" loading="lazy" alt="Exploded view of the antenna layers: a copper strip ending in a meander at the top, a felt sheet below it, a grey ground plane of conductive textile below that, and blue denim at the bottom.">
             <figcaption>A 50 × 37.2&nbsp;mm antenna: a copper strip with a meander on felt, with a conductive textile ground plane and denim underneath.</figcaption>
           </figure>
-          <figure>
-            <img src="../../../portfolio/textilni-antena/paze.webp" width="800" height="800" loading="lazy" alt="Animation of a cross-section of the arm at 5.47 GHz. Broad orange and teal lobes alternate above the antenna, while the field inside the circles of the arm is weak and pale.">
-            <figcaption>On the arm at 5.47&nbsp;GHz: the muscle absorbs the wave, so the antenna radiates mainly away from the body.</figcaption>
-          </figure>
-          <figure>
-            <img src="../../../portfolio/textilni-antena/filc.webp" width="800" height="940" loading="lazy" alt="Top view of the antenna board. The field in the felt glows yellow-green under the strip and brightest around the meander; the surroundings are blue-violet.">
-            <figcaption>Electric field inside the felt at 5.43&nbsp;GHz: it is strongest under the strip and around the meander.</figcaption>
-          </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="proud.webp" width="1200" height="750" loading="lazy" alt="Two antenna boards on a dark background. The current on the copper glows pink and orange, mainly in the arms of the meander. At 5.43 GHz the strip just below the meander is black, with almost no current.">
             <figcaption>Current on the copper at both resonances. At 5.43&nbsp;GHz the strip has a node just below the meander, so the upper band is handled mainly by the meander.</figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">What it is for</h2>
-        <div>
-          <p>An antenna sewn into clothing can send data from body-worn sensors, such as a patient’s heart rate, breathing or movement, over Wi-Fi without a rigid printed circuit board. The body, however, detunes the antenna and absorbs part of its power. A validated model shows in advance whether the antenna stays in band on an arm or chest, and makes it possible to try other fabrics, thicknesses or distances from the skin without making more prototypes.</p>
-        </div>
-      </section>
-
-      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="dukaz-nadpis">Evidence</h2>
-          <p>I compared the model with real measurements, not with another calculation. Both resonances, in free space and on the arm, lie well within the ±5% limit set in advance.</p>
-        </div>
-        <div class="text-band">
-          <p><strong>What was actually measured.</strong> The authors sewed the antenna from 1.5&nbsp;mm felt, copper tape and conductive textile, backed it with denim and soldered on a connector. A Keysight PNA-X vector network analyser measured how much power is reflected back from the antenna, first with the antenna in free space and then placed on a volunteer’s arm 50&nbsp;mm in diameter. The gain was measured in an anechoic chamber. I digitised the curves from the paper’s figures to an accuracy of 0.02&nbsp;GHz. I tuned nothing to the measurements: I set the uncertain dimensions only from the authors’ simulation, using a selection rule written down beforehand. I saved the prediction for the arm with a digital fingerprint before I had even opened the measured curve.</p>
-        </div>
-        <dl class="facts">
-          <div><dt>Free space, lower and upper resonance (%)</dt><dd>−0.3 / +0.2 <span>%</span></dd></div>
-          <div><dt>50 mm arm, blind prediction (%)</dt><dd>−1.7 / −2.3 <span>%</span></dd></div>
-          <div><dt>Gain against measurement, lower and upper band (dB)</dt><dd>−0.4 / −0.8 <span>dB</span></dd></div>
-        </dl>
-        <p class="note" style="margin-top:.8rem">A resonance is the frequency at which the least power is reflected from the antenna. In free space the measurement shows resonances at 2.372 and 5.425&nbsp;GHz, and my model at 2.365 and 5.434&nbsp;GHz. The authors’ own simulation differs from the measurement by 5.1 and 5.3%.</p>
-        <div class="proof-pair" style="grid-template-columns:minmax(0,1fr)">
-          <figure>
+</div>
+<details class="field-clip"><summary>Field across the arm</summary><figure>
+            <img src="../../../portfolio/textilni-antena/paze.webp" width="800" height="800" loading="lazy" alt="Animation of a cross-section of the arm at 5.47 GHz. Broad orange and teal lobes alternate above the antenna, while the field inside the circles of the arm is weak and pale.">
+            <figcaption>On the arm at 5.47&nbsp;GHz: the muscle absorbs the wave, so the antenna radiates mainly away from the body.</figcaption>
+          </figure></details>
+<details class="field-clip"><summary>Field inside the felt</summary><figure>
+            <img src="../../../portfolio/textilni-antena/filc.webp" width="800" height="940" loading="lazy" alt="Top view of the antenna board. The field in the felt glows yellow-green under the strip and brightest around the meander; the surroundings are blue-violet.">
+            <figcaption>Electric field inside the felt at 5.43&nbsp;GHz: it is strongest under the strip and around the meander.</figcaption>
+          </figure></details>
+</section>
+<section id="dukaz" class="result-section" aria-labelledby="dukaz-nadpis"><h2 id="dukaz-nadpis">Comparison with prototype measurements</h2><p>Ali and colleagues connected the antenna to a vector network analyser and measured reflection at the feed connector. They repeated the test on a volunteer’s arm of diameter 50&nbsp;mm. I read frequencies from the published curves with a precision of about 0.02 GHz.</p><p>Free-space minima are 2.365 GHz and 5.434 GHz against measured values of 2.372 GHz and 5.425 GHz. For the arm I saved predictions of 2.35 GHz and 5.47 GHz before reading the measurements. The authors measured 2.39 GHz and 5.60 GHz. The largest on-arm difference is 2.3%.</p><div class="check11">
+<figure>
             <img src="s11-volny-prostor.webp" width="1551" height="936" loading="lazy" alt="Plot of the reflection coefficient in decibels against frequency from 1.5 to 6.5 GHz. The teal model curve and the black measured curve have sharp dips at 2.37 and 5.43 GHz, inside the yellow Wi-Fi bands. The grey dashed curve of the authors’ simulation is shifted to the left and to the right.">
             <figcaption>Free space: measurement in black, my model in teal, the authors’ simulation in grey. The model covers both Wi-Fi bands (yellow) just as the measurement does.</figcaption>
           </figure>
-          <figure>
+<figure>
             <img src="s11-paze.webp" width="1551" height="936" loading="lazy" alt="Plot of the reflection coefficient on the arm. The orange model prediction has minima at 2.35 and 5.47 GHz, the black measurement at 2.39 and 5.60 GHz.">
             <figcaption>An arm 50&nbsp;mm in diameter: measurement in black, my model’s prediction, calculated in advance, in orange. Both resonances agree to within 2.3%.</figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
-        <div class="section-heading">
-          <h2 id="postup-nadpis">How it works</h2>
-          <p>Why a single strip has two resonances, and how I built the model step by step.</p>
-        </div>
-        <div class="how-intro">
-          <p>A strip above a ground plane acts as a monopole: it resonates when roughly a quarter of a wavelength fits along its length. The wave is slightly shorter in felt than in air, because felt has a relative permittivity of 1.3. The meander at the end of the strip adds a second, shorter current path, which creates a second resonance at around 5.4&nbsp;GHz. The quality of the match is given by the reflection coefficient: below −10&nbsp;dB, less than a tenth of the power returns from the antenna.</p>
-          <dl class="facts">
-            <div><dt>Reflection coefficient (dimensionless)</dt><dd><math class="vzorec"><msub><mi>S</mi><mn>11</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mi>in</mi></msub><mo>−</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow><mrow><msub><mi>Z</mi><mi>in</mi></msub><mo>+</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow></mfrac></math></dd></div>
-            <div><dt>Resonance of a quarter-wave monopole (Hz)</dt><dd><math class="vzorec"><mi>f</mi><mo>≈</mo><mfrac><mrow><msub><mi>c</mi><mn>0</mn></msub></mrow><mrow><mn>4</mn><mi>L</mi><msqrt><msub><mi>ε</mi><mi>eff</mi></msub></msqrt></mrow></mfrac></math></dd></div>
-          </dl>
-          <p class="note">Z<sub>in</sub> is the input impedance of the antenna (Ω), Z<sub>0</sub> = 50&nbsp;Ω the feed impedance, c<sub>0</sub> the speed of light (m/s), L the length of the radiator (m), and ε<sub>eff</sub> the effective relative permittivity around the strip (dimensionless).</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometry</h3>
-            <p>I took the dimensions of the board, strip, meander and ground plane from the table in the paper. The paper does not give the strip width or the shape of the meander, so I measured them from a figure: five arms 0.73&nbsp;mm wide and a strip 5.6 to 6.4&nbsp;mm wide. From these variants I chose a width of 5.6&nbsp;mm using a rule set in advance, based on the authors’ simulation.</p>
-          </li>
-          <li>
-            <h3>Model</h3>
-            <p>In a finite element simulation I solve Maxwell’s equations in the frequency domain from 1.5 to 6.5&nbsp;GHz in 10&nbsp;MHz steps. The copper and the ground plane are perfect conductors, the felt and denim are lossy dielectrics, and a 50&nbsp;Ω port on the edge of the board replaces the connector. The antenna is surrounded by a sphere of air with an absorbing layer, from which I also compute the radiation pattern and gain.</p>
-          </li>
-          <li>
-            <h3>Arm</h3>
-            <p>I represented the arm as a 50&nbsp;mm diameter cylinder made of three layers: 4&nbsp;mm of skin, 8&nbsp;mm of fat and a muscle core, with the permittivity and conductivity of each tissue for both bands. The antenna lies 10&nbsp;mm above the skin, with its ground plane facing the arm.</p>
-          </li>
-          <li>
-            <h3>Mesh and solution</h3>
-            <p>In free space the mesh has 243&nbsp;thousand tetrahedra and 1.5&nbsp;million unknowns; on the arm, 393&nbsp;thousand tetrahedra and 2.5&nbsp;million unknowns. An adaptive frequency sweep assembles the whole band from about 30 exact solutions, and the arm case took just under 3&nbsp;hours to compute.</p>
-          </li>
-          <li>
-            <h3>Validation</h3>
-            <p>I compared the positions of the resonances, the coverage of the Wi-Fi bands and the gain with the measurements, using a criterion written down before the calculation. When I vary the permittivity of the felt between 1.2 and 1.5, both resonances still stay within 2.4% of the measurement.</p>
-          </li>
-        </ol>
-        <p class="limits"><strong>Limits of the model.</strong> The arm is a regular cylinder, not a real arm, and the antenna is flat. The model neglects losses in the copper and in the conductive textile.</p>
-      </section>
-    </main>
-    <footer class="study-footer">
+</div></section>
+<section class="model" id="postup" aria-labelledby="postup-nadpis"><h2 id="postup-nadpis">Computational model</h2>
+<p id="vztahy">The feed drives an alternating current in the strip. At the lower resonance the antenna behaves much like a quarter-wave monopole. The meander changes the current distribution and supports a second resonance in the upper band. The arm changes the electrical surroundings and dissipates some energy in the tissue.</p>
+<p>At the feed I calculate the dimensionless reflection coefficient <math display="inline"><msub><mi>S</mi><mn>11</mn></msub><mo>=</mo><mfrac><mrow><msub><mi>Z</mi><mi>in</mi></msub><mo>−</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow><mrow><msub><mi>Z</mi><mi>in</mi></msub><mo>+</mo><msub><mi>Z</mi><mn>0</mn></msub></mrow></mfrac></math>. The input impedance Z<sub>in</sub> (Ω) varies with frequency. As it approaches the reference impedance Z₀&nbsp;=&nbsp;50 Ω, less power returns to the source.</p>
+<p>I plot the reflection magnitude in decibels. At −10 dB one tenth of the power returns. The rest can be radiated or absorbed in materials, so reflection alone cannot tell me how much energy leaves as a radio wave.</p>
+<h3 id="geometrie" data-step="01">Geometry</h3>
+<p>The board measures 50 × 37.2&nbsp;mm. A 5.6&nbsp;mm wide strip with five meander arms lies on 1.5&nbsp;mm of felt. A partial ground and 0.7&nbsp;mm denim lie below. I leave a 10&nbsp;mm gap between the underside of the textile and skin.</p>
+<h3 id="okraje" data-step="02">Boundary conditions</h3>
+<figure class="boundary"><a class="boundary-art" href="okraje.svg" title="Open full diagram"><span><img src="okraje.svg" width="1440" height="530" loading="lazy" alt="Feed, Strip and ground, Outer domain, Material interfaces"></span><span aria-hidden="true"><img src="okraje.svg" width="1440" height="530" loading="lazy" alt=""></span></a><figcaption>Prototype and section through the computational domain. Layers are enlarged for clarity.</figcaption></figure>
+<dl class="bc-map">
+<div class="bc-item"><dt><span style="--key:#0877aa">A</span>Feed</dt><dd><b>In practice</b> The connector feeds the strip relative to ground.</dd><dd><b>Model</b><span class="bc-setting"><strong>Lumped Port → Uniform</strong> I place a uniform port between the start of the strip and ground, with 1 V excitation and 50 Ω reference impedance. I evaluate S₁₁ here.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#00797d">B</span>Strip and ground</dt><dd><b>In practice</b> The copper strip and conductive fabric carry current.</dd><dd><b>Model</b><span class="bc-setting"><strong>Perfect Electric Conductor</strong> Tangential electric field vanishes on the strip, meander and partial ground. The baseline model neglects conductor resistance.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#bc4434">C</span>Outer domain</dt><dd><b>In practice</b> Waves can radiate away from the antenna.</dd><dd><b>Model</b><span class="bc-setting"><strong>Perfectly Matched Layer</strong> I surround an air sphere of radius 60&nbsp;mm, or 75&nbsp;mm with the arm, with a 15&nbsp;mm spherical absorbing layer. A default perfect conductor closes the domain beyond it.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#193748">D</span>Material interfaces</dt><dd><b>In practice</b> The field passes through textiles, air and tissue.</dd><dd><b>Model</b><span class="bc-setting"><strong>Continuity</strong> Away from conductors the shared mesh enforces continuity of tangential electric and magnetic fields. The arm contains 4&nbsp;mm of skin, 8&nbsp;mm of fat and a muscle core.</span></dd></div>
+</dl>
+<p>In both configurations I solve Maxwell’s equations in the frequency domain. I model felt and denim as lossy dielectrics and include both permittivity and conductivity in the tissue model.</p>
+<h3 id="sit" data-step="03">Computational mesh</h3>
+<p>The free-space model contains about 243,000 tetrahedra and the arm model 393,000. I concentrate the finest elements near the meander and feed. An adaptive sweep covers 1.5 to 6.5 GHz with a 10 MHz output interval.</p>
+<h3 id="overeni" data-step="04">Verification</h3>
+<p>I estimated the strip width and meander dimensions from the paper’s figures. I chose the variant against the authors’ simulation before comparing with measurement. Including finite ground conductivity in a check shifted the resonances by just 2 MHz.</p>
+</section>
+</main>
+    <footer class="study-footer"><p><cite>Design and Evaluation of a Flexible Dual-Band Meander Line Monopole Antenna for On- and Off-Body Healthcare Applications.</cite></p>
       <p>The antenna was designed, built and measured by S. M. Ali, C. Sovuthy, S. Noghanian, Z. Ali, Q. H. Abbasi, M. A. Imran, T. Saeidi and S. Socheatra in <cite>Micromachines</cite> 12 (2021), article 475, under the CC&nbsp;BY&nbsp;4.0 licence. I did the calculation and processing for the portfolio myself.</p>
       <nav aria-label="Sources">
         <a href="https://doi.org/10.3390/mi12050475">Original study</a>
@@ -146,5 +127,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="../../../portfolio/textilni-antena/pole-web.js"></script>
+  <script defer src="../../../portfolio/panel.js"></script>
 </body>
 </html>

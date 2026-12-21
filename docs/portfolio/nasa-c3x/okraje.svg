@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="530" viewBox="0 0 1440 530" role="img" aria-labelledby="heading"><title id="heading">Lopatka NASA C3X · okrajové podmínky</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Pokus · měření teploty</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M530.87 135.17L551.18 145.80L569.70 160.10L582.89 179.35L587.23 202.22L581.77 224.89L568.84 244.37L551.51 260.14L531.90 273.03L511.18 284.03L489.91 293.96L468.36 303.24L446.60 312.06L424.70 320.51L402.69 328.67L380.61 336.62L358.47 344.40L336.28 352.05L314.05 359.61L291.80 367.08L269.51 374.48L247.21 381.79L224.86 389.00L202.46 396.07L180.04 402.99L157.54 409.67L134.96 416.09L112.29 422.17L89.56 427.84L87.80 428.01L86.04 427.71L84.45 426.94L83.11 425.77L82.14 424.28L81.61 422.60L81.54 420.82L81.97 419.10L82.85 417.55L84.10 416.29L85.66 415.43L101.52 409.11L117.40 402.64L133.20 396.00L148.93 389.21L164.59 382.24L180.17 375.10L195.65 367.77L211.04 360.25L226.34 352.52L241.52 344.57L256.58 336.39L271.50 327.97L286.27 319.28L300.88 310.33L315.30 301.09L329.54 291.54L343.55 281.69L357.32 271.50L370.83 260.98L384.05 250.09L396.97 238.82L409.54 227.19L421.74 215.17L433.55 202.76L444.94 189.97L455.90 176.80L466.40 163.28L476.04 150.00L479.53 145.62L483.56 141.72L488.04 138.36L492.91 135.61L498.10 133.47L503.50 132.00L509.05 131.24L514.66 131.17L520.22 131.82L525.65 133.16Z" stroke="#193748" stroke-width="2.5" fill="#e1e9ed" />
+<circle cx="543.8366" cy="209.6448" r="11.969999999999999" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="508.413" cy="173.1344" r="11.969999999999999" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="478.7122" cy="236.2068" r="11.969999999999999" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="430.04179999999997" cy="269.7152" r="11.969999999999999" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="380.429" cy="298.7054" r="11.969999999999999" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="327.0694" cy="326.073" r="11.969999999999999" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="275.0208" cy="350.1878" r="11.969999999999999" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="220.316" cy="372.85479999999995" r="5.89" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="166.014" cy="394.09299999999996" r="5.89" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="110.4922" cy="414.23299999999995" r="3.762" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<text x="204" y="160" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Tlaková strana</text>
+<path d="M282 171L359 270" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="359" cy="270" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="504" y="413" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Sací strana</text>
+<path d="M509 392L448 312" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="448" cy="312" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<circle cx="151.5" cy="388.1" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="165.1" cy="382" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="191.8" cy="369.6" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="205.5" cy="363" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="219.1" cy="356.2" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="231.9" cy="349.6" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="245.3" cy="342.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="258.7" cy="335.2" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="272.3" cy="327.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="284.5" cy="320.3" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="297.4" cy="312.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="309.8" cy="304.6" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="322.4" cy="296.3" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="346.5" cy="279.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="358.6" cy="270.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="370.5" cy="261.2" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="382" cy="251.8" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="393.3" cy="242" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="404.6" cy="231.8" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="415.3" cy="221.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="426" cy="210.7" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="436" cy="200" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="451.7" cy="181.8" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="459.1" cy="172.7" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="466.3" cy="163.4" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="473.5" cy="153.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="480.7" cy="144.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="490" cy="137.3" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="501.6" cy="132.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="514.7" cy="131.2" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="524" cy="132.7" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="535" cy="137.3" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="545.3" cy="142.7" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="564.1" cy="155.8" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="572.7" cy="164.4" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="579.5" cy="174.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="586.3" cy="197.3" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="585.6" cy="209" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="582.8" cy="220.4" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="577.6" cy="231.1" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="570.9" cy="241.3" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="562.5" cy="250.2" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="553.9" cy="257.9" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="544.1" cy="265" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="534.2" cy="271.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="523.7" cy="277.4" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="513.6" cy="282.7" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="502.8" cy="287.9" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="492.1" cy="292.9" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="481.2" cy="297.7" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="470.4" cy="302.3" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="459.3" cy="306.9" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="448.4" cy="311.3" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="437.4" cy="315.6" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="426.5" cy="319.8" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="415.1" cy="324" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="404.3" cy="328.1" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="393.1" cy="332.1" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="381.7" cy="336.2" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="368.4" cy="340.9" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="354.4" cy="345.8" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="341.1" cy="350.4" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="327.6" cy="355" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="313.7" cy="359.7" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="300.3" cy="364.2" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="286.7" cy="368.8" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="272.5" cy="373.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="258.9" cy="378" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="245" cy="382.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="231.3" cy="386.9" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="218" cy="391.2" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="204.1" cy="395.5" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="190.5" cy="399.8" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="176.2" cy="404.1" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<circle cx="162.7" cy="408.1" r="3.8" fill="#bc4434" stroke="#fff" stroke-width="1"/>
+<text x="300" y="472" text-anchor="middle" font-size="21" fill="#bc4434" font-weight="550">75 poloh termočlánků</text>
+</g>
+<g transform="translate(720 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Model · kov a plyn</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M509.57 158.88L528.49 168.78L545.74 182.11L558.02 200.04L562.07 221.35L556.98 242.46L544.94 260.62L528.80 275.31L510.53 287.31L491.23 297.56L471.41 306.81L451.33 315.45L431.07 323.67L410.66 331.54L390.16 339.15L369.59 346.55L348.96 353.80L328.29 360.93L307.58 367.97L286.86 374.93L266.10 381.82L245.32 388.63L224.49 395.34L203.63 401.94L182.74 408.38L161.79 414.61L140.74 420.58L119.62 426.25L98.45 431.53L96.81 431.69L95.17 431.41L93.69 430.69L92.44 429.60L91.54 428.22L91.05 426.65L90.99 424.99L91.38 423.39L92.20 421.94L93.37 420.77L94.82 419.97L109.60 414.09L124.39 408.05L139.11 401.87L153.76 395.54L168.35 389.05L182.86 382.40L197.28 375.57L211.63 368.56L225.88 361.37L240.02 353.96L254.05 346.34L267.95 338.49L281.71 330.40L295.31 322.06L308.75 313.45L322.02 304.56L335.06 295.38L347.89 285.89L360.48 276.08L372.80 265.94L384.83 255.44L396.54 244.61L407.90 233.41L418.91 221.85L429.52 209.94L439.73 197.66L449.51 185.07L458.49 172.70L461.74 168.62L465.49 164.99L469.67 161.86L474.21 159.29L479.04 157.30L484.07 155.93L489.24 155.23L494.46 155.16L499.64 155.76L504.71 157.01Z" stroke="#193748" stroke-width="2.5" fill="#e1e9ed" />
+<circle cx="521.64778" cy="228.26384000000002" r="11.151" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="488.64790000000005" cy="194.25152" r="11.151" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="460.97926" cy="253.00844" r="11.151" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="415.63894" cy="284.22416" r="11.151" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="369.4207" cy="311.23082" r="11.151" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="319.71202" cy="336.7259" r="11.151" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="271.22464" cy="359.19074" r="11.151" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="220.2628" cy="380.30683999999997" r="5.487" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="169.6762" cy="400.0919" r="5.487" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<circle cx="117.95326" cy="418.8539" r="3.5046" fill="#def3fc" stroke="#0877aa" stroke-width="1.8"/>
+<path d="M63 140V462M652 140V462" stroke="#476573" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<path d="M142 166Q144 232 86 303" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M240 166Q242 232 184 303" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M328 166Q330 232 272 303" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<circle cx="421" cy="117" r="16" fill="#0877aa" stroke="#0877aa" stroke-width="2"/>
+<text x="421" y="124" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">A</text>
+<text x="447" y="124" text-anchor="start" font-size="22" fill="#0877aa" font-weight="650">Povrch</text>
+<path d="M495 130L528 169" stroke="#0877aa" stroke-width="1.8" fill="none" />
+<circle cx="528" cy="169" r="4.7" fill="#0877aa" stroke="#fff" stroke-width="1.5"/>
+<circle cx="430" cy="415" r="16" fill="#00797d" stroke="#00797d" stroke-width="2"/>
+<text x="430" y="422" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">B</text>
+<text x="456" y="422" text-anchor="start" font-size="22" fill="#00797d" font-weight="650">Kanálky</text>
+<path d="M458 395L368 311" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="368" cy="311" r="4.7" fill="#00797d" stroke="#fff" stroke-width="1.5"/>
+<circle cx="80" cy="115" r="16" fill="#bc4434" stroke="#bc4434" stroke-width="2"/>
+<text x="80" y="122" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">C</text>
+<text x="106" y="122" text-anchor="start" font-size="22" fill="#bc4434" font-weight="650">Plyn</text>
+<circle cx="61" cy="488" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="61" y="495" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">D</text>
+<text x="87" y="495" text-anchor="start" font-size="22" fill="#193748" font-weight="650">Periodicita</text>
+<circle cx="652" cy="488" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="652" y="495" text-anchor="middle" font-size="21" fill="#fff" font-weight="550">D</text>
+</g>
+</g></svg>

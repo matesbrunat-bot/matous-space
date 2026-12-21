@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" role="img" aria-labelledby="heading"><title id="heading">Textile antenna · application and model</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<path d="M478 276H522" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M978 276H1022" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Wearable sensor</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M65 199L339 228L394 214Q412 211 422 231L455 267Q461 289 426 293L372 291L333 313L65 378Z" stroke="#b2552d" stroke-width="2" fill="#fbd7bd" />
+<path d="M60 167L298 206L300 345L60 404Z" stroke="#193748" stroke-width="2" fill="#def3fc" />
+<path d="M272 202V350" stroke="#476573" stroke-width="2" fill="none" stroke-dasharray="7 6"/>
+<rect x="156" y="226" width="78" height="87" rx="7" stroke="#00797d" stroke-width="2" fill="#fff"/>
+<path d="M195 298V253H210V245H182V237H209" stroke="#b2552d" stroke-width="6" fill="none" />
+<path d="M167 196Q196 164 225 196" stroke="#0877aa" stroke-width="3" fill="none" />
+<path d="M147 196Q196 144 245 196" stroke="#0877aa" stroke-width="3" fill="none" />
+<path d="M127 196Q196 124 265 196" stroke="#0877aa" stroke-width="3" fill="none" />
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">An antenna in a sleeve interacts</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">with the arm beneath it.</text>
+</g>
+<g transform="translate(500 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Antenna on felt</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="137" y="133" width="225" height="302" rx="0" stroke="#193748" stroke-width="2" fill="#e8efdf"/>
+<rect x="233" y="217" width="34" height="217" rx="0" stroke="#b2552d" stroke-width="2" fill="#f4c299"/>
+<path d="M250 217H233V205H267V193H233V181H267V169H233V157H267" stroke="#b2552d" stroke-width="5" fill="none" />
+<text x="250" y="113" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">37.2 mm</text>
+<text x="80" y="292" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">50 mm</text>
+<path d="M121 133H108M116 133V435M121 435H108" stroke="#476573" stroke-width="2" fill="none" />
+<text x="415" y="247" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Meander</text>
+<path d="M410 221V184H266" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="266" cy="184" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="327" y="368" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">5.6 mm</text>
+<path d="M333 345V324H267" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="267" cy="324" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">The end of the conducting strip</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">folds into a meander.</text>
+</g>
+<g transform="translate(1000 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">03</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Arm section</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<circle cx="214" cy="307" r="125" fill="#f5c2a7" stroke="#b2552d" stroke-width="2"/>
+<circle cx="214" cy="307" r="105" fill="#ffe8b1" stroke="#b2552d" stroke-width="2"/>
+<circle cx="214" cy="307" r="65" fill="#d98979" stroke="#b2552d" stroke-width="2"/>
+<rect x="116" y="113" width="196" height="19" rx="0" stroke="#193748" stroke-width="2" fill="#eaf1f3"/>
+<path d="M197 110H231" stroke="#b2552d" stroke-width="6" fill="none" />
+<path d="M102 132H88M95 132V182M88 182H102" stroke="#476573" stroke-width="2" fill="none" />
+<text x="148" y="162" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">10 mm</text>
+<path d="M363 233H307" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="307" cy="233" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="402" y="239" text-anchor="middle" font-size="19" fill="#193748" font-weight="550">Skin</text>
+<path d="M363 282H306" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="306" cy="282" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="402" y="288" text-anchor="middle" font-size="19" fill="#193748" font-weight="550">Fat</text>
+<path d="M363 346H251" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="251" cy="346" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="402" y="352" text-anchor="middle" font-size="19" fill="#193748" font-weight="550">Muscle</text>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">The cylindrical arm model</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">is 50 mm in diameter.</text>
+</g>
+</g></svg>

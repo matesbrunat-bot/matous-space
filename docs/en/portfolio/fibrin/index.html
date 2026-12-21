@@ -22,6 +22,9 @@
   <link rel="stylesheet" href="../../../portfolio/fibrin/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
+  <link rel="stylesheet" href="../../../portfolio/pole.css">
+  <link rel="stylesheet" href="../../../portfolio/panel.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -37,99 +40,89 @@
       <header class="hero-full">
         <p class="trail"><a href="../#replikace">Portfolio</a><span aria-hidden="true">/</span>Replication · Flow biochemistry</p>
         <h1>Fibrin formation in flow</h1>
-        <p class="hero-lead">My model of fibrin formation in flowing blood matches exact solutions of the reactions to within <strong>0.0003%</strong> and reproduces the thrombin boundary-layer thickness from a published table to within 2.6%.</p>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>The thrombin source switches on and the flow carries away the fibrin as it forms</span><span>My model · first 8&nbsp;s, slowed down 1.4×</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1600" height="509" fetchpriority="high" alt="Animation: a thin channel with flow from left to right; arrows on the left show the parabolic velocity profile. Thrombin appears beneath the rust-coloured source on the upper wall, and its pale contour lines spread into a layer within seconds. Fibrin monomer lights up beneath and behind the source, and the flow stretches it to the right in a thin layer along the upper wall.">
-          <div class="field-scale">
-            <span>Colour: fibrin monomer concentration, scale shown in the image · channel height exaggerated 4×</span>
-          </div>
-        </figure>
-      </header>
-
-      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Gallery</h2>
-        <div class="gallery">
-          <figure class="gallery-wide">
-            <img src="smyk.webp" width="1600" height="509" loading="lazy" alt="Animation: the thrombin layer beneath the source as the wall shear rate rises and falls again. In slow flow the layer spans the whole channel height; in fast flow it is squeezed against the upper wall. An arrow at the end of the source gives the layer thickness in micrometres.">
-            <figcaption>Faster flow squeezes the thrombin layer against the wall: wall shear rate from 5 to 50&nbsp;s⁻¹, thickness at the end of the source in µm.</figcaption>
-          </figure>
-          <figure class="gallery-wide">
+        <p class="context-intro" id="vyuziti">When fibrin begins to form in a vessel, flowing blood carries dissolved substances downstream. How long they stay close to the wall matters. A transparent microchannel makes it possible to study the effects of flow and of the supply of thrombin, the enzyme that cleaves fibrinogen.</p>
+<p class="context-intro">In the experiment by Neeves and colleagues, a fibrinogen solution flowed through a channel. Thrombin entered through a short patch in the top wall. I use a longitudinal section of the channel to calculate where both species travel and where soluble fibrin monomer forms.</p>
+<a class="context-art" href="kontext.svg" title="Open full diagram"><span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="From the vessel wall to the microchannel and probes below and downstream of the source."></span><span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt=""></span><span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt=""></span></a>
+<div class="context-question"><h2>Concentrations after the source turns on</h2><p>Fluid is already flowing when the source turns on. I follow the first 8&nbsp;s and compare the arrival of thrombin with monomer formation at two points at the same depth. I then compare the steady solution with the original study’s table.</p><a href="#dukaz">Comparison with the published calculation ↓</a></div>
+<figure id="proud" class="lab instrument mode1">
+  <div class="fallback"><img src="latky.webp" loading="lazy" alt="Concentration 5 µm below the top wall"></div>
+  <div class="active">
+    <div class="toolbar"><div class="buttons9"><button data-case="0">Fibrin monomer</button><button data-case="1">Thrombin</button></div><strong>Upper wall · 250 µm source</strong></div>
+    <div class="layout11">
+    <div><div class="map11" style="aspect-ratio:4.25">
+     <canvas width="1360" height="320" tabindex="0" aria-label="Concentration 5 µm below the top wall. Use arrow keys."></canvas><i class="source11"></i><span class="pin11 "  style="left:26.47%;top:30%">A</span><span class="pin11 gold"  style="left:58.82%;top:30%">B</span><span class="pin11 "  style="left:12%;top:75%">Flow →</span>
+    </div>
+    <div class="key9"><span class="range-note">Concentration</span><div class="ramp9"><i></i><div class="ticks"></div></div><span class="units">µmol·L⁻¹</span></div></div>
+    <div class="side11"><div class="head11">Concentration 5 µm below the top wall (µmol·L⁻¹)</div><div class="site11"></div>
+    <div class="read11"><span><b>A · 125 µm</b><output aria-live="off"></output></span><span><b>B · 400 µm</b><output aria-live="off"></output></span></div>
+    <div class="graph">
+     <div class="axis-y"></div>
+     <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="baseline" stroke="#aec9d9" stroke-dasharray="4 4"/><polyline fill="none" stroke="#78e3d6" stroke-width="2.3" stroke-linejoin="round"/><polyline fill="none" stroke="#ffd07e" stroke-width="2.3" stroke-linejoin="round"/></svg>
+     <div class="cursor"><i class="value11"></i><i class="value11"></i></div><div class="axis-x"><span>0 s</span><span>Time</span><span>8 s</span></div>
+     <input type="range" min="0" step="1" aria-label="Concentration 5 µm below the top wall">
+    </div>
+    <div class="jump11"><button data-at="0">Start</button><button data-at="20">1 s</button><button data-at="160">8 s</button><span class="now"></span></div></div></div>
+    <div class="playrow"><button class="pause">Play</button><label>Speed <select aria-label="Speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="2">2×</option></select></label>
+    <span class="note11">Transient solution</span></div>
+  </div>
+ </figure>
+ <p class="caption">Distances start at the upstream edge of the source. Probe A is beneath its midpoint. Probe B is 150&nbsp;µm beyond its end. Replay from the start to see the delay at B. Each species has its own scale. The vertical dimension is enlarged fourfold. I interpolate between 161 frames spaced 0.05&nbsp;s apart.</p>
+</header>
+<section id="galerie" class="gallery-section" aria-labelledby="galerie-nadpis"><h2 id="galerie-nadpis">Transport and reaction</h2><div class="gallery">
+<figure class="gallery-wide">
             <img src="latky.webp" width="1600" height="1440" loading="lazy" alt="Three channel strips stacked vertically. Top: thrombin glows beneath the source and fades downstream. Middle: fibrinogen, depleted near the wall beneath the source. Bottom: fibrin monomer, formed beneath the source and carried to the right by the flow.">
             <figcaption>Steady state of the three species: thrombin from the wall, the fibrinogen it cleaves, and the fibrin monomer that forms.</figcaption>
           </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="polymerace.webp" width="1600" height="968" loading="lazy" alt="Two channel strips. Top: the rate of monomer formation, concentrated just beneath the thrombin source. Bottom: the polymerisation rate, which continues past the source in a thin layer near the wall.">
             <figcaption>Where fibrin forms and where it polymerises: the network grows mainly near the wall beneath the source and a little way past it.</figcaption>
           </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="zdroje.webp" width="1600" height="1440" loading="lazy" alt="Three channel strips showing fibrin monomer for wall thrombin fluxes of 10 to the minus 10, 10 to the minus 9 and 10 to the minus 8 moles per square metre per second. With each tenfold increase in flux the bright monomer layer becomes thicker and longer.">
             <figcaption>Ten times more thrombin from the wall, far more fibrin: monomer for three thrombin fluxes on a logarithmic scale.</figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">Why it matters</h2>
-        <div>
-          <p>A blood clot begins where a damaged vessel wall releases thrombin. Whether fibrin has time to knit into a network or is washed away by the flow depends on the interplay of chemistry and fluid flow. A validated model of this interplay is the basis for simulations of the left atrial appendage, where clots that cause strokes form during atrial fibrillation, and it allows questions such as the effect of elevated fibrinogen during inflammation to be explored.</p>
-        </div>
-      </section>
-
-      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="dukaz-nadpis">Evidence</h2>
-          <p>I recomputed all twelve cases from the paper’s table with the same coefficients. The layer thickness agrees to within 2.6%, the Damköhler number to within 8.2%, and both the reactions and the wall flux agree with exact solutions to better than 1%.</p>
-        </div>
-        <figure class="proof-main">
+</div>
+<details class="field-clip"><summary>Layer thickness at different shear rates</summary><figure class="gallery-wide">
+            <img src="smyk.webp" width="1600" height="509" loading="lazy" alt="Animation: the thrombin layer beneath the source as the wall shear rate rises and falls again. In slow flow the layer spans the whole channel height; in fast flow it is squeezed against the upper wall. An arrow at the end of the source gives the layer thickness in micrometres.">
+            <figcaption>Faster flow squeezes the thrombin layer against the wall: wall shear rate from 5 to 50&nbsp;s⁻¹, thickness at the end of the source in µm.</figcaption>
+          </figure></details>
+</section>
+<section id="dukaz" class="result-section" aria-labelledby="dukaz-nadpis"><h2 id="dukaz-nadpis">Comparison with the published calculation</h2><p>I calculated thrombin layer thickness and the dimensionless Damköhler number, which relates reaction to diffusion, for all twelve cases in Table 1. Where thickness is reported, my results differ by at most 2.6%. The Damköhler number differs by up to 8.2%.</p><p>To reproduce the table I use half the reported shear rate as the wall velocity gradient. This choice also accounts for the published Péclet numbers. It is my interpretation of the notation. The authors do not state this convention explicitly.</p><div class="check11">
+<figure class="proof-main">
           <img src="dukaz-tabulka.webp" width="1903" height="748" loading="lazy" alt="Left: the Damköhler number from my model against the paper’s table for 12 cases on logarithmic axes; the points lie on the diagonal. Right: thrombin layer thickness for three shear rates: paper 31, 23 and 18 µm, model 31.7, 23.6 and 18.1 µm.">
           <figcaption>Comparison with Table 1 of the paper. At a shear rate of 10&nbsp;s⁻¹ the layer spans the full channel height in both the paper and the model, so no thickness is given there. The largest deviations in the Damköhler number belong to the smallest values, which the paper reports only as whole numbers.</figcaption>
         </figure>
-        <figure class="proof-main">
+<figure class="proof-main">
             <img src="dukaz-reakce.webp" width="1903" height="731" loading="lazy" alt="Left: fibrinogen decay over time for four initial concentrations. Right: monomer decay for two. The circles of the exact solution lie on the model curves.">
             <figcaption>Reactions in a closed volume, 10 cases over 30&nbsp;s: lines are my model, circles the exact solution. The largest deviation is 0.0003% of the initial concentration.</figcaption>
         </figure>
-        <figure class="proof-main" style="max-width:42rem">
+<figure class="proof-main" style="max-width:42rem">
             <img src="dukaz-tok.webp" width="1122" height="731" loading="lazy" alt="Thrombin concentration against distance from the wall at three positions along the source. The circles of the exact solution lie on the model curves.">
             <figcaption>Thrombin from the wall at a shear rate of 50&nbsp;s⁻¹ against the exact similarity solution. Across four shear rates from 10 to 100&nbsp;s⁻¹ the deviation is at most 0.65%.</figcaption>
         </figure>
-      </section>
-
-      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
-        <div class="section-heading">
-          <h2 id="postup-nadpis">How it works</h2>
-          <p>What happens chemically in the channel, and how I built and verified the model step by step.</p>
-        </div>
-        <div class="how-intro">
-          <p>Thrombin is an enzyme: it cleaves fibrinogen dissolved in the blood into fibrin monomer without being consumed itself. The monomers then join into fibres, and the fibres into the mesh of a clot. The cleavage rate rises with the amount of fibrinogen but saturates, following Michaelis–Menten kinetics. Working against this, the flow carries thrombin away and diffusion spreads it out from the wall. The ratio of the reaction rate to the diffusion rate is the Damköhler number: when it is large, fibrinogen near the wall is used up before more can diffuse in.</p>
-          <dl class="facts">
-            <div><dt>Cleavage rate (mol/(m³·s))</dt><dd><math class="vzorec"><mi>r</mi><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mtext>cat</mtext></msub><msub><mi>c</mi><mtext>Th</mtext></msub><msub><mi>c</mi><mtext>Fg</mtext></msub></mrow><mrow><msub><mi>K</mi><mtext>m</mtext></msub><mo>+</mo><msub><mi>c</mi><mtext>Fg</mtext></msub></mrow></mfrac></math></dd></div>
-            <div><dt>Damköhler number (dimensionless)</dt><dd><math class="vzorec"><mi>Da</mi><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mtext>cat</mtext></msub><msub><mi>c</mi><mtext>Th</mtext></msub></mrow><mrow><msub><mi>K</mi><mtext>m</mtext></msub><mo>+</mo><msub><mi>c</mi><mtext>Fg</mtext></msub></mrow></mfrac><mfrac><mrow><msup><mi>H</mi><mn>2</mn></msup></mrow><mrow><msub><mi>D</mi><mtext>Fg</mtext></msub></mrow></mfrac></math></dd></div>
-          </dl>
-          <p class="note">k<sub>cat</sub> = 84&nbsp;s⁻¹ is the catalytic rate constant, K<sub>m</sub> = 7.2&nbsp;µmol/l the Michaelis constant, c the concentration of thrombin (Th) and fibrinogen (Fg) in mol/m³, H = 25&nbsp;µm the channel half-height and D<sub>Fg</sub> = 1.9·10⁻¹¹&nbsp;m²/s the diffusivity of fibrinogen.</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometry</h3>
-            <p>I simplified the authors’ experimental channel to a two-dimensional problem between two parallel plates: 1&nbsp;mm long and 50&nbsp;µm high. A 250&nbsp;µm thrombin source sits on the upper wall, with a 250&nbsp;µm entrance section ahead of it and 500&nbsp;µm behind it, into which the flow carries the fibrin.</p>
-          </li>
-          <li>
-            <h3>Mesh</h3>
-            <p>About 32,000 regular quadrilaterals with 1.25&nbsp;µm edges, with concentrations approximated by third-order elements. Halving the element size changes the amount of monomer formed by 0.0001%.</p>
-          </li>
-          <li>
-            <h3>Model</h3>
-            <p>In a finite element simulation I first solve the flow, then, on the same mesh, the transport and reactions of three species: thrombin, fibrinogen and soluble fibrin monomer. Fibrinogen enters at the inlet at 9&nbsp;µmol/l, and thrombin enters from the source at a constant flux. Polymerisation removes monomer in proportion to the square of its concentration. I took the diffusivities and kinetics from the paper’s supplement and from Higgins et al. (1983). I computed the opening animation as a time-dependent problem from the moment the source switches on, on a mesh twice as coarse with second-order elements. All other figures show the steady state on the full mesh.</p>
-          </li>
-          <li>
-            <h3>Verification</h3>
-            <p>First, exact solutions: reactions in a closed volume in ten cases, and the thrombin flux from the wall at four shear rates. I checked the balance of each species across the inlet, outlet and walls separately; the largest residual is 3·10⁻⁸&nbsp;%. Then the paper’s table. It agrees when the actual wall shear rate is half the shear rate stated in the paper. The explanation I arrived at: in their formulas the authors used 12.5&nbsp;µm where the channel half-height of 25&nbsp;µm belongs. That single substitution also reproduces their Péclet numbers of 19, 47, 94 and 190 (18.6, 46.5, 93.0 and 186 with the substitution), without any tuning on my part.</p>
-          </li>
-        </ol>
-        <p class="limits"><strong>Limits of the model.</strong> The authors do not state the half-shear convention explicitly; it is my interpretation, but a single assumption explains two independent quantities in every case. Thrombin is prescribed as a flux from the wall; the model does not include the coagulation cascade, platelets or clot dissolution, and the problem is two-dimensional.</p>
-      </section>
-    </main>
-    <footer class="study-footer">
+</div></section>
+<section class="model" id="postup" aria-labelledby="postup-nadpis"><h2 id="postup-nadpis">Computational model</h2>
+<p id="vztahy">Thrombin cleaves fibrinogen at the wall without being consumed. Monomer forms fastest where both species are abundant. At high fibrinogen concentration the reaction rate approaches a limit. I therefore use the Michaelis–Menten relation <math display="inline"><mi>r</mi><mo>=</mo><mfrac><mrow><mi>k</mi><msub><mi>c</mi><mi>t</mi></msub><msub><mi>c</mi><mi>f</mi></msub></mrow><mrow><mi>K</mi><mo>+</mo><msub><mi>c</mi><mi>f</mi></msub></mrow></mfrac></math>.</p>
+<p>I denote thrombin and fibrinogen concentrations by c<sub>t</sub> and c<sub>f</sub> (mol·m⁻³). The catalytic constant k&nbsp;=&nbsp;84&nbsp;s⁻¹ and Michaelis constant K&nbsp;=&nbsp;0.0072 mol·m⁻³ give the formation rate r (mol·m⁻³·s⁻¹). Polymerisation removes soluble monomer at a rate proportional to the square of its concentration.</p>
+<p>Flow carries species along the channel and diffusion also spreads them across it. For the transient animation I prescribe an analytical parabolic profile with a wall gradient of 25&nbsp;s⁻¹. The map shows dissolved species. Individual fibres and clot growth are outside the model.</p>
+<h3 id="geometrie" data-step="01">Geometry</h3>
+<p>The parallel plates are 50&nbsp;µm apart. The channel is 1&nbsp;mm long, with a 250&nbsp;µm entrance, a 250&nbsp;µm source and a 500&nbsp;µm downstream section. The animation begins 100&nbsp;µm upstream of the source.</p>
+<h3 id="okraje" data-step="02">Boundary conditions</h3>
+<figure class="boundary"><a class="boundary-art" href="okraje.svg" title="Open full diagram"><span><img src="okraje.svg" width="1440" height="530" loading="lazy" alt="Inlet, Outlet, Source patch, Other walls"></span><span aria-hidden="true"><img src="okraje.svg" width="1440" height="530" loading="lazy" alt=""></span></a><figcaption>Flow and species transport have separate conditions on each boundary. The labels cover the full channel.</figcaption></figure>
+<dl class="bc-map">
+<div class="bc-item"><dt><span style="--key:#0877aa">A</span>Inlet</dt><dd><b>In practice</b> The feed carries dissolved fibrinogen.</dd><dd><b>Model</b><span class="bc-setting"><strong>Inlet → Velocity · Concentration</strong> I prescribe a parabolic velocity profile and 9&nbsp;µmol·L⁻¹ fibrinogen. Thrombin and monomer both enter at 0&nbsp;µmol·L⁻¹.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#00797d">B</span>Outlet</dt><dd><b>In practice</b> The fluid carries dissolved species beyond the section.</dd><dd><b>Model</b><span class="bc-setting"><strong>Outlet → Fully developed flow · Outflow</strong> The flow solve uses a 1&nbsp;mm virtual extension. Species leave by advection with zero normal diffusive flux.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#bc4434">C</span>Source patch</dt><dd><b>In practice</b> Only this patch supplies thrombin.</dd><dd><b>Model</b><span class="bc-setting"><strong>Wall → No slip · Flux</strong> The fluid is stationary at the wall. In the animation the inward thrombin flux is 10⁻⁹ mol·m⁻²·s⁻¹. The other two species have zero flux.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#193748">D</span>Other walls</dt><dd><b>In practice</b> Solid plates confine the fluid.</dd><dd><b>Model</b><span class="bc-setting"><strong>Wall → No slip · No flux</strong> Velocity is zero along the lower wall and outside the source on the upper wall. All three species have zero normal flux.</span></dd></div>
+</dl>
+<p>At 0&nbsp;s the entire channel contains the inlet solution. In the steady series I compare three source fluxes from 10⁻¹⁰ to 10⁻⁸ mol·m⁻²·s⁻¹.</p>
+<h3 id="sit" data-step="03">Computational mesh</h3>
+<p>I solve the steady problem on about 32,000 quadrilaterals with 1.25&nbsp;µm edges and cubic concentration interpolation. The transient solve uses second-order elements with 2.5&nbsp;µm edges.</p>
+<h3 id="overeni" data-step="04">Verification</h3>
+<p>I checked the reactions in a closed volume and the wall flux separately against analytical solutions. Both errors are below 1%. Halving element size changed the steady monomer amount by 0.0001%.</p>
+</section>
+</main>
+    <footer class="study-footer"><p><cite>Thrombin flux and wall shear rate regulate fibrin fiber deposition state during polymerization under flow.</cite></p>
       <p>The table I compare against was published by K. B. Neeves, D. A. R. Illing and S. L. Diamond in <cite>Biophysical Journal</cite> 98 (2010). I carried out the computation and the processing for this portfolio myself.</p>
       <nav aria-label="Sources">
         <a href="https://doi.org/10.1016/j.bpj.2009.12.4275">Original study</a>
@@ -137,5 +130,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="../../../portfolio/fibrin/pole-web.js"></script>
+  <script defer src="../../../portfolio/panel.js"></script>
 </body>
 </html>

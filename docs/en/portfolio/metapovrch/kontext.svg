@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" role="img" aria-labelledby="heading"><title id="heading">Metasurface · application and model</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<path d="M478 276H522" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M978 276H1022" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Wall reflection</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="399" y="137" width="28" height="277" rx="0" stroke="#193748" stroke-width="2" fill="#eaf1f3"/>
+<path d="M395 137V414" stroke="#b2552d" stroke-width="7" fill="none" />
+<path d="M82 187H105L166 159V241L105 213H82Z" stroke="#193748" stroke-width="2" fill="#def3fc" />
+<path d="M82 342H105L166 314V396L105 368H82Z" stroke="#193748" stroke-width="2" fill="#def3fc" />
+<path d="M177 196L388 276" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M386 282L183 355" stroke="#bc4434" stroke-width="3" fill="none" stroke-dasharray="7 6"/>
+<path d="M201 348L183 355" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<text x="266" y="170" text-anchor="middle" font-size="21" fill="#0877aa" font-weight="550">Incident wave</text>
+<text x="281" y="377" text-anchor="middle" font-size="21" fill="#bc4434" font-weight="550">Reflection</text>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">An absorbing panel reduces</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">unwanted reflections.</text>
+</g>
+<g transform="translate(500 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Copper pattern</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="59" y="118" width="382" height="302" rx="0" stroke="#476573" stroke-width="2" fill="#f3f5e8"/>
+<g transform="translate(172 262) rotate(0)">
+<path d="M0 0H85M85 -40.24131376251691v80.48262752503382" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(172 262) rotate(60)">
+<path d="M0 0H85M85 -40.24131376251691v80.48262752503382" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(172 262) rotate(120)">
+<path d="M0 0H85M85 -40.24131376251691v80.48262752503382" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(172 262) rotate(180)">
+<path d="M0 0H85M85 -40.24131376251691v80.48262752503382" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(172 262) rotate(240)">
+<path d="M0 0H85M85 -40.24131376251691v80.48262752503382" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(172 262) rotate(300)">
+<path d="M0 0H85M85 -40.24131376251691v80.48262752503382" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(351 193) rotate(0)">
+<path d="M0 0H48M48 -39.35999999999999v78.71999999999998" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(351 193) rotate(90)">
+<path d="M0 0H48M48 -39.35999999999999v78.71999999999998" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(351 193) rotate(180)">
+<path d="M0 0H48M48 -39.35999999999999v78.71999999999998" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(351 193) rotate(270)">
+<path d="M0 0H48M48 -39.35999999999999v78.71999999999998" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(351 327) rotate(180)">
+<path d="M0 0H32M32 -45.449013190607324v90.89802638121465" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(351 327) rotate(300)">
+<path d="M0 0H32M32 -45.449013190607324v90.89802638121465" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<g transform="translate(351 327) rotate(420)">
+<path d="M0 0H32M32 -45.449013190607324v90.89802638121465" stroke="#b2552d" stroke-width="4.4" fill="none" />
+</g>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Three motif sizes give</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">three absorption bands.</text>
+</g>
+<g transform="translate(1000 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">03</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Periodic cell</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M52 274h100l50 87h-100Z" stroke="#476573" stroke-width="2" fill="#eaf1f3" />
+<path d="M152 274h100l50 87h-100Z" stroke="#00797d" stroke-width="2" fill="#a6e2d7" />
+<path d="M252 274h100l50 87h-100Z" stroke="#476573" stroke-width="2" fill="#eaf1f3" />
+<path d="M102 187h100l50 87h-100ZM202 187h100l50 87h-100ZM252 361h100l50 87h-100Z" stroke="#476573" stroke-width="2" fill="#eaf1f3" />
+<path d="M152 274h100l50 87h-100Z" stroke="#00797d" stroke-width="4" fill="#a6e2d7" />
+<path d="M244 126L242 315" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<text x="310" y="124" text-anchor="middle" font-size="21" fill="#0877aa" font-weight="550">Wave</text>
+<text x="190" y="257" text-anchor="middle" font-size="20" fill="#193748" font-weight="550">17.2 mm</text>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">One cell repeats</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">in two directions.</text>
+</g>
+</g></svg>

@@ -24,6 +24,8 @@
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
   <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
+  <link rel="stylesheet" href="../../../portfolio/pole.css">
+  <link rel="stylesheet" href="../../../portfolio/panel.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -53,10 +55,29 @@
       <a href="#dukaz">Compare with the measurements <span aria-hidden="true">↓</span></a>
     </div>
   </div>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>Particle paths in the model</span><span>My model · 80/20 flow split · Re 250</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1280" height="800" loading="lazy" alt="Animation: the main stem of the artery comes in from below and splits into two branches. Fast orange streaks flow from the stem up and to the left into the anterior descending branch, which takes 80% of the flow. Only a few slow blue streaks enter the circumflex branch on the right, and along its outer wall the flow turns back.">
-        </figure>
+        <figure id="proud" class="lab instrument mode0">
+  <div class="fallback"><img src="rovina-80-20.webp" loading="lazy" alt="Speed across the branches 3 mm from the junction"></div>
+  <div class="active">
+    <div class="toolbar"><div class="buttons9"><button data-case="0">80 % · 20 %</button><button data-case="1">55 % · 45 %</button></div><strong>Flow into LAD and LCx</strong></div>
+    <div class="layout11">
+    <div><div class="map11" style="aspect-ratio:1.25">
+     <canvas width="900" height="720" tabindex="0" aria-label="Speed across the branches 3 mm from the junction. Use arrow keys."></canvas><span class="pin11 "  style="left:16%;top:24%">Inflow →</span><span class="pin11 "  style="left:86%;top:12%">LAD</span><span class="pin11 gold"  style="left:85%;top:65%">LCx</span>
+    </div>
+    <div class="key9"><span class="range-note">Speed</span><div class="ramp9"><i></i><div class="ticks"></div></div><span class="units">m·s⁻¹</span></div></div>
+    <div class="side11"><div class="head11">Speed across the branches 3 mm from the junction (m·s⁻¹)</div><div class="site11"></div>
+    <div class="read11"><span><b>LAD</b><output aria-live="off"></output></span><span><b>LCx</b><output aria-live="off"></output></span></div>
+    <div class="graph">
+     <div class="axis-y"></div>
+     <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="baseline" stroke="#aec9d9" stroke-dasharray="4 4"/><polyline fill="none" stroke="#78e3d6" stroke-width="2.3" stroke-linejoin="round"/><polyline fill="none" stroke="#ffd07e" stroke-width="2.3" stroke-linejoin="round"/></svg>
+     <div class="cursor"><i class="value11"></i><i class="value11"></i></div><div class="axis-x"><span>−0.8 mm</span><span>Section</span><span>0.8 mm</span></div>
+     <input type="range" min="0" step="1" aria-label="Speed across the branches 3 mm from the junction">
+    </div>
+    <div class="jump11"><button data-at="0">−0.8 mm</button><button data-at="40">Axis</button><button data-at="80">+0.8 mm</button><span class="now"></span></div></div></div>
+    <div class="playrow"><button class="pause">Play</button><label>Speed <select aria-label="Speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="2">2×</option></select></label>
+    <span class="note11">Particles · steady field</span></div>
+  </div>
+ </figure>
+ <p class="caption">Tap a coloured line or drag the graph cursor. Both probes have the same offset from their branch axis. Negative offsets are to the right when looking downstream. Particles follow the in-plane components of the steady velocity field. Colour shows the magnitude of the full velocity vector.</p>
       </header>
 
       <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
@@ -166,5 +187,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="../../../portfolio/bifurkace/pole-web.js"></script>
+  <script defer src="../../../portfolio/panel.js"></script>
 </body>
 </html>

@@ -22,6 +22,9 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=4" defer></script>
+  <link rel="stylesheet" href="../kontext.css?v=6">
+  <link rel="stylesheet" href="../pole.css">
+  <link rel="stylesheet" href="../panel.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -37,99 +40,89 @@
       <header class="hero-full">
         <p class="trail"><a href="../index.html#replikace">Portfolio</a><span aria-hidden="true">/</span>Replikace · Biochemie proudění</p>
         <h1>Vznik fibrinu v proudu</h1>
-        <p class="hero-lead">Můj model vzniku fibrinu v proudící krvi sedí s přesnými řešeními reakcí na <strong>0,0003&nbsp;%</strong> a tloušťku trombinové vrstvy z publikované tabulky trefuje do 2,6&nbsp;%.</p>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>Zdroj trombinu se zapne a proud odnáší vznikající fibrin</span><span>Můj model · prvních 8&nbsp;s, zpomaleno 1,4×</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1600" height="509" fetchpriority="high" alt="Animace: tenký kanál, proud teče zleva doprava, šipky vlevo ukazují parabolický rychlostní profil. Pod rezavým zdrojem na horní stěně se objeví trombin, světlé obrysové čáry se během sekund rozšíří do vrstvy. Pod zdrojem a za ním se rozsvítí monomer fibrinu, který proud protahuje doprava v tenké vrstvě u horní stěny.">
-          <div class="field-scale">
-            <span>Barva: koncentrace monomeru fibrinu, stupnice je v obrázku · výška kanálu zvětšena 4×</span>
-          </div>
-        </figure>
-      </header>
-
-      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Galerie</h2>
-        <div class="gallery">
-          <figure class="gallery-wide">
-            <img src="smyk.webp" width="1600" height="509" loading="lazy" alt="Animace: trombinová vrstva pod zdrojem pro rostoucí a zase klesající gradient rychlosti u stěny. Při pomalém proudu vrstva sahá přes celou výšku kanálu, při rychlém se stlačí k horní stěně. Šipka na konci zdroje ukazuje tloušťku vrstvy v mikrometrech.">
-            <figcaption>Rychlejší proud stlačí trombinovou vrstvu ke stěně: gradient rychlosti u stěny od 5 do 50&nbsp;s⁻¹, tloušťka na konci zdroje v µm.</figcaption>
-          </figure>
-          <figure class="gallery-wide">
+        <p class="context-intro" id="vyuziti">Když se v cévě začne tvořit fibrin, proudění odnáší část rozpuštěných látek dál po proudu. Záleží proto i na tom, jak dlouho zůstanou v blízkosti stěny. V průhledném mikrokanálu lze zvlášť sledovat vliv proudění a přísunu trombinu, enzymu, který štěpí fibrinogen.</p>
+<p class="context-intro">V pokusu Neevese a kolegů přitékal kanálem roztok fibrinogenu. Krátký úsek horní stěny přiváděl trombin. V podélném řezu kanálem počítám, kam se obě látky dostanou a kde z fibrinogenu vznikne rozpustný monomer fibrinu.</p>
+<a class="context-art" href="kontext.svg" title="Otevřít celé schéma"><span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="Od cévní stěny přes mikrokanál ke dvěma bodům pod zdrojem a za ním."></span><span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt=""></span><span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt=""></span></a>
+<div class="context-question"><h2>Koncentrace po zapnutí zdroje</h2><p>V okamžiku zapnutí zdroje už kapalina proudí. Sleduji první 8&nbsp;s a ve dvou bodech ve stejné hloubce porovnávám příchod trombinu s tvorbou monomeru. Ustálené řešení pak porovnávám s hodnotami v tabulce původní studie.</p><a href="#dukaz">Srovnání s publikovaným výpočtem ↓</a></div>
+<figure id="proud" class="lab instrument mode1">
+  <div class="fallback"><img src="latky.webp" loading="lazy" alt="Koncentrace 5 µm pod horní stěnou"></div>
+  <div class="active">
+    <div class="toolbar"><div class="buttons9"><button data-case="0">Fibrinový monomer</button><button data-case="1">Trombin</button></div><strong>Horní stěna · zdroj 250 µm</strong></div>
+    <div class="layout11">
+    <div><div class="map11" style="aspect-ratio:4.25">
+     <canvas width="1360" height="320" tabindex="0" aria-label="Koncentrace 5 µm pod horní stěnou. Posun šipkami."></canvas><i class="source11"></i><span class="pin11 "  style="left:26.47%;top:30%">A</span><span class="pin11 gold"  style="left:58.82%;top:30%">B</span><span class="pin11 "  style="left:12%;top:75%">Proud →</span>
+    </div>
+    <div class="key9"><span class="range-note">Koncentrace</span><div class="ramp9"><i></i><div class="ticks"></div></div><span class="units">µmol·L⁻¹</span></div></div>
+    <div class="side11"><div class="head11">Koncentrace 5 µm pod horní stěnou (µmol·L⁻¹)</div><div class="site11"></div>
+    <div class="read11"><span><b>A · 125 µm</b><output aria-live="off"></output></span><span><b>B · 400 µm</b><output aria-live="off"></output></span></div>
+    <div class="graph">
+     <div class="axis-y"></div>
+     <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="baseline" stroke="#aec9d9" stroke-dasharray="4 4"/><polyline fill="none" stroke="#78e3d6" stroke-width="2.3" stroke-linejoin="round"/><polyline fill="none" stroke="#ffd07e" stroke-width="2.3" stroke-linejoin="round"/></svg>
+     <div class="cursor"><i class="value11"></i><i class="value11"></i></div><div class="axis-x"><span>0 s</span><span>Čas</span><span>8 s</span></div>
+     <input type="range" min="0" step="1" aria-label="Koncentrace 5 µm pod horní stěnou">
+    </div>
+    <div class="jump11"><button data-at="0">Začátek</button><button data-at="20">1 s</button><button data-at="160">8 s</button><span class="now"></span></div></div></div>
+    <div class="playrow"><button class="pause">Přehrát</button><label>Tempo <select aria-label="Tempo"><option value="1">1×</option><option value="0.5">0,5×</option><option value="2">2×</option></select></label>
+    <span class="note11">Časový výpočet</span></div>
+  </div>
+ </figure>
+ <p class="caption">Od začátku zdroje měřím vzdálenost po proudu. Sonda A leží pod středem zdroje, sonda B je 150&nbsp;µm za jeho koncem. Zkus se vrátit na začátek a sleduj, o kolik později vzroste koncentrace ve druhém bodě. Přepnutím látky se změní rozsah stupnice. Výšku řezu zvětšuji čtyřikrát. Mezi 161 snímky po 0,05&nbsp;s hodnoty interpoluji.</p>
+</header>
+<section id="galerie" class="gallery-section" aria-labelledby="galerie-nadpis"><h2 id="galerie-nadpis">Transport a reakce</h2><div class="gallery">
+<figure class="gallery-wide">
             <img src="latky.webp" width="1600" height="1440" loading="lazy" alt="Tři pruhy kanálu nad sebou. Nahoře trombin svítí pod zdrojem a slábne po proudu. Uprostřed fibrinogen, který pod zdrojem u stěny ubývá. Dole monomer fibrinu, který vzniká pod zdrojem a proud ho nese doprava.">
             <figcaption>Ustálený stav tří látek: trombin ze stěny, fibrinogen, který štěpí, a monomer fibrinu, který vzniká.</figcaption>
           </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="polymerace.webp" width="1600" height="968" loading="lazy" alt="Dva pruhy kanálu. Nahoře rychlost vzniku monomeru, soustředěná těsně pod zdrojem trombinu. Dole rychlost polymerace, která pokračuje i za zdrojem v tenké vrstvě u stěny.">
             <figcaption>Kde fibrin vzniká a kde polymeruje: síť roste hlavně u stěny pod zdrojem a kousek za ním.</figcaption>
           </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="zdroje.webp" width="1600" height="1440" loading="lazy" alt="Tři pruhy kanálu s monomerem fibrinu pro tok trombinu ze stěny 10 na minus desátou, 10 na minus devátou a 10 na minus osmou molu na metr čtvereční za sekundu. S každým desetinásobkem toku je světlá vrstva monomeru silnější a delší.">
             <figcaption>Desetkrát víc trombinu ze stěny, mnohem víc fibrinu: monomer pro tři toky trombinu v logaritmické škále.</figcaption>
           </figure>
-        </div>
-      </section>
-
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">K čemu to je</h2>
-        <div>
-          <p>Krevní sraženina začíná tam, kde poškozená stěna cévy uvolňuje trombin. Jestli se z fibrinu stihne utkat síť, nebo ho proud odnese, rozhoduje souhra chemie a proudění. Ověřený model této souhry je základ pro výpočty v oušku levé síně, kde se při fibrilaci síní tvoří sraženiny vedoucí k mozkové mrtvici, a dovoluje zkoumat třeba vliv zvýšeného fibrinogenu při zánětu.</p>
-        </div>
-      </section>
-
-      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="dukaz-nadpis">Důkaz</h2>
-          <p>Všech dvanáct případů z tabulky článku jsem přepočítal se stejnými koeficienty. Tloušťka vrstvy sedí do 2,6&nbsp;%, Damköhlerovo číslo do 8,2&nbsp;%, reakce i tok ze stěny s přesnými řešeními pod 1&nbsp;%.</p>
-        </div>
-        <figure class="proof-main">
+</div>
+<details class="field-clip"><summary>Tloušťka vrstvy při změně smyku</summary><figure class="gallery-wide">
+            <img src="smyk.webp" width="1600" height="509" loading="lazy" alt="Animace: trombinová vrstva pod zdrojem pro rostoucí a zase klesající gradient rychlosti u stěny. Při pomalém proudu vrstva sahá přes celou výšku kanálu, při rychlém se stlačí k horní stěně. Šipka na konci zdroje ukazuje tloušťku vrstvy v mikrometrech.">
+            <figcaption>Rychlejší proud stlačí trombinovou vrstvu ke stěně: gradient rychlosti u stěny od 5 do 50&nbsp;s⁻¹, tloušťka na konci zdroje v µm.</figcaption>
+          </figure></details>
+</section>
+<section id="dukaz" class="result-section" aria-labelledby="dukaz-nadpis"><h2 id="dukaz-nadpis">Srovnání s publikovaným výpočtem</h2><p>Pro všech dvanáct případů z tabulky 1 jsem spočítal tloušťku vrstvy trombinu a bezrozměrné Damköhlerovo číslo, které porovnává rychlost reakce s difuzí. U případů s uvedenou tloušťkou vychází odchylka do 2,6&nbsp;%. Damköhlerovo číslo se liší nejvýše o 8,2&nbsp;%.</p><p>K reprodukci tabulky používám u stěny poloviční rychlostní gradient oproti hodnotě uvedené v článku. Tato volba vysvětluje i publikovaná Pécletova čísla. Jde o můj výklad značení autorů, kteří tuto konvenci výslovně nepopisují.</p><div class="check11">
+<figure class="proof-main">
           <img src="dukaz-tabulka.webp" width="1903" height="748" loading="lazy" alt="Vlevo Damköhlerovo číslo mého modelu proti tabulce článku pro 12 případů v logaritmických osách, body leží na úhlopříčce. Vpravo tloušťka trombinové vrstvy pro tři smyky: článek 31, 23 a 18 µm, model 31,7, 23,6 a 18,1 µm.">
           <figcaption>Srovnání s tabulkou 1 článku. Při smyku 10&nbsp;s⁻¹ sahá vrstva přes celou výšku kanálu v článku i v modelu, proto tam tloušťka chybí. Největší odchylky Damköhlerova čísla patří nejmenším hodnotám, které článek uvádí jen jako celá čísla.</figcaption>
         </figure>
-        <figure class="proof-main">
+<figure class="proof-main">
             <img src="dukaz-reakce.webp" width="1903" height="731" loading="lazy" alt="Vlevo pokles fibrinogenu v čase pro čtyři počáteční koncentrace, vpravo pokles monomeru pro dvě. Kroužky přesného řešení leží na čarách modelu.">
             <figcaption>Reakce v uzavřeném objemu, 10 případů po 30&nbsp;s: čáry můj model, kroužky přesné řešení. Největší odchylka 0,0003&nbsp;% počáteční koncentrace.</figcaption>
         </figure>
-        <figure class="proof-main" style="max-width:42rem">
+<figure class="proof-main" style="max-width:42rem">
             <img src="dukaz-tok.webp" width="1122" height="731" loading="lazy" alt="Koncentrace trombinu podle vzdálenosti od stěny ve třech místech podél zdroje. Kroužky přesného řešení leží na čarách modelu.">
             <figcaption>Trombin ze stěny při gradientu 50&nbsp;s⁻¹ proti přesnému podobnostnímu řešení. Ve čtyřech gradientech od 10 do 100&nbsp;s⁻¹ je odchylka nejvýš 0,65&nbsp;%.</figcaption>
         </figure>
-      </section>
-
-      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
-        <div class="section-heading">
-          <h2 id="postup-nadpis">Jak se to dělá</h2>
-          <p>Co se v kanálu děje chemicky a jak jsem model krok za krokem sestavil a ověřil.</p>
-        </div>
-        <div class="how-intro">
-          <p>Trombin je enzym: štěpí fibrinogen rozpuštěný v krvi na monomer fibrinu a sám se přitom nespotřebuje. Monomery se pak spojují do vláken a ta do sítě sraženiny. Rychlost štěpení roste s množstvím fibrinogenu, ale nasytí se, popisuje ji kinetika Michaelise a Mentenové. Proti tomu proud trombin odnáší a difuze ho roznáší od stěny. Poměr rychlosti reakce k difuzi udává Damköhlerovo číslo: když je velké, fibrinogen se u stěny spotřebuje dřív, než stačí přidifundovat další.</p>
-          <dl class="facts">
-            <div><dt>Rychlost štěpení (mol/(m³·s))</dt><dd><math class="vzorec"><mi>r</mi><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mtext>cat</mtext></msub><msub><mi>c</mi><mtext>Th</mtext></msub><msub><mi>c</mi><mtext>Fg</mtext></msub></mrow><mrow><msub><mi>K</mi><mtext>m</mtext></msub><mo>+</mo><msub><mi>c</mi><mtext>Fg</mtext></msub></mrow></mfrac></math></dd></div>
-            <div><dt>Damköhlerovo číslo (bezrozměrné)</dt><dd><math class="vzorec"><mi>Da</mi><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mtext>cat</mtext></msub><msub><mi>c</mi><mtext>Th</mtext></msub></mrow><mrow><msub><mi>K</mi><mtext>m</mtext></msub><mo>+</mo><msub><mi>c</mi><mtext>Fg</mtext></msub></mrow></mfrac><mfrac><mrow><msup><mi>H</mi><mn>2</mn></msup></mrow><mrow><msub><mi>D</mi><mtext>Fg</mtext></msub></mrow></mfrac></math></dd></div>
-          </dl>
-          <p class="note">k<sub>cat</sub> = 84&nbsp;s⁻¹ je katalytická konstanta, K<sub>m</sub> = 7,2&nbsp;µmol/l Michaelisova konstanta, c koncentrace trombinu (Th) a fibrinogenu (Fg) v mol/m³, H = 25&nbsp;µm poloviční výška kanálu, D<sub>Fg</sub> = 1,9·10⁻¹¹&nbsp;m²/s difuzivita fibrinogenu.</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometrie</h3>
-            <p>Kanál z pokusu autorů jsem zjednodušil na dvourozměrnou úlohu mezi dvěma deskami: délka 1&nbsp;mm, výška 50&nbsp;µm. Na horní stěně je 250&nbsp;µm dlouhý zdroj trombinu, před ním 250&nbsp;µm náběhu, za ním 500&nbsp;µm, kam proud fibrin odnáší.</p>
-          </li>
-          <li>
-            <h3>Síť</h3>
-            <p>Asi 32&nbsp;000 pravidelných čtyřúhelníků o hraně 1,25&nbsp;µm, koncentrace aproximované prvky třetího řádu. Při zjemnění sítě na polovinu se množství vzniklého monomeru změní o 0,0001&nbsp;%.</p>
-          </li>
-          <li>
-            <h3>Model</h3>
-            <p>V simulaci metodou konečných prvků nejdřív spočítám proudění, pak na stejné síti transport a reakce tří látek: trombinu, fibrinogenu a rozpustného monomeru fibrinu. Na vstupu přitéká fibrinogen 9&nbsp;µmol/l, ze zdroje vstupuje trombin stálým tokem. Polymerace ubírá monomer úměrně druhé mocnině jeho koncentrace. Difuzivity a kinetiku jsem převzal z doplňku článku a z práce Higginse a kol. (1983). Úvodní animaci jsem počítal jako časovou úlohu od chvíle, kdy se zdroj zapne, na dvakrát hrubší síti s prvky druhého řádu. Ostatní obrázky jsou ustálený stav na plné síti.</p>
-          </li>
-          <li>
-            <h3>Ověření</h3>
-            <p>Nejdřív přesná řešení: reakce v uzavřeném objemu v deseti případech a tok trombinu ze stěny ve čtyřech gradientech rychlosti. Bilanci každé látky přes vstup, výstup a stěny jsem kontroloval zvlášť, největší zbytek je 3·10⁻⁸&nbsp;%. Pak tabulka článku. Shoduje se, když je skutečný gradient rychlosti u stěny poloviční oproti smyku, který článek uvádí. Vysvětlení, ke kterému jsem došel: autoři ve vzorcích použili 12,5&nbsp;µm tam, kde má být poloviční výška kanálu 25&nbsp;µm. Tatáž jediná záměna dává i jejich Pécletova čísla 19, 47, 94 a 190 (podle záměny 18,6, 46,5, 93,0 a 186), aniž bych cokoli dolaďoval.</p>
-          </li>
-        </ol>
-        <p class="limits"><strong>Hranice modelu.</strong> Konvenci polovičního smyku autoři výslovně neuvádějí, jde o můj výklad, který ale jediným předpokladem vysvětlí dvě nezávislé veličiny ve všech případech. Trombin je předepsaný tokem ze stěny, model neřeší kaskádu srážení, krevní destičky ani rozpouštění sraženiny a úloha je dvourozměrná.</p>
-      </section>
-    </main>
-    <footer class="study-footer">
+</div></section>
+<section class="model" id="postup" aria-labelledby="postup-nadpis"><h2 id="postup-nadpis">Výpočetní model</h2>
+<p id="vztahy">Trombin u stěny štěpí fibrinogen, aniž se sám spotřebuje. Monomer vzniká nejrychleji tam, kde je dost obou látek. Při vysoké koncentraci fibrinogenu se ale rychlost štěpení přestane výrazně zvyšovat. Proto používám vztah <math display="inline"><mi>r</mi><mo>=</mo><mfrac><mrow><mi>k</mi><msub><mi>c</mi><mi>t</mi></msub><msub><mi>c</mi><mi>f</mi></msub></mrow><mrow><mi>K</mi><mo>+</mo><msub><mi>c</mi><mi>f</mi></msub></mrow></mfrac></math> z kinetiky Michaelise a Mentenové.</p>
+<p>Koncentrace trombinu a fibrinogenu označuji c<sub>t</sub> a c<sub>f</sub> (mol·m⁻³). Pro katalytickou konstantu k&nbsp;=&nbsp;84&nbsp;s⁻¹ a Michaelisovu konstantu K&nbsp;=&nbsp;0,0072 mol·m⁻³ dostávám rychlost tvorby r (mol·m⁻³·s⁻¹). Rozpustný monomer současně ubývá polymerací úměrně druhé mocnině své koncentrace.</p>
+<p>Proud přenáší látky podél kanálu a difuze je roznáší i napříč. Pro časovou animaci zadávám analytický parabolický profil s gradientem 25&nbsp;s⁻¹ u stěny. Barevná mapa ukazuje rozpuštěné látky. Jednotlivá vlákna ani rostoucí sraženinu v tomto modelu nepočítám.</p>
+<h3 id="geometrie" data-step="01">Geometrie</h3>
+<p>Mezi dvěma rovnoběžnými deskami je mezera 50&nbsp;µm. Kanál měří 1&nbsp;mm. Před zdrojem je 250&nbsp;µm náběhu, zdroj měří 250&nbsp;µm a následuje 500&nbsp;µm kanálu. V animaci začíná výřez 100&nbsp;µm před zdrojem.</p>
+<h3 id="okraje" data-step="02">Okrajové podmínky</h3>
+<figure class="boundary"><a class="boundary-art" href="okraje.svg" title="Otevřít celé schéma"><span><img src="okraje.svg" width="1440" height="530" loading="lazy" alt="Vstup, Výstup, Zdroj na stěně, Ostatní stěny"></span><span aria-hidden="true"><img src="okraje.svg" width="1440" height="530" loading="lazy" alt=""></span></a><figcaption>Proudění roztoku a přenos jednotlivých látek mají na stejné hranici různá zadání. Značky platí pro celý kanál.</figcaption></figure>
+<dl class="bc-map">
+<div class="bc-item"><dt><span style="--key:#0877aa">A</span>Vstup</dt><dd><b>V praxi</b> Na přívodu je roztok fibrinogenu.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Inlet → Velocity · Concentration</strong> Zadávám parabolický profil a koncentraci fibrinogenu 9&nbsp;µmol·L⁻¹. Trombin a monomer mají na vstupu 0&nbsp;µmol·L⁻¹.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#00797d">B</span>Výstup</dt><dd><b>V praxi</b> Proud s rozpuštěnými látkami pokračuje za konec řezu.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Outlet → Fully developed flow · Outflow</strong> V řešení proudění používám virtuální prodloužení 1&nbsp;mm. Látky odcházejí s proudem, difuzní tok kolmo k výstupu je nulový.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#bc4434">C</span>Zdroj na stěně</dt><dd><b>V praxi</b> Pouze touto plochou vstupuje trombin.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Wall → No slip · Flux</strong> Rychlost kapaliny na stěně je nulová. V animaci vstupuje trombin tokem 10⁻⁹ mol·m⁻²·s⁻¹. Zbývající dvě látky mají nulový tok.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#193748">D</span>Ostatní stěny</dt><dd><b>V praxi</b> Pevné desky uzavírají kanál.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Wall → No slip · No flux</strong> Na horní stěně mimo zdroj a na celé dolní stěně je rychlost nulová. Žádná ze tří látek stěnou neprochází.</span></dd></div>
+</dl>
+<p>V čase 0&nbsp;s je v celém kanálu stejný roztok jako na vstupu. V ustálené sérii porovnávám tři hodnoty toku ze zdroje od 10⁻¹⁰ do 10⁻⁸ mol·m⁻²·s⁻¹.</p>
+<h3 id="sit" data-step="03">Výpočetní síť</h3>
+<p>Ustálenou úlohu řeším přibližně na 32&nbsp;000 čtyřúhelnících o hraně 1,25&nbsp;µm s kubickou aproximací koncentrací. V časovém výpočtu používám prvky druhého řádu o hraně 2,5&nbsp;µm.</p>
+<h3 id="overeni" data-step="04">Ověření výsledků</h3>
+<p>Reakce v uzavřeném objemu a přísun látky přes stěnu jsem zvlášť porovnal s analytickým řešením. Obě chyby jsou pod 1&nbsp;%. Po zmenšení hrany prvku na polovinu se v ustáleném testu množství monomeru změnilo o 0,0001&nbsp;%.</p>
+</section>
+</main>
+    <footer class="study-footer"><p><cite>Thrombin flux and wall shear rate regulate fibrin fiber deposition state during polymerization under flow.</cite></p>
       <p>Tabulku, se kterou se porovnávám, publikovali K. B. Neeves, D. A. R. Illing a S. L. Diamond v&nbsp;<cite>Biophysical Journal</cite> 98 (2010). Výpočet a zpracování pro portfolio jsem udělal sám.</p>
       <nav aria-label="Zdroje">
         <a href="https://doi.org/10.1016/j.bpj.2009.12.4275">Původní studie</a>
@@ -137,5 +130,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="../fibrin/pole-web.js"></script>
+  <script defer src="../panel.js"></script>
 </body>
 </html>

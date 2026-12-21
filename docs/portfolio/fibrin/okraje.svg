@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="530" viewBox="0 0 1440 530" role="img" aria-labelledby="heading"><title id="heading">Vznik fibrinu · okrajové podmínky</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Pokus · proudění roztoku</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(80 239) scale(1)">
+<rect x="0" y="0" width="560" height="130" rx="0" stroke="#193748" stroke-width="2" fill="#def3fc"/>
+<path d="M0 0V130" stroke="#0877aa" stroke-width="5" fill="none" />
+<path d="M560 0V130" stroke="#00797d" stroke-width="5" fill="none" />
+<path d="M140 0H280" stroke="#bc4434" stroke-width="7" fill="none" />
+<path d="M140 6C230 70 385 65 559 91V6Z" stroke="none" stroke-width="0" fill="#ffd6b0" />
+<path d="M154 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M182 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M210 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M238 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M266 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M12 19h32" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 42h80" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 65h96" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 88h80" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 111h32" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M318 99H513" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<circle cx="158" cy="12" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="177" cy="14" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="196" cy="28" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="215" cy="21" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="234" cy="32" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="253" cy="16" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="272" cy="24" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="291" cy="32" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="310" cy="40" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="329" cy="48" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="348" cy="14" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="367" cy="19" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="386" cy="24" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="405" cy="29" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="424" cy="34" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="443" cy="43" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="462" cy="60" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="481" cy="21" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="500" cy="38" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="519" cy="55" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="538" cy="16" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+</g>
+<text x="290" y="155" text-anchor="middle" font-size="22" fill="#bc4434" font-weight="550">Přísun trombinu</text>
+<text x="138" y="206" text-anchor="middle" font-size="20" fill="#0877aa" font-weight="550">Fibrinogen</text>
+<path d="M492 308V426H522" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="492" cy="308" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="485" y="465" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Rozpustný monomer</text>
+<path d="M220 398V415M360 398V415M220 406H360" stroke="#476573" stroke-width="2" fill="none" />
+<text x="290" y="440" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">250 µm</text>
+</g>
+<g transform="translate(720 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Model · proudění a transport</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(80 239) scale(1)">
+<rect x="0" y="0" width="560" height="130" rx="0" stroke="#193748" stroke-width="2" fill="#def3fc"/>
+<path d="M0 0V130" stroke="#0877aa" stroke-width="5" fill="none" />
+<path d="M560 0V130" stroke="#00797d" stroke-width="5" fill="none" />
+<path d="M140 0H280" stroke="#bc4434" stroke-width="7" fill="none" />
+<path d="M140 6C230 70 385 65 559 91V6Z" stroke="none" stroke-width="0" fill="#ffd6b0" />
+<path d="M154 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M182 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M210 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M238 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M266 -35v52" stroke="#bc4434" stroke-width="2.4" fill="none" marker-end="url(#abc4434)"/>
+<path d="M12 19h32" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 42h80" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 65h96" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 88h80" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 111h32" stroke="#0877aa" stroke-width="2.5" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M318 99H513" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<circle cx="158" cy="12" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="177" cy="14" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="196" cy="28" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="215" cy="21" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="234" cy="32" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="253" cy="16" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="272" cy="24" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="291" cy="32" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="310" cy="40" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="329" cy="48" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="348" cy="14" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="367" cy="19" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="386" cy="24" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="405" cy="29" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="424" cy="34" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="443" cy="43" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="462" cy="60" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="481" cy="21" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="500" cy="38" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+<circle cx="519" cy="55" r="3.6" fill="#bc4434" stroke="none" stroke-width="2"/>
+<circle cx="538" cy="16" r="3.6" fill="#b2552d" stroke="none" stroke-width="2"/>
+</g>
+<circle cx="60" cy="153" r="16" fill="#0877aa" stroke="#0877aa" stroke-width="2"/>
+<text x="60" y="160" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">A</text>
+<text x="86" y="160" text-anchor="start" font-size="22" fill="#0877aa" font-weight="650">Inlet</text>
+<path d="M118 177L80 250" stroke="#0877aa" stroke-width="1.8" fill="none" />
+<circle cx="80" cy="250" r="4.7" fill="#0877aa" stroke="#fff" stroke-width="1.5"/>
+<circle cx="509" cy="171" r="16" fill="#00797d" stroke="#00797d" stroke-width="2"/>
+<text x="509" y="178" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">B</text>
+<text x="535" y="178" text-anchor="start" font-size="22" fill="#00797d" font-weight="650">Outlet</text>
+<path d="M626 187L640 272" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="640" cy="272" r="4.7" fill="#00797d" stroke="#fff" stroke-width="1.5"/>
+<circle cx="241" cy="131" r="16" fill="#bc4434" stroke="#bc4434" stroke-width="2"/>
+<text x="241" y="138" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">C</text>
+<text x="267" y="138" text-anchor="start" font-size="22" fill="#bc4434" font-weight="650">Flux</text>
+<path d="M308 152L290 239" stroke="#bc4434" stroke-width="1.8" fill="none" />
+<circle cx="290" cy="239" r="4.7" fill="#bc4434" stroke="#fff" stroke-width="1.5"/>
+<circle cx="183" cy="448" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="183" y="455" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">D</text>
+<text x="209" y="455" text-anchor="start" font-size="22" fill="#193748" font-weight="650">Wall · No flux</text>
+<path d="M267 425V369" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="267" cy="369" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<circle cx="412" cy="176" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="412" y="183" text-anchor="middle" font-size="21" fill="#fff" font-weight="550">D</text>
+<path d="M412 194V239" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="412" cy="239" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+</g>
+</g></svg>
