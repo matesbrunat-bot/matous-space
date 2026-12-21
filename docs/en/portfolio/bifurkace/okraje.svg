@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="510" viewBox="0 0 740 510" lang="en" role="img" aria-labelledby="title"><title id="title">Coronary bifurcation boundary conditions</title><defs>
+<marker id="a193748" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#bc4434"/></marker>
+<marker id="aac5027" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#ac5027"/></marker>
+<marker id="a476573" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#476573"/></marker>
+</defs><rect width="740" height="510" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<path d="M322 438V309Q322 278 297 260L169 171L209 113L338 203Q356 216 370 196L459 74L513 112L423 241Q408 262 408 290V438Z" stroke="#193748" stroke-width="3" fill="#e1f3f5" />
+<path d="M169 171L209 113" stroke="#00797d" stroke-width="7" fill="none" />
+<path d="M459 74L513 112" stroke="#0877aa" stroke-width="7" fill="none" />
+<path d="M322 438H408" stroke="#0877aa" stroke-width="6" fill="none" />
+<path d="M333 434v-27" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M349 434v-55" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M365 434v-65" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M381 434v-55" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M397 434v-27" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M322 438Q365 298 408 438" stroke="#0877aa" stroke-width="1.3" fill="none" stroke-dasharray="4 5"/>
+<path d="M354 343V291Q354 255 306 222L223 164" stroke="#00797d" stroke-width="5" fill="none" marker-end="url(#a00797d)"/>
+<path d="M377 343V287Q377 245 406 205L469 116" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M179 135L130 101" stroke="#00797d" stroke-width="4" fill="none" marker-end="url(#a00797d)"/>
+<path d="M494 82L531 30" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M365 203V91" stroke="#476573" stroke-width="1.8" fill="none" stroke-dasharray="5 6"/>
+<path d="M289 170Q317 128 365 128Q396 128 411 140" stroke="#476573" stroke-width="1.7" fill="none" />
+<text x="302" y="119" font-size="21" fill="#476573" font-weight="600" text-anchor="middle">55°</text>
+<text x="406" y="114" font-size="21" fill="#476573" font-weight="600" text-anchor="middle">35°</text>
+<circle cx="33" cy="41" r="18" fill="#00797d" stroke="none" stroke-width="1"/>
+<text x="33" y="48" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="62" y="49" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Anterior branch</text>
+<text x="62" y="83" font-size="22" fill="#00797d" font-weight="650" text-anchor="start">LAD  ·  0 Pa</text>
+<circle cx="542" cy="174" r="18" fill="#0877aa" stroke="none" stroke-width="1"/>
+<text x="542" y="181" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="570" y="182" font-size="23" fill="#193748" font-weight="650" text-anchor="start">Circumflex</text>
+<text x="570" y="210" font-size="23" fill="#193748" font-weight="650" text-anchor="start">branch</text>
+<text x="540" y="249" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">LCx  ·  20%</text>
+<text x="540" y="280" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">or 45%</text>
+<path d="M539 148V124L486 93" stroke="#0877aa" stroke-width="2" fill="none" />
+<circle cx="486" cy="93" r="5" fill="#0877aa" stroke="#ffffff" stroke-width="1.8"/>
+<circle cx="36" cy="344" r="18" fill="#0877aa" stroke="none" stroke-width="1"/>
+<text x="36" y="351" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="67" y="352" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Main inlet</text>
+<text x="67" y="390" font-size="24" fill="#0877aa" font-weight="650" text-anchor="start">77.2 mL·min⁻¹</text>
+<text x="67" y="427" font-size="22" fill="#0877aa" font-weight="600" text-anchor="start">Re = 250</text>
+<path d="M225 388H282L322 438" stroke="#0877aa" stroke-width="2" fill="none" />
+<circle cx="322" cy="438" r="5" fill="#0877aa" stroke="#ffffff" stroke-width="1.8"/>
+<circle cx="505" cy="367" r="18" fill="#193748" stroke="none" stroke-width="1"/>
+<text x="505" y="374" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+<text x="534" y="375" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Rigid wall</text>
+<text x="534" y="410" font-size="22" fill="#476573" font-weight="600" text-anchor="start">No slip</text>
+<path d="M483 367H448L408 321" stroke="#193748" stroke-width="2" fill="none" />
+<circle cx="408" cy="321" r="5" fill="#193748" stroke="#ffffff" stroke-width="1.8"/>
+<path d="M365 486V451" stroke="#0877aa" stroke-width="4.3" fill="none" marker-end="url(#a0877aa)"/>
+</g></svg>

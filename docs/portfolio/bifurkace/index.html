@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=4" defer></script>
-  <link rel="stylesheet" href="../kontext.css?v=2">
+  <link rel="stylesheet" href="../kontext.css?v=3">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -110,34 +110,41 @@
       <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
         <div class="section-heading">
           <h2 id="postup-nadpis">Model proudění v tepně</h2>
-          <p>Proč se proud za hrotem přimkne k jedné stěně a jak jsem model sestavil krok za krokem.</p>
+          <p>V přímém kmeni proudí kapalina nejrychleji uprostřed. V místě rozdělení ji setrvačnost nese k hrotu mezi větvemi. U protější stěny se pomalejší proud může odtrhnout a vracet zpět. V příčném řezu navíc vznikají dva protiběžné víry, protože ohyb žene rychlé jádro ven a pomalejší kapalinu podél stěn zpátky.</p>
         </div>
-        <div class="how-intro">
-          <p>Krev v kmeni teče nejrychleji uprostřed a u stěn se zastaví. Když se kmen rozdělí, rychlé jádro má velkou setrvačnost a nezatočí tak ostře jako stěna. Vletí proto do větve u strany hrotu a pomalá krev od vnější stěny se odlepí a stočí do víru. Odstředivá síla v ohybu přitom žene rychlé jádro ven a pomalejší krev po obvodu zpět, takže v řezu větví vzniknou dva protiběžné víry. Jak silné to je, určuje Reynoldsovo číslo, poměr setrvačnosti a vazkosti. V tomto pokusu má hodnotu 250, proud je tedy klidný, laminární.</p>
-          <dl class="facts">
-            <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
-            <div><dt>Smyk na stěně přímé trubky (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math></dd></div>
-          </dl>
-          <p class="note">Ū je střední rychlost v kmeni (m/s), D jeho průměr (m), ρ hustota kapaliny (kg/m³), μ její dynamická viskozita (Pa·s), τ smykové napětí na stěně (Pa).</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometrie větvení</h3>
-            <p>Fantom jsem sestavil z rozměrů v článku: kmen o průměru 2,25&nbsp;mm a větve 1,85 a 1,72&nbsp;mm svírající 90°. Tvar hrotu autoři číselně neuvádějí. Přizpůsobil jsem ho obrysům v článku s odchylkou 0,03 až 0,05&nbsp;mm.</p>
-          </li>
-          <li>
-            <h3>Výpočetní síť</h3>
-            <p>Počítal jsem na třech sítích od 0,27 do 1,23 milionu prvků. Chyba sítě odhadnutá metodou GCI je u průtoků, rychlostí a tlakové ztráty do 3,4&nbsp;%, u plošně průměrovaného smyku 5 až 9&nbsp;%.</p>
-          </li>
-          <li>
-            <h3>Okrajové podmínky</h3>
-            <p>V simulaci metodou konečných prvků řeším ustálené trojrozměrné proudění kapaliny o viskozitě 3,08&nbsp;mPa·s při Reynoldsově čísle 250. Na vstupu je vyvinutý rychlostní profil a průtok se mezi větve dělí v předepsaném poměru 80/20, nebo 55/45 podle Murrayova zákona.</p>
-          </li>
-          <li>
-            <h3>Ověření výsledků</h3>
-            <p>Smyk na stěně přímého kmene se od vzorce výše liší o 0,03&nbsp;%. Barevné mapy rychlosti z článku jsem převedl na pásma škály široká 0,28&nbsp;Ū, umístil je na geometrii modelu s odchylkou obrysů 19 až 44&nbsp;µm a po krocích 0,01&nbsp;mm porovnal s pásmem modelu. Stejně jsem vyhodnotil i výpočet autorů. V řezu na vstupu do přední větve u dělení 80/20 vyšla shoda 98&nbsp;%, oblast rychlejší než 2&nbsp;Ū zabírá v modelu 5&nbsp;% plochy řezu, v měření 7&nbsp;%.</p>
-          </li>
-        </ol>
+<dl class="model-laws">
+  <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math><p>Re porovnává setrvačnost kapaliny s účinkem viskozity. Pro Re&nbsp;=&nbsp;250, směs z pokusu a průměr kmene 2,25&nbsp;mm vychází střední rychlost 0,324&nbsp;m·s⁻¹. Vynásobením plochou průřezu získám přítok 77,2&nbsp;ml·min⁻¹.</p></dd></div>
+  <div><dt>Smykové napětí v přímé trubce (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math><p>Na stěně kapalina stojí. Čím strměji roste rychlost směrem od stěny, tím větší je smykové napětí. V přímém kmeni dává vzorec 3,544&nbsp;Pa a model 3,543&nbsp;Pa. Ve větvení už smyk počítám z místních změn rychlosti.</p></dd></div>
+</dl>
+<p class="note">Ū je střední rychlost v kmeni (m·s⁻¹), D jeho průměr (m) a τ smykové napětí (Pa). Směs má hustotu ρ&nbsp;=&nbsp;1&nbsp;057,5&nbsp;kg·m⁻³ a dynamickou viskozitu μ&nbsp;=&nbsp;3,08&nbsp;mPa·s.</p>
+<ol class="steps">
+<li>
+  <h3>Geometrie větvení</h3>
+  <p>Fantom jsem sestavil z rozměrů v článku: kmen o průměru 2,25&nbsp;mm a větve 1,85 a 1,72&nbsp;mm svírající 90°. Tvar hrotu autoři číselně neuvádějí. Přizpůsobil jsem ho obrysům v článku s odchylkou 0,03 až 0,05&nbsp;mm.</p>
+</li>
+<li id="okraje">
+  <h3>Okrajové podmínky</h3>
+  <p>Řeším ustálené laminární proudění ve třech rozměrech. Při stejném přítoku měním jen podíl, který odvádí obvodová větev. Na druhém výstupu zadávám tlak, takže průtok přední větví vychází z bilance.</p>
+<figure class="boundary">
+  <a href="okraje.svg" title="Otevřít schéma"><img width="740" height="510" src="okraje.svg" loading="lazy" alt="Schéma větvení. Dole je přítok kmenem, vlevo tlakový výstup přední větve a vpravo předepsaný průtok obvodovou větví. Stěna je pevná."></a>
+  <figcaption>
+    <span class="bc-item"><span class="bc-num" style="--bc:#0877aa">1</span><b>Kmen.</b> Vyvinutý profil nahrazuje dlouhý přívod. Uprostřed proudí kapalina nejrychleji, na stěně stojí.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#00797d">2</span><b>Přední větev (LAD).</b> Zadávám referenční tlak 0&nbsp;Pa a nulové viskózní napětí na výstupním řezu. Odtéká tudy přibližně 80 nebo 55&nbsp;% přítoku.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#0877aa">3</span><b>Obvodová větev (LCx).</b> Předepisuji vyvinutý odtok 20 nebo 45&nbsp;% přítoku. Tím napodobuji nastavení čerpadla v pokusu.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#193748">4</span><b>Stěna.</b> Tuhá stěna bez skluzu představuje silikonovou repliku. Kapalina na ní má nulovou rychlost.</span>
+    <span class="bc-view">Pohled do roviny větvení. Úhly se měří od osy kmene, délky větví jsou zkrácené.</span>
+  </figcaption>
+</figure>
+</li>
+<li>
+  <h3>Výpočetní síť</h3>
+  <p>Počítal jsem na třech sítích od 0,27 do 1,23 milionu prvků. Chyba sítě odhadnutá metodou GCI je u průtoků, rychlostí a tlakové ztráty do 3,4&nbsp;%, u plošně průměrovaného smyku 5 až 9&nbsp;%.</p>
+</li>
+<li>
+  <h3>Ověření výsledků</h3>
+  <p>Smyk na stěně přímého kmene se od vzorce výše liší o 0,03&nbsp;%. Barevné mapy rychlosti z článku jsem převedl na pásma škály široká 0,28&nbsp;Ū, umístil je na geometrii modelu s odchylkou obrysů 19 až 44&nbsp;µm a po krocích 0,01&nbsp;mm porovnal s pásmem modelu. Stejně jsem vyhodnotil i výpočet autorů. V řezu na vstupu do přední větve u dělení 80/20 vyšla shoda 98&nbsp;%, oblast rychlejší než 2&nbsp;Ū zabírá v modelu 5&nbsp;% plochy řezu, v měření 7&nbsp;%.</p>
+</li>
+</ol>
         <p class="limits"><strong>Hranice modelu.</strong> Proud je ustálený, bez pulzu srdce, a stěna je pevná. Body blíž než 60&nbsp;µm ke stěně jsem vynechal, protože měření s hloubkou ostrosti 0,42&nbsp;mm tam rychlost rozmazává.</p>
       </section>
     </main>

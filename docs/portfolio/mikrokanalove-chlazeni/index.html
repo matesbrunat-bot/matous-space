@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=3" defer></script>
-  <link rel="stylesheet" href="../kontext.css?v=2">
+  <link rel="stylesheet" href="../kontext.css?v=3">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -107,7 +107,45 @@
 </section>
 <section class="copy">
 <h2>Výpočetní model chladiče</h2>
-<ol><li><h3>Geometrie kanálku</h3><p>Chladič v experimentu měl jednadvacet rovnoběžných kanálků. Abych mohl podrobně zachytit dění u stěn, vyřízl jsem v modelu jeden z nich spolu s polovinou měděného žebra na každé straně. Kanálek měří na šířku 231 µm, na výšku 713 µm a na délku 44,764 mm. Nad vodou leží polykarbonátový kryt. Po stranách předpokládám stejně zatížené sousedy.</p></li><li><h3>Tepelné zatížení</h3><p>V experimentu dodávalo výkon dvanáct elektrických patron. V modelu jsem jej rozdělil mezi kanálky a přivedl přes čtyři měděné plochy na spodní straně. Oddělují je příčné drážky se vzduchem. Teplo se v mědi šíří i proti směru proudu vody, takže jednotlivé úseky se navzájem ovlivňují.</p></li><li><h3>Přenos tepla u stěny</h3><p>Voda vstupuje při 15 °C. U stěny se zastaví a ohřívá, rychlejší proud středem přináší chladnější vodu. Spojil jsem proto laminární proudění s přenosem tepla ve vodě i v pevných částech. S teplotou se mění viskozita vody a s ní i rozložení rychlosti.</p></li><li><h3>Síť a kontrola průtoku</h3><p>Síť jsem zahustil u stěn a na vstupu. Na hraně kanálku se potkává předepsaná rychlost přítoku s nulovou rychlostí na stěně. Proto jsem kontroloval, kolik vody skutečně proteče celým průřezem. Po úpravě vstupního profilu odpovídá průtok požadovanému Reynoldsovu číslu. To je bezrozměrná veličina, kterou autoři rozlišují jednotlivé průtoky.</p></li><li><h3>Ověření výsledků</h3><p>Všech šest režimů jsem spočítal na sítích se 47 502 a 84 096 prvky. Největší změna teploty sondy byla 0,59 °C. Pro srovnání jsem všude použil jemnější z těchto sítí. Před číselným odečtem měření pro vyšší zatížení jsem výsledky uložil. Parametry jsem podle těchto bodů neupravoval.</p></li></ol>
+<dl class="model-laws">
+  <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><msub><mi>D</mi><mi>h</mi></msub></mrow><mi>μ</mi></mfrac></math><p>Reynoldsovo číslo porovnává setrvačnost vody s účinkem viskozity. Z hodnoty Re určuji střední rychlost Ū (m·s⁻¹). Dosazuji hustotu ρ (kg·m⁻³) a viskozitu μ (Pa·s) při 15&nbsp;°C. Pro obdélníkový průřez používám hydraulický průměr Dₕ&nbsp;=&nbsp;349&nbsp;µm.</p></dd></div>
+  <div><dt>Ohřev vody (K)</dt><dd><math><mi>ΔT</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>c</mi><mi>p</mi></msub></mrow></mfrac></math><p>Voda odnáší tepelný výkon P (W). Když při stejném výkonu zdvojnásobím hmotnostní průtok ṁ (kg·s⁻¹), ohřev vody ΔT klesne na polovinu. Měrná tepelná kapacita vody cₚ je v modelu konstantní, 4&nbsp;182&nbsp;J·kg⁻¹·K⁻¹.</p></dd></div>
+</dl>
+<p>Při zatížení 200&nbsp;W·cm⁻² převzala voda v jednom kanálku přibližně <strong>42,66&nbsp;W</strong>. Když jsem zvýšil průtok z 0,237 na 0,655&nbsp;g·s⁻¹, ohřev vody klesl ze 42,98 na 15,57&nbsp;K.</p>
+<ol>
+<li>
+  <h3>Geometrie kanálku</h3>
+  <p>Z 21 rovnoběžných kanálků modeluji jeden se dvěma polovinami měděných žeber. Je široký 231&nbsp;µm, vysoký 713&nbsp;µm a dlouhý 44,764&nbsp;mm. Uzavírá ho polykarbonátový kryt.</p>
+</li>
+<li>
+  <h3>Přenos tepla u stěny</h3>
+  <p>Teplo se v mědi šíří i proti směru proudu. Voda ho u stěny přebírá vedením a proud ho odnáší dál. Obě úlohy řeším společně, protože na teplotě závisí i viskozita vody a s ní rozložení rychlosti.</p>
+</li>
+<li id="okraje">
+  <h3>Okrajové podmínky</h3>
+  <p>V pokusu dodávalo teplo dvanáct elektrických patron. Jejich celkový výkon jsem rozdělil mezi 21 kanálků. Na jeden připadá podle zatížení 21,33 nebo 42,67&nbsp;W.</p>
+<figure class="boundary">
+  <a href="okraje.svg" title="Otevřít schéma"><img width="740" height="510" src="okraje.svg" loading="lazy" alt="Podélný řez kanálkem. Voda proudí zleva doprava nad měděným dnem. Červené šipky dole označují čtyři zdroje tepla, zelené nahoře únik tepla krytem."></a>
+  <figcaption>
+    <span class="bc-item"><span class="bc-num" style="--bc:#0877aa">1</span><b>Vstup vody.</b> Předepisuji rychlost přítoku a tok energie odpovídající vodě při 15&nbsp;°C. U stěny se voda může ohřát už na vstupu.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#0877aa">2</span><b>Výstup.</b> Tlak 0&nbsp;Pa je vztažná hodnota. Teplo odnáší proud vody, vedení tepla přes výstup zanedbávám.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#bc4434">3</span><b>Měděné dno.</b> Čtyři plochy mezi vzduchovými drážkami nahrazují ohřev patronami. Výkon platí pro celý kanálek.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#00797d">4</span><b>Kryt.</b> Část výkonu uniká z krytu do vzduchu při 25&nbsp;°C. Přestup tepla nahrazuje výpočet proudění okolního vzduchu.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#193748">5</span><b>Stěna kanálku.</b> Voda na stěně stojí. Přes rozhraní se přesto vede teplo.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#476573">6</span><b>Izolace.</b> Ostatními vnějšími plochami teplo neprochází. Po stranách předpokládám stejně zatížené sousední kanálky.</span>
+    <span class="bc-view">Podélný řez kanálkem. Výšky vrstev nejsou v měřítku.</span>
+  </figcaption>
+</figure>
+</li>
+<li>
+  <h3>Výpočetní síť a průtok</h3>
+  <p>Síť jsem zjemnil u stěn a na vstupu. Na okraji vstupu se předepsaná rychlost střetává s nulovou rychlostí na stěně. Proto jsem vstupní profil upravil tak, aby integrál rychlosti přes průřez dával požadovaný průtok.</p>
+</li>
+<li>
+  <h3>Ověření výsledků</h3>
+  <p>Všech šest režimů jsem spočítal na sítích se 47 502 a 84 096 prvky. Největší změna teploty sondy byla 0,59 °C. Pro srovnání jsem všude použil jemnější z těchto sítí. Před číselným odečtem měření pro vyšší zatížení jsem výsledky uložil. Parametry jsem podle těchto bodů neupravoval.</p>
+</li>
+</ol>
 <p class="caption">Model předpokládá kapalnou vodu v celém kanálku. Výsledek platí pro chladič s rovnoměrným rozdělením vody a výkonu. Tlakové ztráty v přívodních a výstupních komorách jsem do něj nezahrnul.</p>
 </section>
 </main>

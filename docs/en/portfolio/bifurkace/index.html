@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="../../../portfolio/bifurkace/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
-  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=2">
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=3">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -110,34 +110,41 @@
       <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
         <div class="section-heading">
           <h2 id="postup-nadpis">Arterial flow model</h2>
-          <p>Why does the fast stream hug the flow divider?</p>
+          <p>Inertia carries the fast core towards the flow divider. Slower fluid can separate from the opposite wall and reverse. In cross-section, the bend drives the core outwards and slower fluid back along the wall, producing two counter-rotating vortices.</p>
         </div>
-        <div class="how-intro">
-          <p>Flow is fastest in the centre and stops at the wall. Inertia carries the fast core towards the divider. At the outer wall, slower fluid can separate and form a vortex. Across the branch, the bend drives fast fluid outwards and slower fluid back along the wall, forming two counter-rotating vortices. The Reynolds number compares inertial and viscous forces. At 250 the flow here is laminar.</p>
-          <dl class="facts">
-            <div><dt>Reynolds number (dimensionless)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
-            <div><dt>Wall shear stress in a straight tube (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math></dd></div>
-          </dl>
-          <p class="note">Ū is the mean velocity in the main stem (m/s), D its diameter (m), ρ the fluid density (kg/m³), μ its dynamic viscosity (Pa·s) and τ the wall shear stress (Pa).</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Bifurcation geometry</h3>
-            <p>The inlet diameter is 2.25&nbsp;mm. The branches measure 1.85 and 1.72&nbsp;mm across and meet at 90°. The paper gives no dimensions for the divider tip. I fitted it to the published outlines within 0.03 to 0.05&nbsp;mm.</p>
-          </li>
-          <li>
-            <h3>Computational mesh</h3>
-            <p>I ran the simulation on three meshes from 0.27 to 1.23 million elements. The discretisation error estimated with the GCI method is below 3.4% for flow rates, velocities and pressure drop, and 5 to 9% for area-averaged wall shear stress.</p>
-          </li>
-          <li>
-            <h3>Boundary conditions</h3>
-            <p>I modelled steady 3D flow with finite elements at a Reynolds number of 250 and a viscosity of 3.08&nbsp;mPa·s. I imposed a fully developed inlet profile and two outlet splits, 80/20 and 55/45. The latter follows Murray’s law.</p>
-          </li>
-          <li>
-            <h3>Validation</h3>
-            <p>The wall shear stress in the straight main stem differs from the formula above by 0.03%. I converted the colour velocity maps from the paper into scale bands 0.28&nbsp;Ū wide, registered them onto the model geometry with an outline deviation of 19 to 44&nbsp;µm, and compared them with the model band in steps of 0.01&nbsp;mm. I evaluated the authors’ simulation in the same way. In the cross-section at the entrance to the anterior descending branch for the 80/20 split, agreement was 98%; the region faster than 2&nbsp;Ū covers 5% of the section in the model and 7% in the measurement.</p>
-          </li>
-        </ol>
+<dl class="model-laws">
+  <div><dt>Reynolds number (dimensionless)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math><p>Re compares inertia with viscous forces. At Re&nbsp;=&nbsp;250 the test fluid enters the 2.25&nbsp;mm inlet at a mean speed of 0.324&nbsp;m·s⁻¹. Multiplying by the inlet area gives 77.2&nbsp;mL·min⁻¹.</p></dd></div>
+  <div><dt>Wall shear stress in a straight tube (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math><p>The steeper the velocity gradient at the wall, the higher the shear stress. The formula gives 3.544&nbsp;Pa in the straight inlet and the model gives 3.543&nbsp;Pa. At the fork I use local velocity gradients instead.</p></dd></div>
+</dl>
+<p class="note">Ū denotes mean inlet speed (m·s⁻¹), D inlet diameter (m) and τ wall shear stress (Pa). Fluid density ρ is 1,057.5&nbsp;kg·m⁻³ and viscosity μ is 3.08&nbsp;mPa·s.</p>
+<ol class="steps">
+<li>
+  <h3>Bifurcation geometry</h3>
+  <p>The inlet diameter is 2.25&nbsp;mm. The branches measure 1.85 and 1.72&nbsp;mm across and meet at 90°. The paper gives no dimensions for the divider tip. I fitted it to the published outlines within 0.03 to 0.05&nbsp;mm.</p>
+</li>
+<li id="okraje">
+  <h3>Boundary conditions</h3>
+  <p>In the steady 3D laminar model I vary only the circumflex flow fraction. Mass conservation sets the other outlet flow.</p>
+<figure class="boundary">
+  <a href="okraje.svg" title="Open diagram"><img width="740" height="510" src="okraje.svg" loading="lazy" alt="Flow enters from below. The left branch has a pressure outlet and the right branch has a prescribed flow rate. The walls are rigid."></a>
+  <figcaption>
+    <span class="bc-item"><span class="bc-num" style="--bc:#0877aa">1</span><b>Main inlet.</b> Fully developed flow represents a long supply tube. Speed peaks at the centre and vanishes at the wall.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#00797d">2</span><b>Anterior branch (LAD).</b> I impose zero gauge pressure and zero viscous stress at this outlet. It carries the remaining 80% or 55%.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#0877aa">3</span><b>Circumflex (LCx).</b> A fully developed outlet carries 20% or 45% of the inflow, reproducing the pump setting.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#193748">4</span><b>Wall.</b> A rigid, no-slip wall represents the silicone replica. Fluid velocity at the wall is zero.</span>
+    <span class="bc-view">View in the plane of the fork. Angles are measured from the inlet axis. Branch lengths are shortened.</span>
+  </figcaption>
+</figure>
+</li>
+<li>
+  <h3>Computational mesh</h3>
+  <p>I ran the simulation on three meshes from 0.27 to 1.23 million elements. The discretisation error estimated with the GCI method is below 3.4% for flow rates, velocities and pressure drop, and 5 to 9% for area-averaged wall shear stress.</p>
+</li>
+<li>
+  <h3>Validation</h3>
+  <p>The wall shear stress in the straight main stem differs from the formula above by 0.03%. I converted the colour velocity maps from the paper into scale bands 0.28&nbsp;Ū wide, registered them onto the model geometry with an outline deviation of 19 to 44&nbsp;µm, and compared them with the model band in steps of 0.01&nbsp;mm. I evaluated the authors’ simulation in the same way. In the cross-section at the entrance to the anterior descending branch for the 80/20 split, agreement was 98%; the region faster than 2&nbsp;Ū covers 5% of the section in the model and 7% in the measurement.</p>
+</li>
+</ol>
         <p class="limits"><strong>Model limitations.</strong> The flow is steady, without the heartbeat pulse, and the wall is rigid. I left out points closer than 60&nbsp;µm to the wall, because a measurement with a 0.42&nbsp;mm depth of field blurs the velocity there.</p>
       </section>
     </main>

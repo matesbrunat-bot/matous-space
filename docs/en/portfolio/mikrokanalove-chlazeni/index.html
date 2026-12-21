@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../../../portfolio/mikrokanalove-chlazeni/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
-  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=2">
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=3">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -107,7 +107,45 @@
 </section>
 <section class="copy">
 <h2>Heat sink model</h2>
-<ol><li><h3>Channel geometry</h3><p>The experimental device contained 21 parallel channels. I isolated one channel with half a copper rib on either side to resolve the flow near the walls. It is 231 µm wide, 713 µm high and 44.764 mm long, with a polycarbonate cover. I assumed that the neighbours on both sides carry the same flow and receive the same heat load.</p></li><li><h3>Heat load</h3><p>Twelve cartridge heaters supplied the experimental heat sink. I divided their power equally among the channels and applied it to four copper surfaces on the underside. Three air slots separate the heated patches. Heat can travel upstream through the copper, so each patch influences the temperature of its neighbours.</p></li><li><h3>Heat transfer at the wall</h3><p>Water enters at 15 °C. It slows to a stop at the wall and heats up while the faster core brings in cooler water. I coupled laminar flow to heat transport in the water and solids. The viscosity of water changes with local temperature, which in turn affects the velocity profile.</p></li><li><h3>Mesh and flow rate checks</h3><p>I placed smaller elements near the walls and the inlet. At the inlet perimeter the prescribed inflow meets the stationary wall. I checked the actual flow integrated over the entire cross section and normalised the inlet profile to match the target Reynolds number. This dimensionless number identifies the flow conditions in the paper.</p></li><li><h3>Validation</h3><p>I ran each case with 47,502 and 84,096 elements. The largest change at a probe was 0.59 °C. I used the finer of those grids for all comparisons and saved the predictions before extracting the higher-load measurements from the published plot. I did not adjust model parameters to match those points.</p></li></ol>
+<dl class="model-laws">
+  <div><dt>Reynolds number (dimensionless)</dt><dd><math><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><msub><mi>D</mi><mi>h</mi></msub></mrow><mi>μ</mi></mfrac></math><p>Re compares inertia with viscosity. I use it to set the mean speed Ū (m·s⁻¹) from inlet density ρ (kg·m⁻³), viscosity μ (Pa·s) and hydraulic diameter Dₕ&nbsp;=&nbsp;349&nbsp;µm.</p></dd></div>
+  <div><dt>Water temperature rise (K)</dt><dd><math><mi>ΔT</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>c</mi><mi>p</mi></msub></mrow></mfrac></math><p>At fixed absorbed power P (W), doubling mass flow ṁ (kg·s⁻¹) halves the temperature rise ΔT. I keep specific heat cₚ at 4,182&nbsp;J·kg⁻¹·K⁻¹.</p></dd></div>
+</dl>
+<p>At 200&nbsp;W·cm⁻² the water absorbed about <strong>42.66&nbsp;W</strong> per channel. Raising the flow from 0.237 to 0.655&nbsp;g·s⁻¹ reduced the temperature rise from 42.98 to 15.57&nbsp;K.</p>
+<ol>
+<li>
+  <h3>Channel geometry</h3>
+  <p>I model one of 21 parallel channels with half a copper fin on each side. The channel is 231&nbsp;µm wide, 713&nbsp;µm high and 44.764&nbsp;mm long, with a polycarbonate cover.</p>
+</li>
+<li>
+  <h3>Heat transfer at the wall</h3>
+  <p>Heat conducts upstream through copper, crosses the wall into water and travels downstream with the flow. I couple heat transfer and flow because temperature changes viscosity, which changes the velocity profile.</p>
+</li>
+<li id="okraje">
+  <h3>Boundary conditions</h3>
+  <p>I distributed the power of twelve electric cartridge heaters equally among 21 channels. Each channel received 21.33 or 42.67&nbsp;W.</p>
+<figure class="boundary">
+  <a href="okraje.svg" title="Open diagram"><img width="740" height="510" src="okraje.svg" loading="lazy" alt="Longitudinal section. Water flows from left to right above copper. Red arrows mark four heated faces below and green arrows show heat leaving through the cover."></a>
+  <figcaption>
+    <span class="bc-item"><span class="bc-num" style="--bc:#0877aa">1</span><b>Inlet.</b> I set the speed and incoming energy flux for water at 15&nbsp;°C. Water can warm locally at the inlet wall.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#0877aa">2</span><b>Outlet.</b> A gauge pressure of 0&nbsp;Pa sets the reference. Water carries heat out without conductive flux across the outlet.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#bc4434">3</span><b>Copper base.</b> Four heated faces separated by air slots represent the cartridge heaters. The power shown is per channel.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#00797d">4</span><b>Cover.</b> Convection to air at 25&nbsp;°C represents heat lost to the surroundings.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#193748">5</span><b>Channel wall.</b> Water is stationary at the wall. Heat still crosses by conduction.</span>
+    <span class="bc-item"><span class="bc-num" style="--bc:#476573">6</span><b>Insulation.</b> No heat crosses the remaining external faces. Adjacent channels receive equal loads.</span>
+    <span class="bc-view">Longitudinal section. Layer heights are schematic.</span>
+  </figcaption>
+</figure>
+</li>
+<li>
+  <h3>Mesh and flow rate</h3>
+  <p>I refined the mesh near walls and at the inlet. Where the inlet meets a stationary wall, velocity drops to zero. I normalised the profile to recover the target flow across the section.</p>
+</li>
+<li>
+  <h3>Validation</h3>
+  <p>I ran each case with 47,502 and 84,096 elements. The largest change at a probe was 0.59 °C. I used the finer of those grids for all comparisons and saved the predictions before extracting the higher-load measurements from the published plot. I did not adjust model parameters to match those points.</p>
+</li>
+</ol>
 <p class="caption">The model assumes liquid water throughout the channel and equal flow and heat input per channel. Pressure losses in the inlet and outlet plenums are outside the model.</p>
 </section>
 </main>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="510" viewBox="0 0 740 510" lang="cs" role="img" aria-labelledby="title"><title id="title">Okrajové podmínky v podélném řezu kanálkem</title><defs>
+<marker id="a193748" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#bc4434"/></marker>
+<marker id="aac5027" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#ac5027"/></marker>
+<marker id="a476573" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#476573"/></marker>
+</defs><rect width="740" height="510" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<rect x="112" y="155" width="516" height="48" fill="#eaf1f3" stroke="#476573" stroke-width="2"/>
+<rect x="112" y="203" width="516" height="66" fill="#def3fc" stroke="#0877aa" stroke-width="2"/>
+<rect x="112" y="269" width="516" height="87" fill="#f9dabe" stroke="#ac5027" stroke-width="2"/>
+<rect x="227" y="311" width="18" height="45" fill="#f7fafb" stroke="#476573" stroke-width="1.6"/>
+<path d="M227 356h18" stroke="#476573" stroke-width="2" fill="none" />
+<rect x="361" y="311" width="18" height="45" fill="#f7fafb" stroke="#476573" stroke-width="1.6"/>
+<path d="M361 356h18" stroke="#476573" stroke-width="2" fill="none" />
+<rect x="495" y="311" width="18" height="45" fill="#f7fafb" stroke="#476573" stroke-width="1.6"/>
+<path d="M495 356h18" stroke="#476573" stroke-width="2" fill="none" />
+<path d="M112 356h113" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M136 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M169 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M202 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M246 356h113" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M270 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M303 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M336 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M380 356h113" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M404 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M437 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M470 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M514 356h113" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M538 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M571 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M604 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<path d="M250 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
+<path d="M310 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
+<path d="M370 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
+<path d="M430 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
+<path d="M490 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
+<path d="M112 155H628" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M112 203H628M112 269H628" stroke="#193748" stroke-width="3" fill="none" />
+<path d="M38 216h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M638 216h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M38 236h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M638 236h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M38 256h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M638 256h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M144 236h84" stroke="#0877aa" stroke-width="4.2" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M259 236h84" stroke="#0877aa" stroke-width="4.2" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M374 236h84" stroke="#0877aa" stroke-width="4.2" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M489 236h84" stroke="#0877aa" stroke-width="4.2" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M112 204v63M628 204v63" stroke="#0877aa" stroke-width="5.5" fill="none" />
+<text x="370" y="188" font-size="22" fill="#476573" font-weight="600" text-anchor="middle">Kryt</text>
+<text x="370" y="304" font-size="22" fill="#ac5027" font-weight="600" text-anchor="middle">Měď</text>
+<circle cx="35" cy="130" r="18" fill="#0877aa" stroke="none" stroke-width="1"/>
+<text x="35" y="137" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="63" y="138" font-size="23" fill="#193748" font-weight="650" text-anchor="start">Vstup</text>
+<text x="65" y="177" font-size="24" fill="#0877aa" font-weight="650" text-anchor="middle">15 °C</text>
+<circle cx="597" cy="130" r="18" fill="#0877aa" stroke="none" stroke-width="1"/>
+<text x="597" y="137" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="623" y="138" font-size="23" fill="#193748" font-weight="650" text-anchor="start">Výstup</text>
+<text x="678" y="177" font-size="24" fill="#0877aa" font-weight="650" text-anchor="middle">0 Pa</text>
+<circle cx="254" cy="39" r="18" fill="#00797d" stroke="none" stroke-width="1"/>
+<text x="254" y="46" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+<text x="283" y="47" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Okolní vzduch</text>
+<text x="370" y="85" font-size="23" fill="#00797d" font-weight="600" text-anchor="middle">25 °C   ·   10 W·m⁻²·K⁻¹</text>
+<circle cx="247" cy="447" r="18" fill="#bc4434" stroke="none" stroke-width="1"/>
+<text x="247" y="454" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="275" y="455" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Ohřev ze čtyř ploch</text>
+<text x="370" y="490" font-size="22" fill="#bc4434" font-weight="600" text-anchor="middle">21,33 W nebo 42,67 W na kanálek</text>
+<circle cx="38" cy="331" r="18" fill="#193748" stroke="none" stroke-width="1"/>
+<text x="38" y="338" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+<path d="M38 310V287L112 269H150" stroke="#193748" stroke-width="2" fill="none" />
+<circle cx="150" cy="269" r="5" fill="#193748" stroke="#ffffff" stroke-width="1.8"/>
+<text x="21" y="375" font-size="21" fill="#193748" font-weight="600" text-anchor="start">Stěna</text>
+<circle cx="696" cy="330" r="18" fill="#476573" stroke="none" stroke-width="1"/>
+<text x="696" y="337" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
+<path d="M674 330H628" stroke="#476573" stroke-width="2" fill="none" />
+<circle cx="628" cy="330" r="5" fill="#476573" stroke="#ffffff" stroke-width="1.8"/>
+<path d="M628 274V355M112 274V355" stroke="#476573" stroke-width="2" fill="none" stroke-dasharray="6 5"/>
+<text x="688" y="375" font-size="21" fill="#476573" font-weight="600" text-anchor="middle">Izolace</text>
+</g></svg>

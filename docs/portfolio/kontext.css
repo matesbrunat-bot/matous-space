@@ -82,3 +82,70 @@
 .study-page .steps { gap: 1.8rem; }
 .study-page .context-question p { margin: 0; }
 .study-page .flow-heading { margin-bottom: 1.6rem; }
+
+/* Equations and boundary conditions in the model description. */
+.model-laws {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem 2.3rem;
+  margin: 1.6rem 0 1rem;
+}
+.model-laws > div { border-top: 2px solid var(--forest); padding-top: .9rem; }
+.model-laws dt { color: var(--forest); font-weight: 600; }
+.model-laws dd { margin: 0; }
+.model-laws math {
+  margin: 1rem 0 1.1rem;
+  color: var(--teal);
+  font-size: clamp(1.7rem, 2.6vw, 2.25rem);
+  math-style: normal;
+  text-align: start;
+}
+.study-page .model-laws dd p:not(.caption) { margin: 0; }
+.study-page figure.boundary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.3rem, 2.6vw, 2.6rem);
+  margin: 1.5rem 0 1rem;
+  padding: clamp(1rem, 2vw, 2rem);
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: .4rem;
+}
+.study-page .boundary img { display: block; width: 100%; height: auto; margin: 0; }
+.boundary a { display: block; cursor: zoom-in; }
+.boundary figcaption { margin: 0; color: var(--subtle); font-size: 1rem; line-height: 1.5; }
+.boundary .bc-item { display: block; position: relative; padding-left: 2.25rem; }
+.boundary .bc-item + .bc-item { margin-top: .85rem; }
+.boundary .bc-item b { font-weight: 650; color: var(--forest); }
+.boundary .bc-num {
+  position: absolute;
+  left: 0;
+  top: .06rem;
+  width: 1.6rem;
+  text-align: center;
+  line-height: 1.6rem;
+  border-radius: 50%;
+  color: white;
+  font-weight: 650;
+  background: var(--bc);
+}
+.boundary .bc-view { display: block; margin-top: 1rem; font-size: .91rem; }
+@media (max-width: 62rem) {
+  .study-page figure.boundary { grid-template-columns: minmax(0, 1fr); }
+  .boundary a { width: min(100%, 42rem); margin-inline: auto; }
+}
+@media (max-width: 48rem) {
+  .model-laws { grid-template-columns: minmax(0, 1fr); }
+  .study-page figure.boundary { padding: .8rem; }
+  .study-page .copy ol { margin-left: 1.65rem; }
+  .study-page .copy li { padding-left: .1rem; }
+  .study-page .copy figure.boundary { margin-left: -1.75rem; }
+  .study-page .boundary a { width: calc(100% + 1rem); margin-inline: -.5rem; }
+}
+
+#okraje { scroll-margin-top: 1.5rem; }
+@media (min-width: 48.01rem) {
+  .model-laws dd { display: grid; grid-template-rows: 7.6rem auto; }
+  .model-laws math { align-self: center; justify-self: start; }
+}
