@@ -18,6 +18,7 @@
   color: var(--subtle);
   text-wrap: pretty;
 }
+.study-page .hero-full p.context-intro#vyuziti { margin-bottom: 1em; }
 .context-art { display: block; cursor: zoom-in; background: white; }
 .context-art span { display: block; overflow: hidden; }
 .context-art span + span { display: none; }
