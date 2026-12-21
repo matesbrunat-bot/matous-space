@@ -22,6 +22,8 @@
   <link rel="stylesheet" href="../../../portfolio/obtekani-valce/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
+  <link rel="stylesheet" href="../../../portfolio/pole.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -37,51 +39,75 @@
       <header class="hero-full">
         <p class="trail"><a href="../#uceni">Portfolio</a><span aria-hidden="true">/</span>Learning · Fluids</p>
         <h1>Flow past a cylinder in a channel</h1>
-        <p class="hero-lead">My flow model reproduced a classic benchmark: the drag on the cylinder differs from the reference value by <strong>0.0002%</strong>, and the vortices behind it shed at the correct frequency of 3.0&nbsp;Hz.</p>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>Kármán vortex street, Re 100, one period</span><span>My model · first 1.3&nbsp;m of the channel</span></figcaption>
-          <img class="anim" src="../../../portfolio/obtekani-valce/uvod.webp" width="1800" height="567" fetchpriority="high" alt="Animation: a cylinder on the left of a channel, with vortices shedding alternately behind it. Those on top rotate one way (rust), those below the other way (teal), and the flow carries them to the right.">
-          <div class="field-scale">
-            <span>Vorticity: teal clockwise, rust anticlockwise</span>
-            <span class="scale-range"><span>−60</span><i class="scale-vort" aria-hidden="true"></i><span>60&nbsp;s⁻¹</span></span>
-          </div>
-        </figure>
-      </header>
-
-      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Gallery</h2>
-        <div class="gallery">
-          <figure class="gallery-wide">
-            <img src="vznik-anim.webp" width="1200" height="378" loading="lazy" alt="Animation of the first ten seconds: the flow behind the cylinder is symmetric at first, then the wake begins to oscillate and vortices start to shed.">
-            <figcaption>Birth of the street: within ten seconds a steady flow develops into a row of oscillating vortices.</figcaption>
-          </figure>
-          <figure>
+        <p class="context-intro" id="vyuziti">In a vortex flowmeter, a small obstacle sits in the path of a fluid. Vortices detach from alternate sides, causing regular pressure changes at a sensor. Once the device is calibrated, their frequency gives the flow rate.</p>
+  <p class="context-intro">A cylinder in a straight channel isolates the same mechanism. The DFG benchmark specifies the geometry, fluid properties and inflow. I simulate a two-dimensional section of the channel around a fixed cylinder.</p>
+  <a class="context-art" href="kontext.svg" title="Open full diagram">
+    <span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="A vortex flowmeter, alternating vortices and the two-dimensional section of the DFG channel."></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+  </a>
+  <div class="context-question">
+    <h2>Vortex shedding and cylinder forces</h2>
+    <p>At low speed two stationary vortices sit behind the cylinder. As I increase mean inlet speed from 0.2&nbsp;m·s⁻¹ to 1&nbsp;m·s⁻¹, a vortex street develops. I track the forces along and across the flow and compare them with reference solutions.</p>
+    <a href="#dukaz">Compare with benchmark ↓</a>
+  </div>
+  <figure class="lab" id="proud" aria-label="Channel · Re = 100 (dimensionless)">
+   <div class="fallback"><img src="../../../portfolio/obtekani-valce/virivost.webp" alt="Channel · Re = 100 (dimensionless)"></div>
+   <div class="active">
+    <div class="toolbar"><div class="buttons9"><button data-mode="0">Vorticity</button><button data-mode="1">Speed</button></div><strong>Channel · Re&nbsp;=&nbsp;100 (dimensionless)</strong></div>
+    <div class="scene duct">
+     <canvas tabindex="0" aria-label="Channel · Re = 100 (dimensionless). Use arrow keys to sample the map."></canvas>
+     <svg viewBox="0 0 1000 317" aria-hidden="true">
+    <text x="37" y="48" class="accent">Inlet</text>
+    <path d="M30 158H86m-16 -9 16 9 -16 9" fill="none" stroke="white" stroke-width="3"/>
+    <circle cx="154.2" cy="162.3" r="39" fill="#d9e8e8" stroke="#446175" stroke-width="2"/>
+    <path d="M154 204V242" class="wire"/><text x="154" y="276" text-anchor="middle">Cylinder</text>
+    <text x="969" y="46" text-anchor="end">Wake →</text>
+    <text x="969" y="283" text-anchor="end" class="secondary">x = 1.3 m</text>
+  </svg>
+     <span hidden class="sample"></span>
+    </div>
+    <div class="key9"><span class="range-note"></span><div class="ramp9"><i></i><div class="ticks"></div></div><span class="units"></span></div>
+    <div class="trace9"><div class="signals"><span class="series-name">Coefficients (dimensionless)</span><button data-series="0">Lift<output aria-live="off"></output></button><button data-series="1">Drag<output aria-live="off"></output></button></div>
+     <div class="graph">
+       <div class="axis-y"></div>
+       <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+         <path class="baseline" stroke="#aacecf" stroke-dasharray="4 5"/>
+         <polyline stroke="#78e3d6" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
+       </svg>
+       <div class="cursor"><i></i></div><div class="axis-x"><span>11.65 s</span><span>Time</span><span>11.98 s</span></div>
+       <input aria-label="Time on chart" type="range" min="0" max="33" value="16" step="0.001">
+     </div>
+    </div>
+    <div class="playrow"><button class="pause">Play</button><select aria-label="Slowdown"><option value="12">12× slower</option><option value="6">6× slower</option><option value="24">24× slower</option></select><div class="presets"><button data-at="16">Upward lift</button><button data-at="33">Downward lift</button></div><span class="now"></span></div>
+   </div>
+  </figure>
+  <p class="caption">Switch between lift and drag and scrub the chart. As lift changes direction over a cycle, drag rises twice. Tap the fluid anywhere on the map for a local estimate. The view covers the first 1.3&nbsp;m at Re&nbsp;=&nbsp;100 (dimensionless). Fields and forces come from the same run on mesh 2, from 11.65&nbsp;s to 11.98&nbsp;s. I interpolate between frames spaced 0.01&nbsp;s apart. Vorticity beyond ±60&nbsp;s⁻¹ takes the end colours. The final comparison uses the finer mesh 3.</p>
+</header>
+<section id="galerie" class="gallery-section" aria-labelledby="galerie-nadpis">
+  <h2 id="galerie-nadpis">Development of the wake</h2>
+  <div class="gallery">
+<figure>
             <img src="../../../portfolio/obtekani-valce/nahled.webp" width="1280" height="800" loading="lazy" alt="Close-up behind the cylinder: a teal and a rust band of vorticity curling up into vortices.">
             <figcaption>Close-up of the cylinder: the upper and lower shear layers take turns rolling up into vortices.</figcaption>
           </figure>
-          <figure>
+<figure>
             <img src="../../../portfolio/obtekani-valce/re20.webp" width="1600" height="729" loading="lazy" alt="Streamlines around the cylinder at Re 20, with two small closed vortices behind it outlined in yellow.">
             <figcaption>Re 20: the slow flow passes the cylinder smoothly, with two standing vortices behind it.</figcaption>
           </figure>
-          <figure class="gallery-wide">
+<figure class="gallery-wide">
             <img src="../../../portfolio/obtekani-valce/virivost.webp" width="2000" height="373" loading="lazy" alt="The whole channel at Re 100: a row of vortices behind the cylinder that weaken downstream.">
             <figcaption>The whole 2.2&nbsp;m channel: the vortices spread out and weaken downstream.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">Why it matters</h2>
-        <div>
-          <p>Alternately shedding vortices set chimneys, bridge cables and overhead power lines vibrating, which is why tall chimneys carry helical strakes. Vortex flowmeters, on the other hand, measure flow speed from the shedding frequency. For me the problem is above all a test: a model that precisely reproduces a known result can also be trusted where the answer is not known in advance.</p>
-        </div>
-      </section>
-
-      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="dukaz-nadpis">Evidence</h2>
-          <p>Ten of the eleven quantities fall within the bounds of the reference solution. The maximum lift at Re 100 is 0.34% below the lower bound from 1996, as is the TU Dortmund reference computation.</p>
-        </div>
+          </figure>  </div>
+<details class="field-clip"><summary>Vortex street formation over 10 s</summary><figure class="gallery-wide">
+            <img src="vznik-anim.webp" width="1200" height="378" loading="lazy" alt="Animation of the first ten seconds: the flow behind the cylinder is symmetric at first, then the wake begins to oscillate and vortices start to shed.">
+            <figcaption>Birth of the street: within ten seconds a steady flow develops into a row of oscillating vortices.</figcaption>
+          </figure></details>
+</section>
+<section id="dukaz" class="result-section" aria-labelledby="dukaz-nadpis">
+  <h2 id="dukaz-nadpis">Comparison with the DFG benchmark</h2>
+  <p>I compared eleven quantities across three cases with the intervals published by Schäfer and Turek. Ten lie within the intervals. At Re&nbsp;=&nbsp;100 my maximum lift coefficient is 0.9866, or 0.34% below the lower bound of 0.99. The independent solution from TU Dortmund gives 0.9859. All coefficients are dimensionless.</p>
+  <p>On the finest mesh for periodic flow, the shedding period is 0.3314&nbsp;s, giving a frequency of 3.02&nbsp;Hz. The corresponding dimensionless Strouhal number of 0.3018 lies within the interval from 0.295 to 0.305. At low speed, drag differs from the precise reference value by 0.0002%.</p>
         <figure class="proof-main">
           <img src="souhrn.webp" width="1664" height="1184" loading="lazy" alt="Eleven quantities from three variants of the problem. Each has a band for the benchmark bounds, a dot for my value and a ring for the reference computation. All dots lie within the band except the maximum lift at Re 100, which sits just to the left of the lower bound together with the reference computation.">
           <figcaption>All three variants of the problem on the finest mesh. The band is the range of the reference solution given by the benchmark authors.</figcaption>
@@ -98,42 +124,68 @@
         </div>
       </section>
 
-      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
-        <div class="section-heading">
-          <h2 id="postup-nadpis">How it works</h2>
-          <p>Why the vortices shed at all, and how I computed the problem step by step.</p>
-        </div>
-        <div class="how-intro">
-          <p>The behaviour of the flow behind the cylinder is governed by the Reynolds number, the ratio of the flow’s inertia to the fluid’s viscosity. At low values the fluid passes the cylinder symmetrically. Above roughly Re 47, however, a tiny asymmetry amplifies itself and vortices begin to shed alternately. Their frequency is described by the Strouhal number, which stays at around 0.3. That is why wires humming in the wind rise in pitch as the wind gets stronger.</p>
-          <dl class="facts">
-            <div><dt>Reynolds number (dimensionless)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>ν</mi></mrow></mfrac></math></dd></div>
-            <div><dt>Drag and lift (dimensionless)</dt><dd><math class="vzorec"><mi>c</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>F</mi></mrow><mrow><mi>ρ</mi><msup><mover><mi>U</mi><mo>¯</mo></mover><mn>2</mn></msup><mi>D</mi></mrow></mfrac></math></dd></div>
-            <div><dt>Strouhal number (dimensionless)</dt><dd><math class="vzorec"><mi>St</mi><mo>=</mo><mfrac><mrow><mi>f</mi><mi>D</mi></mrow><mrow><mover><mi>U</mi><mo>¯</mo></mover></mrow></mfrac></math></dd></div>
-          </dl>
-          <p class="note">Ū is the mean inlet velocity (m/s), D the cylinder diameter (m), ν the kinematic viscosity (m²/s), ρ the density (kg/m³), F the force on the cylinder along or across the flow (N/m), and f the shedding frequency (Hz).</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometry</h3>
-            <p>The channel is 2.2&nbsp;m long and 0.41&nbsp;m high; the cylinder, 0.1&nbsp;m in diameter, sits 5&nbsp;mm below the centreline so that the vortices start oscillating on their own. Flow with a parabolic profile enters from the left. The fluid has a density of 1&nbsp;kg/m³ and a viscosity of 0.001&nbsp;m²/s. The problem has three variants: steady at Re 20, periodic at Re 100, and a ramp from rest up to Re 100 and back over 8&nbsp;s.</p>
-            <img src="schema.webp" width="1760" height="472" loading="lazy" alt="A channel 2.2 m long and 0.41 m high with a parabolic inflow on the left, a cylinder 0.1 m in diameter near the inlet, and an outflow on the right.">
-          </li>
-          <li>
-            <h3>Mesh</h3>
-            <p>I divided the channel into triangles, with thin layers of quadrilaterals at the cylinder and a refined mesh behind it to capture the vortices. I computed five meshes from 43 thousand to 7.5 million unknowns, each with elements half the size of the previous one.</p>
-            <img src="../../../portfolio/obtekani-valce/sit.webp" width="1600" height="729" loading="lazy" alt="The coarsest mesh: triangles that shrink towards the cylinder, surrounded by thin layers of elongated quadrilaterals around the cylinder.">
-          </li>
-          <li>
-            <h3>Model</h3>
-            <p>I solve the incompressible Navier–Stokes equations in two dimensions in a finite element simulation: velocity with quadratic elements and pressure with linear ones, without artificial stabilisation that would distort the result. Time advances in steps of at most <math class="zlomek"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>400</mn></mrow></mfrac></math>&nbsp;s, and <math class="zlomek"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1600</mn></mrow></mfrac></math>&nbsp;s during the ramp. I compute the force on the cylinder in two independent ways, from the stress around the cylinder’s circumference and from a volume integral around it. On the finest mesh they agree to six significant figures.</p>
-          </li>
-          <li>
-            <h3>Verification</h3>
-            <p>I wrote down the success criterion before the first computation: all quantities on the finest mesh within the benchmark bounds. The reference values are public, but I did not tune anything towards them. At Re 100 I let the flow run for 16&nbsp;s and read only the settled periods.</p>
-          </li>
-        </ol>
-        <p class="limits"><strong>Limits of the model.</strong> The problem is two-dimensional and laminar. Above roughly Re 190 the wake behind a real cylinder becomes three-dimensional, which this model cannot capture. The maximum lift at Re 100 comes out at 0.9865 to 0.9877 (dimensionless) on every mesh; the 1996 bound was most likely based on the coarser computations of the time. During the ramp the time step is decisive: with a step of <math class="zlomek"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>800</mn></mrow></mfrac></math>&nbsp;s the maximum lift would come out 6% lower.</p>
-      </section>
+      <section id="postup" class="model" aria-labelledby="postup-nadpis">
+  <h2 id="postup-nadpis">Computational model</h2>
+  <p id="vztahy">Fluid is at rest on the cylinder surface. A short distance away, it flows around the obstacle. Behind the cylinder these shear layers separate and roll into vortices of opposite rotation. The dimensionless Reynolds number <math display="inline"><mi>Re</mi><mo>=</mo><mfrac><mrow><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>ν</mi></mrow></mfrac></math> compares inertia with viscosity.</p>
+  <p>I use diameter D&nbsp;=&nbsp;0.1&nbsp;m and kinematic viscosity ν&nbsp;=&nbsp;0.001&nbsp;m²·s⁻¹. At mean speed Ū&nbsp;=&nbsp;0.2&nbsp;m·s⁻¹ the flow is steady at Re&nbsp;=&nbsp;20. At Ū&nbsp;=&nbsp;1&nbsp;m·s⁻¹ the Reynolds number reaches 100 and vortices alternate. The time T (s) between successive lift peaks gives the frequency <math display="inline"><mi>f</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>T</mi></mrow></mfrac></math> (Hz). I use the dimensionless Strouhal number <math display="inline"><mi>St</mi><mo>=</mo><mfrac><mrow><mi>f</mi><mi>D</mi></mrow><mrow><mover><mi>U</mi><mo>¯</mo></mover></mrow></mfrac></math> to compare simulations.</p>
+  <p>The force per unit span F (N·m⁻¹) combines pressure and friction around the cylinder. With density ρ&nbsp;=&nbsp;1&nbsp;kg·m⁻³ I obtain the dimensionless coefficient <math display="inline"><mi>c</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>F</mi></mrow><mrow><mi>ρ</mi><msup><mover><mi>U</mi><mo>¯</mo></mover><mn>2</mn></msup><mi>D</mi></mrow></mfrac></math>. The component along the flow gives drag and the transverse component gives lift.</p>
+  <h3 id="geometrie" data-step="01">Geometry</h3>
+  <p>The channel is 2.2&nbsp;m long and 0.41&nbsp;m high. The cylinder centre lies 0.2&nbsp;m downstream of the inlet and 0.2&nbsp;m above the floor. The clearances are 0.15&nbsp;m below and 0.16&nbsp;m above. This slight asymmetry is enough to initiate vortex shedding.</p>
+  <svg class="geo-duct" role="img" aria-label="Channel and cylinder position to scale" viewBox="0 0 1100 312">
+    <rect x="36" y="62" width="968" height="180.4" fill="#def4ff" stroke="#17374b" stroke-width="3"/>
+    <circle cx="124" cy="154.4" r="22" fill="white" stroke="#17374b" stroke-width="3"/>
+    <g stroke="#416275" stroke-width="1.8" fill="none">
+      <path d="M36 22V50M1004 22V50M36 36H476M564 36H1004M1017 62H1041M1017 242.4H1041M1029 62V242.4"/>
+      <path d="M124 62V132.4m-5 -7 5 7 5 -7M119 69l5 -7 5 7M124 176.4V242.4m-5 -7 5 7 5 -7M119 183.4l5 -7 5 7"/>
+      <path d="M134 98H168M134 210H168M146 154.4H294M36 259V285M124 259V285M36 272H156"/>
+    </g>
+    <g fill="#17374b" font-size="26" font-weight="550">
+      <text x="520" y="44" text-anchor="middle">2.2 m</text>
+      <text transform="translate(1068 152) rotate(-90)" text-anchor="middle">0.41 m</text>
+      <text x="178" y="106">0.16 m</text>
+      <text x="178" y="219">0.15 m</text>
+      <text x="308" y="163">Ø 0.10 m</text>
+      <text x="166" y="280">0.20 m</text>
+    </g>
+  </svg>
+  <h3 id="okraje" data-step="02">Boundary conditions</h3>
+  <figure class="boundary">
+    <a href="okraje.svg" title="Open full diagram">
+      <span><img src="okraje.svg" loading="lazy" width="1440" height="530" alt="The reference dimensions and the parabolic inlet, pressure outlet, stationary cylinder and channel walls."></span>
+      <span aria-hidden="true"><img src="okraje.svg" loading="lazy" width="1440" height="530" alt=""></span>
+    </a>
+    <figcaption>The inlet arrows show the velocity profile. Dimensions follow the DFG specification. Proportions are adjusted for clarity.</figcaption>
+  </figure>
+  <dl class="bc-map">
+    <div class="bc-item">
+      <dt><span style="--key:#0877aa">A</span>Inlet</dt>
+      <dd><b>Benchmark</b> The approach flow has developed between parallel walls.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Inlet → Velocity</strong> I prescribe normal velocity with a parabolic profile. Speed is zero at the walls and reaches 1.5 times the mean at mid-height. The time history depends on the case.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#00797d">B</span>Outlet</dt>
+      <dd><b>Benchmark</b> The channel continues beyond the computational domain.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Outlet → Pressure</strong> I use a static reference pressure of 0&nbsp;Pa. Backflow suppression is off and the outlet direction is free.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#193748">C</span>Cylinder</dt>
+      <dd><b>Benchmark</b> The fixed obstacle transmits pressure and friction forces to its support.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Wall → No slip</strong> Both velocity components vanish around the circumference. I integrate stress here to calculate lift and drag.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#193748">D</span>Channel walls</dt>
+      <dd><b>Benchmark</b> The upper and lower boundaries confine the flow around the cylinder.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Wall → No slip</strong> Normal and tangential velocities are zero. Fluid can neither cross the walls nor slip along them.</span></dd>
+    </div>
+  </dl>
+  <p>Both transient runs start from rest. The periodic case uses a half-cosine ramp over the first second. The start–stop case follows a positive half-sine over 8&nbsp;s.</p>
+<details><summary>Inlet speed in all three cases</summary><div class="inputs" tabindex="0" role="region" aria-label="Inlet speed in all three cases"><table><thead><tr><th>Case</th><th>Inlet history</th><th>Peak centreline speed (m·s⁻¹)</th><th>Re (1)</th></tr></thead><tbody><tr><td>2D-1</td><td>Steady</td><td>0.3</td><td>20</td></tr><tr><td>2D-2</td><td>Ramp over 1 s</td><td>1.5</td><td>100</td></tr><tr><td>2D-3</td><td>Half-cycle over 8 s</td><td>1.5</td><td>0 → 100 → 0</td></tr></tbody></table></div></details>
+  <h3 id="sit" data-step="03">Computational mesh</h3>
+  <p>I use triangles with thin quadrilateral layers near the cylinder and refine the wake downstream. Velocity is quadratic and pressure linear. For steady flow I compare five meshes spanning 43,000 to 7.5 million degrees of freedom.</p>
+<img class="mesh9" loading="lazy" src="../../../portfolio/obtekani-valce/sit.webp" alt="Coarsest mesh near the cylinder">
+  <h3 id="overeni" data-step="04">Verification</h3>
+  <p>Halving element size reduced the steady drag error by roughly a factor of four. For the periodic case I evaluated the last complete cycles of a 16&nbsp;s run. In the start–stop case I reduced the maximum time step from 1.25&nbsp;ms to 0.625&nbsp;ms. The coarser step underestimated peak lift by about 6%.</p>
+</section>
     </main>
     <footer class="study-footer">
       <p>The benchmark was defined by M. Schäfer and S. Turek in the proceedings <cite>Flow Simulation with High-Performance Computers II</cite> (Vieweg, 1996). The exact values for Re 20 were computed by H. Nabh (1998), and the reference computations for Re 100 come from TU Dortmund (FEATFLOW). I carried out the computation and the processing for this portfolio myself.</p>
@@ -143,5 +195,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="../../../portfolio/obtekani-valce/pole-data.js"></script>
+  <script defer src="../../../portfolio/pole.js"></script>
 </body>
 </html>

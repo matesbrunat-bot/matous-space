@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" role="img" aria-labelledby="heading"><title id="heading">Pulz ve zúžené tepně · použití a model</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Stehenní tepna</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M155 114 Q143 157 136 195 Q128 255 148 331 Q161 375 152 431 M149 134 Q229 168 292 130 M287 113 Q312 156 304 195 Q298 213 282 228 L273 252 Q270 354 242 426" stroke="#476573" stroke-width="2.4" fill="#f3f6f7" />
+<path d="M138 179Q205 188 273 252M274 251Q308 211 303 162" stroke="#a4b9bf" stroke-width="2" fill="none" />
+<path d="M230 218L196 211Q165 208 173 229 L196 252L202 395L189 412Q182 429 206 426L231 424Q248 420 232 405L219 393L213 248L239 235Z" stroke="#adbfc6" stroke-width="2" fill="#fff" />
+<path d="M253 125C273 160 258 190 249 215S233 311 212 424" stroke="#bc4434" stroke-width="8" fill="none" />
+<path d="M246 230Q197 275 181 367M221 257L182 277M226 253L212 311" stroke="#bc4434" stroke-width="5" fill="none" />
+<circle cx="247" cy="223" r="29" fill="none" stroke="#00797d" stroke-width="3"/>
+<path d="M276 222H335V197" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="276" cy="222" r="4.7" fill="#00797d" stroke="#fff" stroke-width="1.5"/>
+<text x="363" y="162" text-anchor="middle" font-size="21" fill="#00797d" font-weight="550">Místo</text>
+<text x="363" y="187" text-anchor="middle" font-size="21" fill="#00797d" font-weight="550">větvení</text>
+<text x="352" y="341" text-anchor="middle" font-size="20" fill="#bc4434" font-weight="550">Směr toku</text>
+<path d="M279 305L262 400" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Tepna přivádí krev</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">do dolní končetiny.</text>
+</g>
+<g transform="translate(500 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Průhledná replika</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M51 194L83 165H451L422 194Z" stroke="#476573" stroke-width="2" fill="#f4fafb" />
+<path d="M422 194L451 165V364L422 393Z" stroke="#476573" stroke-width="2" fill="#c4dbe2" />
+<rect x="51" y="194" width="371" height="199" rx="0" stroke="#476573" stroke-width="2" fill="#ebf3f5"/>
+<g transform="translate(51 316) scale(0.788)">
+<path d="M0 -34H98 C137 -34 137 -17 168 -17 S200 -34 235 -34 Q265 -34 286 -50 L422 -154 L450 -118 L350 -40 Q335 -23 362 -23 H470 V23 H365 C320 23 272 34 235 34 C200 34 200 17 168 17 S137 34 98 34 H0Z" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M0 -34V34" stroke="#0877aa" stroke-width="6" fill="none" />
+<path d="M470 -23V23" stroke="#00797d" stroke-width="6" fill="none" />
+<path d="M422 -154L450 -118" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M20 0H147" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M175 0H254" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M274 0H440" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M269 -13L420 -127" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+</g>
+<circle cx="71" cy="316" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="89" cy="321.6917868223268" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="107" cy="308.0006139394872" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="125" cy="321.5507595594381" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="143" cy="316.19820340362685" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="161" cy="310.1706801933826" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="179" cy="323.99447510998334" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="197" cy="310.5936754031654" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="215" cy="315.60371487297306" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="233" cy="321.96327407862003" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="251" cy="308.01534377616485" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="269" cy="321.25857060544064" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="287" cy="316.5941235646749" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="305" cy="309.90643259832666" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="323" cy="323.9699354300389" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="341" cy="310.89241170621494" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="359" cy="315.20840273959766" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="377" cy="322.22011978663073" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<circle cx="395" cy="308.0496782340756" r="2" fill="#0877aa" stroke="#0877aa" stroke-width="1"/>
+<path d="M111 155H190L238 178" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="238" cy="178" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="103" y="140" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Silikon</text>
+<path d="M176 422L139 335" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="139" cy="335" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="247" y="442" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Částice v kapalině</text>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Kamera sleduje částice</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">v osvětlené rovině.</text>
+</g>
+<g transform="translate(1000 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">03</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Měřicí místa</text>
+<path d="M40 77H460" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(55 291) scale(0.83)">
+<path d="M0 -34H98 C137 -34 137 -17 168 -17 S200 -34 235 -34 Q265 -34 286 -50 L422 -154 L450 -118 L350 -40 Q335 -23 362 -23 H470 V23 H365 C320 23 272 34 235 34 C200 34 200 17 168 17 S137 34 98 34 H0Z" stroke="#193748" stroke-width="3" fill="#def3fc" />
+<path d="M0 -34V34" stroke="#0877aa" stroke-width="6" fill="none" />
+<path d="M470 -23V23" stroke="#00797d" stroke-width="6" fill="none" />
+<path d="M422 -154L450 -118" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M20 0H147" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M175 0H254" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M274 0H440" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M269 -13L420 -127" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
+</g>
+<path d="M194 244V347" stroke="#193748" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+<circle cx="194" cy="291" r="6" fill="#fff" stroke="#193748" stroke-width="3"/>
+<path d="M253 244V347" stroke="#193748" stroke-width="1.8" fill="none" stroke-dasharray="7 6"/>
+<circle cx="253" cy="291" r="6" fill="#fff" stroke="#193748" stroke-width="3"/>
+<path d="M194 229H253M194 222V236M253 222V236" stroke="#00797d" stroke-width="2" fill="none" />
+<text x="223" y="211" text-anchor="middle" font-size="21" fill="#00797d" font-weight="550">8 mm</text>
+<path d="M102 163H147L194 246" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="194" cy="246" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="119" y="147" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Hrdlo</text>
+<path d="M257 402H307L253 346" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="253" cy="346" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="267" y="432" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Za hrdlem</text>
+<text x="250" y="495" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">Porovnávám rychlost v ose</text>
+<text x="250" y="523" text-anchor="middle" font-size="20" fill="#193748" font-weight="450">ve dvou bodech zúžení.</text>
+</g>
+<path d="M482 282h36" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M982 282h36" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+</g></svg>

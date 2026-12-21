@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="530" viewBox="0 0 1440 530" role="img" aria-labelledby="heading"><title id="heading">Flow past a cylinder · boundary conditions</title><defs>
+<marker id="a193748" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#193748"/></marker>
+<marker id="a00797d" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#00797d"/></marker>
+<marker id="a0877aa" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#0877aa"/></marker>
+<marker id="abc4434" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#bc4434"/></marker>
+<marker id="a476573" markerWidth="12" markerHeight="12" refX="10.5" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 6 0 12 3 6Z" fill="#476573"/></marker>
+</defs><rect width="100%" height="100%" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<g transform="translate(0 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">01</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Benchmark · dimensions</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(86 207) scale(1)">
+<rect x="0" y="0" width="550" height="150" rx="0" stroke="#193748" stroke-width="2" fill="#def3fc"/>
+<path d="M0 0H550M0 150H550" stroke="#193748" stroke-width="5" fill="none" />
+<path d="M0 0V150" stroke="#0877aa" stroke-width="5" fill="none" />
+<path d="M550 0V150" stroke="#00797d" stroke-width="5" fill="none" />
+<circle cx="91" cy="77" r="24" fill="#fff" stroke="#193748" stroke-width="4"/>
+<path d="M4 15h18" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M4 45h39" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M4 75h46" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M4 105h39" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M4 135h18" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M492 27h48" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M492 76h48" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M492 125h48" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<g transform="translate(176 54) scale(1 1)">
+<path d="M-30 -21 C-5 -54 42 -36 32 0 C22 31 -21 26 -18 1 Q-16 -14 2 -9" stroke="#00797d" stroke-width="3.8" fill="none" marker-end="url(#a00797d)"/>
+</g>
+<g transform="translate(262 96) scale(1 -1)">
+<path d="M-30 -21 C-5 -54 42 -36 32 0 C22 31 -21 26 -18 1 Q-16 -14 2 -9" stroke="#bc4434" stroke-width="3.8" fill="none" marker-end="url(#abc4434)"/>
+</g>
+<g transform="translate(348 54) scale(1 1)">
+<path d="M-30 -21 C-5 -54 42 -36 32 0 C22 31 -21 26 -18 1 Q-16 -14 2 -9" stroke="#00797d" stroke-width="3.8" fill="none" marker-end="url(#a00797d)"/>
+</g>
+<g transform="translate(434 96) scale(1 -1)">
+<path d="M-30 -21 C-5 -54 42 -36 32 0 C22 31 -21 26 -18 1 Q-16 -14 2 -9" stroke="#bc4434" stroke-width="3.8" fill="none" marker-end="url(#abc4434)"/>
+</g>
+</g>
+<path d="M86 147H636M86 132V162M636 132V162M55 207V357M46 207H68M46 357H68" stroke="#476573" stroke-width="2" fill="none" />
+<text x="360" y="126" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">2.2 m</text>
+<text x="98" y="392" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">0.41 m</text>
+<path d="M50 368L55 355" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="55" cy="355" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<path d="M177 309V438H242" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="177" cy="309" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<text x="393" y="445" text-anchor="middle" font-size="21" fill="#193748" font-weight="550">Cylinder diameter 0.10 m</text>
+</g>
+<g transform="translate(720 0)">
+<text x="44" y="50" text-anchor="start" font-size="23" fill="#00797d" font-weight="700">02</text>
+<text x="88" y="51" text-anchor="start" font-size="27" fill="#193748" font-weight="650">Model · flow boundaries</text>
+<path d="M40 77H680" stroke="#afc6c9" stroke-width="1.8" fill="none" />
+<path d="M40 77h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(86 207) scale(1)">
+<rect x="0" y="0" width="550" height="150" rx="0" stroke="#193748" stroke-width="2" fill="#def3fc"/>
+<path d="M0 0H550M0 150H550" stroke="#193748" stroke-width="5" fill="none" />
+<path d="M0 0V150" stroke="#0877aa" stroke-width="5" fill="none" />
+<path d="M550 0V150" stroke="#00797d" stroke-width="5" fill="none" />
+<circle cx="91" cy="77" r="24" fill="#fff" stroke="#193748" stroke-width="4"/>
+<path d="M4 15h18" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M4 45h39" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M4 75h46" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M4 105h39" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M4 135h18" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M492 27h48" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M492 76h48" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+<path d="M492 125h48" stroke="#00797d" stroke-width="3" fill="none" marker-end="url(#a00797d)"/>
+</g>
+<circle cx="48" cy="130" r="16" fill="#0877aa" stroke="#0877aa" stroke-width="2"/>
+<text x="48" y="137" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">A</text>
+<text x="74" y="137" text-anchor="start" font-size="22" fill="#0877aa" font-weight="650">Inlet · Velocity</text>
+<path d="M104 146L86 207" stroke="#0877aa" stroke-width="1.8" fill="none" />
+<circle cx="86" cy="207" r="4.7" fill="#0877aa" stroke="#fff" stroke-width="1.5"/>
+<circle cx="418" cy="130" r="16" fill="#00797d" stroke="#00797d" stroke-width="2"/>
+<text x="418" y="137" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">B</text>
+<text x="444" y="137" text-anchor="start" font-size="22" fill="#00797d" font-weight="650">Outlet · Pressure</text>
+<path d="M590 146L636 207" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="636" cy="207" r="4.7" fill="#00797d" stroke="#fff" stroke-width="1.5"/>
+<text x="498" y="173" text-anchor="middle" font-size="21" fill="#00797d" font-weight="550">0 Pa</text>
+<circle cx="60" cy="437" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="60" y="444" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">C</text>
+<text x="86" y="444" text-anchor="start" font-size="22" fill="#193748" font-weight="650">Wall · No slip</text>
+<path d="M214 412L177 308" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="177" cy="308" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<circle cx="405" cy="437" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="405" y="444" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">D</text>
+<text x="431" y="444" text-anchor="start" font-size="22" fill="#193748" font-weight="650">Wall · No slip</text>
+<path d="M461 419L420 357" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="420" cy="357" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+<circle cx="345" cy="126" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="345" y="133" text-anchor="middle" font-size="21" fill="#fff" font-weight="700">D</text>
+<path d="M345 144V207" stroke="#476573" stroke-width="1.8" fill="none" />
+<circle cx="345" cy="207" r="4.7" fill="#476573" stroke="#fff" stroke-width="1.5"/>
+</g>
+</g></svg>

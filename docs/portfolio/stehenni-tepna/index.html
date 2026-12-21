@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fafbf8">
   <title>Pulz ve zúžené tepně · matous.space</title>
-  <meta name="description" content="Trojrozměrný model pulzujícího proudění ve zúžené stehenní tepně proti optickému měření ve fyzické replice. Osm milimetrů za hrdlem vyšel vrchol rychlosti 3,32 m/s proti naměřeným 3,43 m/s.">
+  <meta name="description" content="Trojrozměrný model pulzujícího proudění ve zúžené stehenní tepně proti optickému měření ve fyzické replice. Osm milimetrů za hrdlem vyšel vrchol rychlosti 3,32 m·s⁻¹ proti naměřeným 3,43 m·s⁻¹.">
   <link rel="alternate" hreflang="cs" href="https://matous.space/portfolio/stehenni-tepna/">
   <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/stehenni-tepna/">
   <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/stehenni-tepna/">
@@ -13,7 +13,7 @@
   <meta property="og:locale" content="cs_CZ">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:title" content="Pulz ve zúžené tepně">
-  <meta property="og:description" content="Rychlý proud za zúžením stehenní tepny. Model 3,32 m/s, optické měření 3,43 m/s.">
+  <meta property="og:description" content="Rychlý proud za zúžením stehenní tepny. Model 3,32 m·s⁻¹, optické měření 3,43 m·s⁻¹.">
   <meta property="og:image" content="https://matous.space/portfolio/stehenni-tepna/vysledkova-karta.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -23,6 +23,8 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=4" defer></script>
+  <link rel="stylesheet" href="../kontext.css?v=6">
+  <link rel="stylesheet" href="../pole.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -38,103 +40,147 @@
       <header class="hero-full">
         <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validace · Biomechanika</p>
         <h1>Pulz ve zúžené tepně</h1>
-        <p class="hero-lead">Můj trojrozměrný model krve proudící zúženou stehenní tepnou předpověděl vrchol rychlosti za zúžením s odchylkou jen <strong>3,4&nbsp;%</strong> od optického měření ve fyzické replice cévy.</p>
-        <figure class="field-sheet hero-anim">
-          <figcaption><span>Proudnice během jednoho srdečního pulzu</span><span>Můj model · 1&nbsp;s zpomaleně šestkrát</span></figcaption>
-          <img class="anim" src="uvod.webp" width="1500" height="717" fetchpriority="high" alt="Animace: průhledná céva se zúžením a odbočkou. V systole se proudnice v hrdle rozzáří do žlutého rychlého proudu, který se za zúžením rozpadá do smyček a vírů. V diastole proud zeslábne a ztmavne.">
-          <div class="field-scale">
-            <span>Barva proudnic: rychlost krve</span>
-            <span class="scale-range"><span>0</span><i class="scale-plasma" aria-hidden="true"></i><span>3,5&nbsp;m/s</span></span>
-          </div>
-        </figure>
-      </header>
-
-      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
-        <h2 id="galerie-nadpis" class="sr-only">Galerie</h2>
-        <div class="gallery">
-          <figure class="gallery-wide">
-            <img src="rez-pulz.webp" width="1200" height="620" loading="lazy" alt="Animace středového řezu cévou. Vlevo nahoře graf průtoku hrdlem s bodem, který se posouvá v čase. V systole se z hrdla protáhne světlé rychlé jádro proudu, v diastole proud zeslábne a obrátí se.">
-            <figcaption>Středový řez během pulzu: světlé jádro je rychlost až 3,5&nbsp;m/s, graf vlevo ukazuje průtok hrdlem.</figcaption>
-          </figure>
-          <figure class="gallery-wide">
+        <p class="context-intro" id="vyuziti">Za zúžením tepny může tekutina uprostřed proudit rychle vpřed, zatímco u stěny se už vrací. Při porovnávání rychlostí z cévního vyšetření proto záleží na tom, kde přesně a v jaké části pulzu rychlost odečtu.</p>
+  <p class="context-intro">Ve studii autoři nechali průhlednou replikou stehenní tepny proudit kapalinu s drobnými částicemi. Kamerou sledovali jejich pohyb v osvětlené rovině. V modelu počítám úsek od společné stehenní tepny přes zúžení až po povrchovou a hlubokou větev.</p>
+  <a class="context-art" href="kontext.svg" title="Otevřít celé schéma">
+    <span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="Od stehenní tepny přes silikonovou repliku k bodům v ose hrdla a 8 mm za ním."></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+    <span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+  </a>
+  <div class="context-question">
+    <h2>Rychlost během pulzu</h2>
+    <p>Průtok v průběhu jedné sekundy roste, na chvíli obrátí směr a znovu se rozběhne. Sleduji, jak se mění rychlost v ose hrdla a 8&nbsp;mm za ním. V obou místech mám k dispozici i optické měření.</p>
+    <a href="#dukaz">Srovnání s měřením ↓</a>
+  </div>
+  <figure class="lab" id="proud" aria-label="Středový řez · druhý pulz">
+   <div class="fallback"><img src="rozbeh.webp" alt="Středový řez · druhý pulz"></div>
+   <div class="active">
+    <div class="toolbar"><div class="buttons9"><button data-mode="0">Rychlost</button><button data-mode="1">Osová rychlost</button></div><strong>Středový řez · druhý pulz</strong></div>
+    <div class="scene vessel">
+     <canvas tabindex="0" aria-label="Středový řez · druhý pulz. Šipky posouvají bod odečtu."></canvas>
+     <svg viewBox="0 0 1000 455" aria-hidden="true">
+   <path d="M37 180H218m-18 -9 18 9 -18 9" fill="none" stroke="#8bf2dd" stroke-width="3"/>
+   <text x="37" y="156" class="accent">Směr přítoku</text>
+   <text x="454" y="190" text-anchor="end">Hrdlo</text>
+   <text x="629" y="190">Za hrdlem</text>
+   <path d="M469 194V335M635 194V335M469 228H635" class="wire"/>
+   <text x="552" y="215" text-anchor="middle" class="accent">8 mm</text>
+   <g fill="#071624" stroke="white" stroke-width="3"><circle cx="469" cy="335" r="6"/><circle cx="635" cy="335" r="6"/></g>
+   <text x="704" y="58" text-anchor="end" class="secondary">Hluboká větev</text><path d="M719 55H791L898 130" class="wire"/>
+   <text x="968" y="445" text-anchor="end" class="secondary">Povrchová větev</text>
+  </svg>
+     <span hidden class="sample"></span>
+    </div>
+    <div class="key9"><span class="range-note"></span><div class="ramp9"><i></i><div class="ticks"></div></div><span class="units"></span></div>
+    <div class="trace9"><div class="signals"><span class="series-name">Osová rychlost</span><button data-series="0">V hrdle<output aria-live="off"></output></button><button data-series="1">8 mm za ním<output aria-live="off"></output></button></div>
+     <div class="graph">
+       <div class="axis-y"></div>
+       <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+         <path class="baseline" stroke="#aacecf" stroke-dasharray="4 5"/>
+         <polyline stroke="#78e3d6" fill="none" stroke-width="2.4" stroke-linejoin="round"/>
+       </svg>
+       <div class="cursor"><i></i></div><div class="axis-x"><span>0 ms</span><span>Čas</span><span>1 000 ms</span></div>
+       <input aria-label="Čas v grafu" type="range" min="0" max="50" value="7" step="0.001">
+     </div>
+    </div>
+    <div class="playrow"><button class="pause">Přehrát</button><select aria-label="Zpomalení"><option value="6">6× pomaleji</option><option value="3">3× pomaleji</option><option value="12">12× pomaleji</option></select><div class="presets"><button data-at="7">Vrchol</button><button data-at="18">Zpětný tok</button></div><span class="now"></span></div>
+   </div>
+  </figure>
+  <p class="caption">Zastav pulz na vrcholu a přepni mezi oběma sondami. Pak zvol zpětný tok a zobraz osovou rychlost. Znaménko ukáže, kde kapalina míří zpět ke vstupu. Vodorovná osa z roste po směru hlavní větve, příčná osa x míří k hluboké větvi. Dole v grafu posuň čas a v mapě klepni na místo pro orientační odečet. Středový řez ukazuje úsek 6 až 54&nbsp;mm od vstupu. Mezi 51 uloženými snímky druhého pulzu po 20&nbsp;ms hodnoty lineárně interpoluji. Graf vždy ukazuje osovou složku rychlosti ve vybraném bodě.</p>
+</header>
+<section id="galerie" class="gallery-section" aria-labelledby="galerie-nadpis">
+  <h2 id="galerie-nadpis">Proud v celé replice</h2>
+  <div class="gallery">
+<figure class="gallery-wide">
             <img src="napeti.webp" width="1600" height="764" loading="lazy" alt="Stěna cévy obarvená smykovým napětím. Hrdlo zúžení svítí žlutobíle, za ním jsou nepravidelné světlé a tmavé skvrny až k odbočce.">
             <figcaption>Smykové napětí na stěně v systole: nejsvětlejší místa mají přes 50&nbsp;Pa, nejvíc 113&nbsp;Pa, průměr celé stěny je 15&nbsp;Pa.</figcaption>
           </figure>
-          <figure>
-            <img src="zpetny-tok.webp" width="1600" height="826" loading="lazy" alt="Středový řez v diastole: proud je pomalý a tmavý, u vstupu se při obou stěnách točí dva protáhlé víry.">
-            <figcaption>Diastola: krev chvíli teče zpět a u vstupu se při stěnách stočí dva víry.</figcaption>
-          </figure>
-          <figure>
+<figure>
             <img src="rozbeh.webp" width="1600" height="826" loading="lazy" alt="Středový řez na začátku systoly: rychlé jádro se právě vytváří v hrdle a za ním se u spodní stěny odtrhává vír.">
             <figcaption>Začátek systoly: proud se v hrdle zrychlí a za ním se odtrhne první vír.</figcaption>
           </figure>
-          <figure class="gallery-video">
+<figure>
+            <img src="zpetny-tok.webp" width="1600" height="826" loading="lazy" alt="Středový řez v diastole: proud je pomalý a tmavý, u vstupu se při obou stěnách točí dva protáhlé víry.">
+            <figcaption>Diastola: krev chvíli teče zpět a u vstupu se při stěnách stočí dva víry.</figcaption>
+          </figure>  </div>
+<details class="field-clip"><summary>Trojrozměrné proudnice během pulzu</summary><figure class="field-sheet hero-anim">
+          <figcaption><span>Proudnice během jednoho srdečního pulzu</span><span>Můj model · 1&nbsp;s zpomaleně šestkrát</span></figcaption>
+          <img class="anim" src="uvod.webp" width="1500" height="717" loading="lazy" alt="Animace: průhledná céva se zúžením a odbočkou. V systole se proudnice v hrdle rozzáří do žlutého rychlého proudu, který se za zúžením rozpadá do smyček a vírů. V diastole proud zeslábne a ztmavne.">
+          <div class="field-scale">
+            <span>Barva proudnic: rychlost krve</span>
+            <span class="scale-range"><span>0</span><i class="scale-plasma" aria-hidden="true"></i><span>3,5&nbsp;m·s⁻¹</span></span>
+          </div>
+        </figure></details>
+<details class="field-clip"><summary>Řez cévou a průtok hrdlem</summary><figure class="gallery-wide">
+            <img src="rez-pulz.webp" width="1200" height="620" loading="lazy" alt="Animace středového řezu cévou. Vlevo nahoře graf průtoku hrdlem s bodem, který se posouvá v čase. V systole se z hrdla protáhne světlé rychlé jádro proudu, v diastole proud zeslábne a obrátí se.">
+            <figcaption>Středový řez během pulzu: světlé jádro je rychlost až 3,5&nbsp;m·s⁻¹, graf vlevo ukazuje průtok hrdlem.</figcaption>
+          </figure></details>
+</section>
+<section id="dukaz" class="result-section" aria-labelledby="dukaz-nadpis">
+  <h2 id="dukaz-nadpis">Srovnání s optickým měřením</h2>
+  <p>Autoři z pohybu částic snímaného rychlostí 8&nbsp;000 snímků za sekundu určili rychlosti ve středové rovině. Z jejich grafů jsem odečetl průběhy v ose cévy. V hrdle vychází vrchol 3,31&nbsp;m·s⁻¹ proti naměřeným 3,47&nbsp;m·s⁻¹, tedy o 4,6&nbsp;% níž. O 8&nbsp;mm dál je to 3,32&nbsp;m·s⁻¹ proti 3,43&nbsp;m·s⁻¹, rozdíl 3,4&nbsp;%. V grafech níže zarovnávám obě křivky podle maxima. Čas 0&nbsp;ms v grafu tak odpovídá 140&nbsp;ms v přehrávači.</p>
+  <p>Původní model s lokálně zjemněnou sítí předpověděl za hrdlem 3,09&nbsp;m·s⁻¹. Po odečtení této křivky jsem zpřesnil průtok podle údajů čerpadla a poloměr podle obrysu repliky. Výsledek 3,32&nbsp;m·s⁻¹ proto patří k upravenému modelu. Jeho předpověď přímo v hrdle jsem uložil ještě před odečtením měření v tomto druhém místě.</p>
+        <div class="proof-pair">
+          <figure>
+            <img src="krivka-za-hrdlem.webp" width="1048" height="496" loading="lazy" alt="Rychlost v ose 8 mm za hrdlem v čase. Křivka modelu dosáhne 3,32 m·s⁻¹, body optického měření 3,43 m·s⁻¹. Obě maxima jsou v čase nula.">
+            <figcaption>8&nbsp;mm za hrdlem: model 3,32&nbsp;m·s⁻¹ (modrozelená čára), měření 3,43&nbsp;m·s⁻¹ (body).</figcaption>
+          </figure>
+          <figure>
+            <img src="krivka-hrdlo.webp" width="1048" height="496" loading="lazy" alt="Rychlost v ose uprostřed hrdla v čase. Maximum modelu 3,31 m·s⁻¹, maximum měření 3,47 m·s⁻¹.">
+            <figcaption>V hrdle: model 3,31&nbsp;m·s⁻¹, měření 3,47&nbsp;m·s⁻¹. Předpověď jsem uložil dřív, než jsem křivku měření odečetl.</figcaption>
+          </figure>
+        </div>
+      <div class="gallery"><figure class="gallery-video">
             <video controls playsinline preload="none" poster="snimek.webp" width="784" height="768" aria-label="Zpomalený pulz v optickém experimentu a v mém modelu vedle sebe">
               <source src="pulz.mp4" type="video/mp4">
               <a href="pulz.mp4">Otevřít video ve formátu MP4</a>
             </video>
             <figcaption>Vlevo optické měření v průhledné replice, vpravo můj model. Jeden pulz zpomaleně, šipky v rovnoměrné mřížce jako ve videu autorů.</figcaption>
-          </figure>
-        </div>
-      </section>
+          </figure></div></section>
 
-      <section id="vyuziti" aria-labelledby="vyuziti-nadpis" class="method-section">
-        <h2 id="vyuziti-nadpis">K čemu to je</h2>
-        <div>
-          <p>Zúžení stehenní tepny je častým projevem aterosklerózy dolních končetin. Lékař ho na ultrazvuku pozná podle rychlého proudu za zúžením a podle toho rozhoduje o léčbě, třeba o stentu. Model, který tuto rychlost spolehlivě předpoví, dovoluje zkoušet na počítači, jak se proud změní s tvarem zúžení nebo po zákroku, a ukáže i smykové napětí na stěně, které ultrazvukem změřit nejde.</p>
-        </div>
-      </section>
-
-      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
-        <div class="section-heading">
-          <h2 id="dukaz-nadpis">Důkaz</h2>
-          <p>Vrchol rychlosti v ose cévy jsem porovnal na dvou místech. Za hrdlem se liší o 3,4&nbsp;%, přímo v hrdle o 4,6&nbsp;%, a tvar celého pulzu sedí.</p>
-        </div>
-        <div class="proof-pair">
-          <figure>
-            <img src="krivka-za-hrdlem.webp" width="1048" height="496" loading="lazy" alt="Rychlost v ose 8 mm za hrdlem v čase. Křivka modelu dosáhne 3,32 m/s, body optického měření 3,43 m/s. Obě maxima jsou v čase nula.">
-            <figcaption>8&nbsp;mm za hrdlem: model 3,32&nbsp;m/s (modrozelená čára), měření 3,43&nbsp;m/s (body).</figcaption>
-          </figure>
-          <figure>
-            <img src="krivka-hrdlo.webp" width="1048" height="496" loading="lazy" alt="Rychlost v ose uprostřed hrdla v čase. Maximum modelu 3,31 m/s, maximum měření 3,47 m/s.">
-            <figcaption>V hrdle: model 3,31&nbsp;m/s, měření 3,47&nbsp;m/s. Předpověď jsem uložil dřív, než jsem křivku měření odečetl.</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section id="postup" aria-labelledby="postup-nadpis" class="result-section how-section">
-        <div class="section-heading">
-          <h2 id="postup-nadpis">Jak se to dělá</h2>
-          <p>Proč krev za zúžením tak zrychlí a jak jsem model sestavil krok za krokem.</p>
-        </div>
-        <div class="how-intro">
-          <p>Kapalina je prakticky nestlačitelná, takže každým průřezem cévy musí za sekundu protéct stejný objem. Když se plocha průřezu zmenší čtyřikrát, krev musí téct zhruba čtyřikrát rychleji. Za hrdlem se céva rozšíří, ale rychlý proud se nestačí rozprostřít. Pokračuje jako úzké jádro a kolem něj se u stěn točí víry. Jestli proud zůstane klidný, nebo se rozpadne, určuje Reynoldsovo číslo. V hrdle při systole dosahuje kolem 4&nbsp;000, proto se proud za ním už rozplétá.</p>
-          <dl class="facts">
-            <div><dt>Rychlost v zúžení (m/s)</dt><dd><math class="vzorec"><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><msub><mi>v</mi><mn>1</mn></msub><mfrac><mrow><msub><mi>A</mi><mn>1</mn></msub></mrow><mrow><msub><mi>A</mi><mn>2</mn></msub></mrow></mfrac></math></dd></div>
-            <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mi>v</mi><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math></dd></div>
-          </dl>
-          <p class="note">v je střední rychlost v průřezu (m/s), A plocha průřezu (m²), D průměr cévy (m), ρ hustota kapaliny (kg/m³), μ její dynamická viskozita (Pa·s).</p>
-        </div>
-        <ol class="steps">
-          <li>
-            <h3>Geometrie</h3>
-            <p>Rozměry jsem převzal z článku autorů pokusu: společná stehenní tepna o průměru 8,9&nbsp;mm se zúží na poloměr 2,37&nbsp;mm a za ním se rozdělí na povrchovou a hlubokou větev o průměrech 6,2 a 6,1&nbsp;mm pod úhlem 37,5°. Poloměr podél osy jsem odečetl z jejich obrázku podle CT snímku repliky.</p>
-          </li>
-          <li>
-            <h3>Síť</h3>
-            <p>Objem cévy tvoří 146&nbsp;740 čtyřstěnů a při stěně 32&nbsp;432 tenkých hranolů, které zachytí prudkou změnu rychlosti u stěny. V okolí zúžení mají prvky velikost 0,62&nbsp;mm.</p>
-          </li>
-          <li>
-            <h3>Model</h3>
-            <p>Řeším časově proměnné Navierovy–Stokesovy rovnice pro nestlačitelnou kapalinu v simulaci metodou konečných prvků. Kapalina napodobující krev má hustotu 1&nbsp;144&nbsp;kg/m³ a viskozitu 4,17&nbsp;mPa·s, stěna je pevná. Na vstup předepisuji pulzující rychlostní profil složený z osmi harmonických tak, aby za jeden pulz o délce 1&nbsp;s proteklo 9,6&nbsp;ml dopředu a 2,3&nbsp;ml zpět jako u čerpadla v pokusu a 44&nbsp;% čistého průtoku odteklo povrchovou větví. Počítám dva pulzy a vyhodnocuji druhý.</p>
-          </li>
-          <li>
-            <h3>Ověření</h3>
-            <p>Rychlost čtu ve stejných místech, kde ji autoři měřili optickým sledováním částic: v ose hrdla a 8&nbsp;mm za ním. Geometrii a průtok jsem nastavil jen podle rozměrů a údajů čerpadla, naměřené rychlosti do modelu nevstoupily. Předpověď v hrdle jsem uložil s kontrolními součty dřív, než jsem odečetl měření. Průtok, který do cévy vtéká, a součet obou odtoků se v každém okamžiku shodují na 0,26&nbsp;% špičky.</p>
-          </li>
-        </ol>
-        <p class="limits"><strong>Hranice modelu.</strong> Průřezy hlavní větve jsou kruhové a tvar vychází z obrázku, ne přímo z CT dat. Proud počítám bez modelu turbulence, přímo z rovnic proudění, proto popisuje hlavně jádro proudu a jeho špičku. Zpětný proud těsně u stěny je citlivý na tvar rozšíření a jemnost sítě.</p>
-      </section>
+      <section id="postup" class="model" aria-labelledby="postup-nadpis">
+  <h2 id="postup-nadpis">Výpočetní model</h2>
+  <p id="vztahy">V úzkém hrdle se musí stejný objem kapaliny protlačit menším průřezem. Z průtoku Q (m³·s⁻¹) a plochy A (m²) určím střední rychlost <math display="inline"><mover><mi>U</mi><mo>¯</mo></mover><mo>=</mo><mfrac><mrow><mi>Q</mi></mrow><mrow><mi>A</mi></mrow></mfrac></math> (m·s⁻¹). Při vrcholu pulzu prochází hrdlem 53,95&nbsp;ml·s⁻¹. Na ploše 17,37 mm² to odpovídá průměru 3,11&nbsp;m·s⁻¹. Uprostřed proudí kapalina ještě rychleji.</p>
+  <p>Za hrdlem se průřez zvětší, ale setrvačnost udrží rychlé jádro uprostřed. U stěny se může proud oddělit. Poměr setrvačných a viskózních sil popisuje bezrozměrné Reynoldsovo číslo <math display="inline"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math>. Pro průměr hrdla D přibližně 4,7&nbsp;mm vychází na vrcholu pulzu asi 4&nbsp;000.</p>
+  <p>Počítám trojrozměrné nestlačitelné proudění v čase. Pro kapalinu v replice používám hustotu ρ&nbsp;=&nbsp;1&nbsp;144&nbsp;kg·m⁻³ a dynamickou viskozitu μ&nbsp;=&nbsp;4,17&nbsp;mPa·s. Stěna je pevná, kapalina newtonská. Řeším dvě periody po 1&nbsp;s a vyhodnocuji druhou.</p>
+  <h3 id="geometrie" data-step="01">Geometrie</h3>
+  <p>Poloměr hlavní větve jsem odečetl z obrysu silikonové repliky v článku. Na vstupu je přibližně 4,39&nbsp;mm, v nejužším místě 2,36&nbsp;mm. Kruhové průřezy tvoří hlavní větev dlouhou 85&nbsp;mm. V poloze 38,5&nbsp;mm od vstupu začíná hluboká větev o průměru 6,1&nbsp;mm a délce 53&nbsp;mm. Od hlavní osy se odklání o 37,5°.</p>
+  <h3 id="okraje" data-step="02">Okrajové podmínky</h3>
+  <figure class="boundary">
+    <a href="okraje.svg" title="Otevřít celé schéma">
+      <span><img src="okraje.svg" loading="lazy" width="1440" height="530" alt="Přítok ve společné tepně, zadaný průtok povrchovou větví, tlakový výstup hlubokou větví a pevná stěna."></span>
+      <span aria-hidden="true"><img src="okraje.svg" loading="lazy" width="1440" height="530" alt=""></span>
+    </a>
+    <figcaption>Šipky ukazují směr při dopředném toku. Na obou řezech s předepsanou rychlostí se může během pulzu změnit její znaménko. Schéma má zkrácené větve.</figcaption>
+  </figure>
+  <dl class="bc-map">
+    <div class="bc-item">
+      <dt><span style="--key:#0877aa">A</span>Společná tepna · CFA</dt>
+      <dd><b>V pokusu</b> Čerpadlo vhání kapalinu do repliky a během části cyklu ji nasává zpět.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Inlet → Velocity</strong> Kolmou rychlost zadávám jako časově proměnný Womersleyho profil s osmi harmonickými složkami. Za cyklus odpovídá přibližně 9,6&nbsp;ml dopředu a 2,3&nbsp;ml zpět.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#00797d">B</span>Povrchová větev · SFA</dt>
+      <dd><b>V pokusu</b> Touto cestou odtéká přibližně 44&nbsp;% čistého objemu za cyklus.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Inlet → Velocity</strong> Druhý pulzní profil zadávám s opačným znaménkem, protože kladný směr podmínky míří dovnitř. Kladný odtok z pokusu je tak zápornou vstupní rychlostí.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#bc4434">C</span>Hluboká větev · DFA</dt>
+      <dd><b>V pokusu</b> Hlubokou větví odchází zbývající část průtoku.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Outlet → Pressure</strong> Statický tlak 0&nbsp;Pa slouží jako reference. Potlačení zpětného toku je vypnuté. Směr výtoku nevynucuji a průtok dopočítá model.</span></dd>
+    </div>
+    <div class="bc-item">
+      <dt><span style="--key:#193748">D</span>Stěna repliky</dt>
+      <dd><b>V pokusu</b> Kapalina smáčí silikon včetně hrdla a větvení.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Wall → No slip</strong> Na celém povrchu zadávám nulovou rychlost ve všech směrech. Smykové napětí získám z rychlostního gradientu u stěny.</span></dd>
+    </div>
+  </dl>
+  <p>Výpočet začíná z klidu. Během prvních 40&nbsp;ms lineárně zvyšuji násobitel obou rychlostních profilů z nuly na plnou hodnotu.</p>
+  <h3 id="sit" data-step="03">Výpočetní síť</h3>
+  <p>V objemu je 146&nbsp;740 čtyřstěnů a podél stěny 32&nbsp;432 tenkých hranolů. U zúžení mají prvky velikost přibližně 0,62&nbsp;mm. Vrstvy u stěny zachycují prudkou změnu rychlosti mezi pevným povrchem a proudem.</p>
+  <h3 id="overeni" data-step="04">Ověření výsledků</h3>
+  <p>Porovnal jsem okamžitý přítok se součtem obou odtoků. Největší rozdíl byl 0,14&nbsp;ml·s⁻¹, tedy 0,26&nbsp;% špičkového průtoku. Ve stejném bodě za hrdlem se maxima obou cyklů lišila přibližně o 0,003&nbsp;m·s⁻¹. Srovnání se vztahuje k rychlosti v ose. Zpětný tok u stěny je citlivý na tvar rozšíření a jemnost sítě.</p>
+</section>
     </main>
     <footer class="study-footer">
       <p>Optické měření publikovali Lennart van de Velde, Majorie van Helvert a kolektiv v&nbsp;<cite>Journal of Medical Imaging</cite> (2024). Použil jsem výřez jejich videa&nbsp;2 a odečty z obr.&nbsp;3. Výpočet a zpracování pro portfolio jsem udělal sám.</p>
@@ -145,5 +191,7 @@
       </nav>
     </footer>
   </div>
+  <script defer src="pole-data.js"></script>
+  <script defer src="../pole.js"></script>
 </body>
 </html>
