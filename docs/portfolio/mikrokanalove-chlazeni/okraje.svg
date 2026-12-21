@@ -1,81 +1,321 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="740" height="510" viewBox="0 0 740 510" lang="cs" role="img" aria-labelledby="title"><title id="title">Okrajové podmínky v podélném řezu kanálkem</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="628" viewBox="0 0 1440 628" lang="cs" role="img" aria-labelledby="title"><title id="title">Okrajové podmínky v podélném řezu kanálkem</title><defs>
 <marker id="a193748" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#193748"/></marker>
 <marker id="a00797d" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#00797d"/></marker>
 <marker id="a0877aa" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#0877aa"/></marker>
 <marker id="abc4434" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#bc4434"/></marker>
 <marker id="aac5027" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#ac5027"/></marker>
 <marker id="a476573" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#476573"/></marker>
-</defs><rect width="740" height="510" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
-<rect x="112" y="155" width="516" height="48" fill="#eaf1f3" stroke="#476573" stroke-width="2"/>
-<rect x="112" y="203" width="516" height="66" fill="#def3fc" stroke="#0877aa" stroke-width="2"/>
-<rect x="112" y="269" width="516" height="87" fill="#f9dabe" stroke="#ac5027" stroke-width="2"/>
-<rect x="227" y="311" width="18" height="45" fill="#f7fafb" stroke="#476573" stroke-width="1.6"/>
-<path d="M227 356h18" stroke="#476573" stroke-width="2" fill="none" />
-<rect x="361" y="311" width="18" height="45" fill="#f7fafb" stroke="#476573" stroke-width="1.6"/>
-<path d="M361 356h18" stroke="#476573" stroke-width="2" fill="none" />
-<rect x="495" y="311" width="18" height="45" fill="#f7fafb" stroke="#476573" stroke-width="1.6"/>
-<path d="M495 356h18" stroke="#476573" stroke-width="2" fill="none" />
-<path d="M112 356h113" stroke="#bc4434" stroke-width="6" fill="none" />
-<path d="M136 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M169 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M202 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M246 356h113" stroke="#bc4434" stroke-width="6" fill="none" />
-<path d="M270 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M303 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M336 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M380 356h113" stroke="#bc4434" stroke-width="6" fill="none" />
-<path d="M404 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M437 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M470 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M514 356h113" stroke="#bc4434" stroke-width="6" fill="none" />
-<path d="M538 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M571 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M604 403v-37" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#abc4434)"/>
-<path d="M250 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
-<path d="M310 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
-<path d="M370 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
-<path d="M430 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
-<path d="M490 149v-39" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
-<path d="M112 155H628" stroke="#00797d" stroke-width="4" fill="none" />
-<path d="M112 203H628M112 269H628" stroke="#193748" stroke-width="3" fill="none" />
-<path d="M38 216h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M638 216h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M38 236h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M638 236h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M38 256h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M638 256h62" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M144 236h84" stroke="#0877aa" stroke-width="4.2" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M259 236h84" stroke="#0877aa" stroke-width="4.2" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M374 236h84" stroke="#0877aa" stroke-width="4.2" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M489 236h84" stroke="#0877aa" stroke-width="4.2" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M112 204v63M628 204v63" stroke="#0877aa" stroke-width="5.5" fill="none" />
-<text x="370" y="188" font-size="22" fill="#476573" font-weight="600" text-anchor="middle">Kryt</text>
-<text x="370" y="304" font-size="22" fill="#ac5027" font-weight="600" text-anchor="middle">Měď</text>
-<circle cx="35" cy="130" r="18" fill="#0877aa" stroke="none" stroke-width="1"/>
-<text x="35" y="137" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
-<text x="63" y="138" font-size="23" fill="#193748" font-weight="650" text-anchor="start">Vstup</text>
-<text x="65" y="177" font-size="24" fill="#0877aa" font-weight="650" text-anchor="middle">15 °C</text>
-<circle cx="597" cy="130" r="18" fill="#0877aa" stroke="none" stroke-width="1"/>
-<text x="597" y="137" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
-<text x="623" y="138" font-size="23" fill="#193748" font-weight="650" text-anchor="start">Výstup</text>
-<text x="678" y="177" font-size="24" fill="#0877aa" font-weight="650" text-anchor="middle">0 Pa</text>
-<circle cx="254" cy="39" r="18" fill="#00797d" stroke="none" stroke-width="1"/>
-<text x="254" y="46" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
-<text x="283" y="47" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Okolní vzduch</text>
-<text x="370" y="85" font-size="23" fill="#00797d" font-weight="600" text-anchor="middle">25 °C   ·   10 W·m⁻²·K⁻¹</text>
-<circle cx="247" cy="447" r="18" fill="#bc4434" stroke="none" stroke-width="1"/>
-<text x="247" y="454" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
-<text x="275" y="455" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Ohřev ze čtyř ploch</text>
-<text x="370" y="490" font-size="22" fill="#bc4434" font-weight="600" text-anchor="middle">21,33 W nebo 42,67 W na kanálek</text>
-<circle cx="38" cy="331" r="18" fill="#193748" stroke="none" stroke-width="1"/>
-<text x="38" y="338" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
-<path d="M38 310V287L112 269H150" stroke="#193748" stroke-width="2" fill="none" />
-<circle cx="150" cy="269" r="5" fill="#193748" stroke="#ffffff" stroke-width="1.8"/>
-<text x="21" y="375" font-size="21" fill="#193748" font-weight="600" text-anchor="start">Stěna</text>
-<circle cx="696" cy="330" r="18" fill="#476573" stroke="none" stroke-width="1"/>
-<text x="696" y="337" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
-<path d="M674 330H628" stroke="#476573" stroke-width="2" fill="none" />
-<circle cx="628" cy="330" r="5" fill="#476573" stroke="#ffffff" stroke-width="1.8"/>
-<path d="M628 274V355M112 274V355" stroke="#476573" stroke-width="2" fill="none" stroke-dasharray="6 5"/>
-<text x="688" y="375" font-size="21" fill="#476573" font-weight="600" text-anchor="middle">Izolace</text>
+</defs><rect width="1440" height="628" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<text x="34" y="48" font-size="23" fill="#00797d" font-weight="700" text-anchor="start">01</text>
+<text x="89" y="49" font-size="29" fill="#193748" font-weight="650" text-anchor="start">Pokus · měděný chladič</text>
+<path d="M34 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" />
+<path d="M34 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<text x="754" y="48" font-size="23" fill="#00797d" font-weight="700" text-anchor="start">02</text>
+<text x="809" y="49" font-size="29" fill="#193748" font-weight="650" text-anchor="start">Model · jeden kanálek</text>
+<path d="M754 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" />
+<path d="M754 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M191 465v23l-6 10M201 465v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="185" y="370" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M186 452l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M186 445l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M186 438l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M186 431l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M186 424l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M186 417l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="196" cy="465" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M161 487v23l-6 10M171 487v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="155" y="392" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M156 474l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M156 467l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M156 460l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M156 453l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M156 446l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M156 439l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="166" cy="487" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M131 509v23l-6 10M141 509v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="125" y="414" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M126 496l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M126 489l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M126 482l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M126 475l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M126 468l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M126 461l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="136" cy="509" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M114 346L128 336L222 336L208 346Z" stroke="#ac5027" stroke-width="1.8" fill="#ffecdb" />
+<path d="M208 346L222 336L222 419L208 429Z" stroke="#ac5027" stroke-width="1.8" fill="#cd824f" />
+<rect x="114" y="346" width="94" height="83" fill="#f5cbac" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M140 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M161 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M182 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M118 274L140 259L226 259L204 274Z" stroke="#ac5027" stroke-width="1.8" fill="#ffdfc5" />
+<path d="M204 274L226 259L226 331L204 346Z" stroke="#ac5027" stroke-width="1.8" fill="#dd9362" />
+<rect x="118" y="274" width="86" height="72" fill="#f8d9bf" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M299 465v23l-6 10M309 465v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="293" y="370" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M294 452l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M294 445l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M294 438l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M294 431l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M294 424l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M294 417l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="304" cy="465" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M269 487v23l-6 10M279 487v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="263" y="392" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M264 474l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M264 467l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M264 460l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M264 453l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M264 446l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M264 439l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="274" cy="487" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M239 509v23l-6 10M249 509v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="233" y="414" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M234 496l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M234 489l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M234 482l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M234 475l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M234 468l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M234 461l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="244" cy="509" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M222 346L236 336L330 336L316 346Z" stroke="#ac5027" stroke-width="1.8" fill="#ffecdb" />
+<path d="M316 346L330 336L330 419L316 429Z" stroke="#ac5027" stroke-width="1.8" fill="#cd824f" />
+<rect x="222" y="346" width="94" height="83" fill="#f5cbac" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M248 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M269 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M290 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M226 274L248 259L334 259L312 274Z" stroke="#ac5027" stroke-width="1.8" fill="#ffdfc5" />
+<path d="M312 274L334 259L334 331L312 346Z" stroke="#ac5027" stroke-width="1.8" fill="#dd9362" />
+<rect x="226" y="274" width="86" height="72" fill="#f8d9bf" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M407 465v23l-6 10M417 465v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="401" y="370" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M402 452l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M402 445l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M402 438l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M402 431l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M402 424l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M402 417l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="412" cy="465" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M377 487v23l-6 10M387 487v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="371" y="392" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M372 474l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M372 467l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M372 460l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M372 453l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M372 446l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M372 439l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="382" cy="487" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M347 509v23l-6 10M357 509v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="341" y="414" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M342 496l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M342 489l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M342 482l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M342 475l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M342 468l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M342 461l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="352" cy="509" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M330 346L344 336L438 336L424 346Z" stroke="#ac5027" stroke-width="1.8" fill="#ffecdb" />
+<path d="M424 346L438 336L438 419L424 429Z" stroke="#ac5027" stroke-width="1.8" fill="#cd824f" />
+<rect x="330" y="346" width="94" height="83" fill="#f5cbac" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M356 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M377 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M398 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M334 274L356 259L442 259L420 274Z" stroke="#ac5027" stroke-width="1.8" fill="#ffdfc5" />
+<path d="M420 274L442 259L442 331L420 346Z" stroke="#ac5027" stroke-width="1.8" fill="#dd9362" />
+<rect x="334" y="274" width="86" height="72" fill="#f8d9bf" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M515 465v23l-6 10M525 465v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="509" y="370" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M510 452l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M510 445l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M510 438l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M510 431l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M510 424l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M510 417l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="520" cy="465" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M485 487v23l-6 10M495 487v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="479" y="392" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M480 474l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M480 467l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M480 460l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M480 453l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M480 446l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M480 439l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="490" cy="487" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M455 509v23l-6 10M465 509v23l6 10" stroke="#476573" stroke-width="2.4" fill="none" />
+<rect x="449" y="414" width="22" height="95" fill="#fff2e1" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M450 496l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M450 489l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M450 482l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M450 475l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M450 468l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M450 461l20 -4" stroke="#bc4434" stroke-width="2" fill="none" />
+<ellipse cx="460" cy="509" rx="11" ry="4" stroke="#ac5027" stroke-width="1.6" fill="#ecd0ba"/>
+<path d="M438 346L536 279L630 279L532 346Z" stroke="#ac5027" stroke-width="1.8" fill="#ffecdb" />
+<path d="M532 346L630 279L630 362L532 429Z" stroke="#ac5027" stroke-width="1.8" fill="#cd824f" />
+<rect x="438" y="346" width="94" height="83" fill="#f5cbac" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M464 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M485 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M506 404v-37" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M442 274L528 216L614 216L528 274Z" stroke="#ac5027" stroke-width="1.8" fill="#ffdfc5" />
+<path d="M528 274L614 216L614 288L528 346Z" stroke="#ac5027" stroke-width="1.8" fill="#dd9362" />
+<rect x="442" y="274" width="86" height="72" fill="#f8d9bf" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M118 227L204 169L614 169L528 227Z" stroke="#ac5027" stroke-width="1.8" fill="#fce4cd" />
+<path d="M528 227L614 169L614 231L528 289Z" stroke="#ac5027" stroke-width="1.8" fill="#cd824f" />
+<rect x="118" y="227" width="410" height="62" fill="#f5cbac" stroke="#ac5027" stroke-width="1.8"/>
+<path d="M121 225h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M125 222.3h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M129 219.6h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M133 216.9h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M137 214.2h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M141 211.5h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M145 208.8h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M149 206.1h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M153 203.4h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M157 200.7h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M161 198h404" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M165 195.3h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M169 192.6h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M173 189.9h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M177 187.2h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M181 184.5h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M185 181.8h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M189 179.1h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M193 176.4h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M197 173.7h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<path d="M201 171h404" stroke="#0877aa" stroke-width="1.55" fill="none" />
+<circle cx="160" cy="257" r="6" fill="#ffffff" stroke="#ac5027" stroke-width="1"/>
+<circle cx="160" cy="257" r="2.7" fill="#193748" stroke="none" stroke-width="1"/>
+<circle cx="266" cy="257" r="6" fill="#ffffff" stroke="#ac5027" stroke-width="1"/>
+<circle cx="266" cy="257" r="2.7" fill="#193748" stroke="none" stroke-width="1"/>
+<circle cx="372" cy="257" r="6" fill="#ffffff" stroke="#ac5027" stroke-width="1"/>
+<circle cx="372" cy="257" r="2.7" fill="#193748" stroke="none" stroke-width="1"/>
+<circle cx="478" cy="257" r="6" fill="#ffffff" stroke="#ac5027" stroke-width="1"/>
+<circle cx="478" cy="257" r="2.7" fill="#193748" stroke="none" stroke-width="1"/>
+<g opacity=".82">
+<path d="M118 198L204 140L614 140L528 198Z" stroke="#476573" stroke-width="1.8" fill="#eef6f7" />
+<path d="M528 198L614 140L614 161L528 219Z" stroke="#476573" stroke-width="1.8" fill="#bed9dc" />
+<rect x="118" y="198" width="410" height="21" fill="#d6e8ed" stroke="#476573" stroke-width="1.8"/>
+</g>
+<ellipse cx="133" cy="191" rx="6" ry="3" stroke="#476573" stroke-width="1.6" fill="#ffffff"/>
+<ellipse cx="199" cy="147" rx="6" ry="3" stroke="#476573" stroke-width="1.6" fill="#ffffff"/>
+<ellipse cx="512" cy="191" rx="6" ry="3" stroke="#476573" stroke-width="1.6" fill="#ffffff"/>
+<ellipse cx="578" cy="147" rx="6" ry="3" stroke="#476573" stroke-width="1.6" fill="#ffffff"/>
+<path d="M175 117H223L277 170" stroke="#476573" stroke-width="2" fill="none" />
+<circle cx="277" cy="170" r="5" fill="#476573" stroke="#ffffff" stroke-width="1.8"/>
+<text x="105" y="124" font-size="22" fill="#476573" font-weight="600" text-anchor="start">Kryt</text>
+<path d="M486 115V143L397 200" stroke="#00797d" stroke-width="2" fill="none" />
+<circle cx="397" cy="200" r="5" fill="#00797d" stroke="#ffffff" stroke-width="1.8"/>
+<text x="500" y="122" font-size="22" fill="#00797d" font-weight="650" text-anchor="start">21 kanálků</text>
+<path d="M30 228H113" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
+<text x="32" y="264" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">Voda</text>
+<path d="M618 170H685" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M660 275V294H607L478 257" stroke="#193748" stroke-width="2" fill="none" />
+<circle cx="478" cy="257" r="5" fill="#193748" stroke="#ffffff" stroke-width="1.8"/>
+<text x="657" y="255" font-size="21" fill="#193748" font-weight="600" text-anchor="middle">Sondy</text>
+<text x="360" y="589" font-size="24" fill="#ac5027" font-weight="600" text-anchor="middle">12 topných patron ve čtyřech blocích</text>
+<g transform="translate(720 0)">
+<circle cx="54" cy="113" r="16" fill="#0877aa" stroke="none" stroke-width="1"/>
+<text x="54" y="120" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">A</text>
+<text x="80" y="120" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">Přítok</text>
+<circle cx="528" cy="113" r="16" fill="#00797d" stroke="none" stroke-width="1"/>
+<text x="528" y="120" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">B</text>
+<text x="554" y="120" font-size="22" fill="#00797d" font-weight="650" text-anchor="start">Výstup</text>
+<text x="80" y="151" font-size="22" fill="#0877aa" font-weight="600" text-anchor="middle">15 °C</text>
+<text x="583" y="151" font-size="22" fill="#00797d" font-weight="600" text-anchor="middle">0 Pa</text>
+<circle cx="250" cy="108" r="16" fill="#00797d" stroke="none" stroke-width="1"/>
+<text x="250" y="115" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">D</text>
+<text x="276" y="115" font-size="22" fill="#00797d" font-weight="650" text-anchor="start">Vzduch · 25 °C</text>
+<path d="M287 159v-32" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
+<path d="M347 159v-32" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
+<path d="M407 159v-32" stroke="#00797d" stroke-width="2.7" fill="none" marker-end="url(#a00797d)"/>
+<rect x="112" y="166" width="496" height="38" fill="#eaf1f3" stroke="#476573" stroke-width="2"/>
+<path d="M112 166H608" stroke="#00797d" stroke-width="4" fill="none" />
+<text x="360" y="193" font-size="20" fill="#476573" font-weight="600" text-anchor="middle">Polykarbonát</text>
+<rect x="112" y="204" width="496" height="54" fill="#def3fc" stroke="#0877aa" stroke-width="2"/>
+<path d="M37 212h62" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M37 231h62" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M37 250h62" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M140 231h77" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M247 231h77" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M354 231h77" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M461 231h77" stroke="#0877aa" stroke-width="3.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M620 212h32" stroke="#00797d" stroke-width="2.8" fill="none" marker-end="url(#a00797d)"/>
+<path d="M620 231h66" stroke="#00797d" stroke-width="2.8" fill="none" marker-end="url(#a00797d)"/>
+<path d="M620 250h32" stroke="#00797d" stroke-width="2.8" fill="none" marker-end="url(#a00797d)"/>
+<path d="M112 204V258" stroke="#0877aa" stroke-width="6" fill="none" />
+<path d="M608 204V258" stroke="#00797d" stroke-width="6" fill="none" />
+<rect x="112" y="258" width="496" height="78" fill="#f5cbac" stroke="#ac5027" stroke-width="2"/>
+<text x="360" y="288" font-size="20" fill="#ac5027" font-weight="600" text-anchor="middle">Měď</text>
+<rect x="222" y="299" width="18" height="37" fill="#ffffff" stroke="#476573" stroke-width="1.5"/>
+<rect x="351" y="299" width="18" height="37" fill="#ffffff" stroke="#476573" stroke-width="1.5"/>
+<rect x="480" y="299" width="18" height="37" fill="#ffffff" stroke="#476573" stroke-width="1.5"/>
+<path d="M112 336h109" stroke="#bc4434" stroke-width="5" fill="none" />
+<path d="M134 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M166 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M198 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M241 336h109" stroke="#bc4434" stroke-width="5" fill="none" />
+<path d="M263 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M295 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M327 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M370 336h109" stroke="#bc4434" stroke-width="5" fill="none" />
+<path d="M392 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M424 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M456 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M499 336h109" stroke="#bc4434" stroke-width="5" fill="none" />
+<path d="M521 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M553 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M585 375v-31" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#abc4434)"/>
+<path d="M112 260V333M112 169v32" stroke="#476573" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+<path d="M608 260V333M608 169v32" stroke="#476573" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+<circle cx="657" cy="296" r="16" fill="#476573" stroke="none" stroke-width="1"/>
+<text x="657" y="303" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">G</text>
+<path d="M637 296H608" stroke="#476573" stroke-width="2" fill="none" />
+<circle cx="608" cy="296" r="5" fill="#476573" stroke="#ffffff" stroke-width="1.8"/>
+<text x="657" y="335" font-size="20" fill="#476573" font-weight="600" text-anchor="middle">Čela</text>
+<circle cx="561" cy="404" r="16" fill="#476573" stroke="none" stroke-width="1"/>
+<text x="561" y="411" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">G</text>
+<text x="587" y="411" font-size="22" fill="#476573" font-weight="650" text-anchor="start">Drážky</text>
+<path d="M541 404H489V336" stroke="#476573" stroke-width="2" fill="none" />
+<circle cx="489" cy="336" r="5" fill="#476573" stroke="#ffffff" stroke-width="1.8"/>
+<circle cx="59" cy="296" r="16" fill="#193748" stroke="none" stroke-width="1"/>
+<text x="59" y="303" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">E</text>
+<path d="M78 296L151 258" stroke="#193748" stroke-width="2" fill="none" />
+<circle cx="151" cy="258" r="5" fill="#193748" stroke="#ffffff" stroke-width="1.8"/>
+<text x="59" y="335" font-size="20" fill="#193748" font-weight="600" text-anchor="middle">Stěna</text>
+<circle cx="163" cy="402" r="16" fill="#bc4434" stroke="none" stroke-width="1"/>
+<text x="163" y="409" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">C</text>
+<text x="189" y="409" font-size="22" fill="#bc4434" font-weight="650" text-anchor="start">Čtyři topné plochy</text>
+<path d="M34 434H686" stroke="#9eb5b8" stroke-width="1.2" fill="none" />
+<g opacity=".34">
+<rect x="153" y="462" width="138" height="27" fill="#eaf1f3" stroke="#476573" stroke-width="1.5"/>
+<rect x="153" y="489" width="138" height="103" fill="#f5cbac" stroke="#ac5027" stroke-width="1.5"/>
+<rect x="187" y="489" width="70" height="78" fill="#def3fc" stroke="#193748" stroke-width="2.2"/>
+</g>
+<g opacity="1">
+<rect x="291" y="462" width="138" height="27" fill="#eaf1f3" stroke="#476573" stroke-width="1.5"/>
+<rect x="291" y="489" width="138" height="103" fill="#f5cbac" stroke="#ac5027" stroke-width="1.5"/>
+<rect x="325" y="489" width="70" height="78" fill="#def3fc" stroke="#193748" stroke-width="2.2"/>
+</g>
+<g opacity=".34">
+<rect x="429" y="462" width="138" height="27" fill="#eaf1f3" stroke="#476573" stroke-width="1.5"/>
+<rect x="429" y="489" width="138" height="103" fill="#f5cbac" stroke="#ac5027" stroke-width="1.5"/>
+<rect x="463" y="489" width="70" height="78" fill="#def3fc" stroke="#193748" stroke-width="2.2"/>
+</g>
+<path d="M291 460V594M429 460V594" stroke="#00797d" stroke-width="3.5" fill="none" stroke-dasharray="6 6"/>
+<circle cx="31" cy="505" r="16" fill="#00797d" stroke="none" stroke-width="1"/>
+<text x="31" y="512" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">F</text>
+<text x="57" y="512" font-size="22" fill="#00797d" font-weight="650" text-anchor="start">Boky</text>
+<path d="M56 534H291" stroke="#00797d" stroke-width="2" fill="none" />
+<circle cx="291" cy="534" r="5" fill="#00797d" stroke="#ffffff" stroke-width="1.8"/>
+<circle cx="587" cy="506" r="16" fill="#193748" stroke="none" stroke-width="1"/>
+<text x="587" y="513" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">E</text>
+<text x="613" y="513" font-size="22" fill="#193748" font-weight="650" text-anchor="start">Stěna</text>
+<path d="M587 531H395" stroke="#193748" stroke-width="2" fill="none" />
+<circle cx="395" cy="531" r="5" fill="#193748" stroke="#ffffff" stroke-width="1.8"/>
+<circle cx="510" cy="603" r="16" fill="#ac5027" stroke="none" stroke-width="1"/>
+<text x="510" y="610" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">H</text>
+<text x="536" y="610" font-size="22" fill="#ac5027" font-weight="650" text-anchor="start">Rozhraní</text>
+<path d="M490 603H451L412 489" stroke="#ac5027" stroke-width="2" fill="none" />
+<circle cx="412" cy="489" r="5" fill="#ac5027" stroke="#ffffff" stroke-width="1.8"/>
+<text x="360" y="615" font-size="18" fill="#476573" font-weight="600" text-anchor="middle">Příčný řez</text>
+</g>
 </g></svg>

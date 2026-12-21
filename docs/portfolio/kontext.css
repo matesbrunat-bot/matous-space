@@ -101,50 +101,86 @@
   text-align: start;
 }
 .study-page .model-laws dd p:not(.caption) { margin: 0; }
-.study-page figure.boundary {
+/* Both articles use the same structure from the model introduction onwards. */
+.study-page .shell { max-width: 86rem; }
+.study-page main > section.model {
+  padding: clamp(2rem,4vw,4rem) 0;
+  scroll-margin-top: 1.25rem;
+  --forest: #163d38;
+  --teal: #086762;
+  --line: #cbd6cc;
+  --subtle: #485e56;
+}
+.study-page .model > h2 { margin: 0 0 1.35rem; }
+.study-page .model > p:not(.note) { margin: 1em 0; }
+.study-page .model > h3 {
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  margin: clamp(2rem, 3.3vw, 3.25rem) 0 1rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+  font: 400 clamp(1.95rem,3.2vw,3rem)/1.08 var(--serif);
+  letter-spacing: -.015em;
+  color: var(--forest);
+  scroll-margin-top: .6rem;
+}
+.study-page .model > h3::before {
+  content: attr(data-step);
+  color: var(--teal);
+  font: 600 .95rem/1.2 var(--sans);
+  letter-spacing: .03em;
+}
+.study-page .model .note { max-width: none; font-size: .96rem; margin-top: .6rem; color: var(--subtle); }
+.study-page figure.boundary { margin: 1.6rem 0 1.25rem; }
+.boundary a { display: block; cursor: zoom-in; background: white; }
+.boundary a span { display: block; overflow: hidden; }
+.boundary a span + span { display: none; }
+.study-page .boundary img { display: block; width: 100%; max-width: none; height: auto; }
+.boundary figcaption { margin-top: .7rem; font-size: .94rem; color: var(--subtle); }
+.bc-map { margin: 1.45rem 0; border-top: 2px solid var(--forest); }
+.bc-map > div {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(1.3rem, 2.6vw, 2.6rem);
-  margin: 1.5rem 0 1rem;
-  padding: clamp(1rem, 2vw, 2rem);
-  border: 1px solid var(--line);
-  background: #fff;
-  border-radius: .4rem;
+  grid-template-columns: minmax(0, .66fr) minmax(0, 1fr) minmax(0, 1.55fr);
+  column-gap: clamp(1rem, 2.4vw, 2.25rem);
+  border-bottom: 1px solid var(--line);
+  padding: 1.05rem 0;
+  font-size: clamp(1rem, 1.18vw, 1.12rem);
+  line-height: 1.55;
 }
-.study-page .boundary img { display: block; width: 100%; height: auto; margin: 0; }
-.boundary a { display: block; cursor: zoom-in; }
-.boundary figcaption { margin: 0; color: var(--subtle); font-size: 1rem; line-height: 1.5; }
-.boundary .bc-item { display: block; position: relative; padding-left: 2.25rem; }
-.boundary .bc-item + .bc-item { margin-top: .85rem; }
-.boundary .bc-item b { font-weight: 650; color: var(--forest); }
-.boundary .bc-num {
-  position: absolute;
-  left: 0;
-  top: .06rem;
-  width: 1.6rem;
-  text-align: center;
-  line-height: 1.6rem;
-  border-radius: 50%;
-  color: white;
-  font-weight: 650;
-  background: var(--bc);
+.bc-map dt { display: flex; align-items: baseline; gap: .72rem; color: var(--forest); font-weight: 650; }
+.bc-map dt span {
+  flex: none; color: white; background: var(--key);
+  border-radius: 50%; width: 1.6rem; text-align: center;
+  font: 650 .93rem/1.6rem var(--sans);
 }
-.boundary .bc-view { display: block; margin-top: 1rem; font-size: .91rem; }
-@media (max-width: 62rem) {
-  .study-page figure.boundary { grid-template-columns: minmax(0, 1fr); }
-  .boundary a { width: min(100%, 42rem); margin-inline: auto; }
+.bc-map dd { margin: 0; color: #314941; }
+.bc-map dd b { display: block; margin-bottom: .28rem; color: var(--teal); font-weight: 650; font-size: .94rem; }
+.bc-map .bc-item:not(:first-child) dd b { position: absolute; clip-path: inset(50%); height: 1px; overflow: hidden; }
+.study-page .model details { margin: 1.25rem 0 0; padding: 0; background: transparent; }
+.model details summary { cursor: pointer; color: var(--teal); font-weight: 600; padding-block: .6rem; }
+.study-page .model details p:not(.note) { margin: .65rem 0; font-size: 1rem; }
+.model .inputs { overflow: auto; }
+.study-page .model .inputs table { width: 100%; border-collapse: collapse; font-size: .98rem; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.study-page .model .inputs :is(td,th) { padding: .56rem .8rem; border-bottom: 1px solid var(--line); }
+.study-page .model .inputs :is(td,th):first-child { text-align: left; }
+.study-page .model .inputs th { background: #e5eeea; color: var(--forest); }
+@media (max-width: 60rem) {
+  .boundary a { max-width: 38rem; margin-inline: auto; }
+  .boundary a span + span { display: block; }
+  .study-page .boundary img { width: 200%; }
+  .boundary a span + span img { transform: translateX(-50%); }
+  .bc-map > div { grid-template-columns: 1fr 1.3fr; row-gap: .8rem; }
+  .bc-map dt { grid-column: 1 / -1; }
+  .bc-map .bc-item:not(:first-child) dd b { position: static; clip-path: none; height: auto; }
+}
+@media (max-width: 42rem) {
+  .bc-map > div { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+  .bc-map dd b { display: inline; margin-right: .25rem; }
 }
 @media (max-width: 48rem) {
-  .model-laws { grid-template-columns: minmax(0, 1fr); }
-  .study-page figure.boundary { padding: .8rem; }
-  .study-page .copy ol { margin-left: 1.65rem; }
-  .study-page .copy li { padding-left: .1rem; }
-  .study-page .copy figure.boundary { margin-left: -1.75rem; }
-  .study-page .boundary a { width: calc(100% + 1rem); margin-inline: -.5rem; }
+  .model-laws { grid-template-columns: minmax(0,1fr); }
 }
-
-#okraje { scroll-margin-top: 1.5rem; }
 @media (min-width: 48.01rem) {
   .model-laws dd { display: grid; grid-template-rows: 7.6rem auto; }
   .model-laws math { align-self: center; justify-self: start; }

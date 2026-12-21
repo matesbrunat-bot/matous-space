@@ -1,53 +1,156 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="740" height="510" viewBox="0 0 740 510" lang="en" role="img" aria-labelledby="title"><title id="title">Coronary bifurcation boundary conditions</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="628" viewBox="0 0 1440 628" lang="en" role="img" aria-labelledby="title"><title id="title">Coronary bifurcation boundary conditions</title><defs>
 <marker id="a193748" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#193748"/></marker>
 <marker id="a00797d" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#00797d"/></marker>
 <marker id="a0877aa" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#0877aa"/></marker>
 <marker id="abc4434" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#bc4434"/></marker>
 <marker id="aac5027" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#ac5027"/></marker>
 <marker id="a476573" markerWidth="13" markerHeight="13" refX="11.5" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 13 6.5 0 13 3 6.5Z" fill="#476573"/></marker>
-</defs><rect width="740" height="510" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
-<path d="M322 438V309Q322 278 297 260L169 171L209 113L338 203Q356 216 370 196L459 74L513 112L423 241Q408 262 408 290V438Z" stroke="#193748" stroke-width="3" fill="#e1f3f5" />
-<path d="M169 171L209 113" stroke="#00797d" stroke-width="7" fill="none" />
-<path d="M459 74L513 112" stroke="#0877aa" stroke-width="7" fill="none" />
-<path d="M322 438H408" stroke="#0877aa" stroke-width="6" fill="none" />
-<path d="M333 434v-27" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M349 434v-55" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M365 434v-65" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M381 434v-55" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M397 434v-27" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M322 438Q365 298 408 438" stroke="#0877aa" stroke-width="1.3" fill="none" stroke-dasharray="4 5"/>
-<path d="M354 343V291Q354 255 306 222L223 164" stroke="#00797d" stroke-width="5" fill="none" marker-end="url(#a00797d)"/>
-<path d="M377 343V287Q377 245 406 205L469 116" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M179 135L130 101" stroke="#00797d" stroke-width="4" fill="none" marker-end="url(#a00797d)"/>
-<path d="M494 82L531 30" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
-<path d="M365 203V91" stroke="#476573" stroke-width="1.8" fill="none" stroke-dasharray="5 6"/>
-<path d="M289 170Q317 128 365 128Q396 128 411 140" stroke="#476573" stroke-width="1.7" fill="none" />
-<text x="302" y="119" font-size="21" fill="#476573" font-weight="600" text-anchor="middle">55°</text>
-<text x="406" y="114" font-size="21" fill="#476573" font-weight="600" text-anchor="middle">35°</text>
-<circle cx="33" cy="41" r="18" fill="#00797d" stroke="none" stroke-width="1"/>
-<text x="33" y="48" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
-<text x="62" y="49" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Anterior branch</text>
-<text x="62" y="83" font-size="22" fill="#00797d" font-weight="650" text-anchor="start">LAD  ·  0 Pa</text>
-<circle cx="542" cy="174" r="18" fill="#0877aa" stroke="none" stroke-width="1"/>
-<text x="542" y="181" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
-<text x="570" y="182" font-size="23" fill="#193748" font-weight="650" text-anchor="start">Circumflex</text>
-<text x="570" y="210" font-size="23" fill="#193748" font-weight="650" text-anchor="start">branch</text>
-<text x="540" y="249" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">LCx  ·  20%</text>
-<text x="540" y="280" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">or 45%</text>
-<path d="M539 148V124L486 93" stroke="#0877aa" stroke-width="2" fill="none" />
-<circle cx="486" cy="93" r="5" fill="#0877aa" stroke="#ffffff" stroke-width="1.8"/>
-<circle cx="36" cy="344" r="18" fill="#0877aa" stroke="none" stroke-width="1"/>
-<text x="36" y="351" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
-<text x="67" y="352" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Main inlet</text>
-<text x="67" y="390" font-size="24" fill="#0877aa" font-weight="650" text-anchor="start">77.2 mL·min⁻¹</text>
-<text x="67" y="427" font-size="22" fill="#0877aa" font-weight="600" text-anchor="start">Re = 250</text>
-<path d="M225 388H282L322 438" stroke="#0877aa" stroke-width="2" fill="none" />
-<circle cx="322" cy="438" r="5" fill="#0877aa" stroke="#ffffff" stroke-width="1.8"/>
-<circle cx="505" cy="367" r="18" fill="#193748" stroke="none" stroke-width="1"/>
-<text x="505" y="374" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
-<text x="534" y="375" font-size="24" fill="#193748" font-weight="650" text-anchor="start">Rigid wall</text>
-<text x="534" y="410" font-size="22" fill="#476573" font-weight="600" text-anchor="start">No slip</text>
-<path d="M483 367H448L408 321" stroke="#193748" stroke-width="2" fill="none" />
-<circle cx="408" cy="321" r="5" fill="#193748" stroke="#ffffff" stroke-width="1.8"/>
-<path d="M365 486V451" stroke="#0877aa" stroke-width="4.3" fill="none" marker-end="url(#a0877aa)"/>
+</defs><rect width="1440" height="628" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI,Arial,sans-serif">
+<text x="34" y="48" font-size="23" fill="#00797d" font-weight="700" text-anchor="start">01</text>
+<text x="89" y="49" font-size="29" fill="#193748" font-weight="650" text-anchor="start">Test rig · flow control</text>
+<path d="M34 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" />
+<path d="M34 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<text x="754" y="48" font-size="23" fill="#00797d" font-weight="700" text-anchor="start">02</text>
+<text x="809" y="49" font-size="29" fill="#193748" font-weight="650" text-anchor="start">Model · flow boundaries</text>
+<path d="M754 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" />
+<path d="M754 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<g transform="translate(57 0)">
+<text x="134" y="117" font-size="23" fill="#00797d" font-weight="600" text-anchor="middle">LAD pump</text>
+<rect x="15" y="159" width="244" height="70" fill="#e5edef" stroke="#476573" stroke-width="1.8"/>
+<rect x="23" y="168" width="228" height="52" fill="#ffffff" stroke="#476573" stroke-width="1.4"/>
+<rect x="0" y="181" width="31" height="15" fill="#eaf1f3" stroke="#193748" stroke-width="2"/>
+<rect x="28" y="169" width="149" height="39" fill="#ffffff" stroke="#193748" stroke-width="2"/>
+<rect x="30" y="171" width="93" height="35" fill="#dcefe9" stroke="none" stroke-width="2"/>
+<path d="M40 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M50 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M60 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M70 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M80 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M90 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M100 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M110 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M120 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M130 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M140 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M150 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<rect x="121" y="170" width="7" height="37" fill="#00797d" stroke="#00797d" stroke-width="2"/>
+<rect x="128" y="184" width="100" height="9" fill="#eaf1f3" stroke="#193748" stroke-width="2"/>
+<rect x="224" y="171" width="7" height="36" fill="#ffffff" stroke="#193748" stroke-width="2"/>
+<path d="M145 145H209" stroke="#00797d" stroke-width="2.8" fill="none" marker-end="url(#a00797d)"/>
+<path d="M12 229v8h41v-8M218 229v8h32v-8" stroke="#476573" stroke-width="2" fill="#eaf1f3" />
+</g>
+<g transform="translate(397 0)">
+<text x="134" y="117" font-size="23" fill="#0877aa" font-weight="600" text-anchor="middle">LCx pump</text>
+<rect x="15" y="159" width="244" height="70" fill="#e5edef" stroke="#476573" stroke-width="1.8"/>
+<rect x="23" y="168" width="228" height="52" fill="#ffffff" stroke="#476573" stroke-width="1.4"/>
+<rect x="0" y="181" width="31" height="15" fill="#eaf1f3" stroke="#193748" stroke-width="2"/>
+<rect x="28" y="169" width="149" height="39" fill="#ffffff" stroke="#193748" stroke-width="2"/>
+<rect x="30" y="171" width="93" height="35" fill="#def3fc" stroke="none" stroke-width="2"/>
+<path d="M40 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M50 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M60 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M70 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M80 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M90 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M100 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M110 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M120 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M130 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M140 170v13" stroke="#476573" stroke-width="1.5" fill="none" />
+<path d="M150 170v7" stroke="#476573" stroke-width="1.5" fill="none" />
+<rect x="121" y="170" width="7" height="37" fill="#0877aa" stroke="#0877aa" stroke-width="2"/>
+<rect x="128" y="184" width="100" height="9" fill="#eaf1f3" stroke="#193748" stroke-width="2"/>
+<rect x="224" y="171" width="7" height="36" fill="#ffffff" stroke="#193748" stroke-width="2"/>
+<path d="M145 145H209" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M12 229v8h41v-8M218 229v8h32v-8" stroke="#476573" stroke-width="2" fill="#eaf1f3" />
+</g>
+<path d="M57 189H31V268H139L203 313M397 189H372V261H473L437 313" stroke="#476573" stroke-width="14" fill="none" />
+<path d="M57 189H31V268H139L203 313" stroke="#00797d" stroke-width="9" fill="none" />
+<path d="M397 189H372V261H473L437 313" stroke="#0877aa" stroke-width="9" fill="none" />
+<path d="M112 268H61" stroke="#193748" stroke-width="2.3" fill="none" marker-end="url(#a193748)"/>
+<path d="M451 261H409" stroke="#193748" stroke-width="2.3" fill="none" marker-end="url(#a193748)"/>
+<path d="M189 313L202 302L539 302L526 313Z" stroke="#476573" stroke-width="1.8" fill="#f0f9f8" />
+<path d="M526 313L539 302L539 501L526 512Z" stroke="#476573" stroke-width="1.8" fill="#cee1de" />
+<rect x="189" y="313" width="337" height="199" fill="#f1f8f6" stroke="#476573" stroke-width="1.8"/>
+<path d="M360 563V423L203 313M360 423L437 313" stroke="#193748" stroke-width="36" fill="none" />
+<path d="M360 563V423L203 313M360 423L437 313" stroke="#ccecea" stroke-width="31" fill="none" />
+<path d="M360 563V423L203 313" stroke="#00797d" stroke-width="4" fill="none" />
+<path d="M360 423L437 313" stroke="#0877aa" stroke-width="4" fill="none" />
+<path d="M358 487V450" stroke="#193748" stroke-width="3" fill="none" marker-end="url(#a193748)"/>
+<path d="M313 390L254 349" stroke="#193748" stroke-width="3" fill="none" marker-end="url(#a193748)"/>
+<path d="M383 390L415 344" stroke="#193748" stroke-width="3" fill="none" marker-end="url(#a193748)"/>
+<circle cx="352" cy="430" r="3" fill="#0877aa" stroke="none" stroke-width="1"/>
+<circle cx="226" cy="322" r="2.6" fill="#00797d" stroke="none" stroke-width="1"/>
+<circle cx="360" cy="440" r="3" fill="#0877aa" stroke="none" stroke-width="1"/>
+<circle cx="241" cy="346.4" r="2.6" fill="#00797d" stroke="none" stroke-width="1"/>
+<circle cx="368" cy="450" r="3" fill="#0877aa" stroke="none" stroke-width="1"/>
+<circle cx="256" cy="342.8" r="2.6" fill="#00797d" stroke="none" stroke-width="1"/>
+<circle cx="352" cy="460" r="3" fill="#0877aa" stroke="none" stroke-width="1"/>
+<circle cx="271" cy="367.2" r="2.6" fill="#00797d" stroke="none" stroke-width="1"/>
+<circle cx="360" cy="470" r="3" fill="#0877aa" stroke="none" stroke-width="1"/>
+<circle cx="286" cy="363.6" r="2.6" fill="#00797d" stroke="none" stroke-width="1"/>
+<circle cx="368" cy="480" r="3" fill="#0877aa" stroke="none" stroke-width="1"/>
+<circle cx="301" cy="388" r="2.6" fill="#00797d" stroke="none" stroke-width="1"/>
+<circle cx="352" cy="490" r="3" fill="#0877aa" stroke="none" stroke-width="1"/>
+<circle cx="316" cy="384.4" r="2.6" fill="#00797d" stroke="none" stroke-width="1"/>
+<circle cx="360" cy="500" r="3" fill="#0877aa" stroke="none" stroke-width="1"/>
+<circle cx="331" cy="408.8" r="2.6" fill="#00797d" stroke="none" stroke-width="1"/>
+<path d="M66 401H171L215 426" stroke="#476573" stroke-width="2" fill="none" />
+<circle cx="215" cy="426" r="5" fill="#476573" stroke="#ffffff" stroke-width="1.8"/>
+<text x="37" y="367" font-size="21" fill="#193748" font-weight="600" text-anchor="start">Silicone</text>
+<text x="37" y="391" font-size="21" fill="#193748" font-weight="600" text-anchor="start">replica</text>
+<path d="M633 433V453H369" stroke="#476573" stroke-width="2" fill="none" />
+<circle cx="369" cy="453" r="5" fill="#476573" stroke="#ffffff" stroke-width="1.8"/>
+<text x="620" y="389" font-size="21" fill="#193748" font-weight="600" text-anchor="middle">Tracer</text>
+<text x="620" y="413" font-size="21" fill="#193748" font-weight="600" text-anchor="middle">particles</text>
+<text x="360" y="610" font-size="23" fill="#00797d" font-weight="600" text-anchor="middle">Inflow · 77.2 mL·min⁻¹</text>
+<g transform="translate(720 0)">
+<path d="M310 526V403Q310 364 277 341L120 231L165 166L316 272Q343 291 362 264L455 131L516 174L415 319Q406 332 406 368V526Z" stroke="#193748" stroke-width="3.8" fill="#e4f3f5" />
+<path d="M120 231L165 166" stroke="#00797d" stroke-width="7" fill="none" />
+<path d="M455 131L516 174" stroke="#0877aa" stroke-width="7" fill="none" />
+<path d="M310 526H406" stroke="#0877aa" stroke-width="6" fill="none" />
+<path d="M358 268V125" stroke="#476573" stroke-width="1.6" fill="none" stroke-dasharray="6 6"/>
+<path d="M249 225Q325 129 434 203" stroke="#476573" stroke-width="1.8" fill="none" />
+<text x="287" y="178" font-size="23" fill="#476573" font-weight="600" text-anchor="middle">55°</text>
+<text x="406" y="161" font-size="23" fill="#476573" font-weight="600" text-anchor="middle">35°</text>
+<path d="M321 518v-29" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M339 518v-61" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M358 518v-73" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M377 518v-61" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M395 518v-29" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M310 526Q358 362 406 526" stroke="#0877aa" stroke-width="1.5" fill="none" stroke-dasharray="6 6"/>
+<path d="M343 421V370Q343 340 297 308L173 221" stroke="#00797d" stroke-width="4.7" fill="none" marker-end="url(#a00797d)"/>
+<path d="M376 422V376Q376 315 410 267L467 185" stroke="#0877aa" stroke-width="4.7" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M136 194L85 158" stroke="#00797d" stroke-width="4" fill="none" marker-end="url(#a00797d)"/>
+<g transform="translate(485.5 152.5) rotate(35)">
+<path d="M-25 -6v-24" stroke="#0877aa" stroke-width="2.4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M-13 -6v-39" stroke="#0877aa" stroke-width="2.4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M0 -6v-46" stroke="#0877aa" stroke-width="2.4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M13 -6v-39" stroke="#0877aa" stroke-width="2.4" fill="none" marker-end="url(#a0877aa)"/>
+<path d="M25 -6v-24" stroke="#0877aa" stroke-width="2.4" fill="none" marker-end="url(#a0877aa)"/>
+</g>
+<circle cx="49" cy="111" r="16" fill="#00797d" stroke="none" stroke-width="1"/>
+<text x="49" y="118" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">B</text>
+<text x="75" y="118" font-size="22" fill="#00797d" font-weight="650" text-anchor="start">Anterior branch · LAD</text>
+<text x="159" y="144" font-size="23" fill="#00797d" font-weight="600" text-anchor="middle">0 Pa</text>
+<circle cx="535" cy="234" r="16" fill="#0877aa" stroke="none" stroke-width="1"/>
+<text x="535" y="241" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">C</text>
+<text x="561" y="241" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">LCx outlet</text>
+<text x="600" y="280" font-size="23" fill="#0877aa" font-weight="600" text-anchor="middle">20% or 45%</text>
+<path d="M535 211L516 174" stroke="#0877aa" stroke-width="2" fill="none" />
+<circle cx="516" cy="174" r="5" fill="#0877aa" stroke="#ffffff" stroke-width="1.8"/>
+<circle cx="497" cy="412" r="16" fill="#193748" stroke="none" stroke-width="1"/>
+<text x="497" y="419" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">D</text>
+<text x="523" y="419" font-size="22" fill="#193748" font-weight="650" text-anchor="start">Rigid wall</text>
+<path d="M479 414H445L406 386" stroke="#193748" stroke-width="2" fill="none" />
+<circle cx="406" cy="386" r="5" fill="#193748" stroke="#ffffff" stroke-width="1.8"/>
+<text x="578" y="451" font-size="22" fill="#476573" font-weight="600" text-anchor="middle">No slip</text>
+<circle cx="53" cy="453" r="16" fill="#0877aa" stroke="none" stroke-width="1"/>
+<text x="53" y="460" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">A</text>
+<text x="79" y="460" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">Inlet · LM</text>
+<text x="142" y="500" font-size="23" fill="#0877aa" font-weight="600" text-anchor="middle">77.2 mL·min⁻¹</text>
+<path d="M239 492H275L310 526" stroke="#0877aa" stroke-width="2" fill="none" />
+<circle cx="310" cy="526" r="5" fill="#0877aa" stroke="#ffffff" stroke-width="1.8"/>
+<path d="M358 582V541" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
+</g>
 </g></svg>
