@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=3" defer></script>
-  <link rel="stylesheet" href="../kontext.css?v=4">
+  <link rel="stylesheet" href="../kontext.css?v=5">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -109,13 +109,20 @@
   <h2 id="postup-nadpis">Výpočetní model</h2>
   <p>V pokusu prochází teplo z elektrických patron mědí do vody. Zajímá mě, kolik tepla voda odnese a jak horká přitom zůstane měď v místech, kde autoři umístili čtyři termočlánky. V trojrozměrném modelu proto počítám proudění vody společně s vedením tepla v mědi, krytu a vzduchu v drážkách.</p>
   <p>Všech 21 kanálků považuji za stejně zatížené. Stačí tak počítat jeden vnitřní kanálek a jeho okolí. Pro každou ze šesti kombinací výkonu a průtoku hledám ustálený stav. Voda zůstává kapalná a její viskozita se mění s teplotou, takže ohřev ovlivňuje i rozložení rychlosti.</p>
-  <h3 id="geometrie" data-step="01">Geometrie</h3>
+  <h3 id="vztahy" data-step="01">Průtok a ohřev vody</h3>
+  <p>Při stejném výkonu projde kanálkem za sekundu tím více vody, čím rychleji proudí. Každý gram vody pak převezme méně tepla. Z Reynoldsova čísla použitého v pokusu určím vstupní rychlost a z energetické bilance ověřím, o kolik se voda cestou ohřeje. Teplotu mědi u čtyř sond odečtu z vypočteného teplotního pole.</p>
+<dl class="model-laws">
+  <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><msub><mi>D</mi><mi>h</mi></msub></mrow><mi>μ</mi></mfrac></math><p>Reynoldsovo číslo porovnává setrvačnost vody s účinkem viskozity. Z hodnoty Re určuji střední rychlost Ū (m·s⁻¹). Dosazuji hustotu ρ (kg·m⁻³) a viskozitu μ (Pa·s) při 15&nbsp;°C. Pro obdélníkový průřez používám hydraulický průměr Dₕ&nbsp;=&nbsp;349&nbsp;µm.</p></dd></div>
+  <div><dt>Ohřev vody (K)</dt><dd><math><mi>ΔT</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>c</mi><mi>p</mi></msub></mrow></mfrac></math><p>Voda odnáší tepelný výkon P (W). Když při stejném výkonu zdvojnásobím hmotnostní průtok ṁ (kg·s⁻¹), ohřev vody ΔT klesne na polovinu. Měrná tepelná kapacita vody cₚ je v modelu konstantní, 4&nbsp;182&nbsp;J·kg⁻¹·K⁻¹.</p></dd></div>
+</dl>
+<p>Při zatížení 200&nbsp;W·cm⁻² převzala voda v jednom kanálku přibližně <strong>42,66&nbsp;W</strong>. Když jsem zvýšil průtok z 0,237&nbsp;g·s⁻¹ na 0,655&nbsp;g·s⁻¹, ohřev vody klesl ze 42,98&nbsp;K na 15,57&nbsp;K.</p>
+  <h3 id="geometrie" data-step="02">Geometrie</h3>
   <p>Výpočetní buňka je dlouhá 44,764&nbsp;mm a široká 467&nbsp;µm. Kanálek má průřez 231 × 713&nbsp;µm. Na každé straně ponechávám 118&nbsp;µm mědi, tedy polovinu žebra. Na měděném bloku vysokém 6,35&nbsp;mm leží polykarbonátový kryt tloušťky 12,7&nbsp;mm. Tři vzduchové drážky o rozměrech 1,588 × 3,175&nbsp;mm jsem rekonstruoval podle dostupných podkladů.</p>
-  <h3 id="okraje" data-step="02">Okrajové podmínky</h3>
+  <h3 id="okraje" data-step="03">Okrajové podmínky</h3>
   <figure class="boundary">
-    <a href="okraje.svg?v=4" title="Otevřít celé schéma">
-      <span><img src="okraje.svg?v=4" width="1440" height="628" loading="lazy" alt="Čtyři bloky s dvanácti patronami ohřívají chladič. Podélný řez ukazuje cestu vody, ohřev zespodu a ztráty krytem. Příčný řez vyznačuje poloviny sousedních žeber."></span>
-      <span aria-hidden="true"><img src="okraje.svg?v=4" width="1440" height="628" loading="lazy" alt=""></span>
+    <a href="okraje.svg?v=5" title="Otevřít celé schéma">
+      <span><img src="okraje.svg?v=5" width="1440" height="628" loading="lazy" alt="Čtyři bloky s dvanácti patronami ohřívají chladič. Podélný řez ukazuje cestu vody, ohřev zespodu a ztráty krytem. Příčný řez vyznačuje poloviny sousedních žeber."></span>
+      <span aria-hidden="true"><img src="okraje.svg?v=5" width="1440" height="628" loading="lazy" alt=""></span>
     </a>
     <figcaption>Zkušební chladič a dva řezy výpočetní buňkou. V podélném řezu je vidět cesta vody a ohřev zespodu, v příčném řezu obě poloviny žeber. Rozměry jsou upravené pro čitelnost.</figcaption>
   </figure>
@@ -123,42 +130,42 @@
     <div class="bc-item">
       <dt><span style="--key:#0877aa">A</span>Vstup vody</dt>
       <dd><b>V pokusu</b> Přívodní komora rozděluje vodu při 15&nbsp;°C mezi kanálky.</dd>
-      <dd><b>V modelu</b> Na vstupním řezu zadávám rovnoměrnou rychlost kolmou k ploše. Průtok volím podle Reynoldsova čísla. Tok energie odpovídá přívodu vody při 15&nbsp;°C. U vyhřáté stěny tak může být voda teplejší už na vstupu.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Inlet → Velocity</strong> Na vstupu volím Normal inflow velocity. Rychlost je po průřezu rovnoměrná a směřuje kolmo dovnitř. Její velikost určuji z Reynoldsova čísla.</span><span class="bc-setting"><strong>Heat Flux → General inward heat flux</strong> Smíšená (Robinova) podmínka zajišťuje přívod energie odpovídající vodě při 15&nbsp;°C. U teplé stěny může být místní teplota vyšší.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#00797d">B</span>Výstup vody</dt>
       <dd><b>V pokusu</b> Voda odtéká do sběrné komory a odnáší teplo.</dd>
-      <dd><b>V modelu</b> Zadávám statický přetlak 0&nbsp;Pa s potlačením zpětného toku. Tím získám referenční tlak pro výpočet tlakové ztráty. Směr výtoku nevynucuji. Vodivý tepelný tok kolmo k výstupu je nulový, energii odnáší proudící voda.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Outlet → Pressure</strong> Zadávám statický přetlak 0&nbsp;Pa jako referenci pro tlakovou ztrátu. Zapínám Suppress backflow a nechávám vypnuté Normal flow, takže proud smí vystupovat i šikmo.</span><span class="bc-setting"><strong>Outflow</strong> Normálový vodivý tepelný tok je nulový. Energii odnáší proudící voda.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#bc4434">C</span>Ohřívané dno</dt>
       <dd><b>V pokusu</b> Dvanáct patron dodává teplo přes čtyři měděné bloky.</dd>
-      <dd><b>V modelu</b> Každý blok nahrazuji pásem délky 10&nbsp;mm s rovnoměrným tepelným tokem do mědi. Čtyři pásy dodávají jednomu kanálku dohromady 21,33 nebo 42,67&nbsp;W. Do dna vzduchových drážek výkon nepřivádím.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Heat Flux → General inward heat flux</strong> Na každém ze čtyř pásů délky 10&nbsp;mm předepisuji rovnoměrný tepelný tok do mědi (Neumannova podmínka). Na kanálek připadá celkem 21,33 nebo 42,67&nbsp;W.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#00797d">D</span>Horní plocha krytu</dt>
       <dd><b>V pokusu</b> Kryt odevzdává část tepla okolnímu vzduchu.</dd>
-      <dd><b>V modelu</b> Na celé horní ploše počítám přestup do vzduchu při 25&nbsp;°C se součinitelem 10&nbsp;W·m⁻²·K⁻¹. Tepelná ztráta závisí na místní teplotě krytu.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Heat Flux → Convective heat flux</strong> Přestup do vzduchu při 25&nbsp;°C modeluji Robinovou podmínkou. Součinitel přestupu je 10&nbsp;W·m⁻²·K⁻¹. Čím je kryt teplejší vůči okolí, tím více tepla ztrácí.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#193748">E</span>Stěny kanálku</dt>
       <dd><b>V pokusu</b> Voda smáčí měděné dno, obě žebra i spodní stranu krytu.</dd>
-      <dd><b>V modelu</b> Na všech čtyřech stěnách je rychlost vody nulová. Voda stěnou neprosakuje ani po ní neklouže. Teplota a normálový tepelný tok na rozhraní navazují.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Wall → No slip</strong> Na všech čtyřech stěnách je rychlost vody nulová ve všech směrech. Voda stěnou neprosakuje ani po ní neklouže.</span><span class="bc-setting"><strong>Continuity</strong> Na rozhraní vody s mědí i s krytem navazují teplota a normálový tepelný tok.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#00797d">F</span>Boční řezy</dt>
       <dd><b>V pokusu</b> Za řezem uprostřed každého žebra pokračuje sousední kanálek.</dd>
-      <dd><b>V modelu</b> Při shodném zatížení sousedů se přes roviny řezu nepřenáší teplo. Na obou bocích proto zadávám nulový normálový tepelný tok.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Thermal Insulation</strong> Oba řezy jsou rovinami tepelné symetrie. Při shodném zatížení sousedních kanálků je tepelný tok kolmý k řezu nulový.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#476573">G</span>Čela a drážky</dt>
       <dd><b>V pokusu</b> Na čelech chladiče ústí kanálky do komor. Drážky oddělují čtyři vyhřívané části.</dd>
-      <dd><b>V modelu</b> Zbývající vnější plochy jsou tepelně izolované. Jde o obě čela mědi a krytu mimo průtočné otvory i spodní plochy vzduchových drážek.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Thermal Insulation</strong> Na čelech mědi a krytu mimo průtočné otvory i na spodních plochách vzduchových drážek nastavuji nulový normálový tepelný tok. Ztráty do okolí tudy zanedbávám.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#ac5027">H</span>Vnitřní rozhraní</dt>
       <dd><b>V pokusu</b> Kryt přiléhá k mědi. V drážkách zůstává vzduch.</dd>
-      <dd><b>V modelu</b> Mezi mědí a krytem i mezi mědí a vzduchem zachovávám spojitou teplotu a normálový tok bez kontaktního odporu. Vzduch je nehybný a vede teplo.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Continuity</strong> Na styku mědi s krytem i se vzduchem v drážkách předpokládám dokonalý tepelný kontakt. Teplota a normálový tepelný tok jsou spojité. V nehybném vzduchu se teplo šíří vedením.</span></dd>
     </div>
   </dl>
 <details><summary>Přesné vstupy pro šest režimů</summary>
@@ -174,15 +181,8 @@
 <p>Na vstupu vycházím ze střední rychlosti Ū určené z Re. Kvůli nulové rychlosti na obvodu řezu zadávám ve zbývajících uzlech rychlost Ū dělenou bezrozměrným součinitelem 0,977932 na použité síti. Tabulka rozlišuje cílový průměr a hodnotu zadanou uvnitř plochy.</p>
 <p>Autoři pokusu ve svém výpočtu předepsali na vstupu teplotu 15&nbsp;°C. Já zadávám smíšenou podmínku. Vodivý tok směrem dovnitř (W·m⁻²) je ρ cₚ u (15&nbsp;°C − T), kde u je rychlost do kanálku v m·s⁻¹ a T místní teplota vody v °C. Součet s energií přinesenou proudem odpovídá vodě při 15&nbsp;°C. Na výstupu ani vstupu nepočítám tlakovou ztrátu v komorách.</p>
 </details>
-  <h3 id="sit" data-step="03">Výpočetní síť</h3>
+  <h3 id="sit" data-step="04">Výpočetní síť</h3>
   <p>Síť jsem zjemnil u stěn a na vstupu. Na okraji vstupu se předepsaná rychlost střetává s nulovou rychlostí na stěně. Proto jsem vstupní profil upravil tak, aby integrál rychlosti přes průřez dával požadovaný průtok.</p>
-  <h3 id="vztahy" data-step="04">Fyzikální vztahy</h3>
-  <p>Teplo se v mědi šíří i proti směru proudu vody. Na stěně ho voda přebírá vedením a proud ho odnáší dál. Proto rozlišuji teplotu mědi u sondy a průměrný ohřev vody.</p>
-<dl class="model-laws">
-  <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><msub><mi>D</mi><mi>h</mi></msub></mrow><mi>μ</mi></mfrac></math><p>Reynoldsovo číslo porovnává setrvačnost vody s účinkem viskozity. Z hodnoty Re určuji střední rychlost Ū (m·s⁻¹). Dosazuji hustotu ρ (kg·m⁻³) a viskozitu μ (Pa·s) při 15&nbsp;°C. Pro obdélníkový průřez používám hydraulický průměr Dₕ&nbsp;=&nbsp;349&nbsp;µm.</p></dd></div>
-  <div><dt>Ohřev vody (K)</dt><dd><math><mi>ΔT</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>c</mi><mi>p</mi></msub></mrow></mfrac></math><p>Voda odnáší tepelný výkon P (W). Když při stejném výkonu zdvojnásobím hmotnostní průtok ṁ (kg·s⁻¹), ohřev vody ΔT klesne na polovinu. Měrná tepelná kapacita vody cₚ je v modelu konstantní, 4&nbsp;182&nbsp;J·kg⁻¹·K⁻¹.</p></dd></div>
-</dl>
-<p>Při zatížení 200&nbsp;W·cm⁻² převzala voda v jednom kanálku přibližně <strong>42,66&nbsp;W</strong>. Když jsem zvýšil průtok z 0,237 na 0,655&nbsp;g·s⁻¹, ohřev vody klesl ze 42,98 na 15,57&nbsp;K.</p>
   <h3 id="overeni" data-step="05">Ověření výsledků</h3>
   <p>Všech šest režimů jsem spočítal na sítích se 47 502 a 84 096 prvky. Největší změna teploty sondy byla 0,59 °C. Pro srovnání jsem všude použil jemnější z těchto sítí. Před číselným odečtem měření pro vyšší zatížení jsem výsledky uložil. Parametry jsem podle těchto bodů neupravoval.</p>
 </section>

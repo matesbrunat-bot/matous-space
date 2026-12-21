@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="../../../portfolio/mikrokanalove-chlazeni/studie.css">
   <link rel="stylesheet" href="../../../assets/site-menu.css?v=3">
   <script src="../../../assets/site-menu.js?v=4" defer></script>
-  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=4">
+  <link rel="stylesheet" href="../../../portfolio/kontext.css?v=5">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -109,13 +109,20 @@
   <h2 id="postup-nadpis">Computational model</h2>
   <p>In the test rig, heat travels from electric cartridges through copper into water. I want to know how much heat the water carries away and how hot the copper remains at the four thermocouples. My three-dimensional model couples water flow to heat transport in the water, copper, cover and air slots.</p>
   <p>I assume all 21 channels share the heat and flow equally. That lets me model a single interior channel and its surroundings. I solve for steady conditions at six combinations of flow and power. The water stays liquid. Its viscosity varies with temperature, so heating also changes the velocity profile.</p>
-  <h3 id="geometrie" data-step="01">Geometry</h3>
+  <h3 id="vztahy" data-step="01">Flow rate and water temperature rise</h3>
+  <p>At a fixed heating power, increasing the flow sends more water through the channel each second. Each gram absorbs less heat. I use the experimental Reynolds number to set the inlet speed and an energy balance to check the temperature rise along the channel. The temperature field in the block then gives the copper temperatures at the four probes.</p>
+<dl class="model-laws">
+  <div><dt>Reynolds number (dimensionless)</dt><dd><math><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><msub><mi>D</mi><mi>h</mi></msub></mrow><mi>μ</mi></mfrac></math><p>Re compares inertia with viscosity. I use it to set the mean speed Ū (m·s⁻¹) from inlet density ρ (kg·m⁻³), viscosity μ (Pa·s) and hydraulic diameter Dₕ&nbsp;=&nbsp;349&nbsp;µm.</p></dd></div>
+  <div><dt>Water temperature rise (K)</dt><dd><math><mi>ΔT</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>c</mi><mi>p</mi></msub></mrow></mfrac></math><p>At fixed absorbed power P (W), doubling mass flow ṁ (kg·s⁻¹) halves the temperature rise ΔT. I keep specific heat cₚ at 4,182&nbsp;J·kg⁻¹·K⁻¹.</p></dd></div>
+</dl>
+<p>At 200&nbsp;W·cm⁻² the water absorbed about <strong>42.66&nbsp;W</strong> per channel. Raising the flow from 0.237&nbsp;g·s⁻¹ to 0.655&nbsp;g·s⁻¹ reduced the temperature rise from 42.98&nbsp;K to 15.57&nbsp;K.</p>
+  <h3 id="geometrie" data-step="02">Geometry</h3>
   <p>The cell is 44.764&nbsp;mm long and 467&nbsp;µm wide. The channel measures 231 × 713&nbsp;µm in cross-section, with half a copper fin (118&nbsp;µm) on either side. A 12.7&nbsp;mm polycarbonate cover sits on the 6.35&nbsp;mm copper block. I reconstructed three air slots measuring 1.588 × 3.175&nbsp;mm from the available drawings and model data.</p>
-  <h3 id="okraje" data-step="02">Boundary conditions</h3>
+  <h3 id="okraje" data-step="03">Boundary conditions</h3>
   <figure class="boundary">
-    <a href="okraje.svg?v=4" title="Open full diagram">
-      <span><img src="okraje.svg?v=4" width="1440" height="628" loading="lazy" alt="Twelve cartridges heat four copper blocks. The longitudinal section shows the water path, heat input and cover losses. The cross-section shows the cuts through adjacent fins."></span>
-      <span aria-hidden="true"><img src="okraje.svg?v=4" width="1440" height="628" loading="lazy" alt=""></span>
+    <a href="okraje.svg?v=5" title="Open full diagram">
+      <span><img src="okraje.svg?v=5" width="1440" height="628" loading="lazy" alt="Twelve cartridges heat four copper blocks. The longitudinal section shows the water path, heat input and cover losses. The cross-section shows the cuts through adjacent fins."></span>
+      <span aria-hidden="true"><img src="okraje.svg?v=5" width="1440" height="628" loading="lazy" alt=""></span>
     </a>
     <figcaption>The test heat sink and two sections of the model. The longitudinal section shows water flow and heating from below. The cross section shows the two half fins. Dimensions are exaggerated for clarity.</figcaption>
   </figure>
@@ -123,42 +130,42 @@
     <div class="bc-item">
       <dt><span style="--key:#0877aa">A</span>Water inlet</dt>
       <dd><b>Experiment</b> The inlet plenum distributes water at 15&nbsp;°C across the channels.</dd>
-      <dd><b>Model</b> I prescribe a uniform normal velocity based on Re and impose the energy flux of incoming water at 15&nbsp;°C. Local water temperatures can therefore rise near the hot inlet wall.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Inlet → Velocity</strong> I select Normal inflow velocity. The inlet profile is uniform and perpendicular to the inlet plane. The Reynolds number sets the speed.</span><span class="bc-setting"><strong>Heat Flux → General inward heat flux</strong> This mixed (Robin) condition supplies the energy of water entering at 15&nbsp;°C. Local temperature can be higher near a warm wall.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#00797d">B</span>Water outlet</dt>
       <dd><b>Experiment</b> Water carries heat out to the collection plenum.</dd>
-      <dd><b>Model</b> I set static gauge pressure to 0&nbsp;Pa with backflow suppression. This sets the reference for the channel pressure drop. Flow may leave at an angle. Normal conductive heat flux is zero, so water carries the energy out by advection.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Outlet → Pressure</strong> I set the static gauge pressure to 0&nbsp;Pa as a reference for pressure drop. Suppress backflow is on and Normal flow is off, so water can leave at an angle.</span><span class="bc-setting"><strong>Outflow</strong> Normal conductive heat flux is zero. Flowing water carries energy out of the channel.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#bc4434">C</span>Heated base</dt>
       <dd><b>Experiment</b> Twelve cartridges heat four copper blocks.</dd>
-      <dd><b>Model</b> I apply uniform inward heat flux over four 10&nbsp;mm strips. Together they supply 21.33 or 42.67&nbsp;W per channel. No power enters through the air slots.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Heat Flux → General inward heat flux</strong> I apply a uniform inward heat flux to each of four 10&nbsp;mm strips (Neumann condition). Together they supply 21.33 or 42.67&nbsp;W per channel.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#00797d">D</span>Top of cover</dt>
       <dd><b>Experiment</b> The cover loses heat to ambient air.</dd>
-      <dd><b>Model</b> Convection over the entire top surface uses 25&nbsp;°C ambient air and a coefficient of 10&nbsp;W·m⁻²·K⁻¹. Local cover temperature sets the heat loss.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Heat Flux → Convective heat flux</strong> A Robin condition represents heat loss to air at 25&nbsp;°C with a heat transfer coefficient of 10&nbsp;W·m⁻²·K⁻¹. Heat loss increases with the local temperature difference.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#193748">E</span>Channel walls</dt>
       <dd><b>Experiment</b> Water contacts the copper floor, both fins and the cover.</dd>
-      <dd><b>Model</b> All four walls are impermeable and stationary with no slip. Temperature and normal heat flux are continuous across each fluid–solid interface.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Wall → No slip</strong> Velocity is zero in all directions at all four walls. Water can neither penetrate nor slide along the wall.</span><span class="bc-setting"><strong>Continuity</strong> Temperature and normal heat flux are continuous where water touches the copper and the cover.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#00797d">F</span>Side cuts</dt>
       <dd><b>Experiment</b> Each cut passes through the middle of a fin shared with the next channel.</dd>
-      <dd><b>Model</b> Equally loaded neighbours exchange no net heat across the symmetry planes. I impose zero normal heat flux on both sides.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Thermal Insulation</strong> Both cuts are planes of thermal symmetry. Equally loaded neighbouring channels give zero normal heat flux across each cut.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#476573">G</span>Ends and slots</dt>
       <dd><b>Experiment</b> The channels open into plenums at the ends. Slots separate the four heated sections.</dd>
-      <dd><b>Model</b> All remaining external faces are insulated, including the ends of the copper and cover outside the flow openings and the underside of each air slot.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Thermal Insulation</strong> I impose zero normal heat flux at the copper and cover ends outside the flow openings and underneath the air slots. I neglect heat loss to the surroundings through these faces.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#ac5027">H</span>Internal contacts</dt>
       <dd><b>Experiment</b> The cover rests on copper. Air occupies the slots.</dd>
-      <dd><b>Model</b> Temperature and normal heat flux are continuous at copper–cover and copper–air contacts. I neglect contact resistance and treat the air as a stationary conductor.</dd>
+      <dd><b>Model</b><span class="bc-setting"><strong>Continuity</strong> I assume perfect thermal contact where copper meets the cover and the air in the slots. Temperature and normal heat flux are continuous. Heat travels through the still air by conduction.</span></dd>
     </div>
   </dl>
 <details><summary>Inputs for all six operating points</summary>
@@ -174,15 +181,8 @@
 <p>I derive the target mean speed Ū from Re. Velocity vanishes around the perimeter, so I divide Ū by a dimensionless factor of 0.977932 on the reported mesh to obtain the prescribed interior value. The table distinguishes these two speeds.</p>
 <p>The authors prescribed 15&nbsp;°C at the inlet in their simulation. I use a mixed condition with inward conductive flux (W·m⁻²) ρ cₚ u (15&nbsp;°C − T), where u is inward speed in m·s⁻¹ and T is local water temperature in °C. Together with advection this supplies the energy of water entering at 15&nbsp;°C. I exclude pressure losses in both plenums.</p>
 </details>
-  <h3 id="sit" data-step="03">Computational mesh</h3>
+  <h3 id="sit" data-step="04">Computational mesh</h3>
   <p>I refined the mesh near walls and at the inlet. Where the inlet meets a stationary wall, velocity drops to zero. I normalised the profile to recover the target flow across the section.</p>
-  <h3 id="vztahy" data-step="04">Governing relationships</h3>
-  <p>Heat can travel upstream through the copper. Water gains heat by conduction at the wall and carries it downstream. The copper temperature at a probe and the mean water temperature rise describe different parts of this process.</p>
-<dl class="model-laws">
-  <div><dt>Reynolds number (dimensionless)</dt><dd><math><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><msub><mi>D</mi><mi>h</mi></msub></mrow><mi>μ</mi></mfrac></math><p>Re compares inertia with viscosity. I use it to set the mean speed Ū (m·s⁻¹) from inlet density ρ (kg·m⁻³), viscosity μ (Pa·s) and hydraulic diameter Dₕ&nbsp;=&nbsp;349&nbsp;µm.</p></dd></div>
-  <div><dt>Water temperature rise (K)</dt><dd><math><mi>ΔT</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mover><mi>m</mi><mo>˙</mo></mover><msub><mi>c</mi><mi>p</mi></msub></mrow></mfrac></math><p>At fixed absorbed power P (W), doubling mass flow ṁ (kg·s⁻¹) halves the temperature rise ΔT. I keep specific heat cₚ at 4,182&nbsp;J·kg⁻¹·K⁻¹.</p></dd></div>
-</dl>
-<p>At 200&nbsp;W·cm⁻² the water absorbed about <strong>42.66&nbsp;W</strong> per channel. Raising the flow from 0.237 to 0.655&nbsp;g·s⁻¹ reduced the temperature rise from 42.98 to 15.57&nbsp;K.</p>
   <h3 id="overeni" data-step="05">Validation</h3>
   <p>I ran each case with 47,502 and 84,096 elements. The largest change at a probe was 0.59 °C. I used the finer of those grids for all comparisons and saved the predictions before extracting the higher-load measurements from the published plot. I did not adjust model parameters to match those points.</p>
 </section>

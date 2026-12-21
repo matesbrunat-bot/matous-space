@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="studie.css">
   <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
   <script src="../../assets/site-menu.js?v=4" defer></script>
-  <link rel="stylesheet" href="../kontext.css?v=4">
+  <link rel="stylesheet" href="../kontext.css?v=5">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -111,13 +111,20 @@
   <h2 id="postup-nadpis">Výpočetní model</h2>
   <p>Model představuje kapalinu uvnitř průhledné repliky levé věnčité tepny. Počítám, jak proud prochází kmenem, stáčí se do obou větví a působí na jejich stěny. Používám stejnou směs vody a dimethylsulfoxidu jako v pokusu. Její hustota je 1&nbsp;057,5&nbsp;kg·m⁻³ a dynamická viskozita 3,08&nbsp;mPa·s.</p>
   <p>V obou výpočtech nechávám stejnou geometrii i přítok. Měním jen množství kapaliny, které odtéká obvodovou větví. Mohu tak sledovat, jak samotné rozdělení průtoku ovlivní vznik víru. Stejně jako v pokusu uvažuji ustálené laminární proudění bez srdečního pulzu. Kapalinu popisuji jako nestlačitelnou a newtonskou.</p>
-  <h3 id="geometrie" data-step="01">Geometrie</h3>
+  <h3 id="vztahy" data-step="01">Přítok a smykové napětí</h3>
+  <p>Než se proud rozdělí, protéká v obou případech stejným přímým kmenem. Z Reynoldsova čísla pokusu proto nejprve určím společný přítok. V kmeni znám i tvar rychlostního profilu. Je parabolický, takže mohu přímo spočítat smykové napětí na stěně a ověřit na něm výpočet před větvením.</p>
+<dl class="model-laws">
+  <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math><p>Re porovnává setrvačnost kapaliny s účinkem viskozity. Pro Re&nbsp;=&nbsp;250, směs z pokusu a průměr kmene 2,25&nbsp;mm vychází střední rychlost 0,324&nbsp;m·s⁻¹. Vynásobením plochou průřezu získám přítok 77,2&nbsp;ml·min⁻¹.</p></dd></div>
+  <div><dt>Smykové napětí v přímé trubce (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math><p>Na stěně kapalina stojí. Čím strměji roste rychlost směrem od stěny, tím větší je smykové napětí. V přímém kmeni dává vzorec 3,544&nbsp;Pa a model 3,543&nbsp;Pa. Ve větvení setrvačnost nese rychlé jádro k hrotu. U vnější stěny se proud může obrátit. Smyk tu určuji z místních změn rychlosti.</p></dd></div>
+</dl>
+<p class="note">Ū je střední rychlost v kmeni (m·s⁻¹), D jeho průměr (m) a τ smykové napětí (Pa). Směs má hustotu ρ&nbsp;=&nbsp;1&nbsp;057,5&nbsp;kg·m⁻³ a dynamickou viskozitu μ&nbsp;=&nbsp;3,08&nbsp;mPa·s.</p>
+  <h3 id="geometrie" data-step="02">Geometrie</h3>
   <p>Kmen (LM) je dlouhý 32,5&nbsp;mm a má průměr 2,25&nbsp;mm. Přední větev (LAD) o průměru 1,85&nbsp;mm odbočuje od osy kmene o 55°, obvodová větev (LCx) o průměru 1,72&nbsp;mm o 35°. Obě větve měří 32&nbsp;mm. Tvar hrotu mezi nimi jsem odvodil z obrázků v článku. Odchylka obrysů je 0,03 až 0,05&nbsp;mm.</p>
-  <h3 id="okraje" data-step="02">Okrajové podmínky</h3>
+  <h3 id="okraje" data-step="03">Okrajové podmínky</h3>
   <figure class="boundary">
-    <a href="okraje.svg?v=4" title="Otevřít celé schéma">
-      <span><img src="okraje.svg?v=4" width="1440" height="628" loading="lazy" alt="Dvě injekční pumpy odebírají kapalinu z průhledné repliky. V modelu vstupuje kapalina zdola. Vlevo je tlakový výstup LAD, vpravo výstup LCx s předepsaným průtokem."></span>
-      <span aria-hidden="true"><img src="okraje.svg?v=4" width="1440" height="628" loading="lazy" alt=""></span>
+    <a href="okraje.svg?v=5" title="Otevřít celé schéma">
+      <span><img src="okraje.svg?v=5" width="1440" height="628" loading="lazy" alt="Dvě injekční pumpy odebírají kapalinu z průhledné repliky. V modelu vstupuje kapalina zdola. Vlevo je tlakový výstup LAD, vpravo výstup LCx s předepsaným průtokem."></span>
+      <span aria-hidden="true"><img src="okraje.svg?v=5" width="1440" height="628" loading="lazy" alt=""></span>
     </a>
     <figcaption>Zapojení dvojice injekčních pump a odpovídající řezy modelem. Úhly měřím od osy kmene. Délky větví jsou zkrácené.</figcaption>
   </figure>
@@ -125,22 +132,22 @@
     <div class="bc-item">
       <dt><span style="--key:#0877aa">A</span>Vstup do kmene</dt>
       <dd><b>V pokusu</b> Obě pumpy společně určují, kolik kapaliny musí kmenem přitéct.</dd>
-      <dd><b>V modelu</b> Zadávám plně vyvinutý laminární profil s objemovým průtokem 77,2&nbsp;ml·min⁻¹. Odpovídá přítoku dlouhou přímou trubicí. Rychlost je největší na ose a na stěně klesá k nule.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Inlet → Laminar inflow</strong> Předepisuji objemový průtok 77,2&nbsp;ml·min⁻¹. V kruhovém kmeni má plně vyvinuté laminární proudění parabolický profil. Rychlost je na ose dvojnásobkem střední rychlosti a u stěny klesá k nule.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#00797d">B</span>Přední větev LAD</dt>
       <dd><b>V pokusu</b> První pumpa odebírá 80&nbsp;% nebo 55&nbsp;% celkového průtoku.</dd>
-      <dd><b>V modelu</b> Na výstupním řezu zadávám referenční tlak 0&nbsp;Pa a nulové viskózní napětí. Průtok touto větví vychází z bilance. Nula je začátek tlakové stupnice pro výpočet rozdílů tlaku.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Outlet → Pressure, no viscous stress</strong> Zadávám referenční tlak 0&nbsp;Pa a nulovou viskózní složku napětí působícího na výstupní řez. Rychlostní profil nechávám volný. Průtok LAD vychází z rozdílu mezi přítokem a odtokem LCx.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#0877aa">C</span>Obvodová větev LCx</dt>
       <dd><b>V pokusu</b> Druhá pumpa odebírá zbývajících 20&nbsp;% nebo 45&nbsp;% kapaliny.</dd>
-      <dd><b>V modelu</b> Zadávám objemový průtok ve výši 20&nbsp;% nebo 45&nbsp;% přítoku. Plně vyvinutý laminární profil na výstupu odpovídá pokračování větve rovnou trubicí. Tlak v řezu dopočítá model.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Outlet → Laminar outflow</strong> Předepisuji objemový průtok ve výši 20&nbsp;% nebo 45&nbsp;% přítoku. Plně vyvinutý parabolický profil odpovídá pokračování větve rovnou trubicí. Tlak v řezu dopočítá model.</span></dd>
     </div>
     <div class="bc-item">
       <dt><span style="--key:#193748">D</span>Stěna repliky</dt>
       <dd><b>V pokusu</b> Kapalina omývá vnitřní povrch silikonové repliky včetně hrotu mezi větvemi.</dd>
-      <dd><b>V modelu</b> Deformaci silikonu zanedbávám. Na celé stěně zadávám nulovou rychlost ve všech směrech. Kapalina neprochází stěnou ani po ní neklouže. Smykové napětí na stěně vychází z výpočtu.</dd>
+      <dd><b>V modelu</b><span class="bc-setting"><strong>Wall → No slip</strong> Stěnu považuji za pevnou. Včetně hrotu větvení na ní zadávám nulovou rychlost ve všech směrech. Kapalina nemůže stěnou protékat ani po ní klouzat. Smykové napětí vychází z výpočtu.</span></dd>
     </div>
   </dl>
 <details><summary>Rozdělení průtoku mezi obě čerpadla</summary>
@@ -149,19 +156,12 @@
 <tr><td>20</td><td>77,2</td><td>15,44</td><td>61,76</td></tr>
 <tr><td>45</td><td>77,2</td><td>34,74</td><td>42,46</td></tr>
 </tbody></table></div>
-<p>Druhé rozdělení vychází z Murrayova zákona. Oba případy používají stejný vyvinutý přítok. Na tlakové hranici LAD nenastavuji rychlostní profil. Sílu, kterou na kapalinu působí navazující část okruhu, zastupuje pouze tlak.</p>
+<p>Druhé rozdělení vychází z Murrayova zákona. Oba případy používají stejný vyvinutý přítok. Referenční tlak na LAD určuje počátek tlakové stupnice pro výpočet tlakových rozdílů.</p>
 </details>
-  <h3 id="sit" data-step="03">Výpočetní síť</h3>
+  <h3 id="sit" data-step="04">Výpočetní síť</h3>
   <p>Při rozdělení průtoku 80 a 20&nbsp;% jsem porovnal tři sítě s 0,27 až 1,23 milionu prvků. Odhad nejistoty metodou GCI je do 3,4&nbsp;% u průtoků, rychlostí a tlakové ztráty a 5 až 9&nbsp;% u plošně průměrovaného smyku.</p>
-  <h3 id="vztahy" data-step="04">Fyzikální vztahy</h3>
-  <p>V přímém kmeni proudí kapalina nejrychleji uprostřed. Setrvačnost nese rychlé jádro k hrotu větvení. U vnější stěny se pomalý proud může odtrhnout a vracet zpět.</p>
-<dl class="model-laws">
-  <div><dt>Reynoldsovo číslo (bezrozměrné)</dt><dd><math class="vzorec"><mi>Re</mi><mo>=</mo><mfrac><mrow><mi>ρ</mi><mover><mi>U</mi><mo>¯</mo></mover><mi>D</mi></mrow><mrow><mi>μ</mi></mrow></mfrac></math><p>Re porovnává setrvačnost kapaliny s účinkem viskozity. Pro Re&nbsp;=&nbsp;250, směs z pokusu a průměr kmene 2,25&nbsp;mm vychází střední rychlost 0,324&nbsp;m·s⁻¹. Vynásobením plochou průřezu získám přítok 77,2&nbsp;ml·min⁻¹.</p></dd></div>
-  <div><dt>Smykové napětí v přímé trubce (Pa)</dt><dd><math class="vzorec"><mi>τ</mi><mo>=</mo><mfrac><mrow><mn>8</mn><mi>μ</mi><mover><mi>U</mi><mo>¯</mo></mover></mrow><mrow><mi>D</mi></mrow></mfrac></math><p>Na stěně kapalina stojí. Čím strměji roste rychlost směrem od stěny, tím větší je smykové napětí. V přímém kmeni dává vzorec 3,544&nbsp;Pa a model 3,543&nbsp;Pa. Ve větvení už smyk počítám z místních změn rychlosti.</p></dd></div>
-</dl>
-<p class="note">Ū je střední rychlost v kmeni (m·s⁻¹), D jeho průměr (m) a τ smykové napětí (Pa). Směs má hustotu ρ&nbsp;=&nbsp;1&nbsp;057,5&nbsp;kg·m⁻³ a dynamickou viskozitu μ&nbsp;=&nbsp;3,08&nbsp;mPa·s.</p>
   <h3 id="overeni" data-step="05">Ověření výsledků</h3>
-  <p>Smyk na stěně přímého kmene se od vzorce výše liší o 0,03&nbsp;%. Barevné mapy rychlosti z článku jsem převedl na pásma škály široká 0,28&nbsp;Ū, umístil je na geometrii modelu s odchylkou obrysů 19 až 44&nbsp;µm a po krocích 0,01&nbsp;mm porovnal s pásmem modelu. Stejně jsem vyhodnotil i výpočet autorů. V řezu na vstupu do přední větve u dělení 80/20 vyšla shoda 98&nbsp;%, oblast rychlejší než 2&nbsp;Ū zabírá v modelu 5&nbsp;% plochy řezu, v měření 7&nbsp;%.</p>
+  <p>Smyk na stěně přímého kmene se od analytického řešení liší o 0,03&nbsp;%. Barevné mapy rychlosti z článku jsem převedl na pásma škály široká 0,28&nbsp;Ū, umístil je na geometrii modelu s odchylkou obrysů 19 až 44&nbsp;µm a po krocích 0,01&nbsp;mm porovnal s pásmem modelu. Stejně jsem vyhodnotil i výpočet autorů. V řezu na vstupu do přední větve u dělení 80/20 vyšla shoda 98&nbsp;%, oblast rychlejší než 2&nbsp;Ū zabírá v modelu 5&nbsp;% plochy řezu, v měření 7&nbsp;%.</p>
 <p class="note"><strong>Hranice modelu.</strong> Proud je ustálený, bez pulzu srdce, a stěna je pevná. Body blíž než 60&nbsp;µm ke stěně jsem vynechal, protože měření s hloubkou ostrosti 0,42&nbsp;mm tam rychlost rozmazává.</p>
 </section>
     </main>

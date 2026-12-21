@@ -131,24 +131,27 @@
 </g>
 <circle cx="49" cy="111" r="16" fill="#00797d" stroke="none" stroke-width="1"/>
 <text x="49" y="118" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">B</text>
-<text x="75" y="118" font-size="22" fill="#00797d" font-weight="650" text-anchor="start">Přední větev · LAD</text>
-<text x="159" y="144" font-size="23" fill="#00797d" font-weight="600" text-anchor="middle">0 Pa</text>
-<circle cx="535" cy="234" r="16" fill="#0877aa" stroke="none" stroke-width="1"/>
-<text x="535" y="241" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">C</text>
-<text x="561" y="241" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">Větev LCx</text>
-<text x="600" y="280" font-size="23" fill="#0877aa" font-weight="600" text-anchor="middle">20 nebo 45 %</text>
+<text x="75" y="118" font-size="22" fill="#00797d" font-weight="650" text-anchor="start">Outlet · LAD</text>
+<text x="166" y="144" font-size="21" fill="#00797d" font-weight="600" text-anchor="middle">Tlak 0 Pa</text>
+<circle cx="513" cy="234" r="16" fill="#0877aa" stroke="none" stroke-width="1"/>
+<text x="513" y="241" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">C</text>
+<text x="539" y="241" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">Outlet · LCx</text>
+<text x="587" y="278" font-size="21" fill="#0877aa" font-weight="600" text-anchor="middle">Laminar outflow</text>
+<text x="587" y="309" font-size="21" fill="#0877aa" font-weight="600" text-anchor="middle">20 nebo 45 %</text>
 <path d="M535 211L516 174" stroke="#0877aa" stroke-width="2" fill="none" />
 <circle cx="516" cy="174" r="5" fill="#0877aa" stroke="#ffffff" stroke-width="1.8"/>
 <circle cx="497" cy="412" r="16" fill="#193748" stroke="none" stroke-width="1"/>
 <text x="497" y="419" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">D</text>
-<text x="523" y="419" font-size="22" fill="#193748" font-weight="650" text-anchor="start">Pevná stěna</text>
+<text x="523" y="419" font-size="22" fill="#193748" font-weight="650" text-anchor="start">Wall · No slip</text>
 <path d="M479 414H445L406 386" stroke="#193748" stroke-width="2" fill="none" />
 <circle cx="406" cy="386" r="5" fill="#193748" stroke="#ffffff" stroke-width="1.8"/>
-<text x="578" y="451" font-size="22" fill="#476573" font-weight="600" text-anchor="middle">Bez skluzu</text>
+<text x="578" y="451" font-size="22" fill="#476573" font-weight="600" text-anchor="middle">Pevná stěna</text>
 <circle cx="53" cy="453" r="16" fill="#0877aa" stroke="none" stroke-width="1"/>
 <text x="53" y="460" font-size="21" fill="#ffffff" font-weight="700" text-anchor="middle">A</text>
-<text x="79" y="460" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">Kmen · LM</text>
-<text x="142" y="500" font-size="23" fill="#0877aa" font-weight="600" text-anchor="middle">77,2 ml·min⁻¹</text>
+<text x="79" y="460" font-size="22" fill="#0877aa" font-weight="650" text-anchor="start">Inlet · LM</text>
+<text x="142" y="492" font-size="21" fill="#0877aa" font-weight="600" text-anchor="middle">Laminar inflow</text>
+<text x="142" y="523" font-size="21" fill="#0877aa" font-weight="600" text-anchor="middle">Parabolický profil</text>
+<text x="142" y="554" font-size="23" fill="#0877aa" font-weight="600" text-anchor="middle">77,2 ml·min⁻¹</text>
 <path d="M239 492H275L310 526" stroke="#0877aa" stroke-width="2" fill="none" />
 <circle cx="310" cy="526" r="5" fill="#0877aa" stroke="#ffffff" stroke-width="1.8"/>
 <path d="M358 582V541" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#a0877aa)"/>
