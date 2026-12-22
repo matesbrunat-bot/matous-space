@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="en" role="img" aria-labelledby="tit"><title id="tit">From a beam connection to a tensile test</title><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="en" role="img" aria-labelledby="tit"><title id="tit">Practical example and model of a T-stub tensile test</title><defs>
 <marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#00797d"/></marker>
 <marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#0877aa"/></marker>
 <marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#193748"/></marker>
@@ -6,19 +6,19 @@
 <marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#b2552d"/></marker>
 <marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#bc4434"/></marker>
 </defs><rect width="1500" height="568" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI, Arial, sans-serif">
-<path d="M479 282h42m-11 -11 11 11-11 11" fill="none" stroke="#00797d" stroke-width="4"/>
+<path d="M500 101V540" fill="none" stroke="#d4e4e6" stroke-width="1.5"/>
 <path d="M979 282h42m-11 -11 11 11-11 11" fill="none" stroke="#00797d" stroke-width="4"/>
 <text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text>
-<text x="87" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Steel frame</text>
+<text x="87" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Practical example</text>
 <path d="M40 78h420" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
 <path d="M40 78h28" fill="none" stroke="#00797d" stroke-width="4"/>
 <g transform="translate(250 278) scale(1)">
 <path d="M-171 -138h67v280h-67Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
 <path d="M-176 -138h11v280h-11Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
 <path d="M-110 -138h11v280h-11Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
-<path d="M-86 -83h256v166h-256Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
-<path d="M-86 -88h256v13h-256Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
-<path d="M-86 75h256v13h-256Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
+<path d="M-86 -83h198v166h-198Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+<path d="M-86 -88h198v13h-198Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
+<path d="M-86 75h198v13h-198Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
 <path d="M-99 -120h13v240h-13Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
 <path d="M-119 -108h51v8h-51Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
 <path d="M-122 -112h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
@@ -32,17 +32,17 @@
 <path d="M-119 100h51v8h-51Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
 <path d="M-122 96h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
 <path d="M-84 96h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
-<path d="M-132 -130H-42V-43H-132Z" fill="none" stroke="#00797d" stroke-width="3" stroke-dasharray="7 6"/>
-<path d="M54 -145H-14L-50 -108" fill="none" stroke="#00797d" stroke-width="2" marker-end="url(#m00797d)"/>
-<text x="57" y="-155" fill="#00797d" font-size="20" font-weight="500" text-anchor="middle">Tension zone</text>
-<path d="M39 -28v-34" fill="none" stroke="#193748" stroke-width="2" marker-end="url(#m193748)"/>
-<text x="39" y="-1" fill="#193748" font-size="20" font-weight="500" text-anchor="middle">Beam</text>
-<path d="M24 125H-38L-93 90" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#mb2552d)"/>
-<text x="32" y="132" fill="#b2552d" font-size="20" font-weight="500" text-anchor="start">End plate</text>
+<path d="M116 -82H191" fill="none" stroke="#bc4434" stroke-width="4" marker-end="url(#mbc4434)"/>
+<text x="155" y="-103" fill="#bc4434" font-size="20" font-weight="650" text-anchor="middle">Tension</text>
+<path d="M191 82H116" fill="none" stroke="#0877aa" stroke-width="4" marker-end="url(#m0877aa)"/>
+<text x="155" y="113" fill="#0877aa" font-size="20" font-weight="650" text-anchor="middle">Compression</text>
+<text x="12" y="7" fill="#193748" font-size="20" font-weight="500" text-anchor="middle">Beam</text>
+<path d="M0 -145H-49L-93 -112" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#mb2552d)"/>
+<text x="4" y="-151" fill="#b2552d" font-size="20" font-weight="500" text-anchor="start">End plate</text>
 <text x="-139" y="171" fill="#193748" font-size="20" font-weight="500" text-anchor="middle">Column</text>
 </g>
 <text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text>
-<text x="587" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Tensile test</text>
+<text x="587" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">T-stub test</text>
 <path d="M540 78h420" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
 <path d="M540 78h28" fill="none" stroke="#00797d" stroke-width="4"/>
 <g transform="translate(750 278) scale(1)">
@@ -83,7 +83,7 @@
 <text x="87" y="140" fill="#476573" font-size="20" font-weight="500" text-anchor="start">Grip</text>
 </g>
 <text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text>
-<text x="1087" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Flange bending</text>
+<text x="1087" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Model of the test</text>
 <path d="M1040 78h420" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
 <path d="M1040 78h28" fill="none" stroke="#00797d" stroke-width="4"/>
 <g transform="translate(1250 278) scale(1)">
@@ -118,9 +118,9 @@
 <text x="-133" y="104" fill="#bc4434" font-size="20" font-weight="500" text-anchor="middle">Contact</text>
 <text x="-133" y="128" fill="#bc4434" font-size="20" font-weight="500" text-anchor="middle">force</text>
 </g>
-<text x="250" y="505" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">As the beam bends, part of the end</text>
-<text x="250" y="534" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">plate pulls away from the column.</text>
-<text x="750" y="505" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">Two bolted T-stubs isolate</text>
-<text x="750" y="534" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">the part in tension.</text>
-<text x="1250" y="505" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">The flanges separate at the centre.</text>
-<text x="1250" y="534" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">They still touch beyond the bolts.</text></g></svg>
+<text x="250" y="505" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">Here the upper beam flange pulls</text>
+<text x="250" y="534" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">the plate away from the column.</text>
+<text x="750" y="505" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">The grips pull on the two webs.</text>
+<text x="750" y="534" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">Two bolts clamp the flanges together.</text>
+<text x="1250" y="505" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">I calculate how the flanges bend</text>
+<text x="1250" y="534" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">and how bolt tension increases.</text></g></svg>
