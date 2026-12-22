@@ -10,7 +10,8 @@
     <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/">
     <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/">
     <link rel="stylesheet" href="../assets/sekce.css?v=10">
-    <link rel="stylesheet" href="portfolio.css">
+    <link rel="stylesheet" href="portfolio.css?v=2">
+    <script defer src="portfolio.js?v=1"></script>
     <link rel="stylesheet" href="../assets/site-menu.css?v=3">
     <script src="../assets/site-menu.js?v=4" defer></script>
   </head>
@@ -18,169 +19,209 @@
     <div class="shell">
       <header class="section-bar">
         <a class="site-logo" href="../" data-sekce="portfolio" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
+        <a class="all-studies" href="#studie">Všechny studie ↓</a>
         <nav class="lang-switch" aria-label="Jazyk">
           <a href="./" lang="cs" hreflang="cs" aria-current="page">CZ</a>
           <a href="../en/portfolio/" lang="en" hreflang="en">EN</a>
         </nav>
       </header>
       <main>
-        <header class="folio-intro">
-          <h1>Portfolio</h1>
-          <p>Fyzikální modelování a simulace metodou konečných prvků.</p>
-          <nav class="folio-index" aria-label="Témata portfolia">
-            <a href="#validace">Validace <span>6</span></a>
-            <a href="#replikace">Replikace <span>4</span></a>
-            <a href="#uceni">Učení <span>1</span></a>
-            <a href="#prumysl">Průmysl <span>1</span></a>
-            <a href="#zabava">Zábava <span>0</span></a>
-          </nav>
-        </header>
-
-        <section id="validace" class="folio-section" aria-labelledby="validace-nadpis">
-          <div class="folio-heading">
-            <h2 id="validace-nadpis">Validace</h2>
+        <section class="showcase" aria-labelledby="heading">
+          <div class="intro">
+            <div class="eyebrow">Portfolio</div>
+            <h1 id="heading">Numerické simulace</h1>
+            <p>Na numerických simulacích mě nejvíc baví možnost vidět fyziku v souvislostech. Můžu sledovat, jak se děj vyvíjí v čase, nahlédnout do míst, kde se obtížně měří, a zkoumat, co se změní, když upravím jedinou podmínku.</p>
+            <p>Pracuji především s metodou konečných prvků (FEM). Složitý tvar rozdělím na síť malých prvků. V každém z nich jednoduchými funkcemi popíšu, jak se hledaná veličina mění. Propojením prvků získám soustavu rovnic pro celý model.</p>
+            <p>V portfoliu ukazuji, jak od fyzikální otázky dojdu k výsledku a jak ověřuji, že mu můžu věřit. U každé studie popisuji, co jsem zjednodušil, proč jsem se tak rozhodl a jak výpočet obstál ve srovnání s měřením nebo referenčním řešením.</p>
+            <div id="subjects" role="group" aria-label="Obory simulací" hidden>
+              <button data-field="solid" aria-pressed="true" aria-controls="preview">
+                <span class="number" aria-hidden="true">01</span><span><b>Mechanika konstrukcí</b><small>Napětí, deformace a síly ve spojích</small></span><span aria-hidden="true">→</span>
+              </button>
+              <button data-field="flow" aria-pressed="false" aria-controls="preview">
+                <span class="number" aria-hidden="true">02</span><span><b>Proudění</b><small>Rychlost, víry a smyk na stěně</small></span><span aria-hidden="true">→</span>
+              </button>
+              <button data-field="heat" aria-pressed="false" aria-controls="preview">
+                <span class="number" aria-hidden="true">03</span><span><b>Přenos tepla</b><small>Chlazení elektroniky a turbínových lopatek</small></span><span aria-hidden="true">→</span>
+              </button>
+              <button data-field="em" aria-pressed="false" aria-controls="preview">
+                <span class="number" aria-hidden="true">04</span><span><b>Elektromagnetismus</b><small>Antény a šíření elektromagnetických vln</small></span><span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <a id="show-field" href="#studie" hidden>Zobrazit studie v oboru (<span></span>) ↓</a>
           </div>
+          <figure id="preview">
+            <div class="screen">
+              <video muted loop playsinline preload="none" poster="sroubovy-spoj/nahled.webp" aria-describedby="visual"></video>
+              <button id="pause" hidden></button>
+            </div>
+            <figcaption aria-live="polite">
+              <div id="visual">Napětí von Mises (MPa) při rozevírání spoje D16</div>
+              <div class="eyebrow">Srovnání s měřením</div>
+              <div data-feature="solid" data-video="sroubovy-spoj.mp4" data-caption="Napětí von Mises (MPa) při rozevírání spoje D16">
+                <h2>Předepnutý šroubový spoj</h2>
+                <p>U sedmi tahových zkoušek jsem porovnal sílu při posuvech 10 mm a 20 mm. Průměrná absolutní procentní odchylka od měření byla 2,57 %.</p>
+                <a href="sroubovy-spoj/">Otevřít studii <span aria-hidden="true">↗</span></a>
+              </div>
+              <div data-feature="flow" data-video="bifurkace.mp4" data-caption="Dráhy částic v rychlostním poli (m·s⁻¹)" hidden>
+                <h2>Větvení věnčité tepny</h2>
+                <p>V 90 % ze 3 544 bodů spadala vypočtená rychlost do stejného nebo sousedního barevného pásma jako měření v průhledné replice tepny.</p>
+                <a href="bifurkace/">Otevřít studii <span aria-hidden="true">↗</span></a>
+              </div>
+              <div data-feature="heat" data-video="mikrokanalove-chlazeni.mp4" data-caption="Teplota vody (°C) podél kanálku a v pěti řezech" hidden>
+                <h2>Mikrokanálové chlazení elektroniky</h2>
+                <p>Když jsem zvýšil průtok vody, klesla teplota mědi pod čipem ve výpočtu o 32,0 °C. V experimentu naměřili pokles o 32,7 °C.</p>
+                <a href="mikrokanalove-chlazeni/">Otevřít studii <span aria-hidden="true">↗</span></a>
+              </div>
+              <div data-feature="em" data-video="textilni-antena.mp4" data-caption="Elektrické pole (V·m⁻¹) kolem antény ve vzduchu" hidden>
+                <h2>Textilní anténa na tělo</h2>
+                <p>Jak se změní rezonance antény po přiložení na paži? Vypočtený rezonanční kmitočet se od měření lišil o 0,3 % ve vzduchu a o 2,3 % na paži.</p>
+                <a href="textilni-antena/">Otevřít studii <span aria-hidden="true">↗</span></a>
+              </div>
+            </figcaption>
+          </figure>
+        </section>
+        <section id="studie" aria-labelledby="catalog-title">
+          <div class="catalog-head">
+            <h2 id="catalog-title">Studie <sup id="count" aria-live="polite"></sup></h2>
+            <div id="filters" hidden>
+              <select id="field" aria-label="Obor">
+                <option value="">Všechny obory</option>
+                <option value="solid">Mechanika konstrukcí</option>
+                <option value="flow">Proudění</option>
+                <option value="heat">Přenos tepla</option>
+                <option value="em">Elektromagnetismus</option>
+              </select>
+              <select id="area" aria-label="Použití">
+                <option value="">Všechna použití</option>
+                <option value="machinery">Strojírenství</option>
+                <option value="electronics">Elektronika</option>
+                <option value="medicine">Biomedicína</option>
+                <option value="energy">Energetika</option>
+                <option value="teaching">Výuka</option>
+              </select>
+              <select id="test" aria-label="Srovnání">
+                <option value="">Všechna srovnání</option>
+                <option value="measurement">Měření</option>
+                <option value="replication">Replikace</option>
+                <option value="published">Publikovaný výpočet</option>
+                <option value="exact">Analytické řešení</option>
+                <option value="benchmark">Referenční úloha</option>
+              </select>
+              <button id="clear" hidden>Zrušit filtry</button>
+            </div>
+          </div>
+          <p id="empty" hidden>Pro tuto kombinaci zatím nemám žádnou studii. Zkus změnit některý filtr.</p>
           <div class="folio-grid">
-            <a class="study-card" href="sroubovy-spoj/">
-              <img src="sroubovy-spoj/nahled.webp" width="1280" height="800" alt="Řez dvěma ocelovými profily T při posuvu 20 mm. Barvy ukazují napětí von Mises.">
+            <a class="study-card" data-field="solid" data-area="machinery" data-test="measurement" href="sroubovy-spoj/">
+              <img loading="lazy" src="sroubovy-spoj/nahled.webp" width="1280" height="800" alt="Řez dvěma ocelovými profily T při posuvu 20 mm. Barvy ukazují napětí von Mises.">
               <span class="card-body">
-                <span class="card-field">Mechanika konstrukcí</span>
+                <span class="card-field">Strojírenství · Měření</span>
                 <strong>Předepnutý šroubový spoj</strong>
                 <span class="card-question">Jak rozteč šroubů ovlivní sílu potřebnou k rozevření spoje?</span>
-                <span class="card-key">Průměrná absolutní odchylka <b>2,57&nbsp;%</b></span>
+                <span class="card-key">Průměrná absolutní procentní odchylka síly <b>2,57&nbsp;%</b></span>
                 <span class="card-meta">Sedm tahových zkoušek · prosinec 2026</span>
               </span>
             </a>
-            <a class="study-card" href="stehenni-tepna/">
-              <img src="stehenni-tepna/proud.webp" width="1248" height="736" alt="Proudnice ve zúžené tepně s rychlým proudem za hrdlem.">
+            <a class="study-card" data-field="heat flow" data-area="electronics" data-test="measurement" href="mikrokanalove-chlazeni/">
+              <img loading="lazy" src="mikrokanalove-chlazeni/nahled.webp" width="1280" height="800" alt="Teplota vody v pěti průřezech mikrokanálku.">
               <span class="card-body">
-                <span class="card-field">Biomechanika</span>
-                <strong>Pulz ve zúžené tepně</strong>
-                <span class="card-question">Jak rychlý proud vznikne za zúžením stehenní tepny?</span>
-                <span class="card-key"><b>3,32</b> vs <b>3,43</b> m/s · odchylka 3,4&nbsp;%</span>
-                <span class="card-meta">Simulace a optické měření · prosinec 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="bifurkace/">
-              <img src="bifurkace/nahled.webp" width="1280" height="800" loading="lazy" alt="Větvení věnčité tepny obarvené podle smykového napětí na stěně.">
-              <span class="card-body">
-                <span class="card-field">Biomechanika</span>
-                <strong>Větvení věnčité tepny</strong>
-                <span class="card-question">Sedí můj model na rychlost změřenou mikroskopem v průhledné replice tepny?</span>
-                <span class="card-key"><b>90&nbsp;%</b> bodů do jednoho pásma od měření</span>
-                <span class="card-meta">Simulace a skutečné měření µPIV · prosinec 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="textilni-antena/">
-              <img src="textilni-antena/nahled.webp" width="1280" height="800" loading="lazy" alt="Okamžité elektrické pole kolem textilní antény ve volném prostoru a v příčném řezu paží.">
-              <span class="card-body">
-                <span class="card-field">Elektromagnetismus</span>
-                <strong>Textilní anténa na tělo</strong>
-                <span class="card-question">Předpoví můj model, kde naměřená anténa z filcu rezonuje ve vzduchu a na paži?</span>
-                <span class="card-key">Rezonance: odchylka <b>0,3&nbsp;%</b>, na paži <b>2,3&nbsp;%</b></span>
-                <span class="card-meta">Simulace a skutečné měření · prosinec 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="mikrokanalove-chlazeni/">
-              <img src="mikrokanalove-chlazeni/nahled.webp" width="1280" height="800" loading="lazy" alt="Teplota vody v pěti průřezech mikrokanálku.">
-              <span class="card-body">
-                <span class="card-field">Přenos tepla</span>
+                <span class="card-field">Elektronika · Měření</span>
                 <strong>Mikrokanálové chlazení elektroniky</strong>
                 <span class="card-question">O kolik ochladí vyšší průtok měď pod čipem?</span>
                 <span class="card-key">Pokles o <b>32,0 °C</b>, naměřeno <b>32,7 °C</b></span>
                 <span class="card-meta">Qu &amp; Mudawar · 2002</span>
               </span>
             </a>
-            <a class="study-card" href="metapovrch/">
-              <img src="metapovrch/nahled.webp" width="1280" height="800" loading="lazy" alt="Okamžité elektrické pole nad měděným motivem metapovrchu při třech rezonancích.">
+            <a class="study-card" data-field="flow" data-area="medicine" data-test="measurement" href="bifurkace/">
+              <img loading="lazy" src="bifurkace/nahled.webp" width="1280" height="800" alt="Větvení věnčité tepny obarvené podle smykového napětí na stěně.">
               <span class="card-body">
-                <span class="card-field">Elektromagnetismus</span>
-                <strong>Metapovrch s kotvičkami</strong>
-                <span class="card-question">Předpoví můj model, na kterých kmitočtech naměřená deska s měděnými kotvičkami pohlcuje mikrovlny?</span>
-                <span class="card-key">Tři rezonance: odchylka <b>1,0</b>, <b>3,4</b> a <b>1,0&nbsp;%</b></span>
+                <span class="card-field">Biomedicína · Měření</span>
+                <strong>Větvení věnčité tepny</strong>
+                <span class="card-question">Sedí můj model na rychlost změřenou mikroskopem v průhledné replice tepny?</span>
+                <span class="card-key"><b>90&nbsp;%</b> bodů do jednoho pásma od měření</span>
+                <span class="card-meta">Simulace a skutečné měření µPIV · prosinec 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="em" data-area="electronics" data-test="measurement" href="textilni-antena/">
+              <img loading="lazy" src="textilni-antena/nahled.webp" width="1280" height="800" alt="Okamžité elektrické pole kolem textilní antény ve volném prostoru a v příčném řezu paží.">
+              <span class="card-body">
+                <span class="card-field">Elektronika · Měření</span>
+                <strong>Textilní anténa na tělo</strong>
+                <span class="card-question">Předpoví můj model, kde naměřená anténa z filcu rezonuje ve vzduchu a na paži?</span>
+                <span class="card-key">Rezonance: odchylka <b>0,3&nbsp;%</b>, na paži <b>2,3&nbsp;%</b></span>
                 <span class="card-meta">Simulace a skutečné měření · prosinec 2026</span>
               </span>
             </a>
-          </div>
-        </section>
-
-        <section id="replikace" class="folio-section" aria-labelledby="replikace-nadpis">
-          <div class="folio-heading">
-            <h2 id="replikace-nadpis">Replikace</h2>
-          </div>
-          <div class="folio-grid">
-            <a class="study-card" href="vydut/">
-              <img src="vydut/nahled.webp" width="1280" height="800" loading="lazy" alt="Výduť mozkové tepny obarvená podle smykového napětí na stěně.">
+            <a class="study-card" data-field="heat" data-area="energy" data-test="measurement" href="nasa-c3x/">
+              <img loading="lazy" src="nasa-c3x/nahled.webp" width="1280" height="800" alt="Teplotní pole v oceli chlazené lopatky turbíny s deseti kanálky a body termočlánků.">
               <span class="card-body">
-                <span class="card-field">Biomechanika</span>
-                <strong>Výduť mozkové tepny</strong>
-                <span class="card-question">Dá můj model stejné proudění a smyk na stěně jako publikovaný výpočet?</span>
-                <span class="card-key">Korelace rychlostí <b>0,996</b> s výpočtem autorů</span>
-                <span class="card-meta">Simulace a data z literatury · prosinec 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="stenoza/">
-              <img src="stenoza/nahled.webp" width="1280" height="800" loading="lazy" alt="Rychlý proud za zúžením trubice a zóna zpětného proudění u stěny.">
-              <span class="card-body">
-                <span class="card-field">Tekutiny</span>
-                <strong>Proudění zúženou trubicí</strong>
-                <span class="card-question">Zopakuje můj model přímou numerickou simulaci proudu za zúžením?</span>
-                <span class="card-key">Rychlost na ose: odchylka pod <b>0,05&nbsp;%</b></span>
-                <span class="card-meta">Simulace a DNS z literatury · prosinec 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="fibrin/">
-              <img src="fibrin/nahled.webp" width="1280" height="800" loading="lazy" alt="Koncentrace trombinu, fibrinogenu a monomeru fibrinu v kanálu pod zdrojem trombinu.">
-              <span class="card-body">
-                <span class="card-field">Biochemie proudění</span>
-                <strong>Vznik fibrinu v proudu</strong>
-                <span class="card-question">Počítá můj reakčně-transportní model trombin a fibrin správně?</span>
-                <span class="card-key">Reakce proti přesnému řešení: <b>0,0003&nbsp;%</b></span>
-                <span class="card-meta">Simulace a data z literatury · prosinec 2026</span>
-              </span>
-            </a>
-          </div>
-        </section>
-
-        <section id="uceni" class="folio-section" aria-labelledby="uceni-nadpis">
-          <div class="folio-heading">
-            <h2 id="uceni-nadpis">Učení</h2>
-          </div>
-          <div class="folio-grid">
-            <a class="study-card" href="obtekani-valce/">
-              <img src="obtekani-valce/nahled.webp" width="1280" height="800" loading="lazy" alt="Vířivost za válcem v kanálu: střídavě se odtrhávající víry Kármánovy vírové stezky.">
-              <span class="card-body">
-                <span class="card-field">Tekutiny</span>
-                <strong>Obtékání válce v kanálu</strong>
-                <span class="card-question">Proč se za válcem začnou střídavě odtrhávat víry a jak to spočítat přesně?</span>
-                <span class="card-key">Odpor při Re 20: odchylka <b>0,0002&nbsp;%</b></span>
-                <span class="card-meta">Simulace a benchmark DFG · prosinec 2026</span>
-              </span>
-            </a>
-          </div>
-        </section>
-
-        <section id="prumysl" class="folio-section" aria-labelledby="prumysl-nadpis">
-          <div class="folio-heading">
-            <h2 id="prumysl-nadpis">Průmysl</h2>
-          </div>
-          <div class="folio-grid">
-            <a class="study-card" href="nasa-c3x/">
-              <img src="nasa-c3x/nahled.webp" width="1280" height="800" loading="lazy" alt="Teplotní pole v oceli chlazené lopatky turbíny s deseti kanálky a body termočlánků.">
-              <span class="card-body">
-                <span class="card-field">Teplo</span>
+                <span class="card-field">Energetika · Měření</span>
                 <strong>Chlazená lopatka turbíny</strong>
                 <span class="card-question">Jak horký bude kov lopatky v proudu plynu kolem 800&nbsp;K?</span>
                 <span class="card-key">Teplota kovu: odchylka <b>1,0</b> a <b>1,2&nbsp;K</b> na 75 čidlech</span>
                 <span class="card-meta">Simulace a měření NASA · prosinec 2026</span>
               </span>
             </a>
-          </div>
-        </section>
-
-        <section id="zabava" class="folio-section is-empty" aria-labelledby="zabava-nadpis">
-          <div class="folio-heading">
-            <h2 id="zabava-nadpis">Zábava</h2>
+            <a class="study-card" data-field="flow" data-area="teaching" data-test="benchmark" href="obtekani-valce/">
+              <img loading="lazy" src="obtekani-valce/nahled.webp" width="1280" height="800" alt="Vířivost za válcem v kanálu: střídavě se odtrhávající víry Kármánovy vírové stezky.">
+              <span class="card-body">
+                <span class="card-field">Výuka · Referenční úloha</span>
+                <strong>Obtékání válce v kanálu</strong>
+                <span class="card-question">Proč se za válcem začnou střídavě odtrhávat víry a jak to spočítat přesně?</span>
+                <span class="card-key">Odpor při Re = 20 (bezrozměrné): odchylka <b>0,0002&nbsp;%</b></span>
+                <span class="card-meta">Simulace a benchmark DFG · prosinec 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="flow" data-area="medicine" data-test="measurement" href="stehenni-tepna/">
+              <img loading="lazy" src="stehenni-tepna/proud.webp" width="1248" height="736" alt="Proudnice ve zúžené tepně s rychlým proudem za hrdlem.">
+              <span class="card-body">
+                <span class="card-field">Biomedicína · Měření</span>
+                <strong>Pulz ve zúžené tepně</strong>
+                <span class="card-question">Jak rychlý proud vznikne za zúžením stehenní tepny?</span>
+                <span class="card-key"><b>3,32</b> vs <b>3,43</b> m·s⁻¹ · odchylka 3,4&nbsp;%</span>
+                <span class="card-meta">Simulace a optické měření · prosinec 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="em" data-area="electronics" data-test="measurement" href="metapovrch/">
+              <img loading="lazy" src="metapovrch/nahled.webp" width="1280" height="800" alt="Okamžité elektrické pole nad měděným motivem metapovrchu při třech rezonancích.">
+              <span class="card-body">
+                <span class="card-field">Elektronika · Měření</span>
+                <strong>Metapovrch s kotvičkami</strong>
+                <span class="card-question">Předpoví můj model, na kterých kmitočtech naměřená deska s měděnými kotvičkami pohlcuje mikrovlny?</span>
+                <span class="card-key">Tři rezonance: odchylka <b>1,0</b>, <b>3,4</b> a <b>1,0&nbsp;%</b></span>
+                <span class="card-meta">Simulace a skutečné měření · prosinec 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="flow" data-area="medicine" data-test="published replication" href="vydut/">
+              <img loading="lazy" src="vydut/nahled.webp" width="1280" height="800" alt="Výduť mozkové tepny obarvená podle smykového napětí na stěně.">
+              <span class="card-body">
+                <span class="card-field">Biomedicína · Publikovaný výpočet</span>
+                <strong>Výduť mozkové tepny</strong>
+                <span class="card-question">Dá můj model stejné proudění a smyk na stěně jako publikovaný výpočet?</span>
+                <span class="card-key">Korelace rychlostí <b>0,996</b> (bezrozměrná) s výpočtem autorů</span>
+                <span class="card-meta">Simulace a data z literatury · prosinec 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="flow" data-area="teaching" data-test="published replication" href="stenoza/">
+              <img loading="lazy" src="stenoza/nahled.webp" width="1280" height="800" alt="Rychlý proud za zúžením trubice a zóna zpětného proudění u stěny.">
+              <span class="card-body">
+                <span class="card-field">Výuka · Publikovaný výpočet</span>
+                <strong>Proudění zúženou trubicí</strong>
+                <span class="card-question">Zopakuje můj model přímou numerickou simulaci proudu za zúžením?</span>
+                <span class="card-key">Rychlost na ose: odchylka pod <b>0,05&nbsp;%</b></span>
+                <span class="card-meta">Simulace a DNS z literatury · prosinec 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="flow" data-area="medicine" data-test="exact replication" href="fibrin/">
+              <img loading="lazy" src="fibrin/nahled.webp" width="1280" height="800" alt="Koncentrace trombinu, fibrinogenu a monomeru fibrinu v kanálu pod zdrojem trombinu.">
+              <span class="card-body">
+                <span class="card-field">Biomedicína · Analytické řešení</span>
+                <strong>Vznik fibrinu v proudu</strong>
+                <span class="card-question">Počítá můj reakčně-transportní model trombin a fibrin správně?</span>
+                <span class="card-key">Reakce proti přesnému řešení: <b>0,0003&nbsp;%</b></span>
+                <span class="card-meta">Simulace a data z literatury · prosinec 2026</span>
+              </span>
+            </a>
           </div>
         </section>
       </main>

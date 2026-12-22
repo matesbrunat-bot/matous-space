@@ -1,44 +1,99 @@
-.folio-intro { padding-top: clamp(2.2rem, 6vw, 6rem); max-width: 60rem; }
-.folio-intro h1 { font: 400 clamp(4.2rem, 9vw, 9rem)/.95 var(--serif); letter-spacing: -.035em; }
-.folio-intro p { max-width: 46ch; margin-top: 1.1rem; font-size: clamp(1.08rem, 1.5vw, 1.4rem); color: #495552; }
-
-.folio-index { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.7rem; }
-.folio-index a {
-  display: inline-flex; align-items: center; gap: .55rem; padding: .5rem .85rem;
-  border: 1px solid #c3d1c7; border-radius: 999px; background: #f3f6f0;
-  color: #20423a; text-decoration: none; font-size: 1rem;
+.portfolio-page {
+  --ink: #153a34; --accent: #006f6d; --rule: #cbd8d1; --navy: #0b1e31;
+  color: var(--ink);
 }
-.folio-index a:hover { border-color: #557a6c; }
-.folio-index span {
-  min-width: 1.45rem; padding: .05rem .4rem; border-radius: 999px; background: #dfe8e0;
-  font-size: .8rem; text-align: center; color: #3b5a50;
+.portfolio-page .shell { max-width: 92rem; }
+.portfolio-page [hidden] { display: none; }
+.all-studies { margin-left: auto; font-size: .95rem; text-decoration: none; }
+.portfolio-page .section-bar .lang-switch { margin-left: 0; }
+main button, main select {
+  font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0;
 }
-
-.folio-section { margin-top: clamp(3rem, 6vw, 5.5rem); padding-top: 1.4rem; border-top: 1px solid var(--rule); scroll-margin-top: 1.5rem; }
-.folio-heading { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: .4rem 2.5rem; align-items: baseline; }
-.folio-heading h2 { font: 400 clamp(2.3rem, 3.6vw, 3.4rem)/1 var(--serif); letter-spacing: -.02em; }
-.folio-heading p { max-width: 58ch; color: #52605b; }
-
-.folio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1.4rem; margin-top: 1.6rem; }
-
-.study-card {
-  display: flex; flex-direction: column; overflow: hidden; margin: 0;
-  border: 1px solid #cbd1ca; border-radius: .3rem; background: #fff;
-  color: inherit; text-decoration: none;
+main :focus-visible { outline: 3px solid #d06221; outline-offset: 3px; }
+.showcase {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); gap: 5%;
+  align-items: center; margin: clamp(2rem, 3.4vw, 3.5rem) 0;
 }
-a.study-card:hover { border-color: #557a6c; box-shadow: 0 6px 22px #20423a1a; }
-a.study-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.study-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #102d30; border-bottom: 1px solid #e1e6df; }
-.card-body { display: flex; flex-direction: column; gap: .35rem; padding: 1rem 1.1rem 1.15rem; }
-.card-field { font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: #6a5a3d; }
-.card-body strong { font: 400 1.75rem/1.08 var(--serif); }
-.card-question { color: #4b5754; }
-.card-key { margin-top: .35rem; padding: .45rem .6rem; border-radius: .2rem; background: #f3f6f0; color: #20423a; font-size: .95rem; }
-.card-key b { font-weight: 600; }
-.card-meta { margin-top: .2rem; font-size: .82rem; color: #6b7672; }
+.eyebrow {
+  text-transform: uppercase; letter-spacing: .14em; color: var(--accent);
+  font-size: .76rem; font-weight: 600;
+}
+main h1, main h2 { font: 400 clamp(2.8rem, 5.55vw, 5.4rem)/1.07 var(--serif); letter-spacing: -.035em; }
+:lang(en) .intro h1 { font-size: clamp(2.55rem, 5vw, 4.8rem); }
+.intro h1 { margin: .4rem 0 1rem; }
+.intro p { margin: .64rem 0; line-height: 1.48; color: #35534f; text-wrap: pretty; }
+#subjects { margin-top: 1.6rem; border-bottom: 1px solid var(--rule); }
+#subjects button {
+  position: relative; width: 100%; display: grid; grid-template-columns: 2.45rem 1fr auto;
+  align-items: center; text-align: left; padding: .8rem 0; border-top: 1px solid var(--rule);
+}
+#subjects .number { font: .9rem var(--mono); color: #51716d; }
+#subjects b { display: block; font: 400 clamp(1.7rem, 2.35vw, 2.25rem)/1.08 var(--serif); letter-spacing: -.02em; }
+#subjects small { display: block; margin-top: .2rem; color: #506562; font-size: .875rem; }
+#subjects button > span:last-child { font-size: 1.5rem; }
+#subjects button:is(:hover, [aria-pressed=true]) { color: var(--accent); }
+#subjects button[aria-pressed=true]::before {
+  content: ""; position: absolute; left: -1rem; height: 56%; width: 3px; top: 22%; background: var(--accent);
+}
+#show-field { display: inline-block; margin-top: 1rem; font-size: .95rem; text-underline-offset: .3em; }
+#preview { background: var(--navy); color: white; border-radius: .75rem; overflow: hidden; }
+.screen { position: relative; }
+video { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: contain; }
+#pause {
+  position: absolute; right: .85rem; top: .85rem; padding: .48rem .85rem; background: #0b1e31e6;
+  color: #dbffff; border: 1px solid #7295a2; border-radius: .4rem; font-size: .875rem;
+}
+#pause:hover { background: #1d4152; }
+figcaption { padding: 0 5% 4.5%; }
+#visual { font-size: .85rem; color: #b7d5de; padding: .8rem 0; border-bottom: 1px solid #395260; }
+figcaption .eyebrow { margin-top: 1.25rem; color: #7ce6d6; font-size: .71rem; }
+figcaption h2 { font-size: clamp(2rem, 3vw, 3.1rem); margin: .6rem 0; text-wrap: balance; }
+figcaption p { color: #d8e6e9; font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.5; text-wrap: pretty; }
+figcaption a { display: inline-block; margin-top: 1.1rem; color: #84eddf; font-weight: 600; text-decoration: none; }
+figcaption a:hover, .study-card:hover strong { text-decoration: underline; text-decoration-thickness: 1px; }
+#studie { border-top: 1px solid var(--rule); padding-top: 2rem; }
+.catalog-head, #filters { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.catalog-head { justify-content: space-between; margin-bottom: 1.7rem; }
+.catalog-head h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); }
+#count { font: .9rem var(--mono); color: var(--accent); vertical-align: top; letter-spacing: 0; }
+#filters select { max-width: 100%; border: 1px solid #abc2b9; border-radius: .4rem; padding: .6rem; font-size: .94rem; }
+#clear { text-decoration: underline; color: var(--accent); }
+.folio-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2.45rem 1.6rem; }
+.study-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; }
+.study-card img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: .5rem; background: var(--navy); }
+.card-body { display: flex; flex-direction: column; flex: 1; gap: .55rem; margin-top: 1rem; }
+.card-field { color: var(--accent); font-size: .84rem; font-weight: 600; }
+.card-body strong { font: 400 2rem/1.1 var(--serif); letter-spacing: -.02em; }
+.card-question { color: #405b56; margin-bottom: .4rem; }
+.card-key { margin-top: auto; border-top: 1px solid var(--rule); padding-top: .6rem; font-size: .94rem; }
+.card-meta { color: #546962; font-size: .83rem; }
 
-.folio-soon { margin-top: 1.2rem; color: #6b7672; font-style: italic; }
-
-@media (max-width: 47rem) {
-  .folio-heading { grid-template-columns: 1fr; }
+@media (max-width: 64rem) {
+  .folio-grid { grid-template-columns: 1fr 1fr; }
+  .showcase { grid-template-columns: minmax(0,1fr) minmax(0,1.08fr); gap: 4%; }
+  #subjects button { grid-template-columns: 1.8rem 1fr auto; }
+}
+@media (max-width: 48rem) {
+  .portfolio-page .section-bar { align-items: center; gap: .6rem; }
+  .all-studies { font-size: .84rem; }
+  .showcase { display: block; margin: 1.75rem 0; }
+  .intro h1, :lang(en) .intro h1 { font-size: clamp(2.35rem, 10.4vw, 4rem); }
+  #subjects { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; border: 0; margin-top: 1.25rem; }
+  #subjects button { display: block; padding: .8rem .1rem; border: 1px solid var(--rule); border-radius: .4rem; text-align: center; }
+  #subjects b { font: 500 .9rem/1.4 var(--sans); }
+  #subjects small, #subjects [aria-hidden], #subjects button[aria-pressed=true]::before { display: none; }
+  #subjects button[aria-pressed=true] { border-color: #339b92; background: #d6efea; }
+  #show-field { margin: .8rem 0 1.2rem; }
+  #filters select { font-size: 1rem; flex: auto; }
+  #pause { top: .45rem; right: .45rem; }
+  figcaption { padding: 0 6% 6%; }
+}
+@media (max-width: 38rem) {
+  .folio-grid { grid-template-columns: minmax(0,1fr); }
+  #filters { width: 100%; }
+  #filters select { width: 100%; }
+}
+@media (max-width: 26rem) {
+  .portfolio-page .section-bar .lang-switch { margin-left: auto; }
+  .all-studies { order: 3; width: 100%; margin: 0; }
 }

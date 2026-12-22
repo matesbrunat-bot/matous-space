@@ -10,7 +10,8 @@
     <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/">
     <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/">
     <link rel="stylesheet" href="../../assets/sekce.css?v=10">
-    <link rel="stylesheet" href="../../portfolio/portfolio.css">
+    <link rel="stylesheet" href="../../portfolio/portfolio.css?v=2">
+    <script defer src="../../portfolio/portfolio.js?v=1"></script>
     <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
     <script src="../../assets/site-menu.js?v=4" defer></script>
   </head>
@@ -18,169 +19,209 @@
     <div class="shell">
       <header class="section-bar">
         <a class="site-logo" href="../" data-sekce="portfolio" aria-label="matous.space – home"><span>matous<span class="tecka">.</span>space</span></a>
+        <a class="all-studies" href="#studie">All studies ↓</a>
         <nav class="lang-switch" aria-label="Language">
           <a href="../../portfolio/" lang="cs" hreflang="cs">CZ</a>
           <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
         </nav>
       </header>
       <main>
-        <header class="folio-intro">
-          <h1>Portfolio</h1>
-          <p>Physics modelling and finite element simulations.</p>
-          <nav class="folio-index" aria-label="Portfolio topics">
-            <a href="#validace">Validation <span>6</span></a>
-            <a href="#replikace">Replication <span>3</span></a>
-            <a href="#uceni">Learning <span>1</span></a>
-            <a href="#prumysl">Industry <span>1</span></a>
-            <a href="#zabava">Just for fun <span>0</span></a>
-          </nav>
-        </header>
-
-        <section id="validace" class="folio-section" aria-labelledby="validace-nadpis">
-          <div class="folio-heading">
-            <h2 id="validace-nadpis">Validation</h2>
+        <section class="showcase" aria-labelledby="heading">
+          <div class="intro">
+            <div class="eyebrow">Portfolio</div>
+            <h1 id="heading">Numerical simulations</h1>
+            <p>What draws me to numerical simulation is seeing how physical processes fit together. I can follow them over time, look inside places that are difficult to measure and explore what happens when I change just one condition.</p>
+            <p>I work mainly with the finite element method (FEM). I divide a complex shape into a mesh of small elements. Within each element, I use simple functions to approximate how a physical quantity varies. Connecting the elements gives me a system of equations for the entire model.</p>
+            <p>In this portfolio I show how I go from a question about physics to a result and how I check whether I can trust it. Each study explains what I simplified, why I made those choices and how the calculation compares with measurements or a reference solution.</p>
+            <div id="subjects" role="group" aria-label="Simulation fields" hidden>
+              <button data-field="solid" aria-pressed="true" aria-controls="preview">
+                <span class="number" aria-hidden="true">01</span><span><b>Structural mechanics</b><small>Stress, deformation and joint forces</small></span><span aria-hidden="true">→</span>
+              </button>
+              <button data-field="flow" aria-pressed="false" aria-controls="preview">
+                <span class="number" aria-hidden="true">02</span><span><b>Fluid flow</b><small>Velocity, vortices and wall shear stress</small></span><span aria-hidden="true">→</span>
+              </button>
+              <button data-field="heat" aria-pressed="false" aria-controls="preview">
+                <span class="number" aria-hidden="true">03</span><span><b>Heat transfer</b><small>Cooling electronics and turbine vanes</small></span><span aria-hidden="true">→</span>
+              </button>
+              <button data-field="em" aria-pressed="false" aria-controls="preview">
+                <span class="number" aria-hidden="true">04</span><span><b>Electromagnetism</b><small>Antennas and electromagnetic waves</small></span><span aria-hidden="true">→</span>
+              </button>
+            </div>
+            <a id="show-field" href="#studie" hidden>Browse this field (<span></span>) ↓</a>
           </div>
+          <figure id="preview">
+            <div class="screen">
+              <video muted loop playsinline preload="none" poster="../../portfolio/sroubovy-spoj/nahled.webp" aria-describedby="visual"></video>
+              <button id="pause" hidden></button>
+            </div>
+            <figcaption aria-live="polite">
+              <div id="visual">Von Mises stress (MPa) as joint D16 opens</div>
+              <div class="eyebrow">Comparison with measurements</div>
+              <div data-feature="solid" data-video="../../portfolio/sroubovy-spoj.mp4" data-caption="Von Mises stress (MPa) as joint D16 opens">
+                <h2>Preloaded bolted joint</h2>
+                <p>I compared forces at displacements of 10 mm and 20 mm across seven tensile tests. The mean absolute percentage error was 2.57%.</p>
+                <a href="sroubovy-spoj/">View study <span aria-hidden="true">↗</span></a>
+              </div>
+              <div data-feature="flow" data-video="../../portfolio/bifurkace.mp4" data-caption="Particle paths in the velocity field (m·s⁻¹)" hidden>
+                <h2>Branching coronary artery</h2>
+                <p>At 90% of the 3,544 points, the calculated speed fell in the same colour band as the measurement in a transparent artery replica or one band away.</p>
+                <a href="bifurkace/">View study <span aria-hidden="true">↗</span></a>
+              </div>
+              <div data-feature="heat" data-video="../../portfolio/mikrokanalove-chlazeni.mp4" data-caption="Water temperature (°C) along the channel and in five cross sections" hidden>
+                <h2>Microchannel cooling for electronics</h2>
+                <p>When I increased the water flow, the predicted copper temperature under the chip dropped by 32.0 °C. The measured drop was 32.7 °C.</p>
+                <a href="mikrokanalove-chlazeni/">View study <span aria-hidden="true">↗</span></a>
+              </div>
+              <div data-feature="em" data-video="../../portfolio/textilni-antena.mp4" data-caption="Electric field (V·m⁻¹) around the antenna in air" hidden>
+                <h2>Wearable textile antenna</h2>
+                <p>How does wearing an antenna on the arm affect its resonance? My predicted resonant frequency differed from measurements by 0.3% in air and 2.3% on the arm.</p>
+                <a href="textilni-antena/">View study <span aria-hidden="true">↗</span></a>
+              </div>
+            </figcaption>
+          </figure>
+        </section>
+        <section id="studie" aria-labelledby="catalog-title">
+          <div class="catalog-head">
+            <h2 id="catalog-title">Studies <sup id="count" aria-live="polite"></sup></h2>
+            <div id="filters" hidden>
+              <select id="field" aria-label="Field">
+                <option value="">All fields</option>
+                <option value="solid">Structural mechanics</option>
+                <option value="flow">Fluid flow</option>
+                <option value="heat">Heat transfer</option>
+                <option value="em">Electromagnetism</option>
+              </select>
+              <select id="area" aria-label="Application">
+                <option value="">All applications</option>
+                <option value="machinery">Mechanical engineering</option>
+                <option value="electronics">Electronics</option>
+                <option value="medicine">Biomedicine</option>
+                <option value="energy">Energy</option>
+                <option value="teaching">Teaching</option>
+              </select>
+              <select id="test" aria-label="Comparison">
+                <option value="">All comparisons</option>
+                <option value="measurement">Measurements</option>
+                <option value="replication">Replication</option>
+                <option value="published">Published simulation</option>
+                <option value="exact">Analytical solution</option>
+                <option value="benchmark">Benchmark</option>
+              </select>
+              <button id="clear" hidden>Reset filters</button>
+            </div>
+          </div>
+          <p id="empty" hidden>No studies match this combination. Try changing a filter.</p>
           <div class="folio-grid">
-            <a class="study-card" href="sroubovy-spoj/">
-              <img src="../../portfolio/sroubovy-spoj/nahled.webp" width="1280" height="800" alt="Section through two steel T-stubs at 20 mm displacement, coloured by von Mises stress.">
+            <a class="study-card" data-field="solid" data-area="machinery" data-test="measurement" href="sroubovy-spoj/">
+              <img loading="lazy" src="../../portfolio/sroubovy-spoj/nahled.webp" width="1280" height="800" alt="Section through two steel T-stubs at 20 mm displacement, coloured by von Mises stress.">
               <span class="card-body">
-                <span class="card-field">Structural mechanics</span>
+                <span class="card-field">Mechanical engineering · Measurements</span>
                 <strong>Preloaded bolted joint</strong>
                 <span class="card-question">How does bolt spacing affect the force needed to open a joint?</span>
                 <span class="card-key">Mean absolute percentage error <b>2.57%</b></span>
                 <span class="card-meta">Seven tensile tests · December 2026</span>
               </span>
             </a>
-            <a class="study-card" href="stehenni-tepna/">
-              <img src="stehenni-tepna/proud.webp" width="1248" height="736" alt="Streamlines in a narrowed artery, with a fast jet just past the throat.">
+            <a class="study-card" data-field="heat flow" data-area="electronics" data-test="measurement" href="mikrokanalove-chlazeni/">
+              <img loading="lazy" src="../../portfolio/mikrokanalove-chlazeni/nahled.webp" width="1280" height="800" alt="Water temperature across five microchannel sections.">
               <span class="card-body">
-                <span class="card-field">Biomechanics</span>
-                <strong>Pulsatile flow in a narrowed artery</strong>
-                <span class="card-question">How fast is the jet that forms just past a narrowing of the femoral artery?</span>
-                <span class="card-key"><b>3.32</b> vs <b>3.43</b> m/s · 3.4% difference</span>
-                <span class="card-meta">Simulation and optical measurement · December 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="bifurkace/">
-              <img src="../../portfolio/bifurkace/nahled.webp" width="1280" height="800" loading="lazy" alt="Branching coronary artery coloured by wall shear stress.">
-              <span class="card-body">
-                <span class="card-field">Biomechanics</span>
-                <strong>Branching coronary artery</strong>
-                <span class="card-question">Does my model match the velocities measured under a microscope in a transparent replica of the artery?</span>
-                <span class="card-key"><b>90%</b> of points within one band of the measurement</span>
-                <span class="card-meta">Simulation and µPIV measurement · December 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="textilni-antena/">
-              <img src="textilni-antena/nahled.webp" width="1280" height="800" loading="lazy" alt="Instantaneous electric field around a textile antenna in free space and in a cross-section of an arm.">
-              <span class="card-body">
-                <span class="card-field">Electromagnetics</span>
-                <strong>Wearable textile antenna</strong>
-                <span class="card-question">Can my model predict where a measured felt antenna resonates in free space and on the arm?</span>
-                <span class="card-key">Resonance: <b>0.3%</b> difference, <b>2.3%</b> on the arm</span>
-                <span class="card-meta">Simulation and measurement · December 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="mikrokanalove-chlazeni/">
-              <img src="../../portfolio/mikrokanalove-chlazeni/nahled.webp" width="1280" height="800" loading="lazy" alt="Water temperature across five microchannel sections.">
-              <span class="card-body">
-                <span class="card-field">Heat transfer</span>
+                <span class="card-field">Electronics · Measurements</span>
                 <strong>Microchannel cooling for electronics</strong>
                 <span class="card-question">How much does increasing flow cool the copper beneath a chip?</span>
                 <span class="card-key">Drop of <b>32.0 °C</b>, measured <b>32.7 °C</b></span>
                 <span class="card-meta">Qu &amp; Mudawar · 2002</span>
               </span>
             </a>
-            <a class="study-card" href="metapovrch/">
-              <img src="metapovrch/nahled.webp" width="1280" height="800" loading="lazy" alt="Instantaneous electric field above the copper pattern of a metasurface at three resonances.">
+            <a class="study-card" data-field="flow" data-area="medicine" data-test="measurement" href="bifurkace/">
+              <img loading="lazy" src="../../portfolio/bifurkace/nahled.webp" width="1280" height="800" alt="Branching coronary artery coloured by wall shear stress.">
               <span class="card-body">
-                <span class="card-field">Electromagnetics</span>
-                <strong>Anchor-patterned metasurface</strong>
-                <span class="card-question">Can my model predict the frequencies at which a measured board with small copper anchors absorbs microwaves?</span>
-                <span class="card-key">Three resonances: <b>1.0</b>, <b>3.4</b> and <b>1.0%</b> difference</span>
+                <span class="card-field">Biomedicine · Measurements</span>
+                <strong>Branching coronary artery</strong>
+                <span class="card-question">Does my model match the velocities measured under a microscope in a transparent replica of the artery?</span>
+                <span class="card-key"><b>90%</b> of points within one band of the measurement</span>
+                <span class="card-meta">Simulation and µPIV measurement · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="em" data-area="electronics" data-test="measurement" href="textilni-antena/">
+              <img loading="lazy" src="textilni-antena/nahled.webp" width="1280" height="800" alt="Instantaneous electric field around a textile antenna in free space and in a cross-section of an arm.">
+              <span class="card-body">
+                <span class="card-field">Electronics · Measurements</span>
+                <strong>Wearable textile antenna</strong>
+                <span class="card-question">Can my model predict where a measured felt antenna resonates in free space and on the arm?</span>
+                <span class="card-key">Resonance: <b>0.3%</b> difference, <b>2.3%</b> on the arm</span>
                 <span class="card-meta">Simulation and measurement · December 2026</span>
               </span>
             </a>
-          </div>
-        </section>
-
-        <section id="replikace" class="folio-section" aria-labelledby="replikace-nadpis">
-          <div class="folio-heading">
-            <h2 id="replikace-nadpis">Replication</h2>
-          </div>
-          <div class="folio-grid">
-            <a class="study-card" href="vydut/">
-              <img src="../../portfolio/vydut/nahled.webp" width="1280" height="800" loading="lazy" alt="Cerebral aneurysm coloured by wall shear stress.">
+            <a class="study-card" data-field="heat" data-area="energy" data-test="measurement" href="nasa-c3x/">
+              <img loading="lazy" src="../../portfolio/nasa-c3x/nahled.webp" width="1280" height="800" alt="Temperature field in the steel of a cooled turbine vane with ten cooling channels and thermocouple locations.">
               <span class="card-body">
-                <span class="card-field">Biomechanics</span>
-                <strong>Cerebral aneurysm</strong>
-                <span class="card-question">Does my model give the same flow and wall shear stress as a published simulation?</span>
-                <span class="card-key">Velocity correlation of <b>0.996</b> with the authors’ results</span>
-                <span class="card-meta">Simulation and published data · December 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="stenoza/">
-              <img src="../../portfolio/stenoza/nahled.webp" width="1280" height="800" loading="lazy" alt="Fast jet past the constriction of a pipe and a recirculation zone at the wall.">
-              <span class="card-body">
-                <span class="card-field">Fluids</span>
-                <strong>Flow through a constricted pipe</strong>
-                <span class="card-question">Can my model reproduce a direct numerical simulation of the jet past a constriction?</span>
-                <span class="card-key">Centreline velocity: under <b>0.05%</b> difference</span>
-                <span class="card-meta">Simulation and published DNS · December 2026</span>
-              </span>
-            </a>
-            <a class="study-card" href="fibrin/">
-              <img src="fibrin/nahled.webp" width="1280" height="800" loading="lazy" alt="Concentrations of thrombin, fibrinogen and fibrin monomer in a channel below a thrombin source.">
-              <span class="card-body">
-                <span class="card-field">Reactive flow</span>
-                <strong>Fibrin formation in flow</strong>
-                <span class="card-question">Does my reaction–transport model compute thrombin and fibrin correctly?</span>
-                <span class="card-key">Reactions vs exact solution: <b>0.0003%</b></span>
-                <span class="card-meta">Simulation and published data · December 2026</span>
-              </span>
-            </a>
-          </div>
-        </section>
-
-        <section id="uceni" class="folio-section" aria-labelledby="uceni-nadpis">
-          <div class="folio-heading">
-            <h2 id="uceni-nadpis">Learning</h2>
-          </div>
-          <div class="folio-grid">
-            <a class="study-card" href="obtekani-valce/">
-              <img src="../../portfolio/obtekani-valce/nahled.webp" width="1280" height="800" loading="lazy" alt="Vorticity behind a cylinder in a channel: alternately shed vortices of a Kármán vortex street.">
-              <span class="card-body">
-                <span class="card-field">Fluids</span>
-                <strong>Flow past a cylinder in a channel</strong>
-                <span class="card-question">Why does a cylinder start shedding vortices from alternate sides, and how do you compute it accurately?</span>
-                <span class="card-key">Drag at Re 20: <b>0.0002%</b> difference</span>
-                <span class="card-meta">Simulation and the DFG benchmark · December 2026</span>
-              </span>
-            </a>
-          </div>
-        </section>
-
-        <section id="prumysl" class="folio-section" aria-labelledby="prumysl-nadpis">
-          <div class="folio-heading">
-            <h2 id="prumysl-nadpis">Industry</h2>
-          </div>
-          <div class="folio-grid">
-            <a class="study-card" href="nasa-c3x/">
-              <img src="../../portfolio/nasa-c3x/nahled.webp" width="1280" height="800" loading="lazy" alt="Temperature field in the steel of a cooled turbine vane with ten cooling channels and thermocouple locations.">
-              <span class="card-body">
-                <span class="card-field">Heat transfer</span>
+                <span class="card-field">Energy · Measurements</span>
                 <strong>Cooled turbine vane</strong>
                 <span class="card-question">How hot does the metal of a vane get in a gas stream at around 800&nbsp;K?</span>
                 <span class="card-key">Metal temperature: <b>1.0</b> and <b>1.2&nbsp;K</b> difference at 75 sensors</span>
                 <span class="card-meta">Simulation and NASA measurements · December 2026</span>
               </span>
             </a>
-          </div>
-        </section>
-
-        <section id="zabava" class="folio-section is-empty" aria-labelledby="zabava-nadpis">
-          <div class="folio-heading">
-            <h2 id="zabava-nadpis">Just for fun</h2>
+            <a class="study-card" data-field="flow" data-area="teaching" data-test="benchmark" href="obtekani-valce/">
+              <img loading="lazy" src="../../portfolio/obtekani-valce/nahled.webp" width="1280" height="800" alt="Vorticity behind a cylinder in a channel: alternately shed vortices of a Kármán vortex street.">
+              <span class="card-body">
+                <span class="card-field">Teaching · Benchmark</span>
+                <strong>Flow past a cylinder in a channel</strong>
+                <span class="card-question">Why does a cylinder start shedding vortices from alternate sides, and how do you compute it accurately?</span>
+                <span class="card-key">Drag at Re = 20 (dimensionless): <b>0.0002%</b> difference</span>
+                <span class="card-meta">Simulation and the DFG benchmark · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="flow" data-area="medicine" data-test="measurement" href="stehenni-tepna/">
+              <img loading="lazy" src="stehenni-tepna/proud.webp" width="1248" height="736" alt="Streamlines in a narrowed artery, with a fast jet just past the throat.">
+              <span class="card-body">
+                <span class="card-field">Biomedicine · Measurements</span>
+                <strong>Pulsatile flow in a narrowed artery</strong>
+                <span class="card-question">How fast is the jet that forms just past a narrowing of the femoral artery?</span>
+                <span class="card-key"><b>3.32</b> vs <b>3.43</b> m·s⁻¹ · 3.4% difference</span>
+                <span class="card-meta">Simulation and optical measurement · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="em" data-area="electronics" data-test="measurement" href="metapovrch/">
+              <img loading="lazy" src="metapovrch/nahled.webp" width="1280" height="800" alt="Instantaneous electric field above the copper pattern of a metasurface at three resonances.">
+              <span class="card-body">
+                <span class="card-field">Electronics · Measurements</span>
+                <strong>Anchor-patterned metasurface</strong>
+                <span class="card-question">Can my model predict the frequencies at which a measured board with small copper anchors absorbs microwaves?</span>
+                <span class="card-key">Three resonances: <b>1.0</b>, <b>3.4</b> and <b>1.0%</b> difference</span>
+                <span class="card-meta">Simulation and measurement · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="flow" data-area="medicine" data-test="published replication" href="vydut/">
+              <img loading="lazy" src="../../portfolio/vydut/nahled.webp" width="1280" height="800" alt="Cerebral aneurysm coloured by wall shear stress.">
+              <span class="card-body">
+                <span class="card-field">Biomedicine · Published simulation</span>
+                <strong>Cerebral aneurysm</strong>
+                <span class="card-question">Does my model give the same flow and wall shear stress as a published simulation?</span>
+                <span class="card-key">Velocity correlation of <b>0.996</b> (dimensionless) with the authors’ results</span>
+                <span class="card-meta">Simulation and published data · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="flow" data-area="teaching" data-test="published replication" href="stenoza/">
+              <img loading="lazy" src="../../portfolio/stenoza/nahled.webp" width="1280" height="800" alt="Fast jet past the constriction of a pipe and a recirculation zone at the wall.">
+              <span class="card-body">
+                <span class="card-field">Teaching · Published simulation</span>
+                <strong>Flow through a constricted pipe</strong>
+                <span class="card-question">Can my model reproduce a direct numerical simulation of the jet past a constriction?</span>
+                <span class="card-key">Centreline velocity: under <b>0.05%</b> difference</span>
+                <span class="card-meta">Simulation and published DNS · December 2026</span>
+              </span>
+            </a>
+            <a class="study-card" data-field="flow" data-area="medicine" data-test="exact replication" href="fibrin/">
+              <img loading="lazy" src="fibrin/nahled.webp" width="1280" height="800" alt="Concentrations of thrombin, fibrinogen and fibrin monomer in a channel below a thrombin source.">
+              <span class="card-body">
+                <span class="card-field">Biomedicine · Analytical solution</span>
+                <strong>Fibrin formation in flow</strong>
+                <span class="card-question">Does my reaction–transport model compute thrombin and fibrin correctly?</span>
+                <span class="card-key">Reactions vs exact solution: <b>0.0003%</b></span>
+                <span class="card-meta">Simulation and published data · December 2026</span>
+              </span>
+            </a>
           </div>
         </section>
       </main>
