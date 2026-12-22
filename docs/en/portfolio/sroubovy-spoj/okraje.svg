@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="628" viewBox="0 0 1440 628" lang="en" role="img" aria-labelledby="tit"><title id="tit">Testing machine and boundary conditions</title><defs>
+<marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#00797d"/></marker>
+<marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#0877aa"/></marker>
+<marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#193748"/></marker>
+<marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#476573"/></marker>
+<marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#b2552d"/></marker>
+<marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#bc4434"/></marker>
+</defs><rect width="1440" height="628" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI, Arial, sans-serif">
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text>
+<text x="87" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">T-stub tensile test</text>
+<path d="M40 78h640" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
+<path d="M40 78h28" fill="none" stroke="#00797d" stroke-width="4"/>
+<text x="760" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text>
+<text x="807" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Model in section and plan</text>
+<path d="M760 78h640" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
+<path d="M760 78h28" fill="none" stroke="#00797d" stroke-width="4"/>
+<path d="M720 28V601" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
+<g transform="translate(360 332) scale(1.22)">
+<path d="M-242 -158h17v316h-17Z" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<path d="M225 -158h17v316h-17Z" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<path d="M-257 -173h514v25h-514Z" fill="#c7dae3" stroke="#476573" stroke-width="2"/>
+<path d="M-257 148h514v25h-514Z" fill="#c7dae3" stroke="#476573" stroke-width="2"/>
+<path d="M-33 -150h66v18h-66Z" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<path d="M-33 132h66v18h-66Z" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<g transform="scale(1 1)">
+<path d="M-184 0H184V-22H9V-125H-9V-22H-184Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+</g>
+<g transform="scale(1 -1)">
+<path d="M-184 0H184V-22H9V-125H-9V-22H-184Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+</g>
+<path d="M-131 -24h20v48h-20Z" fill="white" stroke="white" stroke-width="2"/>
+<path d="M-129 -32h16v64h-16Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-137 -43h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-137 23h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-121 -55v110" fill="none" stroke="#476573" stroke-width="1" stroke-dasharray="6 5"/>
+<path d="M111 -24h20v48h-20Z" fill="white" stroke="white" stroke-width="2"/>
+<path d="M113 -32h16v64h-16Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M105 -43h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M105 23h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M121 -55v110" fill="none" stroke="#476573" stroke-width="1" stroke-dasharray="6 5"/>
+<path d="M-50 -144h100v34h-100Z" fill="#acc4cf" stroke="#193748" stroke-width="2"/>
+<circle cx="-35" cy="-127" r="5" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<circle cx="35" cy="-127" r="5" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<path d="M-15 -140v26" fill="none" stroke="#476573" stroke-width="2"/>
+<path d="M15 -140v26" fill="none" stroke="#476573" stroke-width="2"/>
+<path d="M-50 110h100v34h-100Z" fill="#acc4cf" stroke="#193748" stroke-width="2"/>
+<circle cx="-35" cy="127" r="5" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<circle cx="35" cy="127" r="5" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<path d="M-15 114v26" fill="none" stroke="#476573" stroke-width="2"/>
+<path d="M15 114v26" fill="none" stroke="#476573" stroke-width="2"/>
+<path d="M-72 -98v-46" fill="none" stroke="#bc4434" stroke-width="4" marker-end="url(#mbc4434)"/>
+<path d="M72 -98v-46" fill="none" stroke="#bc4434" stroke-width="4" marker-end="url(#mbc4434)"/>
+<text x="-147" y="-106" fill="#bc4434" font-size="20" font-weight="500" text-anchor="middle">Pull</text>
+<path d="M128 -104H94L51 -125" fill="none" stroke="#476573" stroke-width="2" marker-end="url(#m476573)"/>
+<text x="145" y="-114" fill="#476573" font-size="20" font-weight="500" text-anchor="middle">Grip</text>
+<text x="141" y="109" fill="#b2552d" font-size="20" font-weight="500" text-anchor="middle">Bolt</text>
+<path d="M141 88L121 45" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#mb2552d)"/>
+<text x="-126" y="115" fill="#476573" font-size="20" font-weight="500" text-anchor="middle">Weld</text>
+<path d="M-114 92L-12 24" fill="none" stroke="#476573" stroke-width="2" marker-end="url(#m476573)"/>
+<path d="M-9 -22h-9l9 -9Z" fill="#85a9b5" stroke="#193748" stroke-width="1"/>
+<path d="M-9 22h-9l9 9Z" fill="#85a9b5" stroke="#193748" stroke-width="1"/>
+<path d="M9 -22h9l-9 -9Z" fill="#85a9b5" stroke="#193748" stroke-width="1"/>
+<path d="M9 22h9l-9 9Z" fill="#85a9b5" stroke="#193748" stroke-width="1"/>
+</g>
+<text x="360" y="594" fill="#193748" font-size="22" font-weight="500" text-anchor="middle">The machine records force and displacement.</text>
+<g transform="translate(1080 271) scale(1.22)">
+<g transform="scale(1 1)">
+<path d="M-184 0H184V-22H9V-125H-9V-22H-184Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+</g>
+<g transform="scale(1 -1)">
+<path d="M-184 0H184V-22H9V-125H-9V-22H-184Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+</g>
+<path d="M-131 -24h20v48h-20Z" fill="white" stroke="white" stroke-width="2"/>
+<path d="M-129 -32h16v64h-16Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-137 -43h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-137 23h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-121 -55v110" fill="none" stroke="#476573" stroke-width="1" stroke-dasharray="6 5"/>
+<path d="M111 -24h20v48h-20Z" fill="white" stroke="white" stroke-width="2"/>
+<path d="M113 -32h16v64h-16Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M105 -43h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M105 23h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M121 -55v110" fill="none" stroke="#476573" stroke-width="1" stroke-dasharray="6 5"/>
+<path d="M0 -133v-17" fill="none" stroke="#bc4434" stroke-width="4" marker-end="url(#mbc4434)"/>
+<path d="M-14 -125h28" fill="none" stroke="#bc4434" stroke-width="5"/>
+<path d="M-18 125h36" fill="none" stroke="#193748" stroke-width="5"/>
+<path d="M-14 125l-8 9" fill="none" stroke="#193748" stroke-width="2"/>
+<path d="M-6 125l-8 9" fill="none" stroke="#193748" stroke-width="2"/>
+<path d="M2 125l-8 9" fill="none" stroke="#193748" stroke-width="2"/>
+<path d="M10 125l-8 9" fill="none" stroke="#193748" stroke-width="2"/>
+<path d="M18 125l-8 9" fill="none" stroke="#193748" stroke-width="2"/>
+<path d="M-129 0h16" fill="none" stroke="#b2552d" stroke-width="4"/>
+<path d="M-138 -22h34" fill="none" stroke="#0877aa" stroke-width="4"/>
+<path d="M-138 22h34" fill="none" stroke="#0877aa" stroke-width="4"/>
+<path d="M113 0h16" fill="none" stroke="#b2552d" stroke-width="4"/>
+<path d="M104 -22h34" fill="none" stroke="#0877aa" stroke-width="4"/>
+<path d="M104 22h34" fill="none" stroke="#0877aa" stroke-width="4"/>
+<path d="M-110 0h220" fill="none" stroke="#00797d" stroke-width="4"/>
+</g>
+<path d="M1124 112L1089 118" fill="none" stroke="#bc4434" stroke-width="1.9"/>
+<circle cx="1089" cy="118" r="4" fill="#bc4434" stroke="white" stroke-width="2"/>
+<circle cx="1124" cy="112" r="16" fill="#bc4434" stroke="#bc4434" stroke-width="2"/>
+<text x="1124" y="119" fill="white" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<text x="1149" y="119" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">0 to 20 mm</text>
+<path d="M1124 425L1093 424" fill="none" stroke="#193748" stroke-width="1.9"/>
+<circle cx="1093" cy="424" r="4" fill="#193748" stroke="white" stroke-width="2"/>
+<circle cx="1124" cy="425" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="1124" y="432" fill="white" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<text x="1149" y="432" fill="#193748" font-size="20" font-weight="600" text-anchor="start">Fixed</text>
+<path d="M883 172L933 271" fill="none" stroke="#b2552d" stroke-width="1.9"/>
+<circle cx="933" cy="271" r="4" fill="#b2552d" stroke="white" stroke-width="2"/>
+<circle cx="883" cy="172" r="16" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<text x="883" y="179" fill="white" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<text x="858" y="179" fill="#b2552d" font-size="20" font-weight="600" text-anchor="end">Preload</text>
+<path d="M1023 354L1041 271" fill="none" stroke="#00797d" stroke-width="1.9"/>
+<circle cx="1041" cy="271" r="4" fill="#00797d" stroke="white" stroke-width="2"/>
+<circle cx="1023" cy="354" r="16" fill="#00797d" stroke="#00797d" stroke-width="2"/>
+<text x="1023" y="361" fill="white" font-size="20" font-weight="700" text-anchor="middle">D</text>
+<text x="998" y="361" fill="#00797d" font-size="20" font-weight="600" text-anchor="end">Flange contact</text>
+<path d="M1278 186L1247 244" fill="none" stroke="#0877aa" stroke-width="1.9"/>
+<circle cx="1247" cy="244" r="4" fill="#0877aa" stroke="white" stroke-width="2"/>
+<circle cx="1278" cy="186" r="16" fill="#0877aa" stroke="#0877aa" stroke-width="2"/>
+<text x="1278" y="193" fill="white" font-size="20" font-weight="700" text-anchor="middle">E</text>
+<text x="1303" y="193" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">Head</text>
+<path d="M1278 357L1247 298" fill="none" stroke="#0877aa" stroke-width="1.9"/>
+<circle cx="1247" cy="298" r="4" fill="#0877aa" stroke="white" stroke-width="2"/>
+<circle cx="1278" cy="357" r="16" fill="#0877aa" stroke="#0877aa" stroke-width="2"/>
+<text x="1278" y="364" fill="white" font-size="20" font-weight="700" text-anchor="middle">E</text>
+<text x="1303" y="364" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">Nut</text>
+<path d="M1001 125L1069 201" fill="none" stroke="#476573" stroke-width="1.9"/>
+<circle cx="1069" cy="201" r="4" fill="#476573" stroke="white" stroke-width="2"/>
+<circle cx="1001" cy="125" r="16" fill="#476573" stroke="#476573" stroke-width="2"/>
+<text x="1001" y="132" fill="white" font-size="20" font-weight="700" text-anchor="middle">F</text>
+<text x="976" y="132" fill="#476573" font-size="20" font-weight="600" text-anchor="end">Free surface</text>
+<path d="M1123 359L1090 298" fill="none" stroke="#193748" stroke-width="1.9"/>
+<circle cx="1090" cy="298" r="4" fill="#193748" stroke="white" stroke-width="2"/>
+<circle cx="1123" cy="359" r="16" fill="#193748" stroke="#193748" stroke-width="2"/>
+<text x="1123" y="366" fill="white" font-size="20" font-weight="700" text-anchor="middle">G</text>
+<text x="1148" y="366" fill="#193748" font-size="20" font-weight="600" text-anchor="start">Continuity</text>
+<path d="M1302 112L1227 223" fill="none" stroke="#0877aa" stroke-width="1.9"/>
+<circle cx="1227" cy="223" r="4" fill="#0877aa" stroke="white" stroke-width="2"/>
+<circle cx="1302" cy="112" r="16" fill="#0877aa" stroke="#0877aa" stroke-width="2"/>
+<text x="1302" y="119" fill="white" font-size="20" font-weight="700" text-anchor="middle">H</text>
+<text x="1327" y="119" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">Bolt</text>
+<path d="M757 460H1400" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
+<path d="M856 496h448v102h-448Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
+<path d="M1080 496h224v51h-224Z" fill="#b2e8de" stroke="#00797d" stroke-width="2"/>
+<circle cx="933" cy="547" r="12" fill="white" stroke="#b2552d" stroke-width="2"/>
+<circle cx="1227" cy="547" r="12" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M1080 479V610M841 547H1319" fill="none" stroke="#00797d" stroke-width="2.4" stroke-dasharray="8 5"/>
+<path d="M1019 479L1080 513" fill="none" stroke="#476573" stroke-width="1.9"/>
+<circle cx="1080" cy="513" r="4" fill="#476573" stroke="white" stroke-width="2"/>
+<circle cx="1019" cy="479" r="16" fill="#476573" stroke="#476573" stroke-width="2"/>
+<text x="1019" y="486" fill="white" font-size="20" font-weight="700" text-anchor="middle">I</text>
+<text x="994" y="486" fill="#476573" font-size="20" font-weight="600" text-anchor="end">X = 0 mm</text>
+<path d="M1328 584L1291 547" fill="none" stroke="#476573" stroke-width="1.9"/>
+<circle cx="1291" cy="547" r="4" fill="#476573" stroke="white" stroke-width="2"/>
+<circle cx="1328" cy="584" r="16" fill="#476573" stroke="#476573" stroke-width="2"/>
+<text x="1328" y="591" fill="white" font-size="20" font-weight="700" text-anchor="middle">I</text>
+<text x="1303" y="591" fill="#476573" font-size="20" font-weight="600" text-anchor="end">Y = 0 mm</text>
+<text x="1192" y="524" fill="#00797d" font-size="18" font-weight="600" text-anchor="middle">Model domain</text></g></svg>

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="cs" role="img" aria-labelledby="tit"><title id="tit">Od přípoje nosníku k tahové zkoušce</title><defs>
+<marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#00797d"/></marker>
+<marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#0877aa"/></marker>
+<marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#193748"/></marker>
+<marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#476573"/></marker>
+<marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#b2552d"/></marker>
+<marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="10.8" refY="6.5" orient="auto-start-reverse"><path d="M0 1 12 6.5 0 12 3 6.5Z" fill="#bc4434"/></marker>
+</defs><rect width="1500" height="568" fill="white"/><g stroke-linecap="round" stroke-linejoin="round" font-family="Segoe UI, Arial, sans-serif">
+<path d="M479 282h42m-11 -11 11 11-11 11" fill="none" stroke="#00797d" stroke-width="4"/>
+<path d="M979 282h42m-11 -11 11 11-11 11" fill="none" stroke="#00797d" stroke-width="4"/>
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text>
+<text x="87" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Ocelový rám</text>
+<path d="M40 78h420" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
+<path d="M40 78h28" fill="none" stroke="#00797d" stroke-width="4"/>
+<g transform="translate(250 278) scale(1)">
+<path d="M-171 -138h67v280h-67Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+<path d="M-176 -138h11v280h-11Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
+<path d="M-110 -138h11v280h-11Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
+<path d="M-86 -83h256v166h-256Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+<path d="M-86 -88h256v13h-256Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
+<path d="M-86 75h256v13h-256Z" fill="#edf5f6" stroke="#193748" stroke-width="2"/>
+<path d="M-99 -120h13v240h-13Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-119 -108h51v8h-51Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-122 -112h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-84 -112h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-119 -61h51v8h-51Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-122 -65h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-84 -65h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-119 53h51v8h-51Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-122 49h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-84 49h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-119 100h51v8h-51Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-122 96h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-84 96h9v16h-9Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-132 -130H-42V-43H-132Z" fill="none" stroke="#00797d" stroke-width="3" stroke-dasharray="7 6"/>
+<path d="M54 -145H-14L-50 -108" fill="none" stroke="#00797d" stroke-width="2" marker-end="url(#m00797d)"/>
+<text x="57" y="-155" fill="#00797d" font-size="20" font-weight="500" text-anchor="middle">Tažená část</text>
+<path d="M39 -28v-34" fill="none" stroke="#193748" stroke-width="2" marker-end="url(#m193748)"/>
+<text x="39" y="-1" fill="#193748" font-size="20" font-weight="500" text-anchor="middle">Nosník</text>
+<path d="M24 125H-38L-93 90" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#mb2552d)"/>
+<text x="32" y="132" fill="#b2552d" font-size="20" font-weight="500" text-anchor="start">Čelní deska</text>
+<text x="-139" y="171" fill="#193748" font-size="20" font-weight="500" text-anchor="middle">Sloup</text>
+</g>
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text>
+<text x="587" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Tahová zkouška</text>
+<path d="M540 78h420" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
+<path d="M540 78h28" fill="none" stroke="#00797d" stroke-width="4"/>
+<g transform="translate(750 278) scale(1)">
+<g transform="scale(1 1)">
+<path d="M-184 0H184V-22H9V-125H-9V-22H-184Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+</g>
+<g transform="scale(1 -1)">
+<path d="M-184 0H184V-22H9V-125H-9V-22H-184Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+</g>
+<path d="M-131 -24h20v48h-20Z" fill="white" stroke="white" stroke-width="2"/>
+<path d="M-129 -32h16v64h-16Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-137 -43h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-137 23h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-121 -55v110" fill="none" stroke="#476573" stroke-width="1" stroke-dasharray="6 5"/>
+<path d="M111 -24h20v48h-20Z" fill="white" stroke="white" stroke-width="2"/>
+<path d="M113 -32h16v64h-16Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M105 -43h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M105 23h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M121 -55v110" fill="none" stroke="#476573" stroke-width="1" stroke-dasharray="6 5"/>
+<path d="M-50 -144h100v34h-100Z" fill="#acc4cf" stroke="#193748" stroke-width="2"/>
+<circle cx="-35" cy="-127" r="5" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<circle cx="35" cy="-127" r="5" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<path d="M-15 -140v26" fill="none" stroke="#476573" stroke-width="2"/>
+<path d="M15 -140v26" fill="none" stroke="#476573" stroke-width="2"/>
+<path d="M-50 110h100v34h-100Z" fill="#acc4cf" stroke="#193748" stroke-width="2"/>
+<circle cx="-35" cy="127" r="5" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<circle cx="35" cy="127" r="5" fill="#edf5f6" stroke="#476573" stroke-width="2"/>
+<path d="M-15 114v26" fill="none" stroke="#476573" stroke-width="2"/>
+<path d="M15 114v26" fill="none" stroke="#476573" stroke-width="2"/>
+<path d="M0 -145v-33" fill="none" stroke="#bc4434" stroke-width="4" marker-end="url(#mbc4434)"/>
+<text x="50" y="-154" fill="#bc4434" font-size="20" font-weight="500" text-anchor="middle">Tah</text>
+<path d="M-158 -96H-82L-11 -65" fill="none" stroke="#193748" stroke-width="2" marker-end="url(#m193748)"/>
+<text x="-142" y="-109" fill="#193748" font-size="20" font-weight="500" text-anchor="middle">Stojina</text>
+<path d="M158 -94V-77L125 -44" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#mb2552d)"/>
+<text x="133" y="-106" fill="#b2552d" font-size="20" font-weight="500" text-anchor="middle">Šroub</text>
+<path d="M-118 94H-75L-44 17" fill="none" stroke="#0877aa" stroke-width="2" marker-end="url(#m0877aa)"/>
+<text x="-133" y="120" fill="#0877aa" font-size="20" font-weight="500" text-anchor="middle">Příruba</text>
+<text x="87" y="140" fill="#476573" font-size="20" font-weight="500" text-anchor="start">Čelist</text>
+</g>
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text>
+<text x="1087" y="53" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Ohyb přírub</text>
+<path d="M1040 78h420" fill="none" stroke="#afc8cf" stroke-width="1.5"/>
+<path d="M1040 78h28" fill="none" stroke="#00797d" stroke-width="4"/>
+<g transform="translate(1250 278) scale(1)">
+<g transform="scale(1 1)">
+<path d="M-184 0H-156 Q-100 -1 0 -18 Q100 -1 156 0H184V-19H156 Q100 -20 9 -39V-125H-9V-39 Q-100 -20 -156 -19H-184Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+</g>
+<g transform="scale(1 -1)">
+<path d="M-184 0H-156 Q-100 -1 0 -18 Q100 -1 156 0H184V-19H156 Q100 -20 9 -39V-125H-9V-39 Q-100 -20 -156 -19H-184Z" fill="#dcebf1" stroke="#193748" stroke-width="2"/>
+</g>
+<path d="M-131 -24h20v48h-20Z" fill="white" stroke="white" stroke-width="2"/>
+<path d="M-129 -32h16v64h-16Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-137 -43h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-137 23h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M-121 -55v110" fill="none" stroke="#476573" stroke-width="1" stroke-dasharray="6 5"/>
+<path d="M111 -24h20v48h-20Z" fill="white" stroke="white" stroke-width="2"/>
+<path d="M113 -32h16v64h-16Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M105 -43h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M105 23h32v20h-32Z" fill="#f6c99e" stroke="#b2552d" stroke-width="2"/>
+<path d="M121 -55v110" fill="none" stroke="#476573" stroke-width="1" stroke-dasharray="6 5"/>
+<path d="M0 -128V-176" fill="none" stroke="#bc4434" stroke-width="4" marker-end="url(#mbc4434)"/>
+<text x="23" y="-151" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">Posuv</text>
+<path d="M-178 -97H-77L-28 -3" fill="none" stroke="#00797d" stroke-width="2" marker-end="url(#m00797d)"/>
+<text x="-125" y="-109" fill="#00797d" font-size="20" font-weight="500" text-anchor="middle">Mezera</text>
+<path d="M-161 -26v-42" fill="none" stroke="#bc4434" stroke-width="3.8" marker-end="url(#mbc4434)"/>
+<path d="M-161 26v42" fill="none" stroke="#bc4434" stroke-width="3.8" marker-end="url(#mbc4434)"/>
+<path d="M-179 0h36" fill="none" stroke="#00797d" stroke-width="5"/>
+<path d="M161 -26v-42" fill="none" stroke="#bc4434" stroke-width="3.8" marker-end="url(#mbc4434)"/>
+<path d="M161 26v42" fill="none" stroke="#bc4434" stroke-width="3.8" marker-end="url(#mbc4434)"/>
+<path d="M143 0h36" fill="none" stroke="#00797d" stroke-width="5"/>
+<path d="M128 102H90L60 13" fill="none" stroke="#193748" stroke-width="2" marker-end="url(#m193748)"/>
+<text x="116" y="128" fill="#193748" font-size="20" font-weight="500" text-anchor="middle">Příruba</text>
+<text x="-133" y="104" fill="#bc4434" font-size="20" font-weight="500" text-anchor="middle">Reakce</text>
+<text x="-133" y="128" fill="#bc4434" font-size="20" font-weight="500" text-anchor="middle">ve styku</text>
+</g>
+<text x="250" y="505" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">Při ohybu nosníku se část desky</text>
+<text x="250" y="534" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">odtahuje od sloupu.</text>
+<text x="750" y="505" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">Dva profily T spojené šrouby</text>
+<text x="750" y="534" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">zastupují taženou část přípoje.</text>
+<text x="1250" y="505" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">Uprostřed se příruby oddálí.</text>
+<text x="1250" y="534" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">Za šrouby se dál opírají o sebe.</text></g></svg>
