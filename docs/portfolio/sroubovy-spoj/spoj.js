@@ -138,12 +138,12 @@ function jump(j){pause();step=j;refresh()}
 function reset(){az=.31;tilt=.23;queue()}
 function rotate(a,b){az=view==='half'?Math.max(-1.48,Math.min(1.48,a)):a;tilt=Math.min(1.4,Math.max(-1.4,b));queue()}
 canvas.onpointerdown=e=>{if($('turn').hidden)return;drag=[e.clientX,e.clientY,az,tilt];canvas.setPointerCapture(e.pointerId)};
-canvas.onpointermove=e=>{if(drag)rotate(drag[2]+(e.clientX-drag[0])*.009,drag[3]+(e.clientY-drag[1])*.009)};
+canvas.onpointermove=e=>{if(drag)rotate(drag[2]-(e.clientX-drag[0])*.009,drag[3]+(e.clientY-drag[1])*.009)};
 canvas.onlostpointercapture=()=>drag=null;
 for(let btn of document.querySelectorAll('[data-view]'))btn.onclick=()=>{view=btn.dataset.view;reset();refresh()};
 for(let btn of document.querySelectorAll('[data-stepnum]'))btn.onclick=()=>jump(+btn.dataset.stepnum);
 for(let btn of document.querySelectorAll('[data-case]'))btn.onclick=()=>{step=19;view='half';reset();choose(btn.dataset.case);$('proud').scrollIntoView();select.focus({preventScroll:true})};
-$('left').onclick=()=>rotate(az-.22,tilt);$('right').onclick=()=>rotate(az+.22,tilt);$('reset').onclick=reset;
+$('left').onclick=()=>rotate(az+.22,tilt);$('right').onclick=()=>rotate(az-.22,tilt);$('reset').onclick=reset;
 select.onchange=()=>choose(select.value);slider.oninput=()=>jump(+slider.value);play.onclick=()=>timer?pause():playSteps();
 tween.onchange=()=>{if(timer){pause();playSteps()}};
 new ResizeObserver(queue).observe(canvas);
