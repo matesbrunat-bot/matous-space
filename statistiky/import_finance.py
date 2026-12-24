@@ -77,7 +77,7 @@ def catalog(cubes, failed, previous):
         ('dane', 'Daně a sociální příspěvky', TAX, lambda: TAXES),
         ('vydaje', 'Výdaje podle druhu', MAIN, lambda: SPENDING),
         ('ucel', 'Výdaje podle účelu (COFOG)', COFOG, cofog_rows),
-        *((source, function, source, lambda source=source, function=function: social_rows(source, function))
+        *((source, 'Dávky: ' + function[0].lower() + function[1:], source, lambda source=source, function=function: social_rows(source, function))
           for source, function in SOCIAL.items()),
     ]
     built = {}

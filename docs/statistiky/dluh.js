@@ -26,15 +26,15 @@
       lead:'Produkce na jednoho obyvatele ve stálých mezinárodních dolarech roku 2021.'},
     {code:'rust-hdp', topic:'ekonomika', name:'Reálný růst HDP', unit:'%', source:() => WDI('NY.GDP.MKTP.KD.ZG'),
       lead:'Meziroční změna objemu hrubého domácího produktu ve stálých cenách.'},
-    {code:'inflace', topic:'ekonomika', name:'Spotřebitelská inflace', unit:'%', source:() => WDI('FP.CPI.TOTL.ZG'),
+    {code:'inflace', topic:'ekonomika', name:'Inflace', unit:'%', source:() => WDI('FP.CPI.TOTL.ZG'),
       lead:'Roční změna cen spotřebního koše v procentech.'},
-    {code:'nezamestnanost', topic:'ekonomika', name:'Míra nezaměstnanosti', unit:'% pracovní síly', source:() => WDI('SL.UEM.TOTL.ZS'),
+    {code:'nezamestnanost', topic:'prace', name:'Míra nezaměstnanosti', unit:'% pracovní síly', source:() => WDI('SL.UEM.TOTL.ZS'),
       lead:'Podíl pracovní síly bez zaměstnání, která práci hledá a může nastoupit.'},
     {code:'doziti', topic:'zdravi', name:'Naděje dožití při narození', unit:'let', source:() => WDI('SP.DYN.LE00.IN'),
       lead:'Počet let, kterých by se v průměru dožil novorozenec při úmrtnosti daného roku.'},
     {code:'seniori', topic:'demografie', name:'Obyvatelé ve věku 65 a více let', unit:'% obyvatel', source:() => WDI('SP.POP.65UP.TO.ZS'),
       lead:'Podíl lidí ve věku nejméně 65 let na celkovém počtu obyvatel.'},
-    {code:'plodnost', topic:'demografie', name:'Úhrnná plodnost', unit:'dětí na ženu', source:() => WDI('SP.DYN.TFRT.IN'),
+    {code:'plodnost', topic:'demografie', name:'Počet dětí na ženu', unit:'dětí na ženu', source:() => WDI('SP.DYN.TFRT.IN'),
       lead:'Průměrný počet dětí na ženu při zachování měr plodnosti podle věku z daného roku.'},
     {code:'co2', topic:'prostredi', name:'Emise CO₂ na obyvatele', unit:'t CO₂', source:() => WDI('EN.GHG.CO2.PC.CE.AR5'),
       lead:'Roční emise oxidu uhličitého na území země na jednoho obyvatele, v tunách.'},
@@ -55,20 +55,28 @@
 
   // ---------- Stav v adrese ----------
   const params = () => new URLSearchParams(location.hash.slice(1));
-  function state() {
-    const p = params();
+  // Stát z adresy; adresa bez voleb grafu ukáže stát naposledy zvolený na webu, jinak Česko.
+  function state(p = params()) {
+    const custom = [...p.keys()].some((k) => k.startsWith('pr-'));
+    const posledni = window.StatNavigace?.posledniStat();
     const item = ITEMS.find((i) => i.code === p.get('pr-ukazatel')) || ITEMS[0];
-    const stat = NAMES[p.get('pr-stat')] ? p.get('pr-stat') : DEFAULT.stat;
+    const stat = NAMES[p.get('pr-stat')] ? p.get('pr-stat') : !custom && NAMES[posledni] ? posledni : DEFAULT.stat;
     const raw = p.get('pr-porovnat');
     const peer = raw === 'nic' ? 'nic' : NAMES[raw] && raw !== stat ? raw : 'eu';
-    return {item, stat, peer, zero:p.get('pr-osa') === 'nula', custom:[...p.keys()].some((k) => k.startsWith('pr-'))};
+    return {item, stat, peer, zero:p.get('pr-osa') === 'nula', custom};
+  }
+  // Adresa nese stát, jen když by z ní bez něj vyšel jiný.
+  function hashFor(p, stat) {
+    p.delete('pr-stat');
+    if (state(p).stat !== stat) p.set('pr-stat', stat);
+    return p.toString();
   }
   function setState(changes) {
-    const p = params();
+    const p = params(), stat = changes['pr-stat'] || state().stat;
     for (const [key, v] of Object.entries(changes)) {
       if (v == null || v === '') p.delete(key); else p.set(key, v);
     }
-    const hash = p.toString();
+    const hash = hashFor(p, stat);
     if (hash) location.hash = hash;
     else { history.pushState(null, '', location.pathname + location.search); render(); }
   }
@@ -160,7 +168,7 @@
       $('pr-ukazatel').onchange = (e) => setState({'pr-ukazatel':e.target.value === DEFAULT.ukazatel ? null : e.target.value});
       $('pr-stat').onchange = (e) => {
         const code = e.target.value, peer = state().peer;
-        setState({'pr-stat':code === DEFAULT.stat ? null : code, 'pr-porovnat':peer === code ? null : params().get('pr-porovnat')});
+        setState({'pr-stat':code, 'pr-porovnat':peer === code ? null : params().get('pr-porovnat')});
       };
       $('pr-porovnat').onchange = (e) => setState({'pr-porovnat':e.target.value === 'eu' ? null : e.target.value});
       box.hidden = false;
@@ -416,7 +424,7 @@
     const s = state();
     texts(s, null);
     controls(s, null);
-    if (s.custom && chart.querySelector('picture')) message('Načítání dat…');
+    if ((s.custom || s.stat !== DEFAULT.stat) && chart.querySelector('picture')) message('Načítání dat…');
     let file;
     try {
       file = await load(s.item.code);
@@ -453,5 +461,11 @@
     if (current && Math.abs(w - lastWidth) > 2) { lastWidth = w; draw(current); }
   }).observe(chart);
   window.addEventListener('hashchange', render);
+  // Výběr státu nahoře (uvod.js) převezme i graf.
+  window.addEventListener('statistiky:stat', (e) => {
+    const hash = hashFor(params(), e.detail);
+    history.replaceState(history.state, '', hash ? '#' + hash : location.pathname + location.search);
+    render();
+  });
   render();
 })();

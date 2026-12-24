@@ -128,7 +128,7 @@ def wdi_pages(topic, query, read, attempts=3):
     raise ValueError(f'WDI release for {topic} kept changing during download')
 
 
-WDI_TOPICS = ('ekonomika', 'demografie', 'zdravi')
+WDI_TOPICS = ('ekonomika', 'demografie', 'zdravi', 'prace')
 POPULATION = 'SP.POP.TOTL'
 
 

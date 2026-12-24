@@ -78,3 +78,9 @@
 }
 .karta-poznamka { color: var(--quiet, #304f75); font-style: italic; }
 .sheet-sources { margin: .8rem 0 .4rem; font: .78rem/1.5 var(--mono, monospace); color: var(--quiet, #304f75); }
+.sheet-values > summary { width: fit-content; margin: 1rem 0 .6rem; color: var(--cover); cursor: pointer; }
+.sheet-note { margin: 0 0 .8rem; color: var(--quiet); font-size: .82rem; }
+/* Dva státy na telefonu: malé grafy by byly nečitelné, vývoj ukáže tlačítko v řádku. */
+@media (max-width: 46rem) {
+  .dva-staty .karta-spark { display: none; }
+}

@@ -184,7 +184,7 @@
     for (const d of poradiKresleni) {
       const r = role.get(d);
       const kod = d.country.code;
-      const a = G.svg('a', {href:deps.href({porovnat:kod === primaryCode ? peerCode : kod, rok:year}), class:'svah-stat' + (r ? ' ' + r.trida : ''),
+      const a = G.svg('a', {href:deps.href({porovnat:kod === primaryCode ? peerCode : kod}), class:'svah-stat' + (r ? ' ' + r.trida : ''),
         'aria-label':d.country.name + ': ' + od + ' ' + deps.chartValue(d.v0, item) + ', ' + year + ' ' + deps.chartValue(d.v1, item)});
       a.dataset.geo = kod;
       a.append(G.svg('path', {d:cara(d), class:'svah-zasah'}));

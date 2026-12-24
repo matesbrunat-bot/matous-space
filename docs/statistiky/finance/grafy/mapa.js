@@ -41,7 +41,8 @@
     zniceniPanelu.delete(panel);
     const {params, item, deps} = ctx, href = deps.href, el = S.html;
     const rezim = ctx.rezim === 'pohled' ? 'pohled' : 'graf';
-    const vyrez = vyrezy[params.get('vyrez')] ? params.get('vyrez') : 'svet';
+    const vychoziVyrez = M.vychoziVyrez(ctx);
+    const vyrez = vyrezy[params.get('vyrez')] ? params.get('vyrez') : vychoziVyrez;
     const lzeKruhy = ctx.absolutni ?? absolutni(item);
     const vychoziZnacka = lzeKruhy ? 'kruhy' : 'barvy';
     const znacka = lzeKruhy && ['kruhy', 'barvy'].includes(params.get('mapa-znacka')) ? params.get('mapa-znacka') : vychoziZnacka;
@@ -82,8 +83,8 @@
     ctx.heading(kruhy ? 'Mapa proporcionálních kruhů' : 'Mapa hodnot', [item.name, jednotka].join(' · '));
 
     // --- Ovládání ---
-    const vyrezNav = S.prepinac('Výřez', 'vyrez', Object.entries(vyrezy).map(([k, v]) => [k === 'svet' ? null : k, v.nazev]),
-      vyrez === 'svet' ? null : vyrez, href);
+    const vyrezNav = S.prepinac('Výřez', 'vyrez', Object.entries(vyrezy).map(([k, v]) => [k, v.nazev]), vyrez, href, {'mapa-pohled':null});
+    vyrezNav.querySelectorAll('a')[Object.keys(vyrezy).indexOf(vychoziVyrez)].dataset.vychozi = '';
     const znackaNav = lzeKruhy ? S.prepinac('Znázornění', 'mapa-znacka', [[null, 'Kruhy'], ['barvy', 'Barvy']],
       znacka === vychoziZnacka ? null : znacka, href) : null;
     // V pohledu #mapa jde ovládání do plovoucího panelu nad mapou (vlevo nahoře, na mobilu do spodního
@@ -164,7 +165,7 @@
       const hodnoty = vsechnyHodnoty || viditelne.map((e) => e.value);
       const median = medianRoku(r);
       const {stred, popis:popisStredu} = M.zvolStred(rezimStredu, {hodnoty, median, kod:kodReference});
-      const skala = stupnice(hodnoty, {typ:typStupnice, tridy:pocetTrid, stred, obracene});
+      const skala = stupnice(hodnoty, {typ:typStupnice, tridy:pocetTrid, stred, obracene, orez:!ctx.poradiVzestupne});
       if (skala) skala.popisStredu = popisStredu;
       const maxAbs = Math.max(0, ...hodnoty.map(Math.abs));
       return {rok:r, radky, podleKodu, poradi, pocet:sHodnotou.length, viditelne, skala, median, maxAbs};
@@ -178,7 +179,8 @@
     const uzky = matchMedia('(max-width: 60rem)').matches;
     const H = pohled ? Math.min(vyskaPohledu(panel, plocha), uzky ? Math.max(320, Math.round(W * box[3] / box[2] * 1.7)) : Infinity) :
       M.vyskaMapy({W, box, plocha, panel, rezim});
-    const platno = M.platno({W, H, box, svet:data.world, predpona:'mapa',
+    // Na širokém displeji leží přes horní okraj mapy lišta: výchozí pohled začíná až pod ní.
+    const platno = M.platno({W, H, box, svet:data.world, predpona:'mapa', odsazeni:pohled && !uzky ? 42 : 0,
       popis:item.name + ' · ' + ctx.year + ' · mapa ' + vyrezy[vyrez].nazev,
       pamet:{skupina:'mapa', klic:[vyrez, W, H].join('|')}});
     const {svg, zeme, body, popis, obal, geoNaObraz} = platno;
@@ -208,7 +210,14 @@
 
     let kruhyPrvky = [], popiskyPrvky = [];
     platno.onUmisteni((t) => {
-      for (const {e, bod} of kruhyPrvky) { const [x, y] = geoNaObraz(bod); e.setAttribute('cx', x.toFixed(1)); e.setAttribute('cy', y.toFixed(1)); }
+      for (const {e, bod, tecka} of kruhyPrvky) {
+        const [x, y] = geoNaObraz(bod);
+        e.setAttribute('cx', x.toFixed(1)); e.setAttribute('cy', y.toFixed(1));
+        if (!tecka) continue;
+        const {r, klik} = tecka(t.k);
+        e.setAttribute('r', r.toFixed(1));
+        e.setAttribute('pointer-events', klik ? 'auto' : 'none');
+      }
       rozmistiPopisky();
       udalosti.emit('umisteni', t);
     });
@@ -261,10 +270,10 @@
         const z = prvky.get(kod);
         const a = S.svg('a', {href:odkaz(kod), tabindex:'-1', 'data-kod':kod, 'data-geo':z.f.path ? null : kod,
           'aria-label':podleKodu.get(kod) ? popisStatu(podleKodu.get(kod)) : kod, class:z.odkaz.getAttribute('class')});
-        const c = S.svg('circle', {r:4.5, fill:barva, class:'mapa-tecka'});
+        const c = S.svg('circle', {fill:barva, class:'mapa-tecka'});
         a.append(c);
         body.append(a);
-        kruhyPrvky.push({e:c, bod:z.f.point});
+        kruhyPrvky.push({e:c, bod:z.f.point, tecka:M.tecka(data, z.f)});
         if (!z.f.path) { z.odkaz.remove(); z.odkaz = a; }
       }
       kruhySeznam.sort((a, b) => b.rr - a.rr);
@@ -439,7 +448,7 @@
 
     // --- Rozšíření ---
     const rohy = platno.rohy;
-    const api = {ctx, item, params, href, deps, panel, plocha, obal, svg, platno, prvky, roky, legenda, W, H, rezim,
+    const api = {ctx, item, params, href, deps, panel, plocha, obal, svg, platno, prvky, roky, legenda, W, H, rezim, vyrez, vychoziVyrez,
       casova:roky.length > 1 ? casova : null,
       ovladani:platno.ovladani,
       stav:() => stav,
@@ -473,7 +482,7 @@
     filtr:true, vsechnyRoky:true, kresli,
     // Další ukazatele, které potřebují transformace mapy: StatGrafy.mapa.dalsiKlice = [(params, row) => [kódy]].
     klice:(params, row) => [...new Set((M.dalsiKlice || []).flatMap((f) => f(params, row) || []))],
-    metoda:'Barva státu odpovídá hodnotě na stupnici. Spojitá stupnice ukazuje jemné rozdíly, kvantilové třídy mají zhruba stejný počet států a stejně široké třídy stejný rozsah hodnot (při zvoleném středu zvlášť pod ním a nad ním); hranice tříd jsou zaokrouhlené na hezká čísla. ' +
+    metoda:'Barva státu odpovídá hodnotě na stupnici. Spojitá stupnice ukazuje jemné rozdíly a ořízne 2 % nejkrajnějších hodnot, u velmi vychýlených údajů 5 % (v legendě ≤ a ≥), kvantilové třídy mají zhruba stejný počet států a stejně široké třídy stejný rozsah hodnot (při zvoleném středu zvlášť pod ním a nad ním); hranice tříd jsou zaokrouhlené na hezká čísla. ' +
       'Logaritmická stupnice (jen pro kladné hodnoty) rozliší státy i u silně zešikmených údajů, např. hustoty zalidnění. ' +
       'Divergentní stupnice odděluje hodnoty pod a nad nulou, mediánem EU27 nebo přirozenou referencí ukazatele (např. Maastricht 60 % HDP, hranice obnovy 2,1 dítěte). U absolutních veličin (celkové HDP, počet obyvatel, věkové skupiny, částky) je hodnotě úměrná plocha kruhu; znázornění lze přepnout. ' +
       'Najetím na třídu v legendě zvýrazníš její státy, kliknutím je ponecháš zvýrazněné. Šrafování znamená chybějící údaj, šedá stát mimo výběr filtrů. ' +

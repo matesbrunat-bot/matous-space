@@ -105,7 +105,8 @@ PT ES .. SM .. BA ME MK TR AM
     zniceniPanelu.delete(panel);
     const {params, item, deps} = ctx, href = deps.href, el = S.html;
     const rezim = ctx.rezim === 'pohled' ? 'pohled' : 'graf';
-    const vyrez = VYREZY.some(([k]) => k === params.get('vyrez')) ? params.get('vyrez') : 'svet';
+    const vychoziVyrez = M.vychoziVyrez(ctx);
+    const vyrez = VYREZY.some(([k]) => k === params.get('vyrez')) ? params.get('vyrez') : vychoziVyrez;
     const rozlozeni = vyrez === 'evropa' ? 'evropa' : 'svet';
     const tvar = params.get('dlazdice-tvar') === 'ctverce' ? 'ctverce' : 'sestiuhelniky';
     const jenKody = params.get('dlazdice-popisky') === 'kody';
@@ -140,9 +141,10 @@ PT ES .. SM .. BA ME MK TR AM
 
     // --- Ovládání ---
     const hlavniLista = S.lista(
-      S.prepinac('Výřez', 'vyrez', VYREZY.map(([k, n]) => [k === 'svet' ? null : k, n]), vyrez === 'svet' ? null : vyrez, href),
+      S.prepinac('Výřez', 'vyrez', VYREZY, vyrez, href, {'mapa-pohled':null}),
       S.prepinac('Dlaždice', 'dlazdice-tvar', [[null, 'Šestiúhelníky'], ['ctverce', 'Čtverce']], tvar === 'ctverce' ? 'ctverce' : null, href),
       S.prepinac('Popisky', 'dlazdice-popisky', [[null, 'Kód a hodnota'], ['kody', 'Jen kód']], jenKody ? 'kody' : null, href));
+    hlavniLista.querySelectorAll('[aria-label="Výřez"] a')[VYREZY.findIndex(([k]) => k === vychoziVyrez)].dataset.vychozi = '';
     panel.append(hlavniLista);
 
     const volby = el('details', 'mapa-volby');
@@ -190,7 +192,7 @@ PT ES .. SM .. BA ME MK TR AM
       const median = medianRoku(r);
       const mn = Math.min(...hodnoty), mx = Math.max(...hodnoty);
       const stred = rezimStredu === 'nula' ? 0 : rezimStredu === 'median' ? median : rezimStredu === 'ne' ? null : (mn < 0 && mx > 0 ? 0 : null);
-      const skala = M.stupnice(hodnoty, {typ:typStupnice, tridy:pocetTrid, stred, obracene});
+      const skala = M.stupnice(hodnoty, {typ:typStupnice, tridy:pocetTrid, stred, obracene, orez:true});
       return {rok:r, radky, podleKodu, poradi, pocet:sHodnotou.length, viditelne:sHodnotou, skala, median};
     }
 
@@ -372,12 +374,12 @@ PT ES .. SM .. BA ME MK TR AM
       } else {
         const klic = el('div', 'mapa-spojita');
         const pruh = el('div', 'mapa-pruh');
-        const vzorky = skala.divergentni ? [skala.min, skala.stred, skala.max] : [skala.min, (skala.min + skala.max) / 2, skala.max];
+        const {vzorky} = skala;
         const pozice = (v) => (v - skala.min) / ((skala.max - skala.min) || 1) * 100;
         pruh.style.background = 'linear-gradient(90deg,' + Array.from({length:11}, (_, i) =>
           skala.barva(skala.min + (skala.max - skala.min) * i / 10) + ' ' + i * 10 + '%').join(',') + ')';
         const znacky = el('div', 'mapa-znacky');
-        for (const v of vzorky) { const s = el('span', '', cislo.format(v)); s.style.left = pozice(v) + '%'; znacky.append(s); }
+        for (const v of vzorky) { const s = el('span', '', (v === skala.min && skala.dole ? '≤ ' : v === skala.max && skala.nahore ? '≥ ' : '') + cislo.format(v)); s.style.left = pozice(v) + '%'; znacky.append(s); }
         // značky států ve výběru (primární a srovnávaný) nad pruhem
         for (const [kod, trida] of [[ctx.primary.country.code, 'je-prvni'], [ctx.peer?.code, 'je-druhy']]) {
           const v = kod && stav.podleKodu.get(kod)?.value;
@@ -394,10 +396,11 @@ PT ES .. SM .. BA ME MK TR AM
           const bx = pruh.getBoundingClientRect(), p = Math.max(0, Math.min(1, (ev.clientX - bx.left) / bx.width));
           const v = skala.min + p * (skala.max - skala.min), d = (skala.max - skala.min) / 10;
           ukazatel.hidden = false; ukazatel.style.left = p * 100 + '%';
-          const v0 = v - d / 2, v1 = v + d / 2;
+          const zaDole = skala.dole && p <= .05, zaNahore = skala.nahore && p >= .95;
+          const v0 = zaDole ? -Infinity : v - d / 2, v1 = zaNahore ? Infinity : v + d / 2;
           zvyrazni((z, e) => e && Number.isFinite(e.value) && e.value >= v0 && e.value <= v1);
           const n = stav.viditelne.filter((e) => e.value >= v0 && e.value <= v1).length;
-          stitek.textContent = cislo.format(v0) + ' – ' + cislo.format(v1) + ' ' + jednotka + ' · ' + statu(n);
+          stitek.textContent = (zaDole ? '≤ ' + cislo.format(v1) : zaNahore ? '≥ ' + cislo.format(v0) : cislo.format(v0) + ' – ' + cislo.format(v1)) + ' ' + jednotka + ' · ' + statu(n);
         });
         pruh.addEventListener('pointerleave', () => { ukazatel.hidden = true; stitek.textContent = ''; zvyrazni(null); });
         klic.append(el('span', 'mapa-klic-nazev', 'Spojitá stupnice · ' + jednotka + stredText), pruh, znacky, stitek);

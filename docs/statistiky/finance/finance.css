@@ -124,9 +124,8 @@ html:has(.term-dialog[open]) { overflow: hidden; }
 .finance-nav .view-links a:hover { background: #203d72; color: #fff; }
 .finance-nav .view-links a[aria-current] { color: #102e65; background: #d7e9ff; border-color: #709eff; font-weight: 700; }
 .chart-modes { display: flex; flex-wrap: wrap; width: fit-content; margin: 0 0 1rem; border: 1px solid var(--line); }
-.chart-modes a { display: block; padding: .5rem .85rem; text-decoration: none; color: var(--cover); font-size: .9rem; }
-.chart-modes a[aria-current] { background: var(--cover); color: #fff; font-weight: 650; }
-.topic-table-link { margin: 0 0 1rem; color: var(--cover); }
+.chart-modes > * { display: block; padding: .5rem .85rem; text-decoration: none; color: var(--cover); font-size: .9rem; }
+.chart-modes > [aria-current] { background: var(--cover); color: #fff; font-weight: 650; }
 .table-mode .comparison-filters label:nth-child(n+3) { display: none; }
 .table-mode .comparison-filters { grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); }
 .debt-scatter { margin: 1rem 0 0; padding: 1rem clamp(.75rem,2vw,1.5rem); background: #d7e7fa; border-inline-start: 3px solid var(--blue); }
@@ -304,8 +303,8 @@ body:has(#workspace:is([data-page="srovnani"], [data-page="mapa"], [data-page="v
 .country-tick.primary-tick { z-index: 2; pointer-events: none; }
 .country-tick.primary-tick::before { inset-block: .25rem; width: 4px; background: var(--blue); }
 .country-tick.peer-tick::before { inset-block: .28rem; background: #243f66; }
-.country-tick:is(:hover,:focus-visible) { z-index: 3; }
-a.country-tick:is(:hover,:focus-visible)::after { content: attr(aria-label); position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); width: max-content; max-width: 13rem; padding: .3rem .55rem; background: var(--cover); color: #fff; font: .8rem/1.35 "DM Sans",system-ui,sans-serif; text-align: center; pointer-events: none; }
+.country-tick:is(:hover,:focus-visible,.je-klepnuty) { z-index: 3; }
+a.country-tick:is(:hover,:focus-visible,.je-klepnuty)::after { content: attr(aria-label); position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); width: max-content; max-width: 13rem; padding: .3rem .55rem; background: var(--cover); color: #fff; font: .8rem/1.35 "DM Sans",system-ui,sans-serif; text-align: center; pointer-events: none; }
 a.country-tick.tip-start::after { left: 0; transform: none; }
 a.country-tick.tip-end::after { left: auto; right: 0; transform: none; }
 .scale-axis { grid-area: track; position: relative; height: 1.65rem; border-top: 1px solid #8da7c9; }
@@ -315,8 +314,14 @@ a.country-tick.tip-end::after { left: auto; right: 0; transform: none; }
 .comparison-note { margin: .55rem 0 0; color: var(--quiet); font-size: .9rem; }
 .trend-period { align-self: center; }
 .trend-controls .graf-lista { margin: 0 0 .7rem; }
-.trend-picker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
-.trend-picker .pick select { padding: .3rem 1.7rem .3rem .5rem; color: var(--cover); background: #f8fbff; border-color: #afc7e5; font: 550 .78rem/1.2 var(--sans,system-ui); }
+.trend-picker { display: grid; align-content: start; gap: .24rem; min-width: 0; color: var(--quiet); font-size: .875rem; }
+.trend-picker .pick select:disabled { color: var(--quiet); opacity: 1; }
+.trend-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+/* Další státy mají na širokém displeji vlastní sloupec vedle Porovnat s. */
+@media (min-width: 60.01rem) {
+  .comparison-filters:has(> .trend-picker:not([hidden])) { align-items: start; grid-template-columns: minmax(0,1.1fr) minmax(0,1.7fr) repeat(3,minmax(0,.85fr)); }
+  #basis-label:not([hidden]) ~ .trend-picker { display: flex; flex-wrap: wrap; grid-column: 1 / -1; align-items: center; gap: .35rem .6rem; }
+}
 .trend-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .5rem; border: 1px solid #afc7e5; background: #f8fbff; color: var(--cover); font: 550 .78rem/1.2 var(--sans,system-ui); text-decoration: none; }
 .trend-chip:hover { background: #c6ddfa; }
 .trend-chip-x { color: var(--quiet); font-size: .95rem; line-height: 1; }
@@ -380,6 +385,7 @@ a.country-tick.tip-end::after { left: auto; right: 0; transform: none; }
 .comparison-foot .actions { grid-column: 1/-1; margin: .35rem 0; }
 .comparison-foot details p { margin: .6rem 0; color: var(--quiet); max-width: 80ch; }
 .comparison-foot summary, .comparison-foot > a { text-decoration: underline dotted; text-underline-offset: .22em; }
+.comparison-method > summary { white-space: nowrap; }
 .comparison-foot > a { justify-self: end; }
 .comparison-ranking .scroll { margin-top: .7rem; }
 .comparison-ranking th:nth-child(2), .comparison-ranking td:nth-child(2), .comparison-ranking td:last-child, .comparison-ranking th:last-child { text-align: left; }
@@ -404,11 +410,15 @@ a.country-tick.tip-end::after { left: auto; right: 0; transform: none; }
 .table-controls, .actions { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1.25rem; margin: 1.35rem 0; }
 .table-controls label { display: grid; gap: .25rem; font-size: .9rem; max-width: 100%; }
 .table-controls select, .actions button { padding: .5rem 1.8rem .5rem .65rem; background: #e7f2ff; border: 1px solid #698bb7; color: var(--ink); }
-.actions button { padding: .5rem .85rem; background: var(--cover); color: #fff; }
+.actions button, .list-options > :is(#csv, #chart-csv) { padding: .5rem .85rem; background: var(--cover); color: #fff; }
+.list-options > :is(#csv, #chart-csv) { padding-block: .3rem; border: 1px solid #698bb7; font-size: .86rem; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .94rem; font-variant-numeric: tabular-nums; }
 th, td { padding: .5rem .65rem; border-bottom: 1px solid var(--line); text-align: right; }
 thead th { border-top: 2px solid var(--blue); background: #c3daf7; vertical-align: bottom; }
+/* Tabulka, která se vejde na šířku (pristupnost.js), má při posunu stránky přichycené záhlaví. */
+.scroll.vejde-se { overflow: visible; }
+:is(.scroll.vejde-se, .country-sheet) thead th { position: sticky; top: 0; z-index: 3; }
 th:first-child { text-align: left; }
 tbody th { font-weight: 500; }
 tbody td { white-space: nowrap; }
@@ -448,7 +458,9 @@ td.list-empty, .comparison-ranking td.list-empty { text-align: center; padding: 
   .list-fields > label:first-child { grid-column: 1/-1; }
   #detail-tools > .list-fields > label:last-child { grid-column: 1/-1; }
   .list-fields input, .list-fields .pick select { min-height: 44px; font-size: 1rem; }
-  #summary-head th, #summary-body :is(th,td) { padding-inline: .35rem; }
+  #summary-head th, #summary-body :is(th,td) { padding-inline: .25rem; font-size: .84rem; }
+  #summary-head .column-unit { font-size: .7rem; }
+  #summary-body small { display: block; white-space: normal; }
 }
 @media (max-width: 60rem) {
   .finance-layout { display: block; background: var(--paper); }
@@ -468,6 +480,7 @@ td.list-empty, .comparison-ranking td.list-empty { text-align: center; padding: 
 }
 @media (max-width: 48rem) {
   .comparison-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .trend-picker { display: flex; flex-wrap: wrap; grid-column: 1 / -1; align-items: center; gap: .35rem .6rem; }
 }
 @media (max-width: 40rem) {
   .term-example .fact { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.08fr); align-items: baseline; gap: .6rem; }
@@ -598,3 +611,7 @@ main#workspace:focus { outline: none; }
 .book-group { margin: 1.1rem 0 0; padding-bottom: .3rem; border-bottom: 1px solid var(--line); color: var(--quiet); font: .75rem/1.3 var(--mono); text-transform: none; }
 .book-group:first-child { margin-top: .4rem; }
 .book-group-note { margin: .5rem 0; color: var(--quiet); font-size: .82rem; line-height: 1.4; }
+/* Na telefonu drží nahoře lišta s Menu, záhlaví tabulky se přichytí pod ni. */
+@media (max-width: 40rem) {
+  :is(.scroll.vejde-se, .country-sheet) thead th { top: calc(3.35rem + 1px); }
+}

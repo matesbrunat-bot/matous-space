@@ -21,6 +21,8 @@
 
   // Šířka obsahu panelu; když je panel ještě skrytý (0 px), překreslí se po zobrazení nebo změně šířky.
   let sledovac;
+  // Posun seznamu států, překreslení ho jinak ztratí (jako v žebříčku).
+  const pamet = {klic:null, top:0};
   function sirkaPanelu(panel, typ) {
     const cs = getComputedStyle(panel);
     const w = panel.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
@@ -124,6 +126,7 @@
     const svg = G.svg('svg', {class:'graf-hlavni zm-svg', viewBox:'0 0 ' + W + ' ' + vyskaSvg, width:W, height:vyskaSvg, role:'group',
       'aria-label':(cinka ? 'Činkový graf' : 'Pruhový graf změny') + ' ' + item.name + ' mezi roky ' + od + ' a ' + year});
     posuv.append(svg);
+    const posouva = posuv.style.maxHeight !== 'none';
 
     const dno = osaV + staty.length * rh;
     const mrizka = G.svg('g', {class:'graf-mrizka'});
@@ -133,6 +136,12 @@
       for (const yy of [osaV - 9, dno + 18]) mrizka.append(G.svg('text', {x:xx, y:yy, 'text-anchor':'middle', class:'zm-znacka'}, popis));
     }
     svg.append(mrizka);
+    // Stupnice zůstane nahoře i po posunu seznamu.
+    if (posouva) {
+      const hlava = G.svg('svg', {class:'zm-hlava', viewBox:'0 0 ' + W + ' ' + osaV, width:W, height:osaV, 'aria-hidden':'true'});
+      hlava.append(...[...mrizka.querySelectorAll('text')].filter((t) => Number(t.getAttribute('y')) < osaV).map((t) => t.cloneNode(true)));
+      posuv.prepend(hlava);
+    }
 
     // Medián změn států EU v zobrazení (jen pruhy).
     const eu = G.souhrn(vse.filter((d) => d.country.eu === true).map((d) => d.zmena));
@@ -155,7 +164,7 @@
       if (i && razeni !== 'abeceda' && Math.abs(d.poradi - staty[i - 1].poradi) > 1)
         radky.append(G.svg('line', {x1:8, x2:W - 8, y1:y, y2:y, class:'zm-predel'}));
       const tlumeny = oblast && !vOblasti(d.country, oblast);
-      const a = G.svg('a', {href:deps.href({porovnat:kod === primaryCode ? peerCode : kod, rok:year}),
+      const a = G.svg('a', {href:deps.href({porovnat:kod === primaryCode ? peerCode : kod}),
         class:'zm-radek' + (kod === primaryCode ? ' prvni' : kod === peerCode ? ' druhy' : '') + (tlumeny ? ' tlumeny' : '') + (oblast && !tlumeny ? ' v-oblasti' : ''),
         'aria-label':d.country.name + ': ' + zmenaText(d.zmena) + ' (' + od + ' ' + deps.chartValue(d.v0, item) + ', ' + year + ' ' + deps.chartValue(d.v1, item) + ')'});
       a.dataset.geo = kod;
@@ -190,6 +199,17 @@
       radky.append(a);
     });
     svg.append(radky);
+    if (posouva) {
+      const klic = [klicVypisu, primaryCode, staty.length].join('.');
+      if (pamet.klic !== klic) {
+        // Nový výpis: posunout okno (ne stránku) k vybranému státu, s porovnávaným, pokud se oba vejdou.
+        const cile = [primaryCode, peerCode].map((kod) => staty.findIndex((d) => d.country.code === kod)).filter((i) => i >= 0).map((i) => osaV + (i + .5) * rh);
+        const stred = cile.length === 2 && Math.abs(cile[1] - cile[0]) < H - osaV - 3 * rh ? (cile[0] + cile[1]) / 2 : cile[0];
+        Object.assign(pamet, {klic, top:stred == null || stred < H * .6 ? 0 : Math.round(stred - H / 2)});
+      }
+      posuv.scrollTop = pamet.top;
+      posuv.addEventListener('scroll', () => { pamet.top = posuv.scrollTop; }, {passive:true});
+    }
 
     // Legenda.
     const legenda = G.html('ul', 'zm-legenda');

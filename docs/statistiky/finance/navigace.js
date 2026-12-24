@@ -4,7 +4,9 @@
 // - naposledy zvolený stát (uloží se v prohlížeči, adresa má vždy přednost),
 // - tlačítko Kopírovat odkaz (na telefonu systémové sdílení),
 // - upozornění na neplatný odkaz a oprava adresy bez nového kroku v historii,
-// - držení místa na stránce při překreslení (drzPosun).
+// - držení místa na stránce při překreslení (drzPosun),
+// - návrat na místo na stránce po obnovení a po kroku zpět (sledujPosun, vratPosun),
+// - naposledy zobrazený ukazatel (platí jen v jedné kartě prohlížeče).
 const StatNavigace = (() => {
   const klic = 'stat-posledni';
 
@@ -14,6 +16,13 @@ const StatNavigace = (() => {
   function ulozStat(kod) {
     if (!kod) return;
     try { localStorage.setItem(klic, kod); } catch {}
+  }
+
+  function posledniUkazatel() {
+    try { return sessionStorage.getItem('stat-ukazatel') || null; } catch { return null; }
+  }
+  function ulozUkazatel(klicUkazatele) {
+    try { sessionStorage.setItem('stat-ukazatel', klicUkazatele); } catch {}
   }
 
   // Kód státu bez ohledu na velikost písmen; vrátí stát ze seznamu, nebo null.
@@ -140,17 +149,67 @@ const StatNavigace = (() => {
         nastaveno = scrollY;
       };
       srovnej();
-      addEventListener('scroll', zkrat, {passive:true});
       // Některé části se dorovnají až v dalším snímku (čáry v čase, řádek „kde jsem“); pokud čtenář
       // mezitím sám neposunul stránku, místo se srovná ještě jednou.
       const uvolneni = uvolni;
       const znovu = () => { if (uvolni === uvolneni && Math.abs(scrollY - nastaveno) < 1) srovnej(); };
-      requestAnimationFrame(() => { znovu(); requestAnimationFrame(() => { znovu(); koren.style.overflowAnchor = ''; }); });
+      // Zkracování podle posunu začne až potom: srovnání samo posouvá stránku a plochu by předčasně uvolnilo.
+      requestAnimationFrame(() => { znovu(); requestAnimationFrame(() => {
+        znovu();
+        koren.style.overflowAnchor = '';
+        if (uvolni === uvolneni) { addEventListener('scroll', zkrat, {passive:true}); zkrat(); }
+      }); });
     };
   }
   // Přechod na jiný pohled začíná nahoře: poslední prvek ani výška se nedrží.
   function pustPosun() { posledniPrvek = null; uvolni?.(); }
 
-  return {drzPosun, pustPosun, posledniStat, ulozStat, najdiStat, vychoziStat, odkazTlacitko, upozorni, skryjUpozorneni, opravAdresu};
+  // ---------- Místo na stránce po obnovení a po kroku zpět ----------
+  // Obsah se kreslí až po načtení dat, prohlížeč proto nemá posun kam vrátit. Místo se ukládá
+  // ke kroku historie (history.state.posun); nový krok ho nemá a začíná podle stránky.
+  const ulozenyPosun = () => history.state?.posun ?? null;
+  let vraciSe = false, zrusNavrat = null;
+  function sledujPosun() {
+    let casovac;
+    vraciSe = ulozenyPosun() != null;
+    const uloz = () => {
+      clearTimeout(casovac);
+      const y = Math.round(scrollY);
+      if (vraciSe || (ulozenyPosun() ?? 0) === y) return;
+      try { history.replaceState({...history.state, posun:y}, ''); } catch {}
+    };
+    addEventListener('scroll', () => { clearTimeout(casovac); casovac = setTimeout(uloz, 250); }, {passive:true});
+    for (const udalost of ['pointerdown', 'click', 'keydown']) document.addEventListener(udalost, uloz, {capture:true, passive:true});
+    addEventListener('pagehide', uloz);
+    // Krok zpět nebo vpřed: uložené místo se do překreslení nesmí přepsat.
+    addEventListener('popstate', () => { zrusNavrat?.(); vraciSe = ulozenyPosun() != null; });
+  }
+  // Po vykreslení vrátí stránku na uložené místo; grafy se dokreslují, proto na něj chvíli počká.
+  function vratPosun() {
+    if (!vraciSe) return;
+    zrusNavrat?.();
+    const cil = ulozenyPosun() ?? 0;
+    const srovnej = () => { if (Math.abs(scrollY - cil) > 1) scrollTo({top:cil, behavior:'instant'}); };
+    const hlidac = new ResizeObserver(srovnej);
+    const uzivatel = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const konec = () => {
+      hlidac.disconnect();
+      clearTimeout(casovac);
+      for (const u of uzivatel) removeEventListener(u, konec, true);
+      zrusNavrat = null;
+      vraciSe = false;
+    };
+    const casovac = setTimeout(konec, 1200);
+    for (const u of uzivatel) addEventListener(u, konec, {capture:true, passive:true});
+    zrusNavrat = konec;
+    srovnej();
+    hlidac.observe(document.body);
+  }
+
+  // Rok bez údajů: nejbližší rok s údaji (při shodě novější) a věta, která to řekne.
+  const nejblizsiRok = (roky, rok) => [...roky].sort((a, b) => Math.abs(a - rok) - Math.abs(b - rok) || b - a)[0];
+  const jinyRok = (nazev, chteny, rok) => nazev + ': za rok ' + chteny + ' údaje nejsou, zobrazuje se rok ' + rok + '.';
+
+  return {nejblizsiRok, jinyRok, posledniUkazatel, ulozUkazatel, ulozenyPosun, sledujPosun, vratPosun, drzPosun, pustPosun, posledniStat, ulozStat, najdiStat, vychoziStat, odkazTlacitko, upozorni, skryjUpozorneni, opravAdresu};
 })();
 window.StatNavigace = StatNavigace;

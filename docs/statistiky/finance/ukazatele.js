@@ -90,6 +90,8 @@ const countryIndicators = {
     if (value == null) return '—';
     const unit = row.unit || '%';
     if (unit.startsWith('%')) return this.format(row, value) + ' %';
+    // Miliardy od tisíce výš v bilionech (30 770 mld. USD = 30,77 bil. USD).
+    if (unit.startsWith('mld.') && Math.abs(value) >= 1000) return this.format({decimals:2}, value / 1000) + '\u00a0bil.' + unit.slice(4);
     return this.format(row, value) + (/^(bezrozměrný|index )/.test(unit) ? '' : '\u00a0' + unit);
   },
 

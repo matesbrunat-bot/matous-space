@@ -13,7 +13,6 @@
 [data-page="mapa"] .book-head h1 { flex: none; font-size: clamp(1.7rem, 2.4vw, 2.15rem); line-height: 1; letter-spacing: -.03em; }
 [data-page="mapa"] .view-lead { min-width: 0; max-width: none; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .86rem; }
 [data-page="mapa"] .head-tools { flex: none; }
-[data-page="mapa"] .edition { font-size: .74rem; white-space: nowrap; }
 
 [data-page="mapa"] .comparison { padding: .6rem var(--edge) 1.6rem; }
 [data-page="mapa"] .comparison-filters { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 0 0 .5rem; }
@@ -29,7 +28,7 @@
 [data-page="mapa"] .comparison-figure > :is(figcaption, #chart-types, #year-edition) { grid-column: auto; grid-row: 1; }
 [data-page="mapa"] .comparison-figure figcaption { padding: 0; min-width: 0; }
 [data-page="mapa"] .comparison-figure figcaption > div:first-child { flex-basis: auto; }
-[data-page="mapa"] #compare-metric { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 1.05rem; }
+[data-page="mapa"] #compare-metric { font-size: 1.05rem; line-height: 1.15; }
 [data-page="mapa"] :is(#compare-meaning, #compare-unit) { display: none; }
 /* karty typů mapy: jedna řada, ikona + krátký název; na úzkém displeji vodorovně posuvná */
 [data-page="mapa"] #chart-types { flex-wrap: nowrap; gap: 2px; min-width: 0; margin: 0; padding: 2px; border: 1px solid #c3d5ec; background: #f3f8ff;
@@ -235,7 +234,7 @@
   [data-page="mapa"] .comparison-filters label:has(#compare-section) .pick::before { content: "Téma" / ""; }
   [data-page="mapa"] .comparison-filters label:has(#compare-item) .pick::before { content: "Položka" / ""; }
   [data-page="mapa"] .comparison-filters label:has(#compare-basis) .pick::before { content: "Vyjádřit jako" / ""; }
-  [data-page="mapa"] .comparison-filters label:has(#compare-country) .pick::before { content: "První stát" / ""; }
+  [data-page="mapa"] .comparison-filters label:has(#compare-country) .pick::before { content: "Stát" / ""; }
   [data-page="mapa"] .comparison-filters label:has(#compare-peer) .pick::before { content: "Porovnat s" / ""; }
   [data-page="mapa"] .comparison-filters .pick select { min-height: 2.55rem; padding: .95rem 1.8rem .2rem .55rem; font-size: .84rem; }
   [data-page="mapa"] #annual-visual { margin-inline: -.6rem; padding: .3rem .35rem .4rem; border-inline: 0; }

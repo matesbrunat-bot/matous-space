@@ -153,7 +153,7 @@
     if (sObyvateli) for (const r of roky) for (const c of staty) maxLidi = Math.max(maxLidi, lidi(r, c.code) || 0);
 
     const jmeno = new Map(staty.map((c) => [c.code, c.name]));
-    const odkaz = (kod) => href({porovnat:kod === hlavni ? peer : kod, rok});
+    const odkaz = (kod) => href({porovnat:kod === hlavni ? peer : kod});
 
     function popis(kod, p, r) {
       const radky = [G.html('strong', '', jmeno.get(kod) + ' · ' + r)];

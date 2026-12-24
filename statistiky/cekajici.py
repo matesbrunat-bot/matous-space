@@ -24,9 +24,9 @@ GEO = {'UK':'GB'}
 # Kód, téma, název, jednotka, sada, výběr dimenzí, rozsah přípustných hodnot (ve zdrojové jednotce),
 # násobitel na zobrazovanou jednotku, definice, poznámky ke čtení.
 PENDING = [
-    ('mzda-cista', 'ekonomika', 'Čistý roční výdělek při průměrné mzdě', 'EUR/rok', 'earn_nt_net',
+    ('mzda-cista', 'ekonomika', 'Roční čistá mzda při průměrném výdělku', 'EUR/rok', 'earn_nt_net',
      {'currency':'EUR', 'estruct':'NET', 'ecase':'P1_NCH_AW100'}, (500, 200000), 1,
-     'Kolik eur ročně dostane na ruku svobodný člověk bez dětí, který vydělává průměrnou mzdu.',
+     'Čistý roční výdělek: kolik eur ročně dostane na ruku svobodný člověk bez dětí, který vydělává průměrnou mzdu.',
      'Eurostat a OECD počítají čistý výdělek z hrubé průměrné mzdy po odečtení daně z příjmů a sociálních příspěvků zaměstnance a po připočtení dávek, na které má nárok. '
      'Částka v eurech ovlivňuje i směnný kurz, ceny v zemi nezohledňuje.'),
     ('ceny-bydleni', 'ekonomika', 'Meziroční změna cen bydlení', '%', 'prc_hpi_a',
@@ -34,9 +34,9 @@ PENDING = [
      'O kolik procent se za rok změnily průměrné ceny bytů a domů, které kupují domácnosti.',
      'Index cen bydlení zahrnuje nové i starší byty a rodinné domy za tržní ceny včetně pozemku. Porovnává se průměr roku s průměrem předchozího roku. '
      'Nájemné index nesleduje.'),
-    ('nahradovy-pomer', 'prace', 'Náhradový poměr důchodů', '% výdělku', 'ilc_pnp3',
+    ('nahradovy-pomer', 'prace', 'Důchod v poměru k výdělku', '% výdělku', 'ilc_pnp3',
      {'sex':'T'}, (0.05, 2), 100,
-     'Medián důchodů lidí ve věku 65 až 74 let jako procento mediánu výdělků lidí ve věku 50 až 59 let.',
+     'Náhradový poměr důchodů: medián důchodů lidí ve věku 65 až 74 let jako procento mediánu výdělků lidí ve věku 50 až 59 let.',
      'Ukazatel ze šetření příjmů a životních podmínek EU-SILC. Hodnota 60 % znamená, že typický důchod je asi 60 % typického výdělku lidí krátce před důchodem. '
      'Zahrnuje starobní i další důchody, ostatní sociální dávky ne. Údaj za rok šetření popisuje příjmy předchozího roku.'),
 ]

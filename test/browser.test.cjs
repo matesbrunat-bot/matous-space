@@ -78,7 +78,7 @@ test("finance menu isolates views, preserves selections and opens legacy chart l
   assert.ok(await page.locator("#ledger").isHidden());
   assert.ok(await page.locator("#year-ranking").isHidden());
   await menu.getByRole("link", { name: "Srovnání států" }).click();
-  await page.locator("#compare-primary-value").waitFor();
+  await page.locator("#annual-visual .zeb-radek[data-geo=DE]").waitFor();
   assert.ok(await page.locator("#trend-panel").isHidden());
   assert.equal(await page.locator("#compare-item").inputValue(), "GF07");
   assert.equal(await page.locator("#compare-peer").inputValue(), "SK");
@@ -154,25 +154,24 @@ test("finance menu marks the comparison mode while a topic indicator is open", a
   assert.equal(await menu.locator("[data-topic]").count(), 0);
 });
 
-test("statistics overview offers six browsing modes, map links and a quick start that follows the chosen country", async (t) => {
+test("statistics overview offers one signpost of six browsing modes, topic rankings and closed chart examples", async (t) => {
   const page = await routedPage(t);
   await page.goto(origin + "/statistiky/");
-  const tiles = page.locator(".zpusoby .zpusob");
-  assert.equal(await tiles.count(), 6);
-  assert.deepEqual(await tiles.locator("h3").allTextContents(),
+  assert.deepEqual(await page.locator("#rychly-start-odkazy strong").allTextContents(),
     ["Rozpočtová kniha", "Srovnání států", "Mapa světa", "Časové řady", "Datové tabulky", "Karty států"]);
+  assert.equal(await page.locator(".zpusoby, .pribehy-uvod").count(), 0);
   // Mapy se otevírají v samostatném pohledu Mapa světa, ne jako typ grafu ve Srovnání.
   const hashParams = async (links) => (await links.evaluateAll(as => as.map(a => new URL(a.href).hash.slice(1)))).map(h => new URLSearchParams(h));
   const hashes = await hashParams(page.locator("main a[href*='finance/#']"));
-  assert.equal(hashes.filter(h => h.get("typ") === "mapa").length, 0);
-  const mapLinks = await hashParams(page.locator(".zpusob-mapa .zpusob-odkazy a"));
-  assert.equal(mapLinks.length, 3);
-  assert.ok(mapLinks.every(h => h.get("zobrazeni") === "mapa" && h.get("ukazatel")));
-  assert.ok(mapLinks.every(h => !h.has("pribeh")));
-  assert.equal(await page.locator(".pribehy-uvod").count(), 0);
-  // Na širokém displeji stojí pět způsobů pod hlavní dlaždicí ve dvou řadách (3 + 2).
-  const rows = await tiles.evaluateAll(ts => ts.slice(1).map(t => Math.round(t.getBoundingClientRect().top)));
-  assert.equal(new Set(rows).size, 2);
+  assert.equal(hashes.filter(h => h.get("typ") === "mapa" || h.has("pribeh")).length, 0);
+  // Každá oblast dat vede na žebříček svého ukazatele, žádná dvakrát.
+  const topics = await hashParams(page.locator(".oblasti a[href*='finance/#']"));
+  assert.ok(topics.every(h => h.get("zobrazeni") === "srovnani" && h.get("typ") === "poradi"));
+  assert.equal(new Set(topics.map(h => h.get("ukazatel").split(".")[0])).size, 9);
+  const examples = page.locator("#ukazky-grafu");
+  assert.ok(await examples.locator("a").first().isHidden());
+  await examples.locator("summary").click();
+  assert.ok(await examples.locator("a").first().isVisible());
   const quick = page.locator("#rychly-start");
   await quick.waitFor({ state: "visible" });
   const country = quick.getByLabel("Stát", { exact: true });
@@ -188,6 +187,8 @@ test("statistics overview offers six browsing modes, map links and a quick start
   assert.equal(await links.count(), 6);
   assert.deepEqual(await countries(), Array(6).fill("JP"));
   assert.equal(page.url(), address);
+  // Graf dole převezme stát vybraný nahoře.
+  await page.waitForFunction(() => /Japonsko$/.test(document.getElementById("debt-title").textContent));
   await links.first().click();
   await page.locator("#ledger:visible").waitFor();
   assert.equal(await page.locator("#country").inputValue(), "JP");

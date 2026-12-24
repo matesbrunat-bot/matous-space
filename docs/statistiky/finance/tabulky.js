@@ -132,7 +132,7 @@ class FinanceTable {
       const value = r[measure.key];
       if (bounded && (rangeError || value == null || (from !== null && value < from) || (to !== null && value > to))) return false;
       if (!words.length) return true;
-      const haystack = searchText([r.nazev, r.code, r.path].filter(Boolean).join(' '));
+      const haystack = searchText([r.nazev, r.code, !this.items && globalThis.StatHledani?.prezdivky[r.code], r.path].filter(Boolean).join(' '));
       return words.every((word) => haystack.includes(word));
     });
     if (order) {

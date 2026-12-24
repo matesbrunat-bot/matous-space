@@ -1,114 +1,38 @@
-/* Úvodní stránka Statistik: úvod, způsoby procházení, oblasti dat a ukázka časové řady. */
-.zpusoby, .oblasti, .overview-debt { padding: clamp(1.45rem, 3vw, 2.6rem) var(--edge); }
+/* Úvodní stránka Statistik: úvod, oblasti dat a ukázka časové řady. */
+.oblasti, .overview-debt { padding: clamp(1.45rem, 3vw, 2.6rem) var(--edge); }
 
 /* Úvod */
-.uvod-hero { align-items: end; gap: 1.2rem 2.5rem; padding-block: clamp(1.6rem, 4vw, 3rem) clamp(1.4rem, 3vw, 2.4rem); }
+/* z-index: nabídka hledání překryje obsah pod hlavičkou */
+.uvod-hero { z-index: 1; align-items: end; gap: 1.2rem 2.5rem; padding-block: clamp(1.6rem, 4vw, 3rem) clamp(1.4rem, 3vw, 2.4rem); }
 .uvod-hero-text { flex: 1 1 26rem; max-width: 46rem; }
 .uvod-hero-text p { max-width: 60ch; margin: .9rem 0 0; color: #e0edff; font-size: 1.05rem; line-height: 1.55; }
+/* Místo pro pole hledání, které doplní hledani.js, aby se obsah pod ním neposunul. */
+.uvod-hledani { min-height: 4.15rem; }
+.uvod-hledani .hledani-stav { position: absolute; z-index: 1; top: 100%; left: 0; margin: .45rem 0 0; background: var(--blue); }
 .uvod-metriky { display: flex; flex-wrap: wrap; margin: 0; color: #fff; }
 .uvod-metriky div { min-width: 6.5rem; padding-inline: clamp(.8rem, 1.6vw, 1.4rem); border-inline-start: 1px solid rgb(203 230 255 / 45%); }
 .uvod-metriky div:last-child { padding-inline-end: 0; }
 .uvod-metriky dt { color: #cfe2ff; font: .8rem/1.4 var(--mono); }
 .uvod-metriky dd { margin: .25rem 0 0; font: 400 clamp(2.3rem, 3.6vw, 3.2rem)/1 var(--serif); letter-spacing: -.035em; }
 
-/* Způsoby procházení */
-.zpusoby { color: var(--ink); background: #e4efff; border-bottom: 4px double var(--line); }
-.zpusoby-head { margin-bottom: 1.2rem; }
-.zpusoby-head h2, .overview-debt h2 { margin: 0; font: 400 clamp(2.35rem, 4vw, 3.65rem)/1.04 var(--serif); letter-spacing: -.035em; }
-.zpusoby-head h2 { color: var(--ink); }
-.zpusoby-head p { max-width: 62ch; margin: .55rem 0 0; color: var(--quiet); }
-/* Pět způsobů pod hlavní dlaždicí: na širokém displeji 3 + 2 v mřížce o šesti sloupcích, jinak 2 + 2 + 1. */
-.zpusoby-mrizka { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); background: var(--line); }
-.zpusoby-mrizka > .zpusob { grid-column: span 2; }
-.zpusoby-mrizka > .zpusob:nth-last-child(-n + 2) { grid-column: span 3; }
-.zpusoby-mrizka > .zpusob-hlavni { grid-column: 1 / -1; }
-.zpusob { display: flex; flex-direction: column; gap: .65rem; min-width: 0; padding: 1.15rem 1.15rem 1rem; background: #d7e8fc; }
-.zpusob h3 { margin: .2rem 0 0; color: var(--cover); font: 600 1.15rem/1.28 "DM Sans", system-ui, sans-serif; }
-.zpusob h3 a { display: inline-flex; align-items: center; gap: .65rem; min-height: 2.25rem; color: inherit; text-decoration: none; }
-.zpusob h3 a::after { content: "→"; color: currentColor; transition: transform .15s; }
-.zpusob h3 a:hover::after, .zpusob h3 a:focus-visible::after { transform: translateX(.2rem); }
-.zpusob h3 a:hover { text-decoration: underline 1px; text-underline-offset: .2em; }
-.zpusob h3 .view-symbol { width: 1.35rem; height: 1.2rem; }
-.zpusob > p { margin: 0; color: var(--quiet); font-size: .94rem; line-height: 1.5; }
-.zpusob-odkazy { display: grid; margin: auto 0 0; padding: .35rem 0 0; list-style: none; border-top: 1px solid var(--line); font-size: .9rem; }
-.zpusob-odkazy a { display: flex; align-items: center; min-height: 2.5rem; padding-block: .3rem; color: var(--blue); text-decoration: underline dotted 1px; text-underline-offset: .23em; }
-.zpusob-odkazy a:hover { text-decoration-style: solid; }
-.zpusob a:focus-visible, .oblasti a:focus-visible { outline: 3px solid #ecae41; outline-offset: 2px; }
-.zpusob > .zpusob-ilustrace { display: block; width: 100%; height: auto; max-height: 7rem; padding: .55rem .7rem; border: 1px solid #b9cfee; background: #eef6ff; box-sizing: border-box; }
-
-/* Zvýrazněná rozpočtová kniha */
-.zpusob-hlavni { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem); padding: clamp(1.3rem, 3vw, 2.1rem); color: #fff; background: var(--cover); }
-.zpusob-telo { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
-.zpusob-hlavni h3 { color: #fff; font-size: clamp(1.45rem, 2.4vw, 1.85rem); }
-.zpusob-hlavni h3 .view-symbol { width: 1.6rem; height: 1.4rem; }
-.zpusob-telo > p { max-width: 52ch; margin: 0; color: #dceaff; line-height: 1.55; }
-.zpusob-hlavni .zpusob-odkazy { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin: 0; border-top-color: #4d6fb8; }
-.zpusob-hlavni .zpusob-odkazy a { color: #e6f3ff; }
-.zpusob-vstup { align-self: start; display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .3rem; padding: .55rem 1rem; color: var(--cover); background: #e6f3ff; font-weight: 600; text-decoration: none; }
-.zpusob-vstup::after { content: "→"; margin-inline-start: .6rem; }
-.zpusob-vstup:hover { background: #fff; }
-.zpusob-hlavni > .zpusob-ilustrace { display: block; width: 100%; max-width: 26rem; max-height: none; height: auto; padding: 0; border: 0; background: none; justify-self: center; }
-
-/* Ilustrace: jen dekorativní tvary, žádné hodnoty. */
-.zpusob-ilustrace * { vector-effect: non-scaling-stroke; }
-.il-papir { fill: #eef6ff; stroke: #94b2d8; stroke-width: 1.5; }
-.il-papir-b { fill: #e2eefe; }
-.il-hrbet { stroke: #6d8aba; stroke-width: 2; }
-.il-radky { stroke: #c4d6ee; stroke-width: 1; }
-.il-text { fill: #a3bbdb; }
-.il-pruh { fill: var(--blue); }
-.il-sloupce { fill: #8fb0e0; }
-.il-zvyrazneni, .il-bod { fill: var(--blue); }
-.il-osa { fill: none; stroke: var(--quiet); stroke-width: 1.5; }
-.il-mrizka { fill: none; stroke: #c3d5ee; stroke-width: 1; }
-.il-cara { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.il-cara-b { stroke: #7d9fd4; stroke-width: 2; stroke-dasharray: 5 4; }
-.il-hlavicka { fill: #c4dcff; }
-.il-ramec { fill: none; stroke: #94b2d8; stroke-width: 1.5; }
-.il-karta { fill: #fff; stroke: #94b2d8; stroke-width: 1.5; }
-.il-karta-b { fill: #dbe9fb; }
-.il-more { fill: #eef6ff; stroke: #94b2d8; stroke-width: 1.5; }
-.il-staty path { stroke: #eef6ff; stroke-width: 1.5; stroke-linejoin: round; }
-.il-t1 { fill: #c4dcff; }
-.il-t2 { fill: #8fb0e0; }
-.il-t3 { fill: #4d79c7; }
-.il-t4 { fill: var(--blue); }
-.il-stupnice rect:nth-child(1) { fill: #c4dcff; }
-.il-stupnice rect:nth-child(2) { fill: #8fb0e0; }
-.il-stupnice rect:nth-child(3) { fill: #4d79c7; }
-.il-stupnice rect:nth-child(4) { fill: var(--blue); }
+.overview-debt h2 { margin: 0; font: 400 clamp(2.35rem, 4vw, 3.65rem)/1.04 var(--serif); letter-spacing: -.035em; }
 
 /* Oblasti dat: podřízený, tichý rejstřík */
 .oblasti { padding-block: clamp(1.2rem, 2.4vw, 1.9rem); color: var(--ink); background: #e4efff; border-bottom: 1px solid var(--line); }
-.oblasti h2 { margin: 0; color: var(--ink); font: 400 clamp(1.65rem, 2.6vw, 2.15rem)/1.1 var(--serif); letter-spacing: -.02em; }
-.oblasti p { max-width: 70ch; margin: .4rem 0 .9rem; color: var(--quiet); font-size: .9rem; }
+.oblasti h2 { margin: 0 0 .9rem; color: var(--ink); font: 400 clamp(1.65rem, 2.6vw, 2.15rem)/1.1 var(--serif); letter-spacing: -.02em; }
 .oblasti-seznam { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding: 0; list-style: none; }
 .oblasti-seznam a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .3rem .8rem; border: 1px solid var(--line); color: var(--cover); background: #eef6ff; font-size: .9rem; font-weight: 500; text-decoration: none; }
 .oblasti-seznam a:hover { background: #c4dcff; }
 
+.oblasti a:focus-visible { outline: 3px solid #ecae41; outline-offset: 2px; }
+
 /* Ukázka časové řady */
 .debt-heading .debt-ukazka { margin: 0 0 .4rem; color: var(--ice); font: .8rem/1.4 var(--mono); }
 
-@media (max-width: 84rem) {
-  .zpusoby-mrizka { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .zpusoby-mrizka > .zpusob:not(.zpusob-hlavni), .zpusoby-mrizka > .zpusob:nth-last-child(-n + 2) { grid-column: auto; }
-  .zpusoby-mrizka > .zpusob:last-child { grid-column: 1 / -1; }
-}
 @media (max-width: 44rem) {
-  .zpusoby-mrizka { grid-template-columns: minmax(0, 1fr); }
-  .zpusoby-mrizka > .zpusob:last-child { grid-column: auto; }
-  .zpusob-hlavni { grid-template-columns: minmax(0, 1fr); }
-  /* Na telefonu jsou ilustrace jen ozdoba, karty bez nich jsou o třetinu kratší. */
-  .zpusob-hlavni .zpusob-ilustrace, .zpusob > .zpusob-ilustrace { display: none; }
   .uvod-metriky { width: 100%; padding-top: .8rem; border-top: 1px solid rgb(203 230 255 / 45%); }
-  .uvod-metriky div { flex: 1; min-width: 0; }
-  .uvod-metriky div:first-child { border: 0; padding-inline-start: 0; }
-  .uvod-metriky dd { font-size: 2.2rem; }
-}
-@media (max-width: 23rem) {
-  .uvod-metriky div { padding-inline: .55rem; }
-  .uvod-metriky dt { font-size: .72rem; }
-  .uvod-metriky dd { font-size: 1.9rem; }
+  /* Na telefonu stačí datum, ať je výběr státu výš. */
+  .uvod-metriky div:not(#uvod-sestaveno) { display: none; }
 }
 .overview-debt { --chart-blue: #123ca6; flex: 1; display: flex; flex-direction: column; justify-content: center; margin: 0; color: #fff; background: var(--chart-blue); }
 .debt-heading, .debt-references { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem 1.25rem; }
@@ -196,6 +120,6 @@
 .pr-offline button:focus-visible { outline: 3px solid #ecae41; outline-offset: 2px; }
 #uvod-sestaveno dd { font-size: clamp(1.4rem, 2vw, 1.8rem); white-space: nowrap; }
 @media (max-width: 44rem) {
-  .uvod-metriky #uvod-sestaveno { flex-basis: 100%; margin-top: .7rem; padding: .6rem 0 0; border-inline-start: 0; border-top: 1px solid rgb(203 230 255 / 45%); }
+  .uvod-metriky #uvod-sestaveno { display: flex; align-items: baseline; gap: .7rem; padding: 0; border: 0; }
   #uvod-sestaveno dd { font-size: 1.4rem; }
 }

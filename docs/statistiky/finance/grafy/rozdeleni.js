@@ -2,7 +2,7 @@
 
 // Rozdělení hodnot v jednom roce: histogram, roj států a krabicové grafy.
 // Volby v adrese (prefix roz-):
-//   roz-meritko=log          logaritmická osa hodnot (jen když jsou všechny hodnoty kladné)
+//   roz-meritko=log|linearni osa hodnot (log jen pro kladné hodnoty; bez volby automaticky, při velkých extrémech log)
 //   roz-tridy=5|10|20        přibližný počet intervalů histogramu (výchozí automaticky)
 //   roz-krok=<číslo>         vlastní šířka intervalu histogramu (lineární osa)
 //   roz-oblasti=skladat|eu|evropa|asie|afrika|amerika|oceanie   skládání nebo zvýraznění oblasti
@@ -49,11 +49,15 @@
   // Log osa se nabízí jen pro kladné hodnoty.
   function osaLog(ctx, hodnoty) {
     const kladne = hodnoty.length > 0 && hodnoty.every((v) => v > 0);
-    return {mozna:kladne, log:kladne && ctx.params.get('roz-meritko') === 'log', chce:ctx.params.get('roz-meritko') === 'log'};
+    const volba = ctx.params.get('roz-meritko'), mez = G.mezOsy(hodnoty);
+    const auto = kladne && mez != null && !ctx.params.has('roz-krok');
+    // Kde jsou i záporné hodnoty, osa místo toho skončí před extrémy (mez) a krajní státy stojí na jejím okraji.
+    return {mozna:kladne, auto, log:kladne && (volba === 'log' || (auto && volba !== 'linearni')), chce:volba === 'log', mez:kladne ? null : mez};
   }
   function prepinacOsy(ctx, osa) {
     if (!osa.mozna) return osa.chce ? G.html('span', 'roz-pozn', 'Logaritmická osa jen pro kladné hodnoty') : null;
-    return G.prepinac('Osa hodnot', 'roz-meritko', [[null, 'Lineární'], ['log', 'Logaritmická']], osa.log ? 'log' : null, ctx.deps.href);
+    return G.prepinac('Osa hodnot', 'roz-meritko', [[osa.auto ? 'linearni' : null, 'Lineární'], [osa.auto ? null : 'log', 'Logaritmická']],
+      osa.log === osa.auto ? null : osa.log ? 'log' : 'linearni', ctx.deps.href);
   }
 
   // Svislá mřížka a popisky osy x. znacky = hodnoty, f = měřítko.
@@ -67,7 +71,7 @@
       mrizka.append(G.svg('line', {x1:x, x2:x, y1:y0, y2:y1, class:nula && v === 0 && !f.log ? 'nula' : null}));
       if (x - posledni < 34) continue;
       posledni = x;
-      osa.append(G.svg('text', {x, y:y1 + 16, 'text-anchor':'middle'}, G.popisOsy(v)));
+      osa.append(G.svg('text', {x, y:y1 + 16, 'text-anchor':'middle'}, G.popisOsy(v, ctx.item.unit)));
     }
     osa.append(G.svg('line', {x1:f(znacky[0]), x2:f(znacky.at(-1)), y1:y1, y2:y1}));
     svg.append(mrizka, osa);
@@ -137,7 +141,7 @@
   // Odkaz bodu státu: klik vybere stát ke srovnání.
   function odkazStatu(ctx, e) {
     const code = e.country.code;
-    const a = G.svg('a', {href:ctx.deps.href({porovnat:code === ctx.primary.country.code ? ctx.peer?.code : code, rok:ctx.year}),
+    const a = G.svg('a', {href:ctx.deps.href({porovnat:code === ctx.primary.country.code ? ctx.peer?.code : code}),
       'data-geo':code, 'aria-label':popisStatu(ctx, e) + ' · vybrat ke srovnání', class:'roz-stat'});
     return a;
   }
@@ -251,7 +255,10 @@
       G.prepinac('Čáry', 'roz-cary', [[null, 'Mediány a státy'], ['ne', 'Skrýt']], cary ? null : 'ne', deps.href)));
     if (!entries.length) { prazdne(panel); return; }
 
-    const {meze, index, popis} = intervaly(hodnoty, osa.log, Number(tridy), osa.log ? 0 : krokVlastni);
+    const mez = krokVlastni > 0 ? null : osa.mez;
+    const {meze, index, popis} = intervaly(mez == null ? hodnoty : hodnoty.map((v) => Math.max(-mez, Math.min(mez, v))), osa.log, Number(tridy), osa.log ? 0 : krokVlastni);
+    // Krajní interval, do kterého patří i extrémy za koncem osy, je otevřený.
+    const podOsou = Math.min(...hodnoty) < meze[0], nadOsou = Math.max(...hodnoty) > meze.at(-1);
     const kose = Array.from({length:meze.length - 1}, (_, i) => ({i, od:meze[i], do:meze[i + 1], staty:[]}));
     for (const e of entries) kose[index(e.value)].staty.push(e);
     for (const k of kose) k.staty.sort((a, b) => b.value - a.value);
@@ -259,7 +266,7 @@
     const ref = cary ? reference(ctx).filter((r) => r.value != null && (!osa.log || r.value > 0)) : [];
     const mezText = (v) => new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:osa.log ? 3 : 6}).format(v);
     const jednotka = item.unit || '%';
-    const kosText = (k) => mezText(k.od) + (k.i === kose.length - 1 ? ' ≤ x ≤ ' : ' ≤ x < ') + mezText(k.do) + ' ' + jednotka;
+    const kosText = (k) => k.i === 0 && podOsou ? 'x < ' + mezText(k.do) + ' ' + jednotka : k.i === kose.length - 1 && nadOsou ? 'x ≥ ' + mezText(k.od) + ' ' + jednotka : mezText(k.od) + (k.i === kose.length - 1 ? ' ≤ x ≤ ' : ' ≤ x < ') + mezText(k.do) + ' ' + jednotka;
     const klicPamet = [item.code, ctx.year, meze[0], meze.length].join('|');
     const vychozi = () => {
       const vybrany = entries.find((e) => e.country === ctx.peer) || entries.find((e) => e.country === ctx.primary.country);
@@ -293,7 +300,7 @@
       const x0 = levy, x1 = W - pravy, y0 = horni, y1 = H - dolni;
       const lo = meze[0], hi = meze.at(-1);
       const fx = osa.log ? (v) => x0 + (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (x1 - x0)
-        : (v) => x0 + (v - lo) / ((hi - lo) || 1) * (x1 - x0);
+        : (v) => x0 + (Math.max(lo, Math.min(hi, v)) - lo) / ((hi - lo) || 1) * (x1 - x0);
       fx.log = osa.log;
       const fy = G.linearni(0, vrchol, [y1, y0], {nula:true, pocet:Math.min(5, vrchol)});
       const fyKrok = fy.znacky.filter((v) => Number.isInteger(v));
@@ -317,9 +324,11 @@
         if (i === znacky.length - 1 && x - posledni < minRozestup) return false;
         posledni = x; return true;
       });
+      // Otevřený konec osy má popisek vždy, ustoupí mu předposlední.
+      if (nadOsou && zobrazene.at(-1) !== hi) zobrazene.splice(-1, 1, hi);
       for (const v of zobrazene) {
         ox.append(G.svg('line', {x1:fx(v), x2:fx(v), y1:y1, y2:y1 + 4}));
-        ox.append(G.svg('text', {x:fx(v), y:y1 + 17, 'text-anchor':'middle'}, osa.log ? G.popisOsy(v) : G.popisOsy(v)));
+        ox.append(G.svg('text', {x:fx(v), y:y1 + 17, 'text-anchor':'middle'}, (v === lo && podOsou ? '< ' : v === hi && nadOsou ? '> ' : '') + G.popisOsy(v, item.unit)));
       }
       ox.append(G.svg('line', {x1:x0, x2:x1, y1, y2:y1}));
       ox.append(G.svg('text', {x:x1, y:y1 + 34, 'text-anchor':'end', class:'roz-jednotka'}, jednotka + ' · ' + popis + ' · svisle počet států'));
@@ -384,8 +393,9 @@
         for (const p of pocty) {
           const cara = ref.find((r) => Math.abs(r.x - p.stred) < p.sirka / 2 + 3);
           if (!cara) continue;
-          const vlevo = p.stred <= cara.x;
-          p.pocet.setAttribute('x', cara.x + (vlevo ? -4 : 4));
+          const dalsi = ref.filter((r) => Math.abs(r.x - cara.x) < p.sirka + 8).map((r) => r.x);
+          const vlevo = p.stred <= cara.x && dalsi.length < 2;
+          p.pocet.setAttribute('x', vlevo ? cara.x - 4 : Math.max(...dalsi) + 4);
           p.pocet.setAttribute('text-anchor', vlevo ? 'end' : 'start');
         }
         rozmistiPopisky(ref, W);
@@ -414,7 +424,7 @@
     panel.append(detail);
     ukazInterval(aktivni);
     ctx.csvButton([['Rok', 'Ukazatel', 'Jednotka', 'Interval od', 'Interval do', 'Počet států', ...OBLASTI.map((o) => NAZVY[o]), 'Státy'],
-      ...kose.map((k) => [ctx.year, item.name, jednotka, k.od, k.do, k.staty.length,
+      ...kose.map((k) => [ctx.year, item.name, jednotka, k.i === 0 && podOsou ? null : k.od, k.i === kose.length - 1 && nadOsou ? null : k.do, k.staty.length,
         ...OBLASTI.map((o) => k.staty.filter((e) => G.oblast(e.country.code) === o).length), k.staty.map((e) => e.country.name).join('; ')])],
     'histogram-' + item.code + '-' + ctx.year);
   }
@@ -446,12 +456,16 @@
 
     plocha(panel, (obal, W) => {
       const narrow = W < 520, r = narrow ? 4.5 : 5.5;
-      const levy = 12, pravy = 14, horni = rezim ? 6 : 22, dolni = 42;
-      const fx = meritkoX(osa.log, Math.min(...hodnoty, ...ref.map((x) => x.value)), Math.max(...hodnoty, ...ref.map((x) => x.value)), levy + r, W - pravy - r);
+      const levy = 12, pravy = 14, dolni = 42;
+      const orez = (v) => osa.mez == null ? v : Math.max(-osa.mez, Math.min(osa.mez, v));
+      const meze = [...hodnoty.map(orez), ...ref.map((x) => x.value)];
+      const fx = meritkoX(osa.log, Math.min(...meze), Math.max(...meze), levy + r, W - pravy - r);
+      const popiskyRef = rezim ? [] : ref.map((m) => ({x:fx(m.value), text:m.nazev}));
+      const horni = rezim ? 6 : 8 + Math.max(1, rozmistiPopisky(popiskyRef, W)) * 14;
       const vyskaZaklad = G.vyska(narrow ? 260 : 300, obal);
       // Rozložení bodů v každém řádku.
       const rozlozeni = radky.map((radek) => {
-        const body = radek.staty.map((e) => ({e, x:fx(e.value)}));
+        const body = radek.staty.map((e) => ({e, x:fx(orez(e.value))}));
         const rozptyl = roj(body, r);
         return {radek, body, rozptyl};
       });
@@ -469,16 +483,16 @@
       for (const m of ref) {
         refVrstva.append(G.svg('line', {x1:fx(m.value), x2:fx(m.value), y1:horni - (rezim ? 0 : 8), y2:y1, stroke:m.barva, 'stroke-width':1.5, 'stroke-dasharray':'5 4'}));
       }
-      if (!rezim && ref.length) {
-        const pol = ref.map((m) => ({x:fx(m.value), text:m.nazev, m}));
-        rozmistiPopisky(pol, W);
-        for (const p of pol) if (p.radek === 0) refVrstva.append(G.svg('text', {x:p.tx, y:10, 'text-anchor':'middle', class:'roz-popisek'}, p.text));
+      const obsazene = [];
+      for (const p of popiskyRef) {
+        const w = p.text.length * 7 + 6, py = 10 + p.radek * 14;
+        obsazene.push([p.tx - w / 2, py - 11, p.tx + w / 2, py + 3]);
+        refVrstva.append(G.svg('text', {x:p.tx, y:py, 'text-anchor':'middle', class:'roz-popisek'}, p.text));
       }
       svg.append(refVrstva);
       const bublina = G.bublina(obal);
       const bodyVrstva = G.svg('g', {class:'roz-body'}), popiskyVrstva = G.svg('g', {class:'roz-popisky', 'aria-hidden':'true'});
       let y = horni;
-      const obsazene = [];
       rozlozeni.forEach((l, ri) => {
         const vys = vysky[ri], stred = y + titulek + (vys - titulek - popisekMisto) / 2 + (popisky === 'zadne' ? 0 : 8);
         if (rezim) {
@@ -497,7 +511,10 @@
           const a = odkazStatu(ctx, b.e);
           const fill = vyb === 'prvni' ? BARVA_PRVNI : vyb === 'druhy' ? BARVA_DRUHY : zvyraznit && patri(b.e, zvyraznit) ? BARVA_ZVYR : zvyraznit ? '#c3d0e2' : '#7d9cc8';
           a.append(G.svg('circle', {cx:b.x, cy, r:r + 2, class:'roz-zasah'}));
-          a.append(G.svg('circle', {cx:b.x, cy, r:vyb ? r + 1 : r, fill, class:'roz-bod' + (vyb ? ' roz-bod-vybrany' : '')}));
+          const smer = Math.sign(b.e.value - orez(b.e.value)), trida = 'roz-bod' + (vyb ? ' roz-bod-vybrany' : '');
+          // Hodnota za koncem osy: šipka na okraji místo kolečka.
+          a.append(smer ? G.svg('path', {d:'M' + (b.x + smer * (r + 1)) + ' ' + cy + 'L' + (b.x - smer * r) + ' ' + (cy - r) + 'V' + (cy + r) + 'Z', fill, class:trida})
+            : G.svg('circle', {cx:b.x, cy, r:vyb ? r + 1 : r, fill, class:trida}));
           napojBublinu(a, bublina, () => obsahBubliny(ctx, b.e), () => [b.x, cy - r]);
           bodyVrstva.append(a);
         }
@@ -512,7 +529,7 @@
           const unikatni = [...new Set(kandidati)];
           unikatni.sort((a, b) => (jeVybrany(ctx, b.e) ? 1 : 0) - (jeVybrany(ctx, a.e) ? 1 : 0));
           for (const b of unikatni) {
-            const text = narrow && !jeVybrany(ctx, b.e) ? b.e.country.code : b.e.country.name;
+            const text = narrow && !jeVybrany(ctx, b.e) ? b.e.country.code : b.e.country.name + (orez(b.e.value) !== b.e.value ? ' ' + deps.chartValue(b.e.value, item) : '');
             const w = text.length * 7 + 6;
             const pozice = [-1, 1].flatMap((smer) => [[smer, 'nad'], [smer, 'pod']]);
             for (const [, kde] of [[0, 'nad'], [0, 'pod'], ...pozice]) {
@@ -540,6 +557,7 @@
     if (druhy) leg.push({nazev:druhy.country.name, barva:BARVA_DRUHY, tvar:'bod'});
     if (zvyraznit) leg.push({nazev:NAZVY[zvyraznit], barva:BARVA_ZVYR, tvar:'bod'});
     leg.push({nazev:zvyraznit ? 'Ostatní státy' : 'Státy', barva:zvyraznit ? '#c3d0e2' : '#7d9cc8', tvar:'bod'});
+    if (osa.mez != null) leg.push({nazev:'◄ ► hodnota za koncem osy', tvar:'text'});
     for (const m of ref) leg.push({nazev:m.nazev + ' · ' + deps.chartValue(m.value, item), barva:m.barva, tvar:'carka'});
     if (rezim) leg.push({nazev:'medián řádku', barva:INK, tvar:'svisla'});
     panel.append(legenda(leg));
@@ -584,14 +602,16 @@
     plocha(panel, (obal, W) => {
       const narrow = W < 520, r = 4;
       const levy = narrow ? 12 : 118, pravy = 14, horni = 8, dolni = 42;
-      const fx = meritkoX(osa.log, Math.min(...hodnoty), Math.max(...hodnoty), levy + r, W - pravy - r);
+      const orez = (v) => osa.mez == null ? v : Math.max(-osa.mez, Math.min(osa.mez, v));
+      const meritko = meritkoX(osa.log, Math.min(...hodnoty.map(orez)), Math.max(...hodnoty.map(orez)), levy + r, W - pravy - r);
+      const fx = (v) => meritko(orez(v));
       const nazevNad = narrow ? 18 : 0;
       const zaklad = G.vyska(narrow ? 330 : 340, obal);
       const vysRadku = Math.max(narrow ? 62 : 46, (zaklad - horni - dolni) / radky.length);
       const H = horni + dolni + vysRadku * radky.length, y1 = H - dolni;
       const svg = G.svg('svg', {class:'graf-hlavni roz-svg', width:W, height:H, viewBox:'0 0 ' + W + ' ' + H, role:'group',
         'aria-label':'Krabicové grafy · ' + item.name + ' · ' + ctx.year});
-      osaX(svg, fx, fx.znacky, horni, y1, ctx);
+      osaX(svg, meritko, meritko.znacky, horni, y1, ctx);
       const bublina = G.bublina(obal);
       const vrstvaKrabic = G.svg('g', {class:'roz-krabice'}), vrstvaBodu = G.svg('g', {class:'roz-body'}), vrstvaPopisku = G.svg('g', {'aria-hidden':'true'});
       const vrstvaMedianu = G.svg('g', {'aria-hidden':'true', class:'roz-cara'});
@@ -633,8 +653,11 @@
           if (rd.id !== 'svet') a.setAttribute('tabindex', '-1');
           const odl = s.n >= 5 && s.odlehle(b.e.value);
           a.append(G.svg('circle', {cx:b.x, cy, r:r + 2, class:'roz-zasah'}));
-          a.append(G.svg('circle', {cx:b.x, cy, r:vyb ? r + 1.5 : r, class:'roz-bod' + (vyb ? ' roz-bod-vybrany' : '') + (odl ? ' roz-odlehly' : ''),
-            fill:vyb === 'prvni' ? BARVA_PRVNI : vyb === 'druhy' ? BARVA_DRUHY : odl && !body ? '#f3f8ff' : '#7d9cc8'}));
+          const fill = vyb === 'prvni' ? BARVA_PRVNI : vyb === 'druhy' ? BARVA_DRUHY : odl && !body ? '#f3f8ff' : '#7d9cc8';
+          const trida = 'roz-bod' + (vyb ? ' roz-bod-vybrany' : '') + (odl ? ' roz-odlehly' : ''), smer = Math.sign(b.e.value - orez(b.e.value));
+          // Hodnota za koncem osy: šipka na okraji místo kolečka, stejně jako v roji.
+          a.append(smer ? G.svg('path', {d:'M' + (b.x + smer * (r + 1)) + ' ' + cy + 'L' + (b.x - smer * r) + ' ' + (cy - r) + 'V' + (cy + r) + 'Z', fill, class:trida})
+            : G.svg('circle', {cx:b.x, cy, r:vyb ? r + 1.5 : r, class:trida, fill}));
           napojBublinu(a, bublina, () => [...obsahBubliny(ctx, b.e), ...(odl ? [G.html('small', '', ' · odlehlá hodnota')] : [])], () => [b.x, cy - r]);
           vrstvaBodu.append(a);
         }
@@ -648,6 +671,7 @@
     const druhy = ctx.peer && entries.find((e) => e.country.code === ctx.peer.code);
     if (druhy) leg.push({nazev:druhy.country.name, barva:BARVA_DRUHY, tvar:'bod'});
     leg.push({nazev:body ? 'Ostatní státy' : 'Odlehlé státy', barva:body ? '#7d9cc8' : '#f3f8ff', tvar:'bod'});
+    if (osa.mez != null) leg.push({nazev:'◄ ► hodnota za koncem osy', tvar:'text'});
     panel.append(legenda(leg));
     ctx.csvButton([['Rok', 'Ukazatel', 'Jednotka', 'Skupina', 'Počet států', 'Minimum', 'Q1', 'Medián', 'Q3', 'Maximum', 'Odlehlé státy'],
       ...radky.map((r) => [ctx.year, item.name, item.unit || '%', NAZVY[r.id], r.stat.n, r.stat.min, r.stat.q1, r.stat.median, r.stat.q3, r.stat.max,

@@ -141,8 +141,9 @@ test('population pyramids compare the same year and scale on cards and graphs', 
   assert.ok(requests.filter((p) => p.includes('/data/v1/srovnani/')).every((p) => p.includes('/vek-muzi-25.')));
   await page.goto(card.href.replace('rok=' + year, 'rok=' + data.years.at(-1)));
   if (Number(data.years.at(-1)) > Number(year)) {
-    await page.locator('.pyramid[data-geo=CZ] p').filter({hasText:'chybí'}).waitFor();
-    assert.equal(await page.locator('.pyramid-band').count(),0);
+    // Rok bez údajů: karta ukáže nejbližší rok s údaji a řekne to.
+    await page.locator('#sheet-year').filter({hasText:'zobrazuje se rok ' + year}).waitFor();
+    assert.deepEqual(await page.locator('.pyramid figcaption').allTextContents(), ['Česko · ' + year,'Indie · ' + year]);
   }
 });
 
@@ -245,7 +246,7 @@ test('scatter chooses a jointly reported year and grouped columns keep individua
   // The axis term buttons moved from the axis title to the sources under „Jak číst graf · zdroje“.
   await page.locator('#debt-scatter details').filter({has:page.locator('#scatter-sources')}).locator('summary').click();
   await page.locator('#scatter-sources [data-term-code=plodnost]').click();
-  assert.match(await page.locator('#term-title').textContent(),/plodnost/i);
+  assert.match(await page.locator('#term-title').textContent(),/dětí na ženu/i);
   await page.keyboard.press('Escape');
   await page.goto(base+'#zobrazeni=vyvoj&stat=CZ&porovnat=IN&od=2019&do=2021&ukazatel=ekonomika.rust-hdp&rada=sloupce');
   // Grouped columns are now rect.trend-bar[data-kind]; the year is in each bar's <title>.
@@ -354,6 +355,8 @@ test('debt pairs, country trails and fiscal periods reflect the underlying obser
   // The country trail is now a path with one dot per earlier year; the shown year is the country's own mark.
   assert.equal(await page.locator('#scatter-plot .draha-hlavni circle').count() + 1,Object.entries(data.indicatorData)
     .filter(([y,c]) => y <= '2024' && hasPair(c.DE)).length);
+  // Rozsah grafu je ve sbalených „Další volby grafu“.
+  await page.locator('#scatter-more > summary').click();
   await page.locator('#scatter-scope').selectOption('svet');
   await page.locator('#scatter-US').waitFor();
   await page.locator('#compare-country').selectOption('IN');
@@ -397,7 +400,7 @@ test('nonpercentage indicators export selected countries and time series with th
 });
 
 test('ranking filters its marks while keeping full-catalogue ranks and the EU median', async (t) => {
-  const page = await open(t, 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=kryti.TR');
+  const page = await open(t, 'zobrazeni=srovnani&stat=CZ&rok=2024&ukazatel=kryti.TR&typ=osa');
   const list = tools(page, 'rank');
   // Tabulka pořadí je ve výchozím stavu sbalená.
   await page.locator('#year-ranking > summary').click();
@@ -570,6 +573,16 @@ test('old story links open the same view without the story', async (t) => {
   assert.equal(await page.locator('.mapa-pribehy, .mapa-pribeh-karta').count(), 0);
 });
 
+test('old links follow the unemployment rate to the labour topic', async (t) => {
+  const page = await open(t, 'zobrazeni=srovnani&stat=CZ&ukazatel=ekonomika.nezamestnanost');
+  assert.equal(await page.locator('#compare-section').inputValue(), 'prace');
+  assert.equal(await page.locator('#compare-item').inputValue(), 'nezamestnanost');
+  assert.ok(await page.locator('#link-warning').isHidden());
+  await page.goto(new URL('../staty/#stat=CZ&tema=ekonomika&karta-graf=nezamestnanost',base).href);
+  await page.locator('#karta-detail-nezamestnanost').waitFor();
+  assert.equal(await page.locator('#tema').inputValue(), 'prace');
+});
+
 test('red means more and blue means less in charts and maps', async (t) => {
   const page = await open(t, 'zobrazeni=mapa&ukazatel=dluh.dluh-hdp');
   await page.locator('.mapa-svg a[data-kod]').first().waitFor();
@@ -579,6 +592,22 @@ test('red means more and blue means less in charts and maps', async (t) => {
     return [[s.barva(10), s.barva(-10)], [G.divergentni.kladne.join(), G.divergentni.zaporne.join()]];
   });
   for (const [vic, mene] of barvy) { assert.equal(cervena(vic), true); assert.equal(cervena(mene), false); }
+});
+
+// Mapa: Zpět zavře jen detail státu, oříznutá stupnice to přizná v legendě, evropské údaje se otevřou na Evropě.
+test('map: Back closes only the state detail, a trimmed scale says so and European data open on Europe', async (t) => {
+  const page = await open(t, 'zobrazeni=mapa&ukazatel=ekonomika.inflace&rok=2021');
+  await page.locator('.mapa-svg a[data-kod=BR]').first().waitFor();
+  const pred = await page.evaluate(() => location.hash);
+  await page.locator('.mapa-zeme a[data-kod=BR]').click();
+  await page.locator('.mapa-detail:not([hidden])').waitFor();
+  await page.goBack();
+  await page.locator('.mapa-detail[hidden]').waitFor({state:'attached'});
+  assert.equal(await page.evaluate(() => location.hash), pred);
+  assert.match(await page.locator('.mapa-znacky span').last().textContent(), /^≥ /);
+  assert.equal(await page.locator('.mapa-vyrez a[aria-current]').textContent(), 'Svět');
+  await page.evaluate(() => { location.hash = 'zobrazeni=mapa&ukazatel=prijmy.D211REC'; });
+  await page.locator('.mapa-vyrez a[aria-current]', {hasText:'Evropa'}).waitFor();
 });
 
 // Každé nastavení nechá stránku na místě: použitý prvek se na obrazovce nesmí pohnout.
@@ -595,7 +624,7 @@ test('changing a setting never moves the page', async (t) => {
     await page.locator('#annual-visual svg, #trend-drawing .trend-line').first().waitFor({state:'attached'});
     await page.waitForTimeout(700);
     const pred = await page.locator(prvek).first().evaluate((e) => {
-      scrollBy(0, e.getBoundingClientRect().top - 90);
+      scrollBy(0, e.getBoundingClientRect().top - 10); // výběry jsou hned pod hlavičkou
       return {y:scrollY, top:e.getBoundingClientRect().top};
     });
     assert.ok(pred.y > 40, adresa + ' ' + sirka);
@@ -607,6 +636,33 @@ test('changing a setting never moves the page', async (t) => {
   }
 });
 
+// Otevřené „Nastavení grafu“ se skládá až po vykreslení; graf ani tak nesmí po změně roku uskočit.
+test('time series stay in place with chart settings open when the year changes', async (t) => {
+  for (const sirka of [1280, 390]) for (const rada of ['', '&rada=sloupce']) {
+    const page = await open(t, 'zobrazeni=vyvoj&stat=CZ&ukazatel=ekonomika.inflace' + rada, sirka);
+    await page.locator('#trend-drawing > *').first().waitFor({state:'attached'});
+    await page.waitForTimeout(700);
+    await page.locator('#trend-controls .graf-nastaveni > summary').click();
+    const graf = page.locator('#trend-plot');
+    await graf.evaluate((e) => scrollBy(0, e.getBoundingClientRect().top - 250));
+    const top = () => graf.evaluate((e) => e.getBoundingClientRect().top);
+    const pred = await top();
+    assert.ok(await page.evaluate(() => scrollY) > 100);
+    for (const podil of [.3, .6]) {
+      const r = await graf.boundingBox();
+      await page.mouse.click(r.x + r.width * podil, r.y + 100);
+      await page.waitForTimeout(400);
+      const po = await top();
+      assert.ok(Math.abs(po - pred) < 2, 'klik ' + sirka + rada + ': ' + pred + ' → ' + po);
+    }
+    await page.locator('#trend-year').selectOption('2019');
+    await page.waitForTimeout(400);
+    const po = await top();
+    assert.ok(Math.abs(po - pred) < 2, 'rok ' + sirka + rada + ': ' + pred + ' → ' + po);
+    await page.close();
+  }
+});
+
 // Řádek „kde jsem“ (kde-jsem.js) a hledání ukazatele a státu (hledani.js) jen mění parametry adresy.
 test('breadcrumb names the shown indicator and the search picks an indicator or a state by keyboard', async (t) => {
   const page = await open(t, 'zobrazeni=srovnani&ukazatel=zdravi.doziti&stat=DE&rok=2024');
@@ -614,7 +670,8 @@ test('breadcrumb names the shown indicator and the search picks an indicator or 
   await page.waitForFunction(() => /Německo/.test(document.querySelector('#kde-jsem')?.textContent || ''));
   assert.deepEqual((await crumbs.allTextContents()).map((s) => s.trim()),
     ['Statistiky', 'Srovnání států', 'Zdraví', 'Naděje dožití při narození · Německo · 2024']);
-  assert.match(await page.locator('#kde-jsem a', {hasText:'Německo'}).getAttribute('href'), /staty\/#stat=DE&tema=zdravi$/);
+  // Stát v řádku je jen text: odkaz na kartu státu je v řádku Kam dál pod grafem a v menu.
+  assert.equal(await page.locator('#kde-jsem a', {hasText:'Německo'}).count(), 0);
   assert.equal(await page.locator('#kde-jsem [aria-current=page]').textContent(), 'Naděje dožití při narození');
   // Hledání bez diakritiky, výběr šipkou a Enterem.
   const field = page.getByRole('combobox', {name:'Najít ukazatel nebo stát'});
@@ -633,6 +690,14 @@ test('breadcrumb names the shown indicator and the search picks an indicator or 
   await page.waitForFunction(() => document.querySelector('#compare-country').value === 'CH');
   params = new URLSearchParams(new URL(page.url()).hash.slice(1));
   assert.equal(params.get('ukazatel'), 'prace.nezamestnanost-mladych');
+  // Hlavní ukazatel před rozpočtovou položkou, běžné slovo, anglický název, překlep a ukazatel se státem.
+  for (const [query, first] of [['nezaměstnanost', /^Míra nezaměstnanosti/], ['schodek', /^Saldo veřejných financí/], ['Germany', /^Německo/],
+    ['inflase', /inflace/i], ['dluh Česka', /^Hrubý veřejný dluh · Česko/]]) {
+    await field.fill(query);
+    await page.waitForFunction((r) => new RegExp(r, 'i').test(document.querySelector('.hledani-volba')?.textContent || ''), first.source);
+  }
+  await field.press('Enter');
+  await page.waitForFunction(() => document.querySelector('#compare-item').value === 'dluh-hdp' && document.querySelector('#compare-country').value === 'CZ');
   await field.fill('xyzxyz');
   await page.getByText('Nic nenalezeno', {exact:false}).waitFor();
   assert.equal(await field.getAttribute('aria-expanded'), 'false');
@@ -666,6 +731,41 @@ test('ranking shows the selected country, keeps values by the bars and shortens 
     const total = Number((await button.textContent()).match(/\d+/)[0]);
     await button.click();
     await phone.waitForFunction(([sel, n]) => document.querySelectorAll('#annual-visual ' + sel).length === n, [rows, total]);
+  }
+});
+
+test('saved ranking image holds the whole chart even with a pinned country, and bar colors do not depend on the visible rows', async (t) => {
+  const page = await open(t, 'zobrazeni=srovnani&ukazatel=ekonomika.inflace&stat=CZ&porovnat=VE&rok=2024');
+  await page.locator('#annual-visual .zeb-pripnute.je-nahore svg').waitFor();
+  const [soubor] = await Promise.all([page.waitForEvent('download'), page.locator('#annual-visual .graf-nastroje button', {hasText:'SVG'}).click()]);
+  const svg = await fs.readFile(await soubor.path(), 'utf8');
+  assert.ok((svg.match(/data-geo=/g) || []).length > 100);
+  assert.match(svg, /Kladná hodnota/);
+
+  // Kladné hodnoty jsou červené, i když mezi prvními deseti žádná záporná není; bez záporných hodnot legenda barvy nevysvětluje.
+  const barva = () => page.locator('#annual-visual .zeb-seznam > .zeb-graf .zeb-radek:not(.je-prvni, .je-peer) .zeb-pruh').first().getAttribute('fill');
+  const vse = await barva();
+  await page.evaluate(() => { location.hash += '&zeb-rozsah=10'; });
+  await page.waitForFunction(() => document.querySelectorAll('#annual-visual .zeb-seznam > .zeb-graf .zeb-radek').length <= 12);
+  assert.equal(await barva(), vse);
+  assert.equal(vse, await page.evaluate(() => StatGrafy.slovnik.rustTlumena));
+  await page.evaluate(() => { location.hash = 'zobrazeni=srovnani&ukazatel=dluh.dluh-hdp&stat=CZ'; });
+  await page.locator('#annual-visual .zeb-legenda-text', {hasText:'% HDP'}).first().waitFor();
+  assert.equal(await page.locator('#annual-visual .zeb-legenda-text', {hasText:'Kladná'}).count(), 0);
+});
+
+test('on touch the first tap on a country shows its value and only the second one selects it', async (t) => {
+  const phone = await readerPage(t, 390, {hasTouch:true, isMobile:true});
+  for (const [address, mark, chosen] of [['srovnani&typ=poradi', '.zeb-radek[data-geo=GR],.zeb-radek[data-geo=EL]', 'porovnat='], ['vyvoj&rada=nasobky', '.nas-bunka[data-geo=BE]', 'stat=BE']]) {
+    await phone.goto(base + '#zobrazeni=' + address + '&stat=CZ&ukazatel=dluh.dluh-hdp');
+    const country = phone.locator('#annual-visual ' + mark).first();
+    await country.waitFor();
+    const before = phone.url();
+    await country.tap();
+    await phone.locator('#annual-visual .graf-bublina:visible').waitFor();
+    assert.equal(phone.url(), before);
+    await country.tap();
+    await phone.waitForFunction((s) => location.hash.includes(s), chosen);
   }
 });
 
@@ -718,6 +818,23 @@ test('chart frames share one layout: heading above settings, tight small-multipl
   await page.evaluate(() => { location.hash = 'zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp'; });
   await page.locator('#chart-csv:visible').waitFor();
   assert.equal(await page.locator('#chart-csv').isEnabled(), true);
+});
+
+test('period pickers drive every time chart and the forecast chart falls back to lines without forecasts', async (t) => {
+  for (const type of ['cara', 'teplo', 'poradi-cas', 'nasobky', 'trajektorie', 'rozklad']) {
+    const page = await open(t, 'zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp&stat=CZ&rada=' + type);
+    const obdobi = () => page.evaluate(() => ['trend-from', 'trend-to'].map((id) => document.getElementById(id).value).join('–'));
+    assert.equal(await obdobi(), '2015–2025', type);
+    await page.locator('#trend-from').selectOption('2019');
+    await page.waitForFunction(() => /2019–2025/.test(document.querySelector('#kde-jsem').textContent));
+    assert.match(page.url(), /od=2019/, type);
+    assert.equal(await obdobi(), '2019–2025', type);
+    await page.close();
+  }
+  const page = await open(t, 'zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp&stat=CZ&rada=vejir');
+  await page.locator('#trend-drawing .trend-line').first().waitFor();
+  assert.equal(await page.locator('#chart-types [aria-current]').getAttribute('data-type'), 'cara');
+  assert.equal(await page.locator('#chart-types [data-type=vejir]').count(), 0);
 });
 
 // ---------- Rozpočtová kniha: výchozí rok a měřítko ----------
@@ -783,16 +900,18 @@ test('graphs are one Tab stop with arrow keys, chart options are button groups a
   await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Vyšší graf');
 });
 
-test('summary table values are plain text and a narrow screen offers one column and a scroll hint', async (t) => {
+test('summary table values are plain text and a phone shows all columns under a sticky header', async (t) => {
   const page = await open(t, 'zobrazeni=tabulky', 375);
   await page.locator('#summary-body tr td').first().waitFor();
   assert.equal(await page.locator('#summary-body button').count(), 0);
   assert.ok(await page.locator('#summary-head [data-term-code]').count() >= 3);
-  await page.locator('.posun-napoveda').waitFor();
-  assert.match(await page.locator('.posun-napoveda').textContent(), /Výdaje, Saldo/);
-  await page.locator('.sloupec-volba button', {hasText:'Saldo'}).click();
-  assert.equal(await page.locator('#summary-body tr:first-child td:visible').count(), 1);
-  await page.locator('.posun-napoveda').waitFor({state:'detached'});
+  // Čtyři sloupce se na telefon vejdou bez posouvání, záhlaví zůstává při čtení pod lištou s Menu.
+  await page.locator('.scroll.vejde-se #summary-head').waitFor();
+  assert.equal(await page.locator('.posun-napoveda').count(), 0);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.evaluate(() => scrollTo(0, 3000));
+  const gap = await page.evaluate(() => document.querySelector('#summary-head th').getBoundingClientRect().top - document.querySelector('.nav-rail').getBoundingClientRect().bottom);
+  assert.ok(Math.abs(gap) < 2, String(gap));
 });
 
 // ---------- Líné načítání modulů grafů (grafy-moduly.js) ----------
@@ -841,10 +960,13 @@ test('budget book: one GDP for both sides, rest row, per-side bar scale, equatio
   const fresh = await open(t, 'zobrazeni=kniha&stat=CZ&rok=2024');
   assert.equal(await fresh.locator('#TE .bar-scale').textContent(), scale);
   for (const id of ['kniha-saldo', 'kniha-sto', 'kniha-dluh', 'kniha-evropa']) await fresh.locator('#' + id).waitFor();
-  // Rok bez dat má vysvětlení a odkaz na poslední rok s údaji.
+  // Rok bez dat: kniha ukáže nejbližší rok s údaji, řekne to a rok bez dat ve výběru nenabízí.
   const missing = data.years.find((y) => !data.data[y]?.CZ?.gov_10a_main?.TR && !data.data[y]?.CZ?.gov_10a_main?.TE);
   if (missing) {
     const empty = await open(t, 'zobrazeni=kniha&stat=CZ&rok=' + missing);
-    await empty.locator('#book-empty a').waitFor();
+    await empty.locator('#TR .amount strong').waitFor();
+    assert.match(await empty.locator('#book-empty').innerText(), new RegExp('za rok ' + missing + ' údaje nejsou, zobrazuje se rok ' + await empty.locator('#year').inputValue()));
+    assert.equal(await empty.locator('#year option:not([hidden])[value="' + missing + '"]').count(), 0);
+    assert.notEqual(await empty.locator('#TR .amount strong').innerText(), '—');
   }
 });

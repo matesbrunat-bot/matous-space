@@ -7,7 +7,10 @@
 .chart-more > summary::after { content:'▾'; margin-left:.4rem; font-size:.75em; }
 .chart-more[open] > summary::after { content:'▴'; }
 .chart-more-list { display:flex; flex-wrap:wrap; gap:.3rem; padding-top:.35rem; }
-.chart-more[open] { flex-basis:100%; }
+/* Otevřená nabídka: tlačítko zůstane na místě, seznam se rozbalí pod ním přes celou šířku. */
+.chart-more[open] { display:contents; }
+.chart-more[open] > summary { align-self:center; }
+.chart-more[open]::details-content { flex-basis:100%; }
 .chart-types a:hover, .map-controls a:hover { background:#c6ddfa; }
 .chart-types a[aria-current], .map-controls a[aria-current] { color:white; background:#173981; border-color:#173981; }
 .chart-types a:focus-visible, .visual-panel :focus-visible, .debt-scatter :focus-visible { outline:2px solid #244fa6; outline-offset:2px; }

@@ -10,7 +10,8 @@
 //                            items:[{code, name, amount, label?, href?, hint?, color?}]})
 //   KnihaGrafy.tok(el, {currency, unit, revenue:[{code, name, amount, href?}], expense:[…],
 //                       balance?, title?, centerLabel?})
-//   KnihaGrafy.sto(el, {currency, year?, title?, items:[{code, name, amount, short?, phrase?}]})
+//   KnihaGrafy.sto(el, {currency, year?, title?, strucne?, items:[{code, name, amount, short?, phrase?}]})
+//     strucne: bez nadpisu a věty, která opakuje legendu (nadpis má kapitola knihy)
 //   KnihaGrafy.kalkulacka(el, {currency, year?, title?, value?, items:[…jako sto]})
 // side: 'prijmy' | 'vydaje' (barva dlaždic). scaleTotal: celek, který odpovídá celé ploše
 // (stejné měřítko obou stran); zbytek se vyšrafuje s popiskem gapLabel. Částka v kalkulačce
@@ -565,10 +566,10 @@
       const cap = html('figcaption', 'kg-hlava');
       cap.append(html('span', 'kg-nadpis', model.title || 'Kam jde 100 ' + (mena(model.currency) || 'Kč')));
       if (model.year) cap.append(html('span', 'kg-celek', 'Výdaje podle účelu (COFOG) · ' + model.year));
-      fig.append(cap);
+      if (!model.strucne) fig.append(cap);
       if (!polozky.length) { fig.append(html('p', 'kg-poznamka', 'Rozpis výdajů podle účelu chybí.')); kontejner.replaceChildren(fig); return; }
       const veta = veta100(polozky, model);
-      fig.append(html('p', 'kg-veta', veta));
+      if (!model.strucne) fig.append(html('p', 'kg-veta', veta));
       const telo = html('div', 'kg-sto-telo');
       fig.append(telo);
       const W = vnitrni(kontejner, fig, telo);
@@ -598,7 +599,7 @@
         ol.append(li);
       }
       telo.append(ol);
-      fig.append(html('p', 'kg-poznamka', 'Každý čtvereček je 1 ' + (mena(model.currency) || 'Kč') + ' ze 100. Podíly jsou zaokrouhlené na celé koruny metodou největšího zbytku, aby součet dal přesně 100.'));
+      fig.append(html('p', 'kg-poznamka', 'Každý čtvereček je 1 ' + (mena(model.currency) || 'Kč') + ' ze 100. Podíly jsou zaokrouhlené na celá čísla metodou největšího zbytku, aby součet dal přesně 100.'));
       kontejner.replaceChildren(fig);
     });
   }

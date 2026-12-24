@@ -66,7 +66,6 @@ a.kniha-rovnice-clen:hover strong, a.kniha-rovnice-clen:focus-visible strong { t
 .kniha-polozka-kontext { margin: -.3rem 0 .8rem; font-size: .8rem; color: var(--quiet); }
 .kniha-polozka-kontext p { margin: .15rem 0; }
 .kniha-polozka-odkazy a { margin-right: .8rem; color: var(--cover); }
-.mobile-sides a small { display: block; font-size: .72rem; font-weight: 400; color: var(--quiet); }
 
 /* Dlaždice a tok peněz. */
 .kniha-dlazdice { margin: .6rem 0 .4rem; }
@@ -84,9 +83,11 @@ a.kniha-rovnice-clen:hover strong, a.kniha-rovnice-clen:focus-visible strong { t
 .kniha-kapitola h3 { margin: 1rem 0 .35rem; font-size: .92rem; color: var(--ink); }
 .kniha-kapitola-uvod { margin: 0 0 .7rem; color: var(--quiet); font-size: .88rem; line-height: 1.45; max-width: 68ch; }
 .kniha-tabulka { width: 100%; border-collapse: collapse; font-size: .88rem; }
-.kniha-tabulka th, .kniha-tabulka td { padding: .38rem .4rem .38rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 450; }
+.kniha-tabulka th, .kniha-tabulka td { white-space: normal; padding: .38rem .4rem .38rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 450; }
 .kniha-tabulka thead th { color: var(--quiet); font: .72rem/1.3 var(--mono); }
-.kniha-tabulka .cislo { text-align: right; white-space: nowrap; }
+.kniha-tabulka .cislo { text-align: right; white-space: nowrap; padding-left: .5rem; }
+.kniha-tabulka thead .cislo { white-space: normal; }
+.kniha-tabulka .cislo + :is(td, th):not(.cislo) { padding-left: 1rem; }
 .kniha-tabulka td:last-child:not(.cislo) { color: var(--quiet); }
 .kniha-tabulka tr.souhrn th, .kniha-tabulka tr.souhrn td { font-weight: 700; }
 .kniha-pruhy { display: grid; gap: .3rem; margin: .3rem 0 .5rem; }
@@ -101,14 +102,32 @@ a.kniha-rovnice-clen:hover strong, a.kniha-rovnice-clen:focus-visible strong { t
 .kniha-poznamka { margin: .4rem 0; color: var(--quiet); font-size: .82rem; line-height: 1.45; }
 .kniha-spark { display: flex; align-items: center; gap: .5rem; margin: .4rem 0; color: var(--quiet); font-size: .74rem; }
 .kniha-dalsi { display: inline-block; margin-top: .5rem; color: var(--cover); font-size: .85rem; }
-.kniha-sto-graf, .kniha-kalkulacka { margin: .4rem 0 .8rem; }
+.kniha-kapitola.siroka { grid-column: 1 / -1; }
+.kniha-dvojice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); align-items: start; gap: .8rem 2.4rem; margin: .4rem 0 .8rem; }
+.kniha-dvojice > * { min-width: 0; }
+/* Tok peněz místo seznamu položek. */
+#ledger.jen-tok :is(.branch-head, .book-rows, .book-expand) { display: none; }
+#ledger .spread { scroll-margin-top: 4.5rem; }
+/* Na telefonu a tabletu drží nahoře lišta s Menu, rovnice by ji zakryla. */
+@media (max-width: 60rem) { .kniha-rovnice { position: static; } }
 
 @media (max-width: 40rem) {
+  /* Kniha má začínat co nejvýš: Stát a Rok vedle sebe, zdroj a odkaz jsou v Dalších možnostech. */
+  [data-page="kniha"] .filters { flex-wrap: nowrap; }
+  [data-page="kniha"] .filters label:first-child { flex: 1 1 auto; min-width: 0; }
+  [data-page="kniha"] .filters label:first-child .pick { flex: 1; }
+  [data-page="kniha"] :is(.edition, .head-share), #ledger .book-measure .graf-prepinac-nazev { display: none; }
+  [data-page="kniha"] .head-tools { width: 100%; justify-items: stretch; }
+  #ledger .book-measure { flex-wrap: nowrap; }
+  #ledger .book-measure a { padding-inline: .5rem; white-space: nowrap; }
+  .kniha-zdroj { align-self: center; color: var(--quiet); font-size: .78rem; }
   .kniha-rovnice { margin-inline: 3px; padding: .45rem .85rem; gap: .15rem .45rem; }
   .kniha-rovnice-clen strong { font-size: 1.05rem; }
   .kniha-rovnice-clen.dluh { margin-left: 0; text-align: left; flex-basis: 100%; display: flex; gap: .4rem; align-items: baseline; }
   .kniha-rovnice-clen.dluh strong { font-size: .85rem; }
-  #ledger .kniha-nastroje { margin-inline: 3px; padding-inline: .85rem; }
+  #ledger .kniha-nastroje { margin-inline: 3px; padding: .5rem .85rem .2rem; row-gap: .2rem; }
+  [data-page="kniha"] .book-head { padding-bottom: .8rem; }
+  #ledger .spread .leaf { padding-top: .75rem; }
   .kniha-akce { margin-left: 0; }
   .kniha-hledani { max-width: none; flex-basis: 100%; }
   .kniha-kapitoly, .kniha-tok { margin-inline: 3px; padding-inline: .85rem; }
@@ -138,7 +157,7 @@ a.kniha-rovnice-clen:hover strong, a.kniha-rovnice-clen:focus-visible strong { t
   .kniha-kapitola { break-inside: avoid; }
   .amount strong { font-size: 24pt !important; }
 }
-#ledger.bez-dat .spread, #ledger.bez-dat .balance, #ledger.bez-dat .kniha-rovnice, #ledger.bez-dat .kniha-kapitoly { display: none; }
+#ledger.bez-dat .spread, #ledger.bez-dat .balance, #ledger.bez-dat .kniha-rovnice, #ledger.bez-dat .kniha-kapitoly, #ledger.bez-dat .mobile-sides, #ledger.bez-dat .kniha-nastroje, #ledger.bez-dat .kniha-tok { display: none; }
 @media (max-width: 40rem) {
   .kniha-vice { display: block; flex-basis: 100%; }
   .kniha-vice > summary { display: list-item; cursor: pointer; color: var(--cover); font-size: .85rem; min-height: 44px; line-height: 44px; }

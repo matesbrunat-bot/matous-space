@@ -2,6 +2,8 @@
 .zm-plocha { position:relative; }
 .zm-posuv { overflow:auto; overscroll-behavior-y:contain; scrollbar-color:#91afd2 transparent; }
 .zm-svg { display:block; width:100%; height:auto; }
+.zm-hlava { position:sticky; top:0; z-index:1; display:block; width:100%; height:auto; margin-bottom:-26px; background:#f3f8ff; }
+.zm-hlava .zm-znacka { font:10.5px var(--mono); fill:#7189a8; }
 svg.graf-hlavni .zm-znacka { font-size:10.5px; fill:#7189a8; }
 svg.graf-hlavni .zm-jmeno { fill:var(--ink); font:12.5px var(--sans,system-ui); }
 svg.graf-hlavni .zm-hodnota { fill:var(--ink); font-size:11px; }

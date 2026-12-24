@@ -3,7 +3,7 @@
 
 /* Odečet „Česko 44,2 % / Medián 58,9 %“ je u rozdílu vpravo nahoře (#compare-pair), samostatný pruh odpadá. */
 .comparison-scale.compact-readout { display: none; }
-.compare-pair { margin-top: .15rem; color: var(--quiet); font-size: .76rem; white-space: nowrap; }
+.compare-pair { margin-top: .15rem; color: var(--quiet); font-size: .76rem; text-align: right; }
 .comparison-difference:has(> strong:empty) .compare-pair { display: none; }
 
 /* Nadpis grafu a nástroje v jednom řádku. */
@@ -26,6 +26,9 @@
 :is([data-page="srovnani"], [data-page="vyvoj"]) :is(#annual-visual, #trend-panel) .graf-nastroje .graf-vyska {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Tlačítko CSV jen na šířku textu. */
+#annual-visual > .visual-download { justify-self: start; }
+
 /* Sbalené nastavení grafu: souhrn zvolených hodnot v jednom řádku. */
 .graf-nastaveni > summary { max-width: 100%; min-width: 0; }
 .graf-nastaveni-souhrn { overflow: hidden; min-width: 0; color: var(--quiet); font: 400 .8rem/1.3 var(--sans, system-ui); white-space: nowrap; text-overflow: ellipsis; }
@@ -34,8 +37,8 @@
 svg.graf-hlavni .zeb-hodnota:not(.je-uvnitr) { paint-order: stroke; stroke: #f3f8ff; stroke-width: 3px; stroke-linejoin: round; }
 .graf-nastaveni[open] .graf-nastaveni-souhrn { display: none; }
 @media (min-width: 44rem) {
-  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual .graf-nastaveni:not([open]) { margin: 0 0 .3rem; }
-  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual .graf-nastaveni:not([open]) > summary { min-height: 2.2rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual .graf-nastaveni { margin: 0 0 .3rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual .graf-nastaveni > summary { min-height: 2.2rem; margin-bottom: 0; }
 }
 
 /* Méně místa mezi kartami typů, řádkem roku a grafem. */
@@ -47,14 +50,128 @@ svg.graf-hlavni .zeb-hodnota:not(.je-uvnitr) { paint-order: stroke; stroke: #f3f
 }
 /* Široký displej: karty typů grafu a řádek roku vedle sebe. */
 @media (min-width: 75rem) {
-  [data-page="srovnani"] .comparison-figure:not(:has(.chart-more[open])):has(> #chart-types:not([hidden])) {
+  [data-page="srovnani"] .comparison-figure:has(> #chart-types:not([hidden])) {
     display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.5rem; align-items: center; }
-  [data-page="srovnani"] .comparison-figure:not(:has(.chart-more[open])):has(> #chart-types:not([hidden])) > * { grid-column: 1 / -1; }
-  [data-page="srovnani"] .comparison-figure:not(:has(.chart-more[open])):has(> #chart-types:not([hidden])) > #chart-types { grid-column: 1; margin-bottom: .55rem; }
-  [data-page="srovnani"] .comparison-figure:not(:has(.chart-more[open])):has(> #chart-types:not([hidden])) > #year-edition {
+  [data-page="srovnani"] .comparison-figure:has(> #chart-types:not([hidden])) > * { grid-column: 1 / -1; }
+  [data-page="srovnani"] .comparison-figure:has(> #chart-types:not([hidden])) > #chart-types { grid-column: 1; grid-row: 2; align-self: stretch; align-content: start; margin: 0 0 .55rem; }
+  [data-page="srovnani"] .comparison-figure:has(> #chart-types:not([hidden])) > #year-edition {
     grid-column: 2; grid-row: 2; align-self: stretch; margin: 0 0 .55rem; padding-block: .35rem; border-block: 1px solid var(--line); }
+  /* Otevřené „Další grafy“: seznam přes celou šířku, řádek roku pod ním. */
+  [data-page="srovnani"] .comparison-figure:has(> #chart-types:not([hidden])):has(.chart-more[open]) > #chart-types { grid-column: 1 / -1; }
+  [data-page="srovnani"] .comparison-figure:has(> #chart-types:not([hidden])):has(.chart-more[open]) > #year-edition { grid-column: 1 / -1; grid-row: 3; }
 }
 
 /* Pořadí států: sloučený řádek států bez údaje. */
 .comparison-ranking .rank-missing th { font-weight: 400; color: var(--quiet); white-space: normal; line-height: 1.45; }
 .comparison-ranking .rank-missing th strong { color: var(--ink); font-weight: 600; }
+
+/* ---------- Zhuštěná hlavička a výběry podle Mapy (mapa-pohled.css), aby graf začínal co nejvýš ---------- */
+/* Téma, položku i rok ukazují výběry a řádek „kde jsem“. */
+:is([data-page="srovnani"], [data-page="mapa"], [data-page="vyvoj"]) .edition { display: none; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .book-head { flex-wrap: nowrap; align-items: center; gap: .4rem 1.5rem; padding: .6rem var(--edge) .65rem; border-bottom-width: 3px; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .book-head::before { inset-inline: 30% 8%; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .head-text { display: flex; align-items: baseline; gap: 1.1rem; flex: 1 1 auto; min-width: 0; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .book-head h1 { flex: none; font-size: clamp(1.7rem, 2.4vw, 2.15rem); line-height: 1; letter-spacing: -.03em; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .kde-jsem { margin: 0; font-size: .86rem; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .head-tools { flex: none; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison { padding-top: .8rem; }
+
+/* Hledání a výběry v jednom řádku, popisek uvnitř pole. */
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-top { display: flex; flex-wrap: wrap; gap: .5rem .8rem; margin-bottom: .7rem; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-top > .hledani { flex: 1 1 14rem; max-width: none; margin: 0; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters { flex: 4 1 42rem; min-width: 0; gap: .5rem .8rem; margin: 0; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters:has(#basis-label:not([hidden])) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters label:not([hidden]) { position: relative; display: block; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters .pick { display: block; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) :is(.vyber-nazev, .hledani-popisek) { position: absolute; z-index: 1; top: .4rem; left: .6rem; color: var(--quiet); font: .68rem/1 var(--mono); pointer-events: none; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .hledani-popisek { left: 2.1rem; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters .pick select,
+:is([data-page="srovnani"], [data-page="vyvoj"]) .hledani-pole { height: 2.85rem; padding-block: 1.05rem .2rem; font-size: .92rem; line-height: 1.3; }
+
+/* Název ukazatele, jednotka a rozdíl těsněji. */
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-figure { padding-top: .55rem; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-figure figcaption { gap: .25rem 1.25rem; padding-bottom: .5rem; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-figure #compare-meaning { margin-top: .2rem; font-size: .9rem; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-figure #compare-unit { margin-top: .1rem; font-size: .8rem; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-difference strong { font-size: 1.7rem; }
+:is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-difference > span { margin: 0; font-size: .8rem; }
+
+/* Sbalené „Nastavení grafu“ stojí v řádku s nástroji grafu. */
+[data-page="vyvoj"] #trend-panel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .8rem; }
+[data-page="vyvoj"] #trend-panel > * { grid-column: 1 / -1; min-width: 0; }
+[data-page="vyvoj"] #trend-panel > .graf-nastroje { position: relative; z-index: 1; grid-column: 2; grid-row: 1; align-self: start; min-height: 2.75rem; flex-wrap: nowrap; margin: 0; }
+[data-page="vyvoj"] #trend-panel .graf-nastroje .graf-cela { margin-inline-end: .25rem; }
+[data-page="vyvoj"] #trend-controls:not(:has(.graf-nastaveni[open])) { grid-column: 1; grid-row: 1; }
+[data-page="vyvoj"] #trend-controls .graf-nastaveni:not([open]) { margin: 0; }
+/* Otevřené nastavení se rozbalí pod řádkem s nástroji, tlačítko zůstane na místě. */
+[data-page="vyvoj"] #trend-controls:has(.graf-nastaveni[open]) { grid-column: 1 / -1; grid-row: 1; }
+[data-page="vyvoj"] #trend-controls .graf-nastaveni[open] { margin-top: 0; }
+
+/* Výběr skupiny států u roku: dlouhé názvy skupin pole neroztáhnou. */
+[data-page="srovnani"] #compare-region-label .pick { max-width: 10.5rem; }
+[data-page="srovnani"] .year-edition :is(#compare-coverage, .compare-fill) { font: 400 .8rem/1.35 "DM Sans", system-ui, sans-serif; }
+[data-page="srovnani"] .year-edition { column-gap: .8rem; }
+
+@media (max-width: 60rem) {
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .book-head { padding: .45rem var(--edge) .5rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .book-head h1 { font-size: 1.5rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison { padding-top: .5rem; }
+}
+@media (max-width: 40rem) {
+  /* Název pohledu je v nadpisu a výběr v polích pod ním, řádek „kde jsem“ by je jen zopakoval. */
+  :is([data-page="srovnani"], [data-page="mapa"], [data-page="vyvoj"]) .kde-jsem { display: none; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .kopirovat-odkaz { min-width: 2.75rem; justify-content: center; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .kopirovat-odkaz > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-top { gap: .4rem; margin-bottom: .5rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-top > :is(.hledani, .comparison-filters) { flex: 1 1 100%; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters, :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters:has(#basis-label:not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters > label:nth-child(-n+3) { grid-column: auto; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters > #basis-label { grid-column: 1 / -1; order: 1; }
+  /* Vysvětlení ukazatele otevře „i“ u jeho názvu. */
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-figure #compare-meaning { display: none; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-figure #compare-unit { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-difference { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-difference strong { font-size: 1.4rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .compare-pair { flex-basis: 100%; text-align: left; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #chart-types { padding: .3rem 0; margin-bottom: .4rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #chart-types > a svg { display: none; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #chart-types { gap: .15rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #chart-types > a, :is([data-page="srovnani"], [data-page="vyvoj"]) .chart-more > summary { padding-inline: .5rem; font-size: .8rem; }
+  /* Rok a skupina států vedle sebe, popisky mají pole pro čtečky v aria-label. */
+  [data-page="srovnani"] .year-edition { gap: .3rem .6rem; }
+  [data-page="srovnani"] .year-edition > label:not(.compare-fill) { font-size: 0; gap: 0; }
+  [data-page="srovnani"] #compare-region-label { flex: 1 1 7rem; min-width: 0; }
+  [data-page="srovnani"] #compare-region-label .pick { width: 100%; max-width: none; }
+  [data-page="srovnani"] .year-edition .compare-fill { min-height: 0; padding-block: .5rem; }
+  /* Nadpis grafu, pod ním v jednom řádku sbalené nastavení a nástroje. */
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]):has(> .graf-nastaveni) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .5rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]):has(> .graf-nastaveni) > * { grid-column: 1 / -1; min-width: 0; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]):has(> .graf-nastaveni) > .visual-heading { grid-row: 1; margin: 0 0 .3rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]):has(> .graf-nastaveni) > .graf-nastaveni { grid-column: 1; grid-row: 2; margin: 0; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]):has(> .graf-nastaveni) > .graf-nastaveni[open] { grid-column: 1 / -1; margin-bottom: .8rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]):has(> .graf-nastaveni) > .graf-nastroje { position: relative; z-index: 1; grid-column: 2; grid-row: 2; align-self: start; flex-wrap: nowrap; margin: 0; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]):has(> .graf-nastaveni) .graf-nastroje .graf-cela { margin-inline-end: .1rem; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]) > .graf-nastaveni .graf-nastaveni-souhrn { display: none; }
+  :is([data-page="srovnani"], [data-page="vyvoj"]) #annual-visual:not([data-type^="mapa"]):not([data-type="bivariat"]) { padding: .5rem; }
+}
+
+/* Další státy: stejné pole jako ostatní výběry, popisek uvnitř; vybrané státy pod poli nebo vedle pole. */
+[data-page="vyvoj"] #trend-states:not([hidden]) { display: contents; }
+[data-page="vyvoj"] #trend-states > span:first-child { display: none; }
+[data-page="vyvoj"] #trend-states > .pick { position: relative; align-self: start; min-width: 0; }
+[data-page="vyvoj"] #trend-states > .pick::before { content: "Další státy" / ""; position: absolute; z-index: 1; top: .4rem; left: .6rem; color: var(--quiet); font: .68rem/1 var(--mono); pointer-events: none; }
+[data-page="vyvoj"] #trend-states > .trend-chips { grid-column: 1 / -1; justify-content: flex-end; }
+@media (min-width: 68.76rem) {
+  [data-page="vyvoj"] .comparison-filters:has(> #trend-states:not([hidden])) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.3fr) repeat(3, minmax(0, .9fr)); }
+  [data-page="vyvoj"] .comparison-filters:has(> #trend-states:not([hidden])):has(> #basis-label:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) repeat(4, minmax(0, .9fr)); }
+}
+/* Pět a více výběrů se v užším okně do jednoho řádku nevejde: tři sloupce. */
+@media (min-width: 40.01rem) and (max-width: 68.75rem) {
+  :is([data-page="srovnani"], [data-page="vyvoj"]) .comparison-filters:has(> :is(#basis-label, #trend-states):not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-page="vyvoj"] .comparison-filters:has(> #basis-label[hidden]) > #trend-states > .trend-chips { grid-column: 3; justify-content: flex-start; align-items: center; }
+}
+@media (max-width: 40rem) {
+  [data-page="vyvoj"] #trend-states > .trend-chips { grid-column: 2 / -1; justify-content: flex-start; align-items: center; }
+  [data-page="vyvoj"] .comparison-filters:has(> #trend-states:not([hidden])) > #basis-label { grid-column: auto; }
+  [data-page="vyvoj"] .comparison-filters:has(> #basis-label:not([hidden])) > #trend-states > .trend-chips { grid-column: 1 / -1; order: 2; }
+}

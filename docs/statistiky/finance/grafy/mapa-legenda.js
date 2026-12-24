@@ -61,7 +61,7 @@
       b.type = 'button';
       b.setAttribute('aria-controls', id);
       // výchozí stav: sbalená na mobilu a na nízké mapě, kde by karta zakryla velkou část států
-      const jeSbalena = sbaleno ?? (matchMedia('(max-width: 60rem)').matches || (platno?.H ?? Infinity) < 480);
+      const jeSbalena = sbaleno ?? (matchMedia('(max-width: 60rem)').matches || (platno?.H ?? Infinity) < 520);
       b.setAttribute('aria-expanded', String(!jeSbalena));
       legenda.classList.toggle('je-sbalena', jeSbalena);
       const stitek = el('span', 'mapa-legenda-pilulka', 'Legenda');
@@ -129,9 +129,9 @@
       oblast.setAttribute('aria-orientation', 'horizontal');
 
       const znacky = el('div', 'mapa-znacky');
-      const vzorky = skala.znacky || (skala.divergentni ? [skala.min, skala.stred, skala.max] : [skala.min, (skala.min + skala.max) / 2, skala.max]);
+      const vzorky = skala.znacky || skala.vzorky;
       for (const v of vzorky) {
-        const s = el('span', '', fmt(v));
+        const s = el('span', '', (v === skala.min && skala.dole ? '≤ ' : v === skala.max && skala.nahore ? '≥ ' : '') + fmt(v));
         s.style.left = pozice(v) + '%';
         znacky.append(s);
       }
@@ -142,12 +142,14 @@
       let krok = null;
       function ukaz(p) {
         krok = Math.round(p * KROKU);
-        const v0 = zPodilu(Math.max(0, p - .05)), v1 = zPodilu(Math.min(1, p + .05));
+        // u oříznutého kraje patří do rozmezí i všechny hodnoty za ním
+        const zaDole = skala.dole && p <= .05, zaNahore = skala.nahore && p >= .95;
+        const v0 = zaDole ? -Infinity : zPodilu(Math.max(0, p - .05)), v1 = zaNahore ? Infinity : zPodilu(Math.min(1, p + .05));
         ukazatel.hidden = false; ukazatel.style.left = p * 100 + '%';
         ukazatel.classList.remove('je-stat');
         o.zvyrazni((z, e) => e && Number.isFinite(e.value) && e.value >= v0 && e.value <= v1 && ctx.visible.has(e.country.code));
         const n = stav.viditelne.filter((e) => e.value >= v0 && e.value <= v1).length;
-        const text = fmt(v0) + ' – ' + fmt(v1) + ' ' + jednotka + ' · ' + pocetStatu(n);
+        const text = (zaDole ? '≤ ' + fmt(v1) : zaNahore ? '≥ ' + fmt(v0) : fmt(v0) + ' – ' + fmt(v1)) + ' ' + jednotka + ' · ' + pocetStatu(n);
         stitek.textContent = text;
         oblast.setAttribute('aria-valuenow', String(krok));
         oblast.setAttribute('aria-valuetext', text);

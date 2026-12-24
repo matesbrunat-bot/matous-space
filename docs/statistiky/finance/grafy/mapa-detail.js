@@ -8,8 +8,8 @@
 // Na širokém displeji je panel vysouvací lišta vpravo přes mapu, na úzkém spodní list.
 //
 // Vybraný stát se na mapě zvýrazní silným obrysem a zapíše se do adresy jako
-// `mapa-detail=XX` (history.replaceState, bez překreslení). Otevřením takové adresy
-// se panel obnoví. Esc nebo tlačítko Zavřít panel zavře a vrátí fokus na stát.
+// `mapa-detail=XX` (bez překreslení). Otevření panelu je krok historie, takže ho zavře
+// i tlačítko Zpět. Otevřením takové adresy se panel obnoví. Esc nebo tlačítko Zavřít panel zavře a vrátí fokus na stát.
 // Při změně roku (posuvník, přehrávání) se obsah panelu přepočítá.
 //
 // V režimu 'graf' (mapa uvnitř Srovnání) rozšíření nic nedělá: klik na stát dál
@@ -94,6 +94,35 @@
     function zapisAdresu() {
       try { history.replaceState(history.state, '', api.href({[PARAM]:kod})); } catch {}
     }
+    // Krok historie, který panel otevřel: Zpět z něj panel jen zavře (bez překreslení mapy),
+    // s rokem a přiblížením, jaké jsou právě teď.
+    const vlastniKrok = () => Boolean(history.state?.mapaDetail);
+    let zapsanyKrok = vlastniKrok(), vracim = false;
+    function bezDetailu(adresa) {
+      const p = new URLSearchParams(new URL(adresa, location.href).hash.slice(1)), detail = p.get(PARAM);
+      p.delete(PARAM);
+      const cela = p.toString();
+      p.delete('mapa-pohled'); p.delete('rok');
+      if (p.get('vyrez') === api.vyrez) p.delete('vyrez');
+      return {detail, cela, zaklad:p.toString()};
+    }
+    let posunPred = 0;
+    const predKrokem = () => { posunPred = scrollY; };
+    window.addEventListener('popstate', predKrokem);
+    const zpet = (ev) => {
+      if (!zapsanyKrok) return;
+      const stara = bezDetailu(ev.oldURL), nova = bezDetailu(ev.newURL);
+      if (!stara.detail || nova.detail || (!vracim && stara.zaklad !== nova.zaklad)) return;
+      zapsanyKrok = false;
+      // Prohlížeč s krokem zpět vrátil i posun z doby otevření; stránka má zůstat, kde je.
+      history.replaceState({...history.state, posun:Math.round(posunPred)}, '', '#' + stara.cela);
+      zavri({adresa:false, vratFokus:vracim});
+      scrollTo({top:posunPred, behavior:'instant'});
+      vracim = false;
+      return true;
+    };
+    // Volá ho posluchač hashchange ve finance.js; true = krok jen zavřel panel, mapa se nekreslí znovu.
+    M.zpetZDetailu = zpet;
 
     // --- Sparkline ---
     function sparkline(nazev) {
@@ -325,24 +354,29 @@
 
     function otevri(novy, {fokus = true, adresa = true} = {}) {
       if (!prvky.get(novy)?.vybrany && !api.stav()?.podleKodu.has(novy)) return false;
+      const zavreny = !kod;
       kod = novy;
       panel.hidden = false;
       api.obal.classList.add('ma-detail');
       doPopredi();
       zvyrazniNaMape();
       vykresli();
-      if (adresa) zapisAdresu();
+      if (adresa) {
+        if (zavreny) { history.pushState({...history.state, mapaDetail:true}, '', location.href); zapsanyKrok = true; }
+        zapisAdresu();
+      }
       if (fokus) nadpis.focus({preventScroll:true});
       return true;
     }
-    function zavri({vratFokus = true} = {}) {
-      if (!kod) return;
+    function zavri({vratFokus = true, adresa = true} = {}) {
+      if (!kod || vracim && adresa) return;
+      if (adresa && zapsanyKrok && vlastniKrok()) { vracim = true; history.back(); return; }
       const byl = kod;
       kod = null;
       panel.hidden = true;
       api.obal.classList.remove('ma-detail');
       zvyrazniNaMape();
-      zapisAdresu();
+      if (adresa) zapisAdresu();
       if (vratFokus) {
         const a = prvky.get(byl)?.odkaz;
         (a?.isConnected && a.getAttribute('tabindex') !== '-1' ? a : api.obal).focus({preventScroll:true});
@@ -383,6 +417,8 @@
     return () => {
       for (const o of odhlasit) o();
       api.obal.removeEventListener('keydown', escNaMape);
+      window.removeEventListener('popstate', predKrokem);
+      if (M.zpetZDetailu === zpet) delete M.zpetZDetailu;
       panel.remove();
       if (M.otevriDetail === hacek) delete M.otevriDetail;
       if (M.zavriDetail === zavriHacek) delete M.zavriDetail;

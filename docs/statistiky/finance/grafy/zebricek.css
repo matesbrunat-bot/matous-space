@@ -20,7 +20,7 @@ svg.graf-hlavni .je-prvni .zeb-jmeno, svg.graf-hlavni .je-peer .zeb-jmeno, svg.g
 svg.graf-hlavni .je-tlumeny .zeb-jmeno, svg.graf-hlavni .je-tlumeny .zeb-hodnota { fill:#6f86a6; }
 .zeb-cinka { stroke-width:2; }
 .zeb-bod-stary { fill:#f3f8ff; stroke-width:1.8; }
-.zeb-ref { stroke:var(--barva-median); stroke-width:1.2; stroke-dasharray:4 3; opacity:.75; }
+.zeb-ref { fill:none; stroke:var(--barva-median); stroke-width:1.2; stroke-dasharray:4 3; opacity:.75; }
 svg.graf-hlavni .zeb-ref-popis { fill:var(--ink); font:600 11px var(--mono); }
 .zeb-median-oblasti { stroke:#102d53; stroke-width:1.5; opacity:.45; }
 .zeb-titulek-pozadi { fill:#dde9f8; }
@@ -38,3 +38,14 @@ svg.graf-hlavni[data-hustota="husta"] .zeb-jmeno { font-size:11px; }
 svg.graf-hlavni[data-hustota="husta"] .zeb-hodnota { font-size:10.5px; }
 /* Hodnota uvnitř pruhu (nejdelší pruhy, kde se za konec nevejde). */
 svg.graf-hlavni .zeb-hodnota.je-uvnitr { fill:#fff; }
+/* Pruh přerušený na konci osy (extrém, který by stlačil ostatní pruhy). */
+.zeb-preruseni { fill:none; stroke:#f3f8ff; stroke-width:2.5; }
+/* Vybraný a porovnávaný stát, který je mimo okno žebříčku. */
+.zeb-pripnute { position:sticky; z-index:1; height:0; }
+.zeb-pripnute.je-nahore { top:26px; }
+.zeb-pripnute.je-dole { bottom:0; display:flex; flex-direction:column; justify-content:flex-end; }
+.zeb-pripnute svg { flex:none; background:#f3f8ff; }
+.zeb-pripnute.je-nahore svg:last-child { box-shadow:0 1px 0 var(--line); }
+.zeb-pripnute.je-dole svg:first-child { box-shadow:0 -1px 0 var(--line); }
+.zeb-legenda-pod { margin-top:.2rem; }
+.zeb-legenda-pod text { fill:var(--ink); font:12px var(--sans,system-ui); }

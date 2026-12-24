@@ -81,8 +81,7 @@
 @media (max-width:40rem) {
   .mapa-detail { position:fixed; z-index:40; top:auto; left:0; right:0; bottom:0; width:auto; max-height:min(58vh, 32rem);
     border:0; border-top:3px solid var(--cover, #0e3085); border-radius:.8rem .8rem 0 0; box-shadow:0 -8px 28px rgb(9 28 72 / .3); }
-  .mapa-detail-hlava { position:relative; padding-top:1.05rem; }
-  .mapa-detail-hlava::before { content:""; position:absolute; top:.4rem; left:50%; width:2.4rem; height:.25rem; margin-left:-1.2rem; border-radius:1rem; background:#b7c9e0; }
+  .mapa-detail-zavrit { width:2.75rem; height:2.75rem; }
   .mapa-obal.ma-detail .mapa-roh-vpravo-nahore, .mapa-obal.ma-detail .mapa-roh-vpravo-dole { right:.4rem; }
   .mapa-detail-nazev { font-size:1.5rem; }
   .mapa-detail-telo { padding-bottom:calc(1rem + env(safe-area-inset-bottom, 0px)); }

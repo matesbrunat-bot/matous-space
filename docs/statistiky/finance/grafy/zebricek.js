@@ -150,20 +150,27 @@
     const vyskaHlavy = 26, vyskaOsy = reference.length ? 40 : 24;
     const telo = polozky.reduce((s, p) => s + (p.titulek ? vyskaTitulku : vyskaRadku), 0);
     // Legenda (v SVG kvůli exportu) – připraví se před výpočtem výšky.
+    const mez = rokSrovnani ? null : G.mezOsy((rozsah ? zobrazene : ctx.entries).map((e) => e.value));
+    // Barva pruhu nesmí záviset na tom, které řádky jsou právě vidět: rozhodují všechny státy v roce.
+    const smisene = ctx.available.some((r) => r.value < 0) && ctx.available.some((r) => r.value > 0);
     const legenda = [];
     legenda.push(['text', 'Jednotka · ' + (item.unit || '%')]);
+    if (smisene) legenda.push(['kladna', 'Kladná hodnota'], ['zaporna', 'Záporná hodnota']);
     if (rokSrovnani) legenda.push(['dutý', rokSrovnani], ['plný', String(ctx.year)]);
     if (ctx.entries.some((e) => e.country.code === primary.country.code)) legenda.push(['pruh0', primary.country.name]);
     if (peer && ctx.entries.some((e) => e.country.code === peer.code)) legenda.push(['pruh1', peer.name]);
     if (zvyraznit) legenda.push(['oblast', 'Zvýrazněno · ' + vRade(zvyraznit)]);
     for (const [klic, nazev, zkratka, v] of reference) legenda.push(['cara-' + klic, klic === 'hranice' ? zkratka : zkratka + ' = ' + nazev + ' ' + chartValue(v, item)]);
+    if (mez != null && zobrazene.some((e) => Math.abs(e.value) > mez)) legenda.push(['zkraceny', 'Zkrácený pruh, hodnota je za koncem osy']);
     const maxVyska = G.vyska(440, panel);
     const odhadSirky = seznam.clientWidth || panel.clientWidth || 600;
     const radkuLegendy = Math.max(1, Math.ceil(legenda.reduce((s, [, t]) => s + t.length * 7.2 + 30, 0) / Math.max(200, odhadSirky - 60)));
     const vyskaPaticky = legenda.length ? 10 + radkuLegendy * 18 : 0;
-    const vyska = telo + vyskaOsy + vyskaPaticky + 6;
-    const posun = vyska + vyskaHlavy > maxVyska && !M?.bezPosuvu();
-    seznam.style.maxHeight = posun ? maxVyska + 'px' : 'none';
+    const vyskaObrazku = telo + vyskaOsy + vyskaPaticky + 6;
+    const posun = vyskaObrazku + vyskaHlavy > maxVyska && !M?.bezPosuvu();
+    // S vlastním posuvem stojí legenda pod oknem, aby byla vidět pořád; v uloženém obrázku zůstává pod grafem.
+    const vyska = posun ? telo + vyskaOsy : vyskaObrazku, vyskaOkna = maxVyska - (posun ? vyskaPaticky : 0);
+    seznam.style.maxHeight = posun ? vyskaOkna + 'px' : 'none';
     seznam.style.overflowY = posun ? 'auto' : 'visible';
     if (posun) seznam.style.scrollbarGutter = 'stable';
     const sirka = Math.max(260, seznam.clientWidth || odhadSirky);
@@ -172,8 +179,10 @@
     // Procenta se v celém grafu zaokrouhlují na stejný počet desetinných míst (sloupec nezubatí).
     const mista = Math.max(...zobrazene.map((e) => Math.abs(e.value))) < 1 ? 2 : 1;
     const formatProcent = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:mista, maximumFractionDigits:mista});
+    const formatBilionu = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:1, maximumFractionDigits:1});
     const popisHodnoty = (v) => {
       if (v == null) return '—';
+      if (G.biliony(v, item.unit)) return formatBilionu.format(v / 1000).replace('-', '−') + ' bil.';
       if (uzky && Math.abs(v) >= 10000) return G.popisOsy(v);
       if (Number.isInteger(item.decimals) && typeof countryIndicators !== 'undefined') return countryIndicators.format(item, v);
       return item.unit && !item.unit.startsWith('%') ? number(v) : formatProcent.format(v).replace('-', '−');
@@ -183,12 +192,17 @@
     const x0 = sirkaJmena + 10, x1 = sirka - sirkaHodnoty - 6;
     const hodnotyMeritka = [...zobrazene.map((e) => e.value), ...zobrazene.map((e) => stareHodnoty.get(e.country.code)).filter(Number.isFinite),
       ...reference.map((r) => r[3])];
-    const lo = Math.min(...hodnotyMeritka), hi = Math.max(...hodnotyMeritka);
+    let lo = Math.min(...hodnotyMeritka), hi = Math.max(...hodnotyMeritka);
+    // Pár extrémů by stlačilo ostatní pruhy k nule: osa skončí před nimi a jejich pruhy se viditelně přeruší.
+    if (mez != null) {
+      const kraj = Math.max(mez, ...reference.map((r) => Math.abs(r[3])));
+      lo = Math.max(lo, -kraj); hi = Math.min(hi, kraj);
+    }
     let x, sirkaZnacek = 0;
     for (let pocet = Math.max(2, Math.min(7, Math.floor((x1 - x0) / 70))); pocet >= 1; pocet--) {
       x = rokSrovnani ? G.linearni(lo >= 0 ? Math.max(0, lo - (hi - lo) * .03) : lo - (hi - lo) * .03, hi + (hi - lo) * .03, [x0, x1], {pocet})
         : G.linearni(lo, hi, [x0, x1], {nula:true, pocet});
-      sirkaZnacek = Math.max(...x.znacky.map((v) => G.popisOsy(v).length)) * 7.4;
+      sirkaZnacek = Math.max(...x.znacky.map((v) => G.popisOsy(v, item.unit).length)) * 7.4;
       if (x.znacky.length < 2 || (x(x.znacky[1]) - x(x.znacky[0])) >= sirkaZnacek + 12) break;
     }
     const nula = x(0);
@@ -201,7 +215,7 @@
     const osaSvg = (y, horni) => {
       const g = G.svg('g', {class:'zeb-osa', 'aria-hidden':'true'});
       x.znacky.forEach((v) => {
-        const text = G.popisOsy(v), pul = text.length * 3.7;
+        const text = G.popisOsy(v, item.unit), pul = text.length * 3.7;
         g.append(G.svg('text', {x:Math.max(pul + 2, Math.min(sirka - pul - 2, x(v))), y, 'text-anchor':'middle'}, text));
       });
       const jednotka = item.unit || '%';
@@ -215,6 +229,7 @@
     // ---------- Hlavní graf ----------
     const svg = G.svg('svg', {class:'graf-hlavni zeb-graf', viewBox:'0 0 ' + sirka + ' ' + vyska, width:sirka, height:vyska,
       role:'group', 'data-hustota':hustota || 'bezna', 'aria-label':item.name + ' · ' + ctx.year + ' · pořadí států'});
+    if (posun) { svg.dataset.vyskaObrazku = vyskaObrazku; svg.style.overflow = 'hidden'; }
     const mrizka = G.svg('g', {class:'graf-mrizka', 'aria-hidden':'true'});
     for (const v of x.znacky) mrizka.append(G.svg('line', {x1:x(v), x2:x(v), y1:0, y2:telo, class:v === 0 ? 'nula' : null}));
     svg.append(mrizka);
@@ -234,10 +249,12 @@
       return casti;
     };
 
-    const smisene = polozky.some((p) => p.entry?.value < 0);
+    // Dvě šikmé čárky přes pruh, který pokračuje za konec osy.
+    const preruseni = (px, py, h) => G.svg('path', {class:'zeb-preruseni',
+      d:[0, 6].map((d) => 'M' + (px + d - 2) + ' ' + (py + h / 2 + 2) + 'l4 ' + (-h - 4)).join('')});
     const telogr = G.svg('g', {class:'zeb-radky'});
     let y = 0;
-    const polohy = new Map();
+    const polohy = new Map(), popiskyRadku = [], prvkyRadku = new Map();
     const znaku = Math.floor((sirkaJmena - 4) / (uzky ? 6.3 : 7));
     for (const p of polozky) {
       if (p.titulek) {
@@ -271,7 +288,7 @@
       if (p.skupina && p.skupina.median != null) {
         a.append(G.svg('line', {x1:x(p.skupina.median), x2:x(p.skupina.median), y1:y, y2:y + vyskaRadku, class:'zeb-median-oblasti'}));
       }
-      const v = entry.value, xv = x(v);
+      const v = entry.value, konecOsy = Math.max(x.domena[0], Math.min(x.domena[1], v)), xv = x(konecOsy);
       const barva = jePrvni ? G.barvyRad[0] : jePeer ? G.barvyRad[1] : v > 0 && smisene ? barvaKladna : barvaZakladni;
       if (rokSrovnani) {
         const r = Math.max(3.5, Math.min(5, vyskaRadku * .22));
@@ -292,6 +309,7 @@
         const vyskaPruhu = Math.max(6, Math.round(vyskaRadku * .58));
         a.append(G.svg('rect', {x:Math.min(xv, nula), y:stred - vyskaPruhu / 2, width:Math.max(v === 0 ? 2 : 1, Math.abs(xv - nula)),
           height:vyskaPruhu, fill:v === 0 ? 'var(--ink)' : barva, class:'zeb-pruh'}));
+        if (konecOsy !== v) a.append(preruseni(xv - Math.sign(v) * 16, stred, vyskaPruhu));
       }
       if (popisky) {
         // Hodnota stojí hned za koncem pruhu (u záporných vlevo od něj); kde se nevejde, je uvnitř pruhu světlým písmem.
@@ -306,16 +324,20 @@
           if (rokSrovnani) { tx = vlevo; kotva = 'end'; }
           else { tx = xv - 4; kotva = 'end'; uvnitr = true; }
         }
+        popiskyRadku.push({od:kotva === 'end' ? tx - w * .85 : tx, do:kotva === 'end' ? tx : tx + w * .85, y, y2:y + vyskaRadku});
         a.append(G.svg('text', {x:tx, y:stred + 4, 'text-anchor':kotva, class:'zeb-hodnota' + (uvnitr ? ' je-uvnitr' : '')}, text));
       }
       a.addEventListener('pointermove', (e) => bublina.ukazU(obsahBubliny(entry), e));
       a.addEventListener('pointerleave', () => bublina.skryj());
       a.addEventListener('focus', () => {
+        // Po „Zobrazit všech N států“ dostane fokus další řádek, bublina by jen zakryla sousední.
+        if (!a.matches(':focus-visible')) return;
         const k = panel.getBoundingClientRect(), b = a.getBoundingClientRect();
         bublina.ukaz(obsahBubliny(entry), Math.min(b.left + xv, b.right) - k.left, b.top - k.top);
       });
       a.addEventListener('blur', () => bublina.skryj());
       telogr.append(a);
+      if (jePrvni || jePeer) prvkyRadku.set(kod, a);
       y += vyskaRadku;
     }
     svg.append(telogr);
@@ -325,7 +347,10 @@
     let konec = -Infinity;
     for (const [klic, nazev, zkratka, v] of [...reference].sort((a, b) => a[3] - b[3])) {
       const rx = x(v), w = zkratka.length * 7 + 6;
-      const cara = G.svg('line', {x1:rx, x2:rx, y1:0, y2:telo + 4, class:'zeb-ref zeb-ref-' + klic});
+      // V řádku, kde by čára přeškrtla číslo, se vynechá.
+      let d = 'M' + rx + ' 0';
+      for (const p of popiskyRadku) if (rx > p.od - 3 && rx < p.do + 3) d += 'V' + p.y + 'M' + rx + ' ' + p.y2;
+      const cara = G.svg('path', {d:d + 'V' + (telo + 4), class:'zeb-ref zeb-ref-' + klic});
       cara.append(G.svg('title', {}, nazev + ' · ' + chartValue(v, item)));
       refg.append(cara);
       const lx = Math.min(sirka - w / 2, Math.max(rx, konec + 4 + w / 2));
@@ -347,26 +372,68 @@
         if (druh === 'dutý') lg.append(G.svg('circle', {cx:lx + 6, cy, r:4, class:'zeb-bod-stary', stroke:'var(--ink)'}));
         else if (druh === 'plný') lg.append(G.svg('circle', {cx:lx + 6, cy, r:4, fill:'var(--ink)'}));
         else if (druh.startsWith('cara')) lg.append(G.svg('line', {x1:lx + 6, x2:lx + 6, y1:cy - 7, y2:cy + 6, class:'zeb-ref zeb-' + druh.replace('cara', 'ref')}));
-        else if (druh === 'oblast') lg.append(G.svg('rect', {x:lx, y:cy - 5, width:12, height:10, fill:barvaZakladni}));
+        else if (druh === 'kladna' || druh === 'zaporna') lg.append(G.svg('rect', {x:lx, y:cy - 5, width:12, height:10, fill:druh === 'kladna' ? barvaKladna : barvaZakladni}));
+        else if (druh === 'oblast') {
+          lg.append(G.svg('rect', {x:lx, y:cy - 5, width:12, height:10, fill:barvaZakladni}));
+          if (smisene) lg.append(G.svg('rect', {x:lx, y:cy - 5, width:6, height:10, fill:barvaKladna}));
+        }
         else if (druh.startsWith('pruh')) lg.append(G.svg('rect', {x:lx, y:cy - 5, width:12, height:10, fill:G.barvyRad[druh === 'pruh0' ? 0 : 1]}));
+        else if (druh === 'zkraceny') lg.append(G.svg('rect', {x:lx, y:cy - 5, width:12, height:10, fill:smisene && zobrazene.some((e) => e.value > mez) ? barvaKladna : barvaZakladni}), preruseni(lx + 3, cy, 10));
         lg.append(G.svg('text', {x:druh === 'text' ? lx : lx + 18, y:ly, class:'zeb-legenda-text'}, text));
         lx += w;
       }
       svg.append(lg);
+      if (posun) {
+        const od = telo + vyskaOsy, pod = G.svg('svg', {class:'zeb-graf zeb-legenda-pod', viewBox:'0 ' + od + ' ' + sirka + ' ' + vyskaPaticky,
+          width:sirka, height:vyskaPaticky, 'aria-hidden':'true'});
+        pod.append(lg.cloneNode(true));
+        seznam.after(pod);
+      }
     }
 
     if (vypis.zkraceno) M.tlacitko(panel, klicVypisu, celkemStatu, dalsiGeo);
     M?.obnovFokus(panel);
-    if (posun) seznam.append(hlava, svg);
+    if (posun) {
+      seznam.append(hlava, svg);
+      // Vybraný a porovnávaný stát mimo okno: jeho řádek stojí u okraje, za kterým leží.
+      const okraje = ['nahore', 'dole'].map((strana) => {
+        const obal = G.html('div', 'zeb-pripnute je-' + strana);
+        obal.setAttribute('aria-hidden', 'true');
+        if (strana === 'nahore') hlava.after(obal); else seznam.append(obal);
+        return obal;
+      });
+      const pripni = () => {
+        const od = seznam.scrollTop, po = od + vyskaOkna - vyskaHlavy;
+        const mimo = [[], []];
+        for (const [kod, a] of prvkyRadku) {
+          const stred = polohy.get(kod);
+          if (stred < od) mimo[0].push([stred, a]); else if (stred > po) mimo[1].push([stred, a]);
+        }
+        mimo.forEach((radkyMimo, i) => {
+          const klic = radkyMimo.map(([s]) => s).join();
+          if (okraje[i].dataset.klic === klic) return;
+          okraje[i].dataset.klic = klic;
+          okraje[i].replaceChildren(...radkyMimo.sort((a, b) => a[0] - b[0]).map(([s, a]) => {
+            const r = G.svg('svg', {class:'graf-hlavni zeb-graf', viewBox:'0 ' + (s - vyskaRadku / 2) + ' ' + sirka + ' ' + vyskaRadku, width:sirka, height:vyskaRadku});
+            const g = G.svg('g', {class:a.getAttribute('class')});
+            g.append(...[...a.childNodes].map((n) => n.cloneNode(true)));
+            r.append(g);
+            return r;
+          }));
+        });
+      };
+      seznam.addEventListener('scroll', pripni, {passive:true});
+      requestAnimationFrame(pripni);
+    }
     else { panel.insertBefore(hlava, seznam); seznam.append(svg); }
     if (posun) {
       hlava.classList.add('je-lepkava');
-      const klic = [ctx.section.id, item.code, ctx.year, razeni, rozsah, primary.country.code].join('.');
+      const klic = [ctx.section.id, item.code, ctx.year, razeni, rozsah, primary.country.code, polozky.length].join('.');
       if (pamet.klic !== klic) {
         // Nový výpis: okno posunout tak, aby byl vybraný stát vidět uprostřed
         // (s porovnávaným státem, pokud se oba vejdou).
         const cile = [polohy.get(primary.country.code), peer && polohy.get(peer.code)].filter(Number.isFinite);
-        const okno = maxVyska - vyskaHlavy;
+        const okno = vyskaOkna - vyskaHlavy;
         let stred = cile[0], podil = .35;
         if (cile.length === 2 && Math.abs(cile[1] - cile[0]) < okno - 3 * vyskaRadku) { stred = (cile[0] + cile[1]) / 2; podil = .5; }
         Object.assign(pamet, {klic, top:stred == null || stred < okno * .6 ? 0 : Math.max(0, Math.round(stred - okno * podil))});
@@ -379,8 +446,9 @@
     if (rokSrovnani && !stara) panel.append(G.html('p', 'zeb-poznamka', 'Údaje za rok ' + rokSrovnani + ' se nepodařilo načíst.'));
 
     // ---------- CSV ----------
+    // Bez srovnání s rokem dává stejné řádky tlačítko pod tabulkou pořadí.
     const jednotka = item.unit || '%';
-    ctx.csvButton([
+    if (rokSrovnani) ctx.csvButton([
       ['Rok', 'Pořadí', 'Kód státu', 'Stát', 'Oblast', 'Hodnota', 'Jednotka',
         ...(rokSrovnani ? ['Hodnota ' + rokSrovnani, 'Pořadí ' + rokSrovnani, 'Změna'] : []), 'Stav'],
       ...polozky.filter((p) => p.entry).map(({entry}) => {

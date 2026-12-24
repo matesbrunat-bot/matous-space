@@ -10,11 +10,52 @@
 //   stejně jako výběrová pole. Jiný systém přechodů stránka nemá.
 (() => {
   const bezDiakritiky = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  // Jiné běžné názvy států (bez diakritiky).
+  // Jiné běžné a anglické názvy států (bez diakritiky).
   const prezdivky = {
-    US:'usa spojene staty americke amerika', GB:'velka britanie anglie skotsko uk', CZ:'ceska republika cesko', NL:'holandsko',
-    KR:'jizni korea', AE:'emiraty sae', CD:'kongo zair', CG:'kongo', MK:'makedonie', SZ:'svazijsko', MM:'barma',
-    CF:'car', ZA:'jar', BA:'bosna', CH:'svycarsko', EL:'recko', CN:'cina'
+    US:'usa spojene staty americke amerika united states of america', GB:'velka britanie anglie skotsko uk united kingdom great britain england',
+    CZ:'ceska republika cesko ceske republice cr czech republic czechia', NL:'holandsko netherlands holland', KR:'jizni korea south korea',
+    AE:'emiraty sae united arab emirates', CD:'kongo zair democratic republic of the congo', CG:'kongo republic of the congo',
+    MK:'makedonie north macedonia', SZ:'svazijsko', MM:'barma burma', CF:'car central african republic', ZA:'jar jizni afrika south africa',
+    BA:'bosna bosnia and herzegovina', CH:'svycarsko switzerland', EL:'recko greece', CN:'cina china', SK:'slovenska republika slovenske republice sr slovakia',
+    KP:'kldr north korea', DE:'germany', AT:'austria', PL:'poland', FR:'france', BE:'belgium', BG:'bulgaria', DK:'denmark', EE:'estonia',
+    FI:'finland', HR:'croatia', IE:'ireland', IT:'italy', CY:'cyprus', LT:'lithuania', LV:'latvia', LU:'luxembourg', HU:'hungary',
+    PT:'portugal', RO:'romania', SI:'slovenia', ES:'spain', SE:'sweden', IS:'iceland', NO:'norway', JP:'japan', CA:'canada', AU:'australia',
+    MX:'mexico', NZ:'new zealand', IL:'israel', CO:'colombia', CR:'costa rica', TR:'turkey', TH:'thailand', AL:'albania', ID:'indonesia',
+    PH:'philippines', SA:'saudi arabia', IN:'india', AR:'argentina', AM:'armenia', AZ:'azerbaijan', BY:'belarus', BO:'bolivia', BR:'brazil',
+    CI:'ivory coast', CM:'cameroon', DJ:'djibouti', DZ:'algeria', EC:'ecuador', ET:'ethiopia', GE:'georgia', GQ:'equatorial guinea', IR:'iran',
+    IQ:'iraq', JO:'jordan', KZ:'kazakhstan', KE:'kenya', KG:'kyrgyzstan', KH:'cambodia', KW:'kuwait', LB:'lebanon', LR:'liberia', LY:'libya',
+    MA:'morocco', MC:'monaco', MD:'moldova', ME:'montenegro', MN:'mongolia', MZ:'mozambique', MR:'mauritania', NA:'namibia', NG:'nigeria',
+    NI:'nicaragua', QA:'qatar', RU:'russia', SD:'sudan', SM:'san marino', SO:'somalia', RS:'serbia', SS:'south sudan', SR:'suriname',
+    SY:'syria', TD:'chad', TJ:'tajikistan', TN:'tunisia', TZ:'tanzania', UA:'ukraine', YE:'yemen', ZM:'zambia', PK:'pakistan', LI:'liechtenstein'
+  };
+  // Běžná slova pro ukazatele, jejichž název je nemá. Přesná shoda stojí ve výsledcích nahoře.
+  const synonyma = {
+    'dluh.dluh-hdp':'státní dluh, dluh státu, zadlužení, zadluženost, dluhy',
+    'dluh.saldo-hdp':'schodek, deficit, přebytek, státní rozpočet, rozpočet, hospodaření státu',
+    'dluh.prijmy-hdp':'státní příjmy', 'dluh.vydaje-hdp':'státní výdaje', 'dluh.danova-kvota':'daně, zdanění, daňové zatížení',
+    'ekonomika.hdp':'hrubý domácí produkt, velikost ekonomiky',
+    'ekonomika.hdp-obyvatele':'životní úroveň, HDP na hlavu, bohatství',
+    'ekonomika.rust-hdp':'ekonomický růst, hospodářský růst, růst ekonomiky, recese',
+    'ekonomika.inflace':'spotřebitelská inflace, zdražování, růst cen, ceny',
+    'prace.nezamestnanost':'lidé bez práce, nezaměstnaní',
+    'ekonomika.investice':'investice, tvorba hrubého fixního kapitálu', 'ekonomika.vyvoz':'export', 'ekonomika.dovoz':'import', 'ekonomika.vyroba':'průmysl',
+    'ekonomika.mzda-cista':'průměrná mzda, mzda, mzdy, čistá mzda, plat, platy, průměrný plat, výplata, čistý roční výdělek při průměrné mzdě',
+    'ekonomika.ceny-bydleni':'ceny bytů, ceny nemovitostí, ceny domů, nemovitosti, byty',
+    'demografie.obyvatele':'obyvatelstvo, obyvatelé, populace, lidé, počet lidí, lidnatost', 'demografie.seniori':'důchodci, stárnutí',
+    'demografie.plodnost':'úhrnná plodnost, počet dětí na ženu', 'demografie.median-vek':'průměrný věk', 'demografie.migrace':'imigrace, přistěhovalci, stěhování',
+    'zdravi.doziti':'délka života, střední délka života, průměrná délka života, dožití',
+    'podminky.pitna-voda':'přístup k pitné vodě, pitná voda, alespoň základní služba pitné vody',
+    'prace.nahradovy-pomer':'náhradový poměr důchodů, výše důchodu', 'prace.hodiny':'pracovní doba',
+    'vzdelavani.vydaje-vzdelavani':'vzdělávání, školství, školy', 'vzdelavani.vyzkum':'věda',
+    'vzdelavani.zapis-stredni':'střední školy, hrubá míra zápisu do sekundárního vzdělávání',
+    'vzdelavani.zapis-terciarni':'vysoké školy, univerzity, vysokoškoláci, hrubá míra zápisu do terciárního vzdělávání',
+    'vzdelavani.dokonceni-primarni':'základní školy, dokončení primárního vzdělávání',
+    'prostredi.co2':'emise, klima, uhlíková stopa', 'prostredi.pm25':'znečištění ovzduší, kvalita ovzduší, smog',
+    'spolecnost.vrazdy':'vraždy, kriminalita, zločinnost', 'spolecnost.gini':'nerovnost, příjmová nerovnost',
+    'spolecnost.vojenske-vydaje':'armáda, obrana, zbrojení, výdaje na armádu',
+    'vydaje.D62PAY_GF1002':'důchody, důchod, starobní důchody, penze', 'spr_exp_fol.CASH_P_OLD_PEN':'důchody, důchod, starobní důchody, penze',
+    'spr_exp_ffa.CASH_P_MNTCHB':'mateřská', 'spr_exp_ffa.CASH_P_PARL':'rodičovská, rodičák', 'spr_exp_ffa.CASH_P_FAM_ALL':'přídavky na děti, dětské přídavky',
+    'spr_exp_fun.CASH_P_UNE_FULL':'podpora v nezaměstnanosti', 'ucel.GF02':'armáda', 'ucel.GF0301':'policie', 'ucel.GF09':'školství'
   };
   const bezMetodiky = (name) => name.replace(/\s*\((?:COFOG|ESSPROS)\)/g, '');
   const NEJVIC = 12;
@@ -36,6 +77,7 @@
         const rodic = dvojnik && section.rows.find((o) => o.code === row.parent)?.name;
         const nazev = rodic ? row.name + ' · ' + rodic : row.name;
         vysledek.push({druh:'ukazatel', nazev, kde, klic:section.id + '.' + row.code,
+          synonyma:bezDiakritiky(synonyma[section.id + '.' + row.code] || '').split(', ').filter(Boolean), rozpocet:!section.indicatorTopic,
           text:bezDiakritiky(nazev), okoli:bezDiakritiky(tema + ' ' + skupina + ' ' + row.code), vek:section.id === 'vek'});
       }
     }
@@ -46,22 +88,79 @@
     return vysledek;
   }
 
+  const okoliSlov = (p) => ' ' + p.okoli + ' ' + (p.synonyma || []).join(' ') + ' ';
+
   // Nižší skóre = lepší shoda; null = položka neodpovídá všem slovům dotazu.
   function skore(p, dotaz, slova) {
-    if (!slova.every((s) => p.text.includes(s) || p.okoli.includes(s))) return null;
-    let s = p.text.startsWith(dotaz) ? 0 : p.text.split(/[\s·(),–-]+/).some((w) => w.startsWith(slova[0])) ? 1 : p.text.includes(dotaz) ? 2 : 3;
-    if (p.druh === 'stat' && p.okoli.split(/\s+/).includes(dotaz)) s = 0;
-    // Věkové skupiny pyramidy (Muži · 0–4 let…) jsou dlouhý seznam, mají až za ostatními.
-    return s + (p.vek ? 4 : 0) + (p.druh === 'stat' ? 0 : .5);
+    const okoli = okoliSlov(p);
+    if (!slova.every((s) => p.text.includes(s) || okoli.includes((p.druh === 'stat' ? ' ' : '') + s))) return null;
+    if (p.druh === 'stat' && (p.text === dotaz || okoli.includes(' ' + dotaz + ' '))) return -1;
+    if (p.synonyma?.includes(dotaz)) return -.5;
+    const s = p.text.startsWith(dotaz) ? 0 : p.text.split(/[\s·(),–-]+/).some((w) => w.startsWith(slova[0])) ? 1 : p.text.includes(dotaz) ? 2 : 3;
+    // Rozpočtové položky a dávky jdou až za tematické ukazatele. Věkové skupiny pyramidy
+    // (Muži · 0–4 let…) jsou dlouhý seznam, mají až za ostatními.
+    return s + (p.vek ? 4 : 0) + (p.rozpocet ? 2 : 0) + (p.druh === 'stat' ? 0 : .5);
   }
 
-  function hledej(seznam, dotaz) {
-    const q = bezDiakritiky(dotaz).trim().replace(/\s+/g, ' ');
-    if (!q) return [];
+  // Slovo s jedním překlepem (chybějící, přebytečné, zaměněné nebo přehozené písmeno) proti začátku slova v názvu.
+  function preklep(w, t) {
+    if (w.length < 5) return t.startsWith(w);
+    let i = 0;
+    while (i < w.length && w[i] === t[i]) i++;
+    if (i === w.length) return true;
+    return i > 0 && (t.startsWith(w.slice(i + 1), i + 1) || t.startsWith(w.slice(i), i + 1) || t.startsWith(w.slice(i + 1), i) ||
+      (w[i] === t[i + 1] && w[i + 1] === t[i] && t.startsWith(w.slice(i + 2), i + 2)));
+  }
+
+  function shody(seznam, q) {
     const slova = q.split(' ');
     // Při stejném skóre rozhoduje pořadí v katalogu (hlavní ukazatel tématu bývá první).
     return seznam.map((p, i) => ({p, i, s:skore(p, q, slova)})).filter((x) => x.s != null)
       .sort((a, b) => a.s - b.s || a.i - b.i).map((x) => x.p);
+  }
+  function shodySPreklepem(seznam, q) {
+    const slova = q.split(' ');
+    return seznam.filter((p) => {
+      const nazev = (p.text + okoliSlov(p)).split(/[\s·(),–-]+/);
+      return slova.every((w) => nazev.some((t) => preklep(w, t)));
+    });
+  }
+
+  // „inflace v Německu“: část dotazu, která je názvem státu (i skloňovaným), a zbytek pro ukazatel.
+  const predlozky = new Set(['v', 've', 'na', 'u', 'z', 'ze', 'do', 'a', 'pro', 'za']);
+  function oddelStat(seznam, q) {
+    const slova = q.split(' '), staty = seznam.filter((p) => p.druh === 'stat');
+    const presne = (p, cast) => p.text === cast || (cast.length > 1 && (' ' + p.okoli + ' ').includes(' ' + cast + ' '));
+    const sklonene = (p, cast) => cast.length > 3 && !cast.includes(' ') &&
+      [p.text, ...p.okoli.split(' ')].some((t) => t.length > 3 && Math.abs(t.length - cast.length) < 2 && preklep(cast.padEnd(5), t.padEnd(5)));
+    for (const shoda of [presne, sklonene]) {
+      for (let delka = Math.min(4, slova.length - 1); delka; delka--) {
+        for (let i = slova.length - delka; i >= 0; i--) {
+          const cast = slova.slice(i, i + delka).join(' ');
+          const zbytek = slova.filter((w, j) => (j < i || j >= i + delka) && !predlozky.has(w)).join(' ');
+          const stat = zbytek && !predlozky.has(cast) && cast !== 'republika' && staty.find((p) => shoda(p, cast));
+          if (stat) return {stat, zbytek};
+        }
+      }
+    }
+    return null;
+  }
+
+  function hledej(seznam, dotaz) {
+    const cely = bezDiakritiky(dotaz).trim().replace(/\s+/g, ' ');
+    // „inflace 2022“: rok v názvu žádné položky není, hledá se zbytek dotazu.
+    const q = cely.replace(/(^| )((v |za )?(roce|rok) )?20\d\d(?= |$)/g, '').trim() || cely;
+    if (!q) return [];
+    const presne = shody(seznam, q);
+    if (presne.length) return presne;
+    const cast = oddelStat(seznam, q);
+    if (cast) {
+      const ukazatele = seznam.filter((p) => p.druh !== 'stat');
+      const nalezene = shody(ukazatele, cast.zbytek);
+      return (nalezene.length ? nalezene : shodySPreklepem(ukazatele, cast.zbytek))
+        .map((p) => ({...p, nazev:p.nazev + ' · ' + cast.stat.nazev, kod:cast.stat.kod}));
+    }
+    return shodySPreklepem(seznam, q);
   }
 
   function uzel(tag, className, text) {
@@ -221,7 +320,7 @@
       popisek:'Najít ukazatel nebo stát', napoveda:'Např. nezaměstnanost, dožití, Německo', popisStatu:'Stát · karta státu', nacti,
       vyber(p) {
         location.href = p.druh === 'stat' ? 'staty/#' + new URLSearchParams({stat:p.kod}) :
-          'finance/#' + new URLSearchParams({zobrazeni:'srovnani', ukazatel:p.klic});
+          'finance/#' + new URLSearchParams({zobrazeni:'srovnani', ukazatel:p.klic, ...(p.kod && {stat:p.kod})});
       }
     }));
     misto.hidden = false;
@@ -247,16 +346,17 @@
       if (!db) return;
       if (!pole) {
         pole = vytvorPole({
-          popisek:'Najít ukazatel nebo stát', napoveda:'Např. nezaměstnanost, dožití, Německo', popisStatu:'Stát · vybrat jako první stát',
+          popisek:'Najít ukazatel nebo stát', napoveda:'Např. nezaměstnanost, dožití, Německo', popisStatu:'Vybrat stát',
           nacti:() => polozky(db.sections, db.countries),
           vyber(p) {
             const fragment = location.hash.slice(1);
             const params = new URLSearchParams(fragment.includes('=') ? fragment : '');
             params.delete('zobrazeni');
-            if (p.druh === 'stat') {
+            if (p.kod) {
               params.set('stat', p.kod);
               if (params.get('porovnat') === p.kod) params.delete('porovnat');
-            } else {
+            }
+            if (p.klic) {
               params.set('ukazatel', p.klic);
               for (const k of ['poradi-od', 'poradi-do', 'poradi-hledat']) params.delete(k);
             }
@@ -270,7 +370,7 @@
     }
   }
 
-  window.StatistikyHledani = {polozky, hledej, vytvorPole};
+  window.StatistikyHledani = window.StatHledani = {polozky, hledej, vytvorPole, prezdivky};
   const misto = document.getElementById('uvod-hledani');
   if (misto) uvod(misto);
   else finance();

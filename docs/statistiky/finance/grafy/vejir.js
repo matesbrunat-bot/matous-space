@@ -168,8 +168,8 @@
     }
 
     // ---------- Odečet ----------
-    const kurzor = G.svg('line', {class:'vejir-kurzor', x1:-10, x2:-10, y1:nahore - 18, y2:H - dole});
-    const znacky = rady.map((r) => { const c = G.svg('circle', {class:'vejir-aktivni', r:5, cx:-20, cy:-20}); c.style.stroke = r.barva; return c; });
+    const kurzor = G.svg('line', {class:'vejir-kurzor', visibility:'hidden', y1:nahore - 18, y2:H - dole});
+    const znacky = rady.map((r) => { const c = G.svg('circle', {class:'vejir-aktivni', r:5, visibility:'hidden'}); c.style.stroke = r.barva; return c; });
     svg.append(kurzor, ...znacky);
     const bub = G.bublina(plocha);
     const najdi = (r, rok) => r.body.find((b) => b.rok === rok) ? {b:r.body.find((b) => b.rok === rok), druh:'skutečnost'} :
@@ -177,11 +177,12 @@
     let aktivni = vsechnyRoky.at(-1);
     const ukaz = (rok, udalost) => {
       aktivni = rok;
-      kurzor.setAttribute('x1', x(rok)); kurzor.setAttribute('x2', x(rok));
+      kurzor.setAttribute('x1', x(rok)); kurzor.setAttribute('x2', x(rok)); kurzor.setAttribute('visibility', 'visible');
       const obsah = [G.html('strong', '', String(rok))];
       rady.forEach((r, i) => {
         const n = najdi(r, rok);
-        znacky[i].setAttribute('cx', n ? x(rok) : -20); znacky[i].setAttribute('cy', n ? y(n.b.v) : -20);
+        znacky[i].setAttribute('visibility', n ? 'visible' : 'hidden');
+        if (n) { znacky[i].setAttribute('cx', x(rok)); znacky[i].setAttribute('cy', y(n.b.v)); }
         obsah.push(G.html('span', 'vejir-radek', r.stat.name + ': ' + (n ? deps.chartValue(n.b.v, item) + ' · ' + n.druh : 'bez údaje')));
       });
       if (udalost?.clientX) bub.ukazU(obsah, udalost);
@@ -191,7 +192,7 @@
         bub.ukaz(obsah, s.left - k.left + x(rok) * m, s.top - k.top + vrch * m);
       }
     };
-    const skryj = () => { kurzor.setAttribute('x1', -10); kurzor.setAttribute('x2', -10); for (const z of znacky) z.setAttribute('cx', -20); bub.skryj(); };
+    const skryj = () => { for (const z of [kurzor, ...znacky]) z.setAttribute('visibility', 'hidden'); bub.skryj(); };
     const rokZUdalosti = (e) => {
       const s = svg.getBoundingClientRect(), px = (e.clientX - s.left) * W / s.width;
       return vsechnyRoky.reduce((a, b) => Math.abs(x(b) - px) < Math.abs(x(a) - px) ? b : a, vsechnyRoky[0]);
@@ -219,7 +220,8 @@
   G.registruj({
     id:'vejir', nazev:'Vývoj s prognózou', rada:true, poradi:29,
     ikona:'M2 14l4-3 4 1 4-4 M14 8l6-4 M14 8l6 0 M14 8l6 4',
-    kdy:({row, time}) => time && UKAZATELE.includes(row.code),
+    kdy:({row, time}) => time && UKAZATELE.includes(row.code) &&
+      typeof CountryDataStore === 'function' && Boolean(CountryDataStore.forecasts?.[row.code]),
     kresli,
     metoda:'Plná čára spojuje skutečné hodnoty, čárkovaná navazuje od posledního skutečného roku prognózou MMF z aktuálního vydání World Economic Outlook. ' +
       'Prognózy ukládáme do samostatného souboru a s pozorováními je nemícháme; v tabulkách a ostatních grafech se neobjeví. ' +

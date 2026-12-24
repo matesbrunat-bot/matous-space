@@ -255,14 +255,14 @@
     for (let i = 0; i <= 10; i += 1) prechod.append(svg('stop', {offset:i * 10 + '%', 'stop-color':skala.barva(skala.min + (skala.max - skala.min) * i / 10)}));
     defs.append(prechod);
     koren.append(svg('rect', {x:OKRAJ, y:y0, width:sirka, height:20, fill:'url(#karta-pruh)', stroke:'#7295bb', 'stroke-width':1}));
-    const vzorky = [[skala.min, 'start'], [skala.divergentni ? skala.stred : (skala.min + skala.max) / 2, 'middle'], [skala.max, 'end']];
+    const vzorky = skala.vzorky.map((v) => [v, v === skala.min ? 'start' : v === skala.max ? 'end' : 'middle']);
     for (const [v, kotva] of vzorky) {
       const x = OKRAJ + (v - skala.min) / ((skala.max - skala.min) || 1) * sirka;
       koren.append(svg('line', {x1:x, x2:x, y1:y0 + 20, y2:y0 + 26, stroke:'#7295bb'}));
-      koren.append(malyText(x, y0 + 44, cislo(v), kotva));
+      koren.append(malyText(x, y0 + 44, (kotva === 'start' && skala.dole ? '≤ ' : kotva === 'end' && skala.nahore ? '≥ ' : '') + cislo(v), kotva));
     }
     koren.append(svg('text', {x:OKRAJ + sirka + 16, y:y0 + 16, fill:BARVA.tichy, 'font-size':15, 'font-family':MONO},
-      'min ' + cislo(skala.min) + ' · max ' + cislo(skala.max) + ' ' + jednotka));
+      'min ' + cislo(skala.krajni[0]) + ' · max ' + cislo(skala.krajni[1]) + ' ' + jednotka));
   }
 
   // ---------- Popis výběru ----------
@@ -278,8 +278,8 @@
   function kartaMapy(api) {
     const {item, ctx, params} = api;
     const st = api.stav(), rok = api.rok();
-    const vyrez = S.mapa.vyrezy[params.get('vyrez')]?.nazev;
-    const pod = [String(rok), item.unit || '%', popisVyberu(params), vyrez && params.get('vyrez') !== 'svet' ? 'výřez ' + vyrez : '',
+    const vyrez = S.mapa.vyrezy[api.vyrez]?.nazev;
+    const pod = [String(rok), item.unit || '%', popisVyberu(params), vyrez && api.vyrez !== 'svet' ? 'výřez ' + vyrez : '',
       st ? 'údaj má ' + st.viditelne.length + (st.viditelne.length === 1 ? ' stát' : st.viditelne.length >= 2 && st.viditelne.length <= 4 ? ' státy' : ' států') : '']
       .filter(Boolean).join(' · ');
     const {koren, defs, y} = kostra(item.name + ' · ' + rok, pod);

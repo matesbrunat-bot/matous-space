@@ -271,7 +271,7 @@
     panel.append(leg);
     const pozn = [];
     if (rokVyberu !== roky.at(-1)) pozn.push('výběr podle roku ' + rokVyberu + ', pozdější roky mají méně údajů');
-    pozn.push(matchMedia('(pointer: coarse)').matches ? 'klepnutím na čáru vybereš stát' : 'šipkami ← → procházíš roky, ↑ ↓ státy');
+    pozn.push(matchMedia('(pointer: coarse)').matches ? 'druhým klepnutím na čáru vybereš stát' : 'šipkami ← → procházíš roky, ↑ ↓ státy');
     panel.append(G.html('p', 'bump-poznamka', pozn.join(' · ')));
 
     ctx.csvButton([['Stát', 'Kód', 'Rok', 'Hodnota', 'Pořadí', 'Počet států ve skupině'],
@@ -282,7 +282,8 @@
   G.registruj({
     id:'poradi-cas', nazev:'Pořadí v čase', rada:true, poradi:31,
     ikona:'M2 4l6 5 6-5 6 3 M2 14l6-5 6 5 6-3',
-    kdy:({section}) => section.id !== 'vek',
+    // Když se o první místo dělí víc než deset států, pořadí nic neukáže.
+    kdy:({section, naPrvnim}) => section.id !== 'vek' && !(naPrvnim > 10),
     kresli,
     metoda:'Každá čára sleduje pořadí jednoho státu ve zvolené skupině; nahoře je první místo. Zobrazí se státy, které byly v rozhodujícím roce (poslední rok s dostatkem údajů) mezi prvními, a navíc vybraný, porovnávaný a další zvýrazněné státy. Tři státy na čele mají vlastní barvu, ostatní jsou šedé; každá čára má na obou koncích název a pořadí. Pod vodorovnou hranicí jsou roky, kdy stát z prvních míst vypadl. Chybějící rok nebo zlom řady čáru přeruší. Pořadí se počítá jen ze států s údajem v daném roce, takže se počet států mezi roky může lišit. Najetím nebo šipkami zobrazíš hodnotu a pořadí; kliknutím stát vybereš.'
   });

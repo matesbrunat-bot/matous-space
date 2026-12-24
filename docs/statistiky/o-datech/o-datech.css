@@ -26,6 +26,8 @@
 .o-datech .o-datech-foot { margin-top: 2rem; }
 .o-datech .o-datech-foot nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
 @media (max-width: 40rem) {
+  /* Horní lišta zůstává na obrazovce, nadpis kapitoly musí skončit pod ní. */
+  .o-datech .od-oddil { scroll-margin-top: 3.7rem; }
   .o-datech .od-tabulka thead { display: none; }
   .o-datech .od-tabulka tr { display: grid; padding: .5rem 0; border-bottom: 1px solid #b7cde8; }
   .o-datech .od-tabulka th, .o-datech .od-tabulka td { padding: .15rem 0; border: 0; }

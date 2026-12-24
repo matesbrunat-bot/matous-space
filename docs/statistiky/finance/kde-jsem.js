@@ -3,7 +3,7 @@
 // Řádek „kde jsem“ pod nadpisem pohledu, například
 // Statistiky › Srovnání států › Zdraví › Naděje dožití při narození · Německo · 2024.
 // Každý článek kromě posledního je odkaz o úroveň výš: na úvod, na pohled se stejným státem,
-// na téma (výchozí položka tématu) a u státu na jeho kartu. Odkazy jen mění parametry adresy,
+// a na téma (výchozí položka tématu). Odkazy jen mění parametry adresy,
 // kterým stránka už rozumí (finance.js, karty.js).
 // Obecný popis pohledu (#view-lead) se ukáže jen při první návštěvě daného pohledu,
 // pak ho nahradí tento řádek.
@@ -117,10 +117,8 @@
       else if (view === 'vyvoj') {
         const od = el('trend-from')?.value, doRoku = el('trend-to')?.value;
         obdobi = od && doRoku ? (od === doRoku ? od : od + '–' + doRoku) : '';
-      } else obdobi = el('compare-year')?.value || '';
-      const temaKarty = tema && el('compare-section').querySelector('optgroup[label="Ukazatele států"] option[value="' + CSS.escape(tema.value) + '"]');
-      const karta = zeme && web + 'staty/#' + new URLSearchParams(temaKarty ? {stat:zeme.value, tema:tema.value} : {stat:zeme.value});
-      clanky.push([{text:polozka?.text}, !tabulkaUkazatelu && zeme && {text:zeme.text, href:karta, title:'Karta státu ' + zeme.text}, {text:obdobi}]);
+      } else if (!el('compare-year')?.closest('label')?.hidden) obdobi = el('compare-year')?.value || '';
+      clanky.push([{text:polozka?.text}, !tabulkaUkazatelu && zeme && {text:zeme.text}, {text:obdobi}]);
     } else {
       const zeme = vybrano('country'), rok = el('year')?.value;
       clanky.push({text:nazevPohledu, href:pohledHref(view)});
@@ -131,7 +129,7 @@
         const prijmyOtevrene = ['prijmy', 'gfs_prijmy'].some((klic) => params.has(klic));
         const strana = view !== 'kniha' ? '' : !obeStrany ? (params.get('strana') === 'TE' ? 'Výdaje' : 'Příjmy') :
           vydajeOtevrene && !prijmyOtevrene ? 'Výdaje' : prijmyOtevrene && !vydajeOtevrene ? 'Příjmy' : 'Příjmy a výdaje';
-        clanky.push([{text:zeme.text, href:web + 'staty/#' + new URLSearchParams({stat:zeme.value}), title:'Karta státu ' + zeme.text}, {text:strana}, {text:rok}]);
+        clanky.push([{text:zeme.text}, {text:strana}, {text:rok}]);
       } else clanky.push([{text:'Všechny státy'}, {text:rok}]);
     }
     vykresli(clanky);

@@ -3777,7 +3777,7 @@
     },
     {
       "id": "spr_exp_ffa",
-      "name": "Rodina a děti",
+      "name": "Dávky: rodina a děti",
       "source": "spr_exp_ffa",
       "root": "SPR",
       "rows": [
@@ -3865,7 +3865,7 @@
     },
     {
       "id": "spr_exp_fol",
-      "name": "Stáří",
+      "name": "Dávky: stáří",
       "source": "spr_exp_fol",
       "root": "SPR",
       "rows": [
@@ -3943,7 +3943,7 @@
     },
     {
       "id": "spr_exp_fdi",
-      "name": "Zdravotní postižení",
+      "name": "Dávky: zdravotní postižení",
       "source": "spr_exp_fdi",
       "root": "SPR",
       "rows": [
@@ -4036,7 +4036,7 @@
     },
     {
       "id": "spr_exp_fsu",
-      "name": "Pozůstalí",
+      "name": "Dávky: pozůstalí",
       "source": "spr_exp_fsu",
       "root": "SPR",
       "rows": [
@@ -4099,7 +4099,7 @@
     },
     {
       "id": "spr_exp_fun",
-      "name": "Nezaměstnanost",
+      "name": "Dávky: nezaměstnanost",
       "source": "spr_exp_fun",
       "root": "SPR",
       "rows": [
@@ -4192,7 +4192,7 @@
     },
     {
       "id": "spr_exp_fho",
-      "name": "Bydlení",
+      "name": "Dávky: bydlení",
       "source": "spr_exp_fho",
       "root": "SPR",
       "rows": [
@@ -4225,7 +4225,7 @@
     },
     {
       "id": "spr_exp_fex",
-      "name": "Sociální vyloučení",
+      "name": "Dávky: sociální vyloučení",
       "source": "spr_exp_fex",
       "root": "SPR",
       "rows": [
@@ -4288,7 +4288,7 @@
     },
     {
       "id": "spr_exp_fsi",
-      "name": "Nemoc a zdravotní péče",
+      "name": "Dávky: nemoc a zdravotní péče",
       "source": "spr_exp_fsi",
       "root": "SPR",
       "rows": [
@@ -5179,7 +5179,7 @@
       {
         "topic": "dluh",
         "code": "uroky-prijmy",
-        "name": "Úroky placené státem",
+        "name": "Úroky placené státem v poměru k příjmům",
         "unit": "% příjmů",
         "sourceCode": "D41PAY/G24_T",
         "years": [
@@ -5195,7 +5195,7 @@
           "2024",
           "2025"
         ],
-        "definition": "Kolik ze 100 jednotek všech veřejných příjmů odpovídá ročním úrokovým výdajům.",
+        "definition": "Roční úrokové výdaje státu jako procento všech veřejných příjmů.",
         "detail": "V národní měně dělíme úrokové výdaje celkovými příjmy a násobíme stem. Úroky zahrnují cenu vypůjčených peněz. Splátky jistiny se do čitatele nezahrnují. U MMF vyžadujeme shodnou účetní bázi obou částek.",
         "unitNote": "kolik ze 100 Kč veřejných příjmů stát zaplatí na úrocích ze svého dluhu",
         "decimals": 1
@@ -5317,12 +5317,12 @@
         "definition": "Produkce na jednoho obyvatele ve stálých mezinárodních dolarech roku 2021.",
         "detail": "Parita kupní síly zohledňuje rozdíly v cenách mezi zeměmi. Stálé ceny umožňují sledovat reálný vývoj v čase. Údaj vyjadřuje průměr za celou populaci.",
         "unitNote": "dolary přepočtené podle cen v každé zemi (parita kupní síly), vhodné pro srovnání životní úrovně",
-        "decimals": 1
+        "decimals": -2
       },
       {
         "topic": "ekonomika",
         "code": "hdp",
-        "name": "HDP v běžných dolarech",
+        "name": "HDP v dolarech",
         "unit": "mld. USD",
         "sourceCode": "NY.GDP.MKTP.CD",
         "years": [
@@ -5369,7 +5369,7 @@
       {
         "topic": "ekonomika",
         "code": "inflace",
-        "name": "Spotřebitelská inflace",
+        "name": "Inflace",
         "unit": "%",
         "sourceCode": "FP.CPI.TOTL.ZG",
         "years": [
@@ -5385,39 +5385,14 @@
           "2024",
           "2025"
         ],
-        "definition": "Roční změna cen spotřebního koše v procentech.",
+        "definition": "Spotřebitelská inflace, tedy roční změna cen spotřebního koše v procentech.",
         "detail": "Index spotřebitelských cen sleduje náklady na nákup koše zboží a služeb domácností. Složení a váhy koše odpovídají metodice země.",
         "decimals": 1
       },
       {
         "topic": "ekonomika",
-        "code": "nezamestnanost",
-        "name": "Míra nezaměstnanosti",
-        "unit": "% pracovní síly",
-        "sourceCode": "SL.UEM.TOTL.ZS",
-        "years": [
-          "2015",
-          "2016",
-          "2017",
-          "2018",
-          "2019",
-          "2020",
-          "2021",
-          "2022",
-          "2023",
-          "2024",
-          "2025"
-        ],
-        "definition": "Podíl pracovní síly bez zaměstnání, která práci hledá a může nastoupit.",
-        "detail": "Řada používá modelované odhady Mezinárodní organizace práce. Pracovní síla zahrnuje zaměstnané a nezaměstnané.",
-        "decimals": 1,
-        "commonFlags": "e",
-        "flagNote": "Modelový odhad Mezinárodní organizace práce. Odhad je i tam, kde stát vlastní šetření pracovních sil má."
-      },
-      {
-        "topic": "ekonomika",
         "code": "investice",
-        "name": "Tvorba hrubého fixního kapitálu",
+        "name": "Investice celé ekonomiky",
         "unit": "% HDP",
         "sourceCode": "NE.GDI.FTOT.ZS",
         "years": [
@@ -5433,7 +5408,7 @@
           "2024",
           "2025"
         ],
-        "definition": "Investice do fixního kapitálu celé ekonomiky jako procento HDP.",
+        "definition": "Tvorba hrubého fixního kapitálu, tedy investice firem, státu i domácností, jako procento HDP.",
         "detail": "Zahrnuje například stavby, stroje a zařízení používané při produkci. Hrubá tvorba používá hodnotu před odečtením spotřeby fixního kapitálu.",
         "decimals": 1
       },
@@ -5582,7 +5557,7 @@
       {
         "topic": "ekonomika",
         "code": "mzda-cista",
-        "name": "Čistý roční výdělek při průměrné mzdě",
+        "name": "Roční čistá mzda při průměrném výdělku",
         "unit": "EUR/rok",
         "sourceCode": "earn_nt_net",
         "years": [
@@ -5598,9 +5573,9 @@
           "2024",
           "2025"
         ],
-        "definition": "Kolik eur ročně dostane na ruku svobodný člověk bez dětí, který vydělává průměrnou mzdu.",
+        "definition": "Čistý roční výdělek: kolik eur ročně dostane na ruku svobodný člověk bez dětí, který vydělává průměrnou mzdu.",
         "detail": "Eurostat a OECD počítají čistý výdělek z hrubé průměrné mzdy po odečtení daně z příjmů a sociálních příspěvků zaměstnance a po připočtení dávek, na které má nárok. Částka v eurech ovlivňuje i směnný kurz, ceny v zemi nezohledňuje.",
-        "decimals": 1
+        "decimals": -2
       },
       {
         "topic": "ekonomika",
@@ -5766,7 +5741,7 @@
       {
         "topic": "demografie",
         "code": "plodnost",
-        "name": "Úhrnná plodnost",
+        "name": "Počet dětí na ženu",
         "unit": "dětí/ženu",
         "sourceCode": "SP.DYN.TFRT.IN",
         "years": [
@@ -5781,7 +5756,7 @@
           "2023",
           "2024"
         ],
-        "definition": "Průměrný počet dětí na ženu při zachování měr plodnosti podle věku z daného roku.",
+        "definition": "Úhrnná plodnost: průměrný počet dětí na ženu při zachování měr plodnosti podle věku z daného roku.",
         "detail": "Jde o modelový součet pro celý reprodukční věk. Skutečné počty dětí žen jedné generace se mohou lišit.",
         "decimals": 2
       },
@@ -6192,7 +6167,7 @@
       {
         "topic": "podminky",
         "code": "pitna-voda",
-        "name": "Alespoň základní služba pitné vody",
+        "name": "Přístup k pitné vodě",
         "unit": "% obyvatel",
         "sourceCode": "SH.H2O.BASW.ZS",
         "years": [
@@ -6207,7 +6182,7 @@
           "2023",
           "2024"
         ],
-        "definition": "Podíl obyvatel používajících zlepšený zdroj pitné vody s cestou pro vodu do 30 minut včetně čekání a návratu.",
+        "definition": "Podíl obyvatel s alespoň základní službou pitné vody, tedy se zlepšeným zdrojem a cestou pro vodu do 30 minut včetně čekání a návratu.",
         "detail": "WHO a UNICEF zahrnují například vodovod nebo chráněnou studnu. Do součtu patří také bezpečně spravované služby. Samotné splnění základní úrovně nezaručuje dostupnost vody po celý den ani ověřenou kvalitu.",
         "decimals": 1
       },
@@ -6233,6 +6208,31 @@
         "definition": "Podíl lidí, kteří v posledních třech měsících použili internet.",
         "detail": "Mezinárodní telekomunikační unie započítává použití z libovolného místa a zařízení. Každý člověk se počítá jednou bez ohledu na počet připojení.",
         "decimals": 1
+      },
+      {
+        "topic": "prace",
+        "code": "nezamestnanost",
+        "name": "Míra nezaměstnanosti",
+        "unit": "% pracovní síly",
+        "sourceCode": "SL.UEM.TOTL.ZS",
+        "years": [
+          "2015",
+          "2016",
+          "2017",
+          "2018",
+          "2019",
+          "2020",
+          "2021",
+          "2022",
+          "2023",
+          "2024",
+          "2025"
+        ],
+        "definition": "Podíl pracovní síly bez zaměstnání, která práci hledá a může nastoupit.",
+        "detail": "Řada používá modelované odhady Mezinárodní organizace práce. Pracovní síla zahrnuje zaměstnané a nezaměstnané.",
+        "decimals": 1,
+        "commonFlags": "e",
+        "flagNote": "Modelový odhad Mezinárodní organizace práce. Odhad je i tam, kde stát vlastní šetření pracovních sil má."
       },
       {
         "topic": "prace",
@@ -6515,7 +6515,7 @@
       {
         "topic": "prace",
         "code": "nahradovy-pomer",
-        "name": "Náhradový poměr důchodů",
+        "name": "Důchod v poměru k výdělku",
         "unit": "% výdělku",
         "sourceCode": "ilc_pnp3",
         "years": [
@@ -6531,7 +6531,7 @@
           "2024",
           "2025"
         ],
-        "definition": "Medián důchodů lidí ve věku 65 až 74 let jako procento mediánu výdělků lidí ve věku 50 až 59 let.",
+        "definition": "Náhradový poměr důchodů: medián důchodů lidí ve věku 65 až 74 let jako procento mediánu výdělků lidí ve věku 50 až 59 let.",
         "detail": "Ukazatel ze šetření příjmů a životních podmínek EU-SILC. Hodnota 60 % znamená, že typický důchod je asi 60 % typického výdělku lidí krátce před důchodem. Zahrnuje starobní i další důchody, ostatní sociální dávky ne. Údaj za rok šetření popisuje příjmy předchozího roku.",
         "decimals": 1
       },
@@ -6607,7 +6607,7 @@
       {
         "topic": "vzdelavani",
         "code": "zapis-stredni",
-        "name": "Hrubá míra zápisu do sekundárního vzdělávání",
+        "name": "Žáci druhého stupně a středních škol",
         "unit": "% věkové skupiny",
         "sourceCode": "SE.SEC.ENRR",
         "years": [
@@ -6623,14 +6623,14 @@
           "2024",
           "2025"
         ],
-        "definition": "Počet žáků sekundárního stupně bez ohledu na věk jako procento populace v oficiálním věku pro tento stupeň.",
+        "definition": "Hrubá míra zápisu do sekundárního vzdělávání: počet žáků tohoto stupně bez ohledu na věk jako procento populace v oficiálním věku pro tento stupeň.",
         "detail": "Hrubá míra započítává i starší a mladší žáky, proto může přesáhnout 100 %. Sekundární stupeň podle klasifikace ISCED zahrnuje v Česku druhý stupeň základní školy a střední školy.",
         "decimals": 1
       },
       {
         "topic": "vzdelavani",
         "code": "zapis-terciarni",
-        "name": "Hrubá míra zápisu do terciárního vzdělávání",
+        "name": "Studenti vysokých a vyšších odborných škol",
         "unit": "% věkové skupiny",
         "sourceCode": "SE.TER.ENRR",
         "years": [
@@ -6646,14 +6646,14 @@
           "2024",
           "2025"
         ],
-        "definition": "Počet studentů vysokých a vyšších odborných škol jako procento pětileté věkové skupiny navazující na střední školu.",
+        "definition": "Hrubá míra zápisu do terciárního vzdělávání: počet studentů vysokých a vyšších odborných škol jako procento pětileté věkové skupiny navazující na střední školu.",
         "detail": "Zahrnuje i starší studenty, proto může přesáhnout 100 %. Ukazatel neříká, kolik lidí studium dokončí.",
         "decimals": 1
       },
       {
         "topic": "vzdelavani",
         "code": "dokonceni-primarni",
-        "name": "Dokončení primárního vzdělávání",
+        "name": "Dokončení prvního stupně",
         "unit": "% věkové skupiny",
         "sourceCode": "SE.PRM.CMPT.ZS",
         "years": [
@@ -6669,7 +6669,7 @@
           "2024",
           "2025"
         ],
-        "definition": "Noví žáci posledního ročníku primárního stupně jako procento populace v odpovídajícím věku.",
+        "definition": "Dokončení primárního vzdělávání: noví žáci posledního ročníku primárního stupně jako procento populace v odpovídajícím věku.",
         "detail": "Primární stupeň odpovídá v Česku prvnímu stupni základní školy. Hrubý ukazatel zahrnuje i starší žáky, proto může přesáhnout 100 %.",
         "decimals": 1
       },
@@ -6826,7 +6826,7 @@
         "definition": "Souhrnný index dlouhého a zdravého života, vzdělání a životní úrovně.",
         "detail": "Program OSN pro rozvoj (UNDP) spojuje naději dožití, délku vzdělávání a hrubý národní důchod na obyvatele v paritě kupní síly. Nejvyšší možná hodnota je 1. Celá řada se s každým vydáním přepočítává, proto se starší hodnoty mohou lišit od dřívějších zpráv.",
         "unitNote": "1 = nejvyšší možný rozvoj, od 0,8 jde o velmi vysoký rozvoj",
-        "decimals": 1
+        "decimals": 3
       },
       {
         "topic": "spolecnost",
@@ -6850,7 +6850,7 @@
         "definition": "Index lidského rozvoje snížený podle nerovnosti ve zdraví, vzdělání a příjmech uvnitř země.",
         "detail": "Při úplné rovnosti se rovná indexu lidského rozvoje. Čím větší je rozdíl obou indexů, tím víc rozvoje země ztrácí nerovným rozdělením.",
         "unitNote": "1 = nejvyšší rozvoj bez ztrát kvůli nerovnosti",
-        "decimals": 1
+        "decimals": 3
       },
       {
         "topic": "spolecnost",
@@ -6874,7 +6874,7 @@
         "definition": "Ztráta rozvoje způsobená nerovností mezi ženami a muži v reprodukčním zdraví, postavení ve společnosti a na trhu práce.",
         "detail": "Zahrnuje mateřskou úmrtnost, porody dospívajících dívek, podíl žen v parlamentu, středoškolské vzdělání a účast na trhu práce. Hodnota 0 znamená rovnost, vyšší hodnota větší nerovnost.",
         "unitNote": "0 = plná rovnost žen a mužů, vyšší hodnota = větší nerovnost",
-        "decimals": 1
+        "decimals": 3
       },
       {
         "topic": "spolecnost",
@@ -13099,7 +13099,7 @@
       }
     }
   },
-  "generated": "2026-12-23",
+  "generated": "2026-12-24",
   "data":{
     "2015":{
       "BE":{"gov_10a_main":{"TR":[213609.7,213609.7],"D2REC":[55113.1,55113.1],"D21REC":[45738.6,45738.6],"D211REC":[27951.5,27951.5],"D29REC":[9374.5,9374.5],"D5REC":[68040.3,68040.3],"D51REC":[66108.3,66108.3],"D51A_C1REC":[51493.9,51493.9],"D51B_C2REC":[13643.8,13643.8],"D59REC":[1932.0,1932.0],"D61REC":[68119.5,68119.5],"D611REC":[36239.6,36239.6],"D613REC":[22644.4,22644.4],"P11_P12_P131":[12032.9,12032.9],"P11":[2561.8,2561.8],"P12":[2867.3,2867.3],"P131":[6603.8,6603.8],"D4REC":[3497.7,3497.7],"D41REC":[1293.2,1293.2],"D42REC":[1763.4,1763.4],"D43REC":[0.0,0.0],"D44REC":[16.2,16.2],"D45REC":[424.9,424.9],"D7REC":[2679.6,2679.6],"D74REC":[426.7,426.7],"D75REC":[2137.8,2137.8],"D9REC":[3299.7,3299.7],"D91REC":[3638.8,3638.8],"D92REC":[25.9,25.9],"D99REC":[-365.0,-365.0],"D39REC":[826.9,826.9],"TE":[223895.8,223895.8],"D1PAY":[52335.7,52335.7],"D11PAY":[35176.5,35176.5],"D12PAY":[17159.2,17159.2],"P2":[16941.5,16941.5],"D62_D632PAY":[102918.8,102918.8],"D62PAY":[70723.8,70723.8],"D632PAY":[32195.0,32195.0],"D3PAY":[16055.6,16055.6],"D31PAY":[4025.1,4025.1],"D39PAY":[12030.5,12030.5],"D4PAY":[12397.7,12397.7],"D41PAY":[12396.3,12396.3],"D42_TO_D45PAY":[1.4,1.4],"D7PAY":[8440.3,8440.3],"D74PAY":[941.2,941.2],"D75PAY":[3521.6,3521.6],"D76PAY":[3851.8,3851.8],"D9PAY":[4341.4,4341.4],"D92PAY":[3578.3,3578.3],"D99PAY":[763.1,763.1],"OP5ANP":[10469.7,10469.7],"P5":[10361.9,10361.9],"P51G":[10356.6,10356.6],"P52_P53":[5.3,5.3],"NP":[107.8,107.8],"D29PAY":[0.0,0.0],"D5PAY":[44.5,44.5],"D8":[-49.4,-49.4],"B9":[-10286.1,-10286.1],"D3REC_S212":[0.0,0.0],"D7REC_S212":[350.8,350.8],"D74REC_S212":[350.8,350.8],"D9REC_S212":[31.4,31.4],"D74PAY_S212":[145.8,145.8],"D9PAY_S212":[8.1,8.1],"D62PAY_GF1002":[35671.1,35671.1],"D62PAY_GF1001":[9578.0,9578.0],"D62PAY_GF07":[296.6,296.6],"D62PAY_GF1003":[7354.1,7354.1],"D62PAY_GF1004":[6998.0,6998.0],"D62PAY_GF1005":[7512.1,7512.1],"D62PAY_GF1006":[85.7,85.7],"D62PAY_GF1007":[1830.0,1830.0],"D62PAY_GF1009":[9.0,9.0],"D62PAY_OST":[1389.2,1389.2]},"gov_10dd_edpt1":{"B9":[-10285.8,-10285.8],"GD":[439196.7,439196.7],"GD_F2":[1880.5,1880.5],"GD_F3":[354508.5,354508.5],"GD_F31":[28472.7,28472.7],"GD_F32":[326035.7,326035.7],"GD_F4":[82807.7,82807.7],"GD_F41":[5793.8,5793.8],"GD_F42":[77013.9,77013.9]},"gov_10a_taxag":{"D2_D5_D91_D61_M_D995":[194364.6,194364.6],"D2_D5_D91":[126792.3,126792.3],"D2":[55113.1,55113.1],"D21":[45738.6,45738.6],"D211":[27951.5,27951.5],"D212":[940.9,940.9],"D2121":[0.0,0.0],"D2122":[940.9,940.9],"D214":[16846.2,16846.2],"D214A":[9320.8,9320.8],"D214B":[0.0,0.0],"D214C":[4358.2,4358.2],"D214D":[349.2,349.2],"D214E":[0.0,0.0],"D214F":[79.5,79.5],"D214G":[2307.1,2307.1],"D214H":[0.0,0.0],"D214I":[0.0,0.0],"D214J":[206.1,206.1],"D214K":[0.0,0.0],"D214L":[225.3,225.3],"D29":[9374.5,9374.5],"D29A":[5147.4,5147.4],"D29B":[745.0,745.0],"D29C":[0.0,0.0],"D29D":[0.0,0.0],"D29E":[586.2,586.2],"D29F":[254.6,254.6],"D29G":[0.0,0.0],"D29H":[2641.3,2641.3],"D5":[68040.3,68040.3],"D51":[66108.3,66108.3],"D51A_C1":[51493.9,51493.9],"D51B_C2":[13643.8,13643.8],"D51D":[0.0,0.0],"D51E":[970.6,970.6],"D59":[1932.0,1932.0],"D59A":[602.8,602.8],"D59B":[39.5,39.5],"D59C":[0.0,0.0],"D59D":[1268.2,1268.2],"D59E":[0.0,0.0],"D59F":[21.5,21.5],"D91":[3638.8,3638.8],"D91A":[2996.2,2996.2],"D91B":[642.7,642.7],"D91C":[0.0,0.0],"D61":[68119.3,68119.3],"D611":[36239.6,36239.6],"D611C":[36239.6,36239.6],"D611V":[0.0,0.0],"D612":[9236.3,9236.3],"D613":[22644.4,22644.4],"D613C":[22572.8,22572.8],"D613CE":[17035.6,17035.6],"D613CS":[3974.9,3974.9],"D613CN":[1562.3,1562.3],"D613V":[71.5,71.5],"D614":[1.4,1.4],"D61SC":[2.2,2.2],"D995":[547.0,547.0]},"gov_10a_exp":{"TOTAL":[223895.1,223895.1],"GF01":[33629.2,33629.2],"GF0101":[10083.6,10083.6],"GF0102":[953.0,953.0],"GF0103":[4191.2,4191.2],"GF0104":[5000.2,5000.2],"GF0105":[138.3,138.3],"GF0106":[102.5,102.5],"GF0107":[13160.4,13160.4],"GF0108":[0.0,0.0],"GF02":[3449.5,3449.5],"GF0201":[3337.8,3337.8],"GF0202":[0.0,0.0],"GF0203":[91.3,91.3],"GF0204":[20.0,20.0],"GF0205":[0.5,0.5],"GF03":[7041.6,7041.6],"GF0301":[4320.4,4320.4],"GF0302":[671.8,671.8],"GF0303":[955.7,955.7],"GF0304":[611.1,611.1],"GF0305":[11.0,11.0],"GF0306":[471.8,471.8],"GF04":[28548.8,28548.8],"GF0401":[13885.5,13885.5],"GF0402":[353.9,353.9],"GF0403":[482.5,482.5],"GF0404":[2.6,2.6],"GF0405":[11817.7,11817.7],"GF0406":[343.6,343.6],"GF0407":[524.0,524.0],"GF0408":[1101.6,1101.6],"GF0409":[37.5,37.5],"GF05":[5304.1,5304.1],"GF0501":[1580.7,1580.7],"GF0502":[344.7,344.7],"GF0503":[2591.4,2591.4],"GF0504":[215.7,215.7],"GF0505":[51.9,51.9],"GF0506":[519.8,519.8],"GF06":[1197.3,1197.3],"GF0601":[276.5,276.5],"GF0602":[468.7,468.7],"GF0603":[163.0,163.0],"GF0604":[228.4,228.4],"GF0605":[3.5,3.5],"GF0606":[57.2,57.2],"GF07":[32576.3,32576.3],"GF0701":[3415.6,3415.6],"GF0702":[10976.7,10976.7],"GF0703":[16840.2,16840.2],"GF0704":[567.8,567.8],"GF0705":[25.1,25.1],"GF0706":[750.8,750.8],"GF08":[5086.6,5086.6],"GF0801":[1549.2,1549.2],"GF0802":[2009.8,2009.8],"GF0803":[876.1,876.1],"GF0804":[374.7,374.7],"GF0805":[62.0,62.0],"GF0806":[214.8,214.8],"GF09":[26222.1,26222.1],"GF0901":[8414.2,8414.2],"GF0902":[10295.4,10295.4],"GF0903":[20.9,20.9],"GF0904":[3796.5,3796.5],"GF0905":[2320.4,2320.4],"GF0906":[854.4,854.4],"GF0907":[2.4,2.4],"GF0908":[517.8,517.8],"GF10":[80839.6,80839.6],"GF1001":[13108.2,13108.2],"GF1002":[37069.8,37069.8],"GF1003":[7380.2,7380.2],"GF1004":[9460.1,9460.1],"GF1005":[8164.8,8164.8],"GF1006":[796.8,796.8],"GF1007":[4220.5,4220.5],"GF1008":[22.0,22.0],"GF1009":[617.1,617.1]},"spr_exp_ffa":{"SPR":[8742.74,8742.74],"CASH":[7328.04,7328.04],"CASH_P":[6984.68,6984.68],"CASH_P_MNTCHB":[643.64,643.64],"CASH_P_PARL":[166.29,166.29],"CASH_P_FAM_ALL":[6169.95,6169.95],"CASH_P_OTH":[4.79,4.79],"CASH_LUMP":[343.37,343.37],"CASH_LUMP_BRTH":[136.92,136.92],"CASH_LUMP_PARL":[0,0],"CASH_LUMP_OTH":[206.44,206.44],"KND":[1414.7,1414.7],"KND_CHDC":[508.86,508.86],"KND_ACCOM":[1.55,1.55],"KND_HOM":[5.65,5.65],"KND_OTH":[898.64,898.64]},"spr_exp_fol":{"SPR":[44758.45,44758.45],"CASH":[40721.34,40721.34],"CASH_P":[36782.04,36782.04],"CASH_P_OLD_PEN":[36257.59,36257.59],"CASH_P_AOLD_PEN":[3.99,3.99],"CASH_P_PART_PEN":[0,0],"CASH_P_CARE":[488.22,488.22],"CASH_P_OTH":[32.24,32.24],"CASH_LUMP":[3939.3,3939.3],"CASH_LUMP_OTH":[3939.3,3939.3],"KND":[4037.11,4037.11],"KND_ACCOM":[1165.03,1165.03],"KND_ASS_DT":[2711.22,2711.22],"KND_OTH":[160.86,160.86]},"spr_exp_fdi":{"SPR":[9693.49,9693.49],"CASH":[7407.17,7407.17],"CASH_P":[7366.88,7366.88],"CASH_P_DIS_PEN":[6870.28,6870.28],"CASH_P_ERRC":[0.14,0.14],"CASH_P_CARE":[333.62,333.62],"CASH_P_EH":[153.08,153.08],"CASH_P_OTH":[9.76,9.76],"CASH_LUMP":[40.29,40.29],"CASH_LUMP_CARE":[0,0],"CASH_LUMP_EH":[23.82,23.82],"CASH_LUMP_OTH":[16.47,16.47],"KND":[2286.32,2286.32],"KND_ACCOM":[1762.74,1762.74],"KND_ASS_DT":[211.46,211.46],"KND_REH":[99.91,99.91],"KND_OTH":[212.21,212.21]},"spr_exp_fsu":{"SPR":[7807.29,7807.29],"CASH":[7787,7787],"CASH_P":[7409.2,7409.2],"CASH_P_SRV_PEN":[7394.51,7394.51],"CASH_P_OTH":[14.69,14.69],"CASH_LUMP":[377.8,377.8],"CASH_LUMP_DTH":[8.13,8.13],"CASH_LUMP_OTH":[369.67,369.67],"KND":[20.29,20.29],"KND_FUNE":[18.86,18.86],"KND_OTH":[1.43,1.43]},"spr_exp_fun":{"SPR":[12639.53,12639.53],"CASH":[12397.1,12397.1],"CASH_P":[12385.9,12385.9],"CASH_P_UNE_FULL":[5348.19,5348.19],"CASH_P_UNE_PART":[532.31,532.31],"CASH_P_ERLM":[1484.43,1484.43],"CASH_P_VT_ALL":[381.89,381.89],"CASH_P_OTH":[4639.08,4639.08],"CASH_LUMP":[11.2,11.2],"CASH_LUMP_VT_ALL":[0,0],"CASH_LUMP_RED_COMP":[11.2,11.2],"CASH_LUMP_OTH":[0,0],"KND":[242.43,242.43],"KND_MOB":[0.04,0.04],"KND_VT":[103.98,103.98],"KND_PSJOB":[138.41,138.41],"KND_OTH":[0,0]},"spr_exp_fho":{"SPR":[952.46,952.46],"KND_RENT":[713.54,713.54],"KND_RENT_SHOU":[672.01,672.01],"KND_RENT_OTH":[41.53,41.53],"KND_OWN":[238.92,238.92]},"spr_exp_fex":{"SPR":[2657.86,2657.86],"CASH":[1687.93,1687.93],"CASH_P":[1444.84,1444.84],"CASH_P_INC":[1251.34,1251.34],"CASH_P_OTH":[193.5,193.5],"CASH_LUMP":[243.09,243.09],"CASH_LUMP_OTH":[243.09,243.09],"KND":[969.93,969.93],"KND_ACCOM":[314.46,314.46],"KND_REH_ABUS":[7.63,7.63],"KND_OTH":[647.83,647.83]},"spr_exp_fsi":{"SPR":[31805.91,31805.91],"CASH":[3642.77,3642.77],"CASH_P":[3642.35,3642.35],"CASH_P_PSICK":[3586.92,3586.92],"CASH_P_OTH":[55.43,55.43],"CASH_LUMP":[0.43,0.43],"CASH_LUMP_OTH":[0.43,0.43],"KND":[28163.14,28163.14],"KND_IN":[13751.93,13751.93],"KND_IN_DPR":[284.43,284.43],"KND_IN_REMB":[13467.5,13467.5],"KND_OUT":[13908.93,13908.93],"KND_OUT_DPR_PHRM":[62.5,62.5],"KND_OUT_DPR_OTH":[71.26,71.26],"KND_OUT_REMB_PHRM":[3.18,3.18],"KND_OUT_REMB_OTH":[13771.99,13771.99],"KND_OTH":[502.28,502.28]},"gov_10a_main_sub":{"S1311.TR":[109664.4,109664.4],"S1311.D2REC":[40752.8,40752.8],"S1311.D5REC":[57572.9,57572.9],"S1311.D61REC":[4694.4,4694.4],"S1311.D7REC":[1543.4,1543.4],"S1311.D73REC":[268.2,268.2],"S1311.TE":[115236.9,115236.9],"S1311.D1PAY":[9957.7,9957.7],"S1311.D62PAY":[8764.7,8764.7],"S1311.P51G":[1941.2,1941.2],"S1311.D41PAY":[11192.4,11192.4],"S1311.D7PAY":[72722.0,72722.0],"S1311.D73PAY":[67128.4,67128.4],"S1311.B9":[-5572.5,-5572.5],"S1312.TR":[75326.9,75326.9],"S1312.D2REC":[7187.6,7187.6],"S1312.D5REC":[5620.2,5620.2],"S1312.D61REC":[5412.2,5412.2],"S1312.D7REC":[47298.4,47298.4],"S1312.D73REC":[46354.8,46354.8],"S1312.TE":[81334.8,81334.8],"S1312.D1PAY":[24096.4,24096.4],"S1312.D62PAY":[13134.8,13134.8],"S1312.P51G":[5446.3,5446.3],"S1312.D41PAY":[1085.0,1085.0],"S1312.D7PAY":[11699.8,11699.8],"S1312.D73PAY":[9859.2,9859.2],"S1312.B9":[-6007.9,-6007.9],"S1313.TR":[29499.9,29499.9],"S1313.D2REC":[5643.9,5643.9],"S1313.D5REC":[3423.6,3423.6],"S1313.D61REC":[1503.1,1503.1],"S1313.D7REC":[13428.5,13428.5],"S1313.D73REC":[13124.5,13124.5],"S1313.TE":[29005.1,29005.1],"S1313.D1PAY":[16659.0,16659.0],"S1313.D62PAY":[2686.1,2686.1],"S1313.P51G":[2906.5,2906.5],"S1313.D41PAY":[264.7,264.7],"S1313.D7PAY":[756.2,756.2],"S1313.D73PAY":[211.4,211.4],"S1313.B9":[494.8,494.8],"S1314.TR":[77967.8,77967.8],"S1314.D2REC":[1528.8,1528.8],"S1314.D5REC":[1423.6,1423.6],"S1314.D61REC":[56509.8,56509.8],"S1314.D7REC":[17891.0,17891.0],"S1314.D73REC":[17734.2,17734.2],"S1314.TE":[77168.3,77168.3],"S1314.D1PAY":[1622.6,1622.6],"S1314.D62PAY":[46138.2,46138.2],"S1314.P51G":[62.6,62.6],"S1314.D41PAY":[235.1,235.1],"S1314.D7PAY":[744.0,744.0],"S1314.D73PAY":[282.7,282.7],"S1314.B9":[799.5,799.5]},"gov_10dd_ggd":{"S1_S2":[439196.7,439196.7],"S1":[204341.9,204341.9],"S12":[182447.4,182447.4],"S121":[19161.0,19161.0],"S122_S123":[88056.2,88056.2],"S124-S129":[75230.3,75230.3],"S11_S14_S15":[21894.5,21894.5],"S11":[18416.8,18416.8],"S14_S15":[3477.7,3477.7],"S2":[234854.8,234854.8]},"gov_10a_ggfa":{"BF90":[-388566.0,-388566.0],"ASS.F":[142600.0,142600.0],"ASS.F1":[0.0,0.0],"ASS.F2":[17502.0,17502.0],"ASS.F3":[1270.0,1270.0],"ASS.F4":[36560.0,36560.0],"ASS.F5":[65150.0,65150.0],"ASS.F6":[0.0,0.0],"ASS.F7":[0.0,0.0],"ASS.F8":[22118.0,22118.0],"LIAB.F":[531166.0,531166.0],"LIAB.F1":[0.0,0.0],"LIAB.F2":[1881.0,1881.0],"LIAB.F3":[424556.0,424556.0],"LIAB.F4":[83006.0,83006.0],"LIAB.F5":[1185.0,1185.0],"LIAB.F6":[125.0,125.0],"LIAB.F7":[0.0,0.0],"LIAB.F8":[20413.0,20413.0]},"gov_cl_guar":{"FGT":[39555.94,39555.94],"FGO_T":[37843.88,37843.88],"FGO_PC":[36423.41,36423.41],"FGST":[1712.06,1712.06],"S1311.FGT":[33618.0,33618.0],"S1312.FGT":[3679.17,3679.17],"S1313.FGT":[2258.77,2258.77]}},

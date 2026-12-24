@@ -109,6 +109,16 @@ const StatGrafy = (() => {
     f.domena = [d0, d1]; f.inverze = (p) => 10 ** (a + (p - r0) / ((r1 - r0) || 1) * (b - a)); f.log = true;
     return f;
   }
+  // Mez osy, když pár extrémů stlačí ostatní hodnoty k nule (medián pod 5 % největší hodnoty):
+  // největší absolutní hodnota po vynechání nejvýš desetiny států, jinak null.
+  function mezOsy(hodnoty) {
+    const a = hodnoty.map(Math.abs).sort((x, y) => y - x);
+    if (a.length < 10) return null;
+    const median = kvantil([...a].reverse(), .5), nejvys = Math.floor(a.length / 10);
+    let k = 0;
+    while (k < nejvys && median < .05 * a[k]) k++;
+    return k && a[k] > 0 && a[0] >= 3 * a[k] ? a[k] : null;
+  }
   const meritko = (log, min, max, rozsah, volby) => log && min > 0 ? logaritmicka(min, max, rozsah) : linearni(min, max, rozsah, volby);
 
   // ---------- Statistika ----------
@@ -244,9 +254,18 @@ const StatGrafy = (() => {
   });
 
   // ---------- Export ----------
+  function zalom(text, znaku) {
+    const radky = [''];
+    for (const slovo of text.split(' ')) {
+      const delsi = radky.at(-1) ? radky.at(-1) + ' ' + slovo : slovo;
+      if (delsi.length > znaku && radky.at(-1)) radky.push(slovo); else radky[radky.length - 1] = delsi;
+    }
+    return radky;
+  }
   const styly = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin',
     'opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor', 'dominant-baseline', 'paint-order', 'visibility', 'display'];
-  function samostatneSvg(original, nazev) {
+  // nazev = nadpis obrázku (ukazatel a rok), puvod = řádek pod grafem; bez nich se uloží samotný graf.
+  function samostatneSvg(original, nazev, puvod) {
     const kopie = original.cloneNode(true);
     const zdroj = [original, ...original.querySelectorAll('*')], cil = [kopie, ...kopie.querySelectorAll('*')];
     zdroj.forEach((e, i) => {
@@ -255,11 +274,21 @@ const StatGrafy = (() => {
       cil[i].removeAttribute('class');
     });
     const box = original.getBoundingClientRect();
-    const sirka = Math.round(box.width) || 800, vyska = Math.round(box.height) || 500;
+    const sirka = Math.round(box.width) || 800;
+    let vyska = Math.round(box.height) || 500;
+    const [vx, vy, vw, vh] = (kopie.getAttribute('viewBox') || '0 0 ' + sirka + ' ' + vyska).split(/[ ,]+/).map(Number);
+    // Graf může mít pod viditelnou částí ještě legendu určenou jen pro obrázek (data-vyska-obrazku).
+    const celkem = Number(original.dataset.vyskaObrazku) || vh, k = vw / sirka;
+    vyska = Math.round(vyska * celkem / vh);
+    const nahore = nazev ? 34 : 0, radky = puvod ? zalom(puvod, Math.floor((sirka - 16) / 6.4)) : [], dole = radky.length ? 12 + radky.length * 15 : 0;
+    const text = (y, obsah, pismo) => kopie.append(svg('text', {x:vx + 8 * k, y, style:'fill:#102d53;font-family:"DM Sans",system-ui,sans-serif;' + pismo}, obsah));
+    if (nazev) text(vy - 14 * k, nazev.length * 8.6 > sirka - 16 ? nazev.slice(0, Math.floor((sirka - 16) / 8.6) - 1) + '…' : nazev, 'font-weight:600;font-size:' + 16 * k + 'px');
+    radky.forEach((r, i) => text(vy + celkem + (18 + i * 15) * k, r, 'font-size:' + 12 * k + 'px'));
+    vyska += nahore + dole;
     kopie.setAttribute('xmlns', SVG);
     kopie.setAttribute('width', sirka);
     kopie.setAttribute('height', vyska);
-    if (!kopie.getAttribute('viewBox')) kopie.setAttribute('viewBox', '0 0 ' + sirka + ' ' + vyska);
+    kopie.setAttribute('viewBox', [vx, vy - nahore * k, vw, celkem + (nahore + dole) * k].join(' '));
     const pozadi = svg('rect', {x:'-100000', y:'-100000', width:'200000', height:'200000', fill:'#f3f8ff'});
     kopie.insertBefore(pozadi, kopie.firstChild);
     if (nazev) kopie.insertBefore(svg('title', {}, nazev), kopie.firstChild);
@@ -272,12 +301,12 @@ const StatGrafy = (() => {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
-  function ulozSvg(prvek, soubor, nazev) {
-    const {text} = samostatneSvg(prvek, nazev);
+  function ulozSvg(prvek, soubor, nazev, zdroj) {
+    const {text} = samostatneSvg(prvek, nazev, zdroj);
     stahni(new Blob([text], {type:'image/svg+xml'}), soubor + '.svg');
   }
-  function ulozPng(prvek, soubor, nazev) {
-    const {text, sirka, vyska} = samostatneSvg(prvek, nazev);
+  function ulozPng(prvek, soubor, nazev, zdroj) {
+    const {text, sirka, vyska} = samostatneSvg(prvek, nazev, zdroj);
     const img = new Image(), meritko = 2;
     img.onload = () => {
       const c = document.createElement('canvas');
@@ -296,7 +325,7 @@ const StatGrafy = (() => {
   // ---------- Nástroje grafu ----------
   // Připojí k rámu grafu lištu: celá obrazovka, nižší / vyšší graf, PNG, SVG.
   // svgGrafu: () => hlavní <svg> grafu nebo null (pak se export nenabízí).
-  function nastroje(ram, {nazev = 'graf', soubor = 'graf', svgGrafu = () => ram.querySelector('svg.graf-hlavni') || null} = {}) {
+  function nastroje(ram, {nazev = 'graf', soubor = 'graf', svgGrafu = () => ram.querySelector('svg.graf-hlavni:not(.zeb-pripnute svg)') || null} = {}) {
     ram.querySelector(':scope > .graf-nastroje')?.remove();
     const bar = html('div', 'graf-nastroje');
     bar.setAttribute('role', 'toolbar');
@@ -327,7 +356,10 @@ const StatGrafy = (() => {
         const s = svgGrafu(), vlastni = exportyTypu.get(ram.dataset.type);
         if (!s) return;
         if (vlastni) vlastni(format, s, {ram, soubor, nazev});
-        else (format === 'png' ? ulozPng : ulozSvg)(s, soubor, nazev);
+        else {
+          const zdroje = [...document.querySelectorAll(ram.id === 'debt-scatter' ? '#scatter-sources a' : '#compare-source a')].map((a) => a.textContent.trim());
+          (format === 'png' ? ulozPng : ulozSvg)(s, soubor, nazev, zdroje.length ? 'Zdroj: ' + [...new Set(zdroje)].join(', ') : '');
+        }
       };
       tlacitko('PNG', 'Uložit graf jako obrázek PNG', () => uloz('png'));
       tlacitko('SVG', 'Uložit graf jako vektorový obrázek SVG', () => uloz('svg'));
@@ -351,16 +383,49 @@ const StatGrafy = (() => {
 
   const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:4});
   const kompaktni = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3, notation:'compact'});
-  const popisOsy = (v) => (Math.abs(v) >= 10000 ? kompaktni.format(v) : cislo.format(v)).replace(/^-/, '−');
+  // Miliardy od tisíce výš se píší v bilionech.
+  const biliony = (v, jednotka) => /^mld\./.test(jednotka || '') && Math.abs(v) >= 1000;
+  const popisOsy = (v, jednotka) => (biliony(v, jednotka) ? cislo.format(v / 1000) + ' bil.' : Math.abs(v) >= 10000 ? kompaktni.format(v) : cislo.format(v)).replace(/^-/, '−');
 
   return {registruj, typ, nabidka, typy,
     oblast, oblastiNazvy, oblastiStaty,
     barvyRad, barvyKategorii, slovnik, kontext, sekvencni, divergentni, mix,
-    krok, linearni, logaritmicka, meritko, kvantil, souhrn, regrese,
+    krok, linearni, logaritmicka, meritko, mezOsy, biliony, kvantil, souhrn, regrese,
     svg, html, bublina, prepinac, vyber, lista,
     vyska, prekresli, nastroje, ulozPng, ulozSvg, samostatneSvg, stahni, exportyTypu, prehravej, popisOsy};
 })();
 window.StatGrafy = StatGrafy;
+
+// Dotyk: první klepnutí na stát v grafu jen ukáže jeho hodnotu, vybere ho až druhé klepnutí
+// na tentýž stát. Platí pro všechny prvky s data-geo v grafech kromě map a rovnoběžných os (mají vlastní chování).
+// Myš, klávesnice a čtečky obrazovky (klepnutí bez rozměru nebo bez pořadí) stát vyberou hned.
+(function klepnutiNaStat() {
+  let dotyk = false, ukazany = null;
+  const cil = (e) => {
+    const p = e.target.closest?.('svg.graf-hlavni [data-geo]:not(.par-stat), .country-tick');
+    return p && StatGrafy.typ(p.closest('[data-type]')?.dataset.type)?.rodina !== 'mapa' ? p : null;
+  };
+  const posli = (prvek, druh, e) => prvek.dispatchEvent(new PointerEvent(druh, {bubbles:druh === 'pointermove', pointerType:'touch',
+    clientX:e.clientX, clientY:e.clientY}));
+  const skryj = (e) => { posli(ukazany, 'pointerleave', e); ukazany.classList.remove('je-klepnuty'); ukazany.blur?.(); ukazany = null; };
+  document.addEventListener('pointerdown', (e) => {
+    dotyk = e.pointerType === 'touch' && !(e.width === 0 && e.height === 0);
+    if (ukazany && cil(e) !== ukazany) { skryj(e); }
+  }, {capture:true, passive:true});
+  document.addEventListener('click', (e) => {
+    if (!dotyk || !e.detail) return;
+    const p = cil(e);
+    if (!p) return;
+    if (p === ukazany) { ukazany = null; return; }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    ukazany = p;
+    p.classList.add('je-klepnuty');
+    p.focus?.({preventScroll:true});
+    posli(p, 'pointerenter', e);
+    posli(e.target, 'pointermove', e);
+  }, true);
+})();
 
 // Ovládací řádky grafů (.graf-lista) se sbalí pod „Nastavení grafu“, aby graf
 // začínal hned pod výběrem ukazatele (i na počítači). Souhrn v jednom řádku ukazuje

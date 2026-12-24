@@ -57,3 +57,10 @@ svg.graf-hlavni .vek-troj-stat { fill:var(--ink); font:600 12px var(--sans,syste
 .vek-body a { outline:none; }
 .vek-body a:focus-visible circle:last-child { stroke:#0e2b63; stroke-width:2.5; }
 .vek-klic.is-median::before { width:0; height:.9rem; border-inline-start:1.4px dashed var(--barva-median); }
+/* Souhrn pod pyramidou se na telefonu vejde na šířku celý. */
+@media (max-width:40rem) {
+  .vek-tabulka { font:.68rem/1.4 var(--sans,system-ui); }
+  .vek-tabulka th, .vek-tabulka td { padding-inline:.18rem; }
+  .vek-tabulka thead th { white-space:normal; font-size:.66rem; vertical-align:bottom; }
+  .vek-tabulka tbody th { white-space:normal; }
+}

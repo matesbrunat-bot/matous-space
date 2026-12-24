@@ -149,7 +149,7 @@
 
     // ---------- Sloupce ----------
     const skupiny = [];
-    const vybrany = G.svg('rect', {class:'rozklad-vyber', x:-100, y:nahore - 6, width:krokX, height:H - dole - nahore + 6});
+    const vybrany = G.svg('rect', {class:'rozklad-vyber', visibility:'hidden', y:nahore - 6, width:krokX, height:H - dole - nahore + 6});
     svg.append(vybrany);
     data.forEach((d, i) => {
       const g = G.svg('g', {class:'rozklad-rok-skupina', tabindex:i === data.length - 1 ? 0 : -1, role:'img',
@@ -173,13 +173,14 @@
       if (d.zmena != null) g.append(G.svg('circle', {cx:xStred(i), cy:y(d.zmena), r:uzky ? 4 : 5, class:'rozklad-celkem'}));
       const ukaz = (udalost) => {
         vybrany.setAttribute('x', xStred(i) - krokX / 2);
+        vybrany.setAttribute('visibility', 'visible');
         if (udalost?.clientX) bub.ukazU(obsah(d), udalost);
         else {
           const s = svg.getBoundingClientRect(), k = plocha.getBoundingClientRect(), m = s.width / W;
           bub.ukaz(obsah(d), s.left - k.left + xStred(i) * m, s.top - k.top + y(Math.max(0, d.zmena ?? 0)) * m - 8);
         }
       };
-      const skryj = () => { vybrany.setAttribute('x', -100); bub.skryj(); };
+      const skryj = () => { vybrany.setAttribute('visibility', 'hidden'); bub.skryj(); };
       g.addEventListener('pointermove', ukaz);
       g.addEventListener('pointerdown', ukaz);
       g.addEventListener('pointerleave', skryj);

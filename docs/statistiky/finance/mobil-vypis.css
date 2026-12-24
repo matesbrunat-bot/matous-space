@@ -3,6 +3,6 @@
   color:var(--cover); font:600 .9rem/1.3 var(--sans,system-ui); cursor:pointer; }
 .graf-vsechny:hover { background:#c6ddfa; }
 /* Na telefonu tah prstem po grafu posouvá stránku: žádné zachytávání posuvu uvnitř grafů. */
-@media (max-width:640px) {
+@media (max-width:640px), (pointer:coarse) {
   .visual-list, .zm-posuv, .tep-posuv { overscroll-behavior:auto; }
 }

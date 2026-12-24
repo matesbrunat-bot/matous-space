@@ -173,7 +173,7 @@
     if (ostatniViditelne) {
       for (const p of kontext) {
         if (!uvnitr(p)) { mimoVyrez += 1; continue; }
-        const kruh = G.svg('circle', {cx:sx(p.x), cy:sy(p.y), r:3.2, class:'traj-tecka'});
+        const kruh = G.svg('circle', {cx:sx(p.x), cy:sy(p.y), r:3.2, class:'traj-tecka', 'data-geo':p.geo});
         kruh.addEventListener('pointerenter', (e) => { kruh.classList.add('aktivni'); bub.ukazU(obsah(p), e); });
         kruh.addEventListener('pointerleave', () => { kruh.classList.remove('aktivni'); bub.skryj(); });
         kruh.addEventListener('click', () => {

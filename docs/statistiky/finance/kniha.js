@@ -13,6 +13,7 @@ window.KnihaDoplnky = (() => {
   const fmt0 = (value) => value == null || !Number.isFinite(value) ? '—' : minus(cela.format(value));
   const EVROPA = ['IS', 'NO', 'CH'];
   let prehravani = null;
+  let poVykresleni = null; // Prvek, který dostane fokus po příštím vykreslení knihy.
   const grafy = [];
 
   function prvek(tag, trida, text) {
@@ -31,6 +32,14 @@ window.KnihaDoplnky = (() => {
     if (!s.length) return null;
     const m = Math.floor(s.length / 2);
     return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+  // Odkaz zdola nebo z grafu mění stránky knihy: posunout na ně, aby byla změna vidět.
+  function naKnihu(e, selektor) {
+    const a = e.target.closest('a[href]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    StatNavigace.pustPosun();
+    el('ledger').querySelector('.spread').scrollIntoView({block:'start'});
+    if (a.getAttribute('href') !== location.hash) poVykresleni = selektor;
   }
   const hlavni = (k, rok, stat) => k.accounts(rok, stat, {id:'prijmy', source:'gov_10a_main'});
   const castka = (bunky, kod) => bunky?.[kod]?.[1];
@@ -100,6 +109,7 @@ window.KnihaDoplnky = (() => {
       vstup.addEventListener('change', () => { zastav(); location.hash = k.href({rok:roky[vstup.value]}); });
       const hraj = prvek('button', 'kniha-tlacitko', prehravani ? 'Zastavit' : 'Přehrát roky');
       hraj.type = 'button';
+      hraj.id = 'book-year-play';
       hraj.setAttribute('aria-pressed', String(Boolean(prehravani)));
       hraj.addEventListener('click', () => {
         if (prehravani) { zastav(); hraj.textContent = 'Přehrát roky'; hraj.setAttribute('aria-pressed', 'false'); return; }
@@ -117,7 +127,7 @@ window.KnihaDoplnky = (() => {
       box.append(popisek, hraj, prvek('span', 'mono kniha-roky-meze', roky[0] + '–' + roky.at(-1)));
       lista.append(box);
     }
-    // Hledání položky v obou stranách knihy.
+    // Hledání položky v obou stranách knihy; stát jen se součty nemá co hledat.
     const hledani = prvek('div', 'kniha-hledani');
     const pole = document.createElement('input');
     pole.type = 'search';
@@ -130,9 +140,13 @@ window.KnihaDoplnky = (() => {
     vysledky.id = 'book-search-results';
     vysledky.hidden = true;
     pole.addEventListener('input', () => hledej(k, pole.value, vysledky));
-    pole.addEventListener('keydown', (e) => { if (e.key === 'Escape') { pole.value = ''; vysledky.hidden = true; } });
+    pole.addEventListener('focus', () => hledej(k, pole.value, vysledky));
+    pole.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { pole.value = ''; vysledky.hidden = true; }
+      if (e.key === 'Enter') vysledky.querySelector('a')?.click();
+    });
     hledani.append(pole, vysledky);
-    lista.append(hledani);
+    if (country.profile !== 'weo') lista.append(hledani);
     const akce = prvek('div', 'kniha-akce');
     const csv = prvek('button', 'kniha-tlacitko', 'Stáhnout CSV');
     csv.type = 'button';
@@ -146,11 +160,11 @@ window.KnihaDoplnky = (() => {
     if (!window.matchMedia('(max-width: 40rem)').matches) return lista;
     const dalsi = prvek('details', 'kniha-vice');
     dalsi.id = 'book-more';
-    const souhrn = prvek('summary', null, 'Další možnosti: podoba, roky, hledání, CSV');
+    akce.append(StatNavigace.odkazTlacitko(), prvek('span', 'kniha-zdroj mono', el('edition').textContent));
+    const souhrn = prvek('summary', null, 'Další možnosti: ' + (country.profile === 'weo' ? 'roky, CSV, odkaz' : 'podoba, roky, hledání, CSV, odkaz'));
     dalsi.append(souhrn, ...lista.childNodes);
-    dalsi.open = !window.matchMedia('(max-width: 40rem)').matches || Boolean(k.params.get('podoba') || k.params.get('vydaje-podle'));
-    const otevreno = sessionStorage.getItem('kniha-vice');
-    if (otevreno !== null && window.matchMedia('(max-width: 40rem)').matches) dalsi.open = otevreno === '1' || dalsi.open;
+    // Otevřené zůstanou, jen když je čtenář otevřel: jinak by odsunuly knihu dolů.
+    dalsi.open = sessionStorage.getItem('kniha-vice') === '1';
     dalsi.addEventListener('toggle', () => sessionStorage.setItem('kniha-vice', dalsi.open ? '1' : '0'));
     lista.append(dalsi);
     return lista;
@@ -162,33 +176,48 @@ window.KnihaDoplnky = (() => {
   }
 
   const bezDiakritiky = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const synonyma = {duchod:['D621', 'GF1002', 'D62'], urok:['D41'], investic:['P51G', 'P5'], dph:['D211'], plat:['D1PAY', 'D11'], mzd:['D1PAY', 'D11'],
-    zdravot:['GF07', 'D632'], skol:['GF09'], vzdelav:['GF09'], obran:['GF02'], dan:['D2REC', 'D5REC'], pojist:['D61'], eu:['D9REC', 'D74']};
+  const synonyma = {duchod:['D62PAY_GF1002', 'GF1002', 'D621', 'GF1003'], urok:['D41PAY', 'D41REC'], investic:['P51G', 'P5'], dph:['D211'], plat:['D1PAY', 'D11'], mzd:['D1PAY', 'D11'],
+    zdravot:['GF07', 'D632'], skol:['GF09'], vzdelav:['GF09'], obran:['GF02'], dan:['D2REC', 'D5REC'], pojist:['D61'], eu:['D9REC', 'D74'],
+    ucitel:['GF09'], univerzit:['GF0904'], 'vysok':['GF0904'], nemocnic:['GF0703'], lekar:['GF0702', 'GF07'], armad:['GF02'], vojsk:['GF02'], polici:['GF0301'],
+    hasic:['GF0302'], soud:['GF0303'], vezni:['GF0304'], silnic:['GF0405'], dalnic:['GF0405'], zeleznic:['GF0405']};
   function hledej(k, dotaz, seznam) {
     const q = bezDiakritiky(dotaz.trim());
     seznam.replaceChildren();
     if (q.length < 2) { seznam.hidden = true; return; }
     const kody = Object.entries(synonyma).filter(([klic]) => q.includes(klic) || klic.startsWith(q)).flatMap(([, v]) => v);
     const nalezy = [];
-    const sekce = [k.sideSections.TR, k.sideSections.TE];
+    const sekce = [[k.sideSections.TR, k.year], [k.sideSections.TE, k.year]];
     const ucel = k.db.sections.find((s) => s.id === 'ucel');
-    if (ucel && !sekce.includes(ucel) && k.accounts(k.year, k.country, ucel).TOTAL?.[1] != null) sekce.push(ucel);
-    for (const s of sekce) {
-      const bunky = k.accounts(k.year, k.country, s);
-      for (const r of s.rows) {
-        if (!r.parent || bunky[r.code]?.[1] == null) continue;
-        const jmeno = k.bookName(r);
-        const text = bezDiakritiky(jmeno + ' ' + r.name + ' ' + r.code);
-        if (text.includes(q) || kody.some((kod) => r.code.startsWith(kod))) nalezy.push([s, r, jmeno, bunky[r.code][1]]);
+    // Účel výdajů vychází později: hledat v posledním roce, který ho má.
+    const rokUcelu = ucel && k.sideSections.TE !== ucel &&
+      [...k.db.years].reverse().find((y) => y <= k.year && k.accounts(y, k.country, ucel).TOTAL?.[1] != null);
+    if (rokUcelu) sekce.push([ucel, rokUcelu]);
+    const projdi = (kody, nahradni) => {
+      for (const [s, rok] of sekce) {
+        const bunky = k.accounts(rok, k.country, s);
+        for (const r of s.rows) {
+          if (!r.parent || bunky[r.code]?.[1] == null) continue;
+          const jmeno = k.bookName(r);
+          const text = bezDiakritiky(jmeno + ' ' + r.name + ' ' + r.code);
+          const urceny = kody.findIndex((kod) => r.code.startsWith(kod));
+          if ((!nahradni && text.includes(q)) || urceny >= 0) nalezy.push([s, r, jmeno, bunky[r.code][1], rok, urceny < 0 ? kody.length : urceny]);
+        }
       }
-    }
-    for (const [s, r, jmeno, hodnota] of nalezy.slice(0, 8)) {
+    };
+    projdi(kody);
+    // Stát bez podrobného členění podle účelu: místo policie aspoň nadřazený Veřejný pořádek a bezpečnost.
+    if (!nalezy.some(([, r]) => r.code.startsWith('GF'))) projdi(kody.filter((kod) => /^GF\d{4}$/.test(kod)).map((kod) => kod.slice(0, 4)), true);
+    // Ručně určené položky před shodou v textu.
+    nalezy.sort((a, b) => a[5] - b[5]);
+    for (const [s, r, jmeno, hodnota, rok] of nalezy.slice(0, 8)) {
       const zmeny = {[s.id]:r.code, strana:s.root === 'TR' ? null : 'TE'};
       if (s.id === 'ucel') zmeny['vydaje-podle'] = 'ucel';
+      if (rok !== k.year) zmeny.rok = rok;
       const li = prvek('li');
       const a = odkaz(k.href(zmeny), '', 'kniha-hledani-odkaz');
       a.dataset.focus = 'back-' + (s.root === 'TR' ? 'TR' : 'TE');
-      a.append(prvek('span', null, jmeno), prvek('small', 'mono', (s.root === 'TR' ? 'příjmy' : 'výdaje') + ' · ' + k.measured(hodnota, k.measure, k.bases) + ' ' + k.measureUnit(k.measure, k.currency)));
+      a.append(prvek('span', null, jmeno), prvek('small', 'mono', (s.root === 'TR' ? 'příjmy' : 'výdaje') + (rok !== k.year ? ' ' + rok : '') + ' · ' +
+        k.measured(hodnota, k.measure, rok !== k.year ? k.basesFor(rok) : k.bases) + ' ' + k.measureUnit(k.measure, k.currency)));
       li.append(a);
       seznam.append(li);
     }
@@ -197,24 +226,18 @@ window.KnihaDoplnky = (() => {
   }
 
   function stahniCsv(k) {
-    const radky = [['strana', 'kod', 'polozka', 'nadrazena', 'mil_' + k.country.currency, 'mil_EUR', 'podil_na_celku_pct', 'pct_HDP']];
+    const radky = [['Strana', 'Kód položky', 'Položka', 'Nadřazená položka', k.country.currency + ' (mil.)', 'EUR (mil.)', 'Podíl na celku (%)', 'Procento HDP']];
     for (const [strana, s] of [['příjmy', k.sideSections.TR], ['výdaje', k.sideSections.TE]]) {
       const bunky = k.accounts(k.year, k.country, s);
       const celek = castka(bunky, s.root);
       for (const r of s.rows) {
         const b = bunky[r.code];
         if (b?.[1] == null) continue;
-        radky.push([strana, r.code, r.name, r.parent || '', b[1], b[0] ?? '', celek ? (b[1] / celek * 100).toFixed(2) : '',
-          k.bases.gdp ? (b[1] / k.bases.gdp * 100).toFixed(3) : '']);
+        radky.push([strana, r.code, r.name, r.parent || '', b[1], b[0], celek ? Number((b[1] / celek * 100).toFixed(2)) : null,
+          k.bases.gdp ? Number((b[1] / k.bases.gdp * 100).toFixed(3)) : null]);
       }
     }
-    const text = '﻿' + radky.map((r) => r.map((v) => /[";,\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v).join(';')).join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], {type:'text/csv;charset=utf-8'}));
-    a.download = 'rozpoctova-kniha-' + k.country.code + '-' + k.year + '.csv';
-    document.body.append(a);
-    a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+    k.downloadRows(radky, 'rozpoctova-kniha-' + k.country.code + '-' + k.year);
   }
 
   // ---------- Podoba knihy: dlaždice a tok peněz ----------
@@ -225,7 +248,7 @@ window.KnihaDoplnky = (() => {
       const hodnota = castka(bunky, r.code);
       const ma = k.sortedChildren(s, r.code, bunky).some((d) => castka(bunky, d.code) != null);
       return {code:r.code, name:k.bookName(r), amount:hodnota == null ? null : prepocet(k, hodnota),
-        label:k.measured(hodnota, k.measure, k.bases), href:ma ? k.href({[s.id]:r.code}) : undefined};
+        label:k.measured(hodnota, k.measure, k.bases), href:ma ? k.href({[s.id]:r.code, strana:s === k.sideSections.TE ? 'TE' : null}) : undefined};
     });
   }
   function prepocet(k, hodnota) {
@@ -245,6 +268,9 @@ window.KnihaDoplnky = (() => {
       if (radky) radky.hidden = false;
     }
     const volba = k.params.get('podoba');
+    // Tok peněz nahradí seznam položek; seznam se vrátí, když je některá položka otevřená.
+    el('ledger').classList.toggle('jen-tok', volba === 'tok' && Boolean(window.KnihaGrafy) && k.country.profile !== 'weo' &&
+      !Object.values(k.sideSections).some((s) => k.params.get(s.id) && k.params.get(s.id) !== s.root));
     if (!window.KnihaGrafy || k.country.profile === 'weo') return;
     const unit = k.measureUnit(k.measure, k.currency);
     if (volba === 'dlazdice') {
@@ -271,6 +297,7 @@ window.KnihaDoplnky = (() => {
       box.id = 'book-flow';
       box.setAttribute('aria-label', 'Tok peněz rozpočtem');
       el('ledger').querySelector('.spread').before(box);
+      box.addEventListener('click', (e) => naKnihu(e, '#ledger .leaf:not([hidden]) .book-path a:last-of-type'));
       const saldo = k.accounts(k.year, k.country, {id:'bilance'}).B9?.[1];
       grafy.push(KnihaGrafy.tok(box, {currency:null, unit, title:'Odkud peníze přicházejí a kam odcházejí',
         revenue:model(k, sp, sp.root), expense:model(k, sv, sv.root), balance:saldo == null ? undefined : prepocet(k, saldo)}));
@@ -288,18 +315,19 @@ window.KnihaDoplnky = (() => {
     if (uvod) s.append(prvek('p', 'kniha-kapitola-uvod', uvod));
     return s;
   }
-  function tabulka(radky, hlavicka) {
+  // slovni: pořadí sloupce se slovním popisem místo čísla.
+  function tabulka(radky, hlavicka, slovni) {
     const t = prvek('table', 'kniha-tabulka');
     if (hlavicka) {
       const tr = prvek('tr');
-      hlavicka.forEach((h, i) => { const th = prvek('th', i ? 'cislo' : null, h); th.scope = 'col'; tr.append(th); });
+      hlavicka.forEach((h, i) => { const th = prvek('th', i && i !== slovni ? 'cislo' : null, h); th.scope = 'col'; tr.append(th); });
       const thead = prvek('thead'); thead.append(tr); t.append(thead);
     }
     const tbody = prvek('tbody');
     for (const r of radky) {
       const tr = prvek('tr', r.trida);
       r.bunky.forEach((b, i) => {
-        const td = prvek(i ? 'td' : 'th', i ? 'cislo mono' : null);
+        const td = prvek(i ? 'td' : 'th', i && i !== slovni ? 'cislo mono' : null);
         if (!i) td.scope = 'row';
         td.append(b ?? '—');
         tr.append(td);
@@ -344,7 +372,7 @@ window.KnihaDoplnky = (() => {
       radek('Kapitálové saldo', d9r - (p5 + np + d9p), 'přijaté kapitálové transfery − investice a kapitálové transfery');
     }
     if (uroky != null) radek('Primární saldo', saldo + uroky, 'saldo bez placených úroků (' + k.measured(uroky, measure, bases) + ' ' + unit + ')');
-    s.append(tabulka(radky, ['Saldo', unit, 'Jak se počítá']));
+    s.append(tabulka(radky, ['Saldo', unit, 'Jak se počítá'], 2));
     return s;
   }
 
@@ -359,14 +387,24 @@ window.KnihaDoplnky = (() => {
     const items = sekce.rows.filter((r) => r.parent === 'TOTAL' && castka(bunky, r.code) > 0).map((r) => ({code:r.code, name:k.bookName(r), amount:castka(bunky, r.code)}));
     if (items.length < 3) return null;
     const s = kapitola('kniha-sto', 'Kam jde 100 ' + k.currency, 'Veřejné výdaje podle účelu (klasifikace COFOG)' + (rok !== year ? ' za rok ' + rok + ', novější rozpad zatím nevyšel.' : ' za rok ' + rok + '.'));
+    s.classList.add('siroka');
     const graf = prvek('div', 'kniha-sto-graf');
     const kalk = prvek('div', 'kniha-kalkulacka');
-    s.append(graf, kalk);
+    const dvojice = prvek('div', 'kniha-dvojice');
+    dvojice.append(graf, kalk);
+    s.append(dvojice);
     requestAnimationFrame(() => {
-      grafy.push(KnihaGrafy.sto(graf, {currency:k.currency, year:rok, items}));
+      grafy.push(KnihaGrafy.sto(graf, {currency:k.currency, year:rok, items, strucne:true}));
       grafy.push(KnihaGrafy.kalkulacka(kalk, {currency:k.currency, year:rok, items, title:'Kam jdou moje daně'}));
     });
-    s.append(odkaz(k.href({'vydaje-podle':'ucel', strana:'TE'}), 'Otevřít výdaje podle účelu v knize →', 'kniha-dalsi'));
+    // Kniha, která výdaje podle účelu už ukazuje (Čína), odkaz nepotřebuje.
+    if (!country.bookExpense) {
+      const jinyRok = rok !== year;
+      const dalsi = odkaz(k.href({'vydaje-podle':'ucel', ucel:null, strana:'TE', ...(jinyRok ? {rok} : {})}),
+        'Otevřít výdaje podle účelu ' + (jinyRok ? 'za rok ' + rok + ' ' : '') + 'v knize →', 'kniha-dalsi');
+      dalsi.addEventListener('click', (e) => naKnihu(e, '#TE h2 button'));
+      s.append(dalsi);
+    }
     return s;
   }
 
@@ -406,7 +444,9 @@ window.KnihaDoplnky = (() => {
     const dluhHdp = db.indicatorData[year]?.[country.code]?.['dluh-hdp']?.[0];
     if (edp.GD?.[1] == null && dluhHdp == null) return null;
     const unit = k.measureUnit(measure, currency);
-    const s = kapitola('kniha-dluh', 'Dluh a majetek', 'Kolik vládní instituce dluží na konci roku, v jaké podobě, kdo jim půjčil a jaký finanční majetek mají proti tomu.');
+    // Úvod slibuje rozpis, proto je jen tam, kde nějaký je.
+    const maRozpis = ['GD_F3', 'GD_F4', 'GD_F2'].some((kod) => edp[kod]?.[1] != null) || fa.BF90?.[1] != null;
+    const s = kapitola('kniha-dluh', 'Dluh a majetek', maRozpis ? 'Kolik vládní instituce dluží na konci roku, v jaké podobě, kdo jim půjčil a jaký finanční majetek mají proti tomu.' : null);
     const radky = [];
     if (edp.GD?.[1] != null) radky.push({bunky:['Dluh celkem (maastrichtský)', k.measured(edp.GD[1], measure, bases) + ' ' + unit], trida:'souhrn'});
     if (dluhHdp != null) radky.push({bunky:['Dluh v % HDP', fmt1(dluhHdp) + ' %']});
@@ -549,6 +589,10 @@ window.KnihaDoplnky = (() => {
     el('book-equation')?.remove();
     // Přepínač měřítka z finance.js mohl skončit uvnitř starých nástrojů: vrátit ho před ně, pak nástroje zahodit.
     const stare = el('book-tools');
+    // Překreslené nástroje: fokus vrátit na stejný prvek (posuvník roku, Přehrát roky).
+    const aktivni = document.activeElement;
+    const fokus = poVykresleni || (stare?.contains(aktivni) && aktivni.id ? '#' + aktivni.id : null);
+    poVykresleni = null;
     if (stare) { stare.before(el('book-measure')); stare.remove(); }
     el('book-chapters')?.remove();
     const measureSwitch = el('book-measure');
@@ -581,6 +625,7 @@ window.KnihaDoplnky = (() => {
       const dluh = kapitolaDluh(k);
       if (dluh) { const kapitoly = prvek('div', 'kniha-kapitoly'); kapitoly.id = 'book-chapters'; kapitoly.append(dluh); el('book-chart').before(kapitoly); }
     }
+    if (fokus) [...ledger.querySelectorAll(fokus)].find((e) => e.offsetParent)?.focus({preventScroll:true});
   }
 
   // Odkazy na kapitoly (#kniha-dluh) nesmí přepsat adresu knihy: posunout na kapitolu a adresu nechat.
@@ -593,6 +638,10 @@ window.KnihaDoplnky = (() => {
     cil.scrollIntoView({block:'start'});
     cil.querySelector('h2')?.setAttribute('tabindex', '-1');
     cil.querySelector('h2')?.focus({preventScroll:true});
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const vysledky = el('book-search-results');
+    if (vysledky && !e.target.closest('.kniha-hledani')) vysledky.hidden = true;
   });
   window.addEventListener('hashchange', (e) => { if (e.isTrusted) zastav(); });
 

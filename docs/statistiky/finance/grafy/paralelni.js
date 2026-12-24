@@ -270,7 +270,7 @@
     const vrstvaCar = G.svg('g', {class:'par-cary'});
     for (const d of cary) {
       const kod = d.c.code;
-      const a = G.svg('a', {href:href({porovnat:kod === primaryCode ? peerCode || null : kod, rok}), class:'par-stat ' + d.role,
+      const a = G.svg('a', {href:href({porovnat:kod === primaryCode ? peerCode || null : kod}), class:'par-stat ' + d.role,
         'aria-label':d.c.name + ': ' + osy.map((o) => o.info.name + ' ' + deps.chartValue(o.hodnoty.get(kod).v, o.info)).join(', ')});
       a.dataset.geo = kod;
       a.append(G.svg('path', {d:cesta(d.body), class:'par-cara', stroke:barva[d.role]}));
@@ -325,7 +325,7 @@
       const r = svg.getBoundingClientRect();
       return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height];
     };
-    let tazeni = null;
+    let tazeni = null, klepnuta = null;
     svg.addEventListener('pointermove', (e) => {
       if (tazeni) return;
       if (e.target.closest?.('.par-pas')) { if (aktivni) zrus(); return; }
@@ -340,7 +340,7 @@
       const d = nejblizsi(px, py);
       if (!d) return;
       e.preventDefault();
-      if (e.pointerType === 'touch' && aktivni !== d) { aktivuj(d, e); return; }
+      if (e.pointerType === 'touch' && klepnuta !== d) { klepnuta = d; aktivuj(d, e); return; }
       location.hash = d.prvek.getAttribute('href');
     });
 

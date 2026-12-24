@@ -16,24 +16,24 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Mapa světa obarvená podle veřejného dluhu v procentech HDP.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="pohledy.css?v=vyl-1">
-  <link rel="stylesheet" href="barvy.css?v=klid-1">
-  <link rel="stylesheet" href="finance.css?v=klid-1">
-  <link rel="stylesheet" href="kniha.css?v=klid-1">
-  <link rel="stylesheet" href="grafy/kniha-grafy.css?v=kniha-1">
-  <link rel="stylesheet" href="grafy.css?v=vyl-1">
-  <link rel="stylesheet" href="grafy-zaklad.css?v=vyl-1">
+  <link rel="stylesheet" href="pohledy.css?v=uklid-1">
+  <link rel="stylesheet" href="barvy.css?v=uklid-1">
+  <link rel="stylesheet" href="finance.css?v=uklid-1">
+  <link rel="stylesheet" href="kniha.css?v=uklid-1">
+  <link rel="stylesheet" href="grafy/kniha-grafy.css?v=uklid-1">
+  <link rel="stylesheet" href="grafy.css?v=uklid-1">
+  <link rel="stylesheet" href="grafy-zaklad.css?v=uklid-1">
   <meta name="grafy-styly">
-  <link rel="stylesheet" href="grafy/rozdeleni.css?v=vyl-1">
-  <link rel="stylesheet" href="nad-grafem.css?v=vyl-1">
-  <link rel="stylesheet" href="mobil-vypis.css?v=vyl-1">
-  <link rel="stylesheet" href="grafy-jednotne.css?v=vyl-1">
-  <link rel="stylesheet" href="mapa-pohled.css?v=klid-1">
-  <link rel="stylesheet" href="navigace.css?v=vyl-1">
-  <link rel="stylesheet" href="pristupnost.css?v=vyl-1">
-  <link rel="stylesheet" href="data-popisy.css?v=vyl-1">
-  <link rel="stylesheet" href="../../assets/site-menu.css?v=vyl-2">
-  <script src="../../assets/site-menu.js?v=vyl-2" defer></script>
+  <link rel="stylesheet" href="grafy/rozdeleni.css?v=uklid-1">
+  <link rel="stylesheet" href="nad-grafem.css?v=uklid-1">
+  <link rel="stylesheet" href="mobil-vypis.css?v=uklid-1">
+  <link rel="stylesheet" href="grafy-jednotne.css?v=uklid-1">
+  <link rel="stylesheet" href="mapa-pohled.css?v=uklid-1">
+  <link rel="stylesheet" href="navigace.css?v=uklid-1">
+  <link rel="stylesheet" href="pristupnost.css?v=uklid-1">
+  <link rel="stylesheet" href="data-popisy.css?v=uklid-1">
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=uklid-1">
+  <script src="../../assets/site-menu.js?v=uklid-1" defer></script>
 </head>
 <body class="finance-layout">
   <a class="skip-link" href="#workspace">Přeskočit na obsah</a>
@@ -99,15 +99,17 @@
       </article>
         <section id="comparison" class="comparison" aria-labelledby="view-title" hidden>
           <nav id="chart-modes" class="chart-modes" aria-label="Zobrazení ukazatele" hidden><a id="annual-mode" href="#srovnani">Jeden rok</a><a id="trend-mode" href="#vyvoj">Vývoj v čase</a><a id="indicator-table-mode" href="#tabulky" hidden>Tabulka</a></nav>
-          <p id="return-budget" class="topic-table-link" hidden><a href="#tabulky">Rozpočtové tabulky →</a></p>
+          <nav id="return-budget" class="chart-modes" aria-label="Druh tabulky" hidden><a href="#tabulky">Rozpočty</a><span aria-current="page">Ukazatele</span></nav>
+          <div class="comparison-top">
           <div class="comparison-filters">
-            <label>Téma <span class="pick"><select id="compare-section"></select></span></label>
-            <label>Položka <span class="pick"><select id="compare-item"></select></span></label>
-            <label id="basis-label" hidden>Vyjádřit jako <span class="pick"><select id="compare-basis"><option value="celek">Podíl na celku</option><option value="hdp">Procento HDP</option></select></span></label>
-            <label>První stát <span class="pick"><select id="compare-country"></select></span></label>
-            <label>Porovnat s <span class="pick"><select id="compare-peer"></select></span></label>
+            <label><span class="vyber-nazev">Téma</span> <span class="pick"><select id="compare-section"></select></span></label>
+            <label><span class="vyber-nazev">Položka</span> <span class="pick"><select id="compare-item"></select></span></label>
+            <label id="basis-label" hidden><span class="vyber-nazev">Vyjádřit jako</span> <span class="pick"><select id="compare-basis"><option value="celek">Podíl na celku</option><option value="hdp">Procento HDP</option></select></span></label>
+            <label><span class="vyber-nazev">Stát</span> <span class="pick"><select id="compare-country"></select></span></label>
+            <label><span class="vyber-nazev">Porovnat s</span> <span class="pick"><select id="compare-peer"></select></span></label>
+            <div id="trend-states" class="trend-picker" role="group" aria-label="Další státy" hidden></div>
           </div>
-          <p class="country-next" id="country-next" hidden></p>
+          </div>
           <figure class="comparison-figure" aria-labelledby="compare-metric" aria-describedby="compare-unit">
             <figcaption>
               <div><h2 id="compare-metric"></h2><p id="compare-meaning"></p><p id="compare-unit"></p></div>
@@ -120,7 +122,7 @@
               </div>
             </figcaption>
             <nav id="chart-types" class="chart-types" aria-label="Typ grafu" hidden></nav>
-            <div class="comparison-edition year-edition" id="year-edition"><label>Rok <span class="pick"><select id="compare-year" aria-label="Rok srovnání"></select></span></label><span class="mono" id="compare-coverage"></span><label class="compare-fill" id="compare-fill-label" hidden><input type="checkbox" id="compare-fill"> Doplnit poslední dostupnou hodnotu (nejvýše o 2 roky starší)</label><button class="chart-filter-link" id="filter-chart" type="button">Filtrovat státy ↓</button></div>
+            <div class="comparison-edition year-edition" id="year-edition"><label>Rok <span class="pick"><select id="compare-year" aria-label="Rok srovnání"></select></span></label><label id="compare-region-label" hidden>Státy <span class="pick"><select id="compare-region" aria-label="Skupina států"></select></span></label><span class="mono" id="compare-coverage"></span><label class="compare-fill" id="compare-fill-label" title="Kde údaj chybí, doplní se poslední dostupná hodnota, nejvýše o 2 roky starší" hidden><input type="checkbox" id="compare-fill"> Doplnit starší údaje</label><button class="chart-filter-link" id="filter-chart" type="button">Filtrovat státy ↓</button></div>
             <div class="comparison-scale" id="compare-scale">
               <div class="scale-row primary-row">
                 <span class="scale-label" id="compare-primary-name"></span>
@@ -163,11 +165,14 @@
               <label>Vodorovná osa <span class="pick"><select id="scatter-x"></select></span></label>
               <button id="scatter-swap" class="scatter-button" type="button">⇄ Prohodit osy</button>
               <label>Svislá osa <span class="pick"><select id="scatter-item"></select></span></label>
-              <label>Velikost bodu <span class="pick"><select id="scatter-size"></select></span></label>
-              <label>Barva bodu <span class="pick"><select id="scatter-color"></select></span></label>
-              <label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27</option><option value="svet">Všechny zdroje</option></select></span></label>
             </div>
-            <details id="scatter-more" class="scatter-more"><summary>Další volby grafu</summary><div id="scatter-options" class="graf-lista"></div></details>
+            <details id="scatter-more" class="scatter-more"><summary>Další volby grafu</summary>
+              <div class="scatter-controls">
+                <label>Velikost bodu <span class="pick"><select id="scatter-size"></select></span></label>
+                <label>Barva bodu <span class="pick"><select id="scatter-color"></select></span></label>
+                <label>Rozsah grafu <span class="pick"><select id="scatter-scope"><option value="eu">EU27</option><option value="svet">Všechny zdroje</option></select></span></label>
+              </div>
+              <div id="scatter-options" class="graf-lista"></div></details>
             <p id="scatter-scope-note" hidden></p>
             <div class="scatter-time" id="scatter-time">
               <button id="scatter-play" class="scatter-button" type="button">▶ Přehrát</button>
@@ -182,6 +187,7 @@
             <details class="scatter-values"><summary>Hodnoty v grafu</summary><div class="scroll"><table aria-label="Hodnoty států ve zvoleném roce"><thead id="scatter-columns"></thead><tbody id="scatter-rows"></tbody></table></div><button id="scatter-csv" class="visual-download" type="button">CSV grafu</button></details>
             <details><summary>Jak číst graf · zdroje</summary><p>Každý bod představuje stát se zveřejněnými údaji pro obě osy ve zvoleném roce. Při volbě velikosti odpovídá plocha bodu třetímu ukazateli, barva ukazuje kontinent nebo čtvrtý ukazatel (světlá = nízká hodnota, tmavá = vysoká, prázdný kroužek = bez údaje). Posuvníkem nebo tlačítkem Přehrát projdeš roky, čára ukazuje dráhu vybraných států a přerušení řady v ní ponechává mezeru. Tažením obdélníku v grafu přiblížíš výřez. Šipkami přecházíš mezi body.</p><p id="scatter-method"></p><p id="scatter-sources"></p></details>
           </figure>
+          <p class="country-next" id="country-next" hidden></p>
           <div class="comparison-foot">
             <details class="comparison-ranking" id="year-ranking">
               <summary>Pořadí států</summary>
@@ -211,8 +217,9 @@
           </div>
         </section>
       <section id="tables" class="tables" aria-label="Datové tabulky" hidden>
-        <p id="table-topics" class="topic-table-link" hidden><a href="#zobrazeni=tabulky&amp;tabulka=ukazatele&amp;ukazatel=dluh.dluh-hdp">Tabulky ukazatelů států →</a></p>
+        <nav id="table-topics" class="chart-modes" aria-label="Druh tabulky" hidden><span aria-current="page">Rozpočty</span><a href="#zobrazeni=tabulky&amp;tabulka=ukazatele&amp;ukazatel=dluh.dluh-hdp">Ukazatele</a></nav>
         <h2 id="heading"></h2>
+        <p class="meta" id="summary-year" role="status" hidden></p>
         <p class="meta" id="population-coverage" hidden></p>
         <div id="summary-tools" class="list-tools"></div>
         <div class="scroll"><table aria-labelledby="heading"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table></div>
@@ -285,46 +292,46 @@
     </div>
   </template>
   <!-- OFFLINE_DATA -->
-  <script src="pohledy.js?v=vyl-1" defer></script>
-  <script src="navigace.js?v=klid-1" defer></script>
-  <script src="pojmy.js?v=kniha-1" defer></script>
-  <script src="tabulky.js?v=vyl-1" defer></script>
-  <script src="uloziste.js?v=vyl-1" defer></script>
-  <script src="ukazatele.js?v=vyl-1" defer></script>
-  <script src="pyramida.js?v=vyl-1" defer></script>
-  <script src="hranice.js?v=vyl-1" defer></script>
-  <script src="grafy-zaklad.js?v=klid-1" defer></script>
-  <script src="grafy-moduly.js?v=vyl-1" defer></script>
-  <script src="grafy.js?v=vyl-1" defer></script>
-  <script src="mobil-vypis.js?v=vyl-1" defer></script>
+  <script src="pohledy.js?v=uklid-1" defer></script>
+  <script src="navigace.js?v=uklid-1" defer></script>
+  <script src="pojmy.js?v=uklid-1" defer></script>
+  <script src="tabulky.js?v=uklid-1" defer></script>
+  <script src="uloziste.js?v=uklid-1" defer></script>
+  <script src="ukazatele.js?v=uklid-1" defer></script>
+  <script src="pyramida.js?v=uklid-1" defer></script>
+  <script src="hranice.js?v=uklid-1" defer></script>
+  <script src="grafy-zaklad.js?v=uklid-1" defer></script>
+  <script src="grafy-moduly.js?v=uklid-1" defer></script>
+  <script src="grafy.js?v=uklid-1" defer></script>
+  <script src="mobil-vypis.js?v=uklid-1" defer></script>
   <!-- Moduly grafů (grafy/*.js) se načítají až podle potřeby, viz grafy-moduly.js. Typ grafu: "rok" = Jeden rok,
        "rada" = Vývoj v čase, "mapa" = rodina map (Jeden rok i pohled Mapa). Nový graf přidej sem, ne jako <script>. -->
   <script type="application/json" id="grafy-moduly">{"moduly":[
-    {"skripty": ["grafy/zebricek.js?v=klid-1"], "styly": ["grafy/zebricek.css?v=vyl-1"], "typy": {"poradi": "rok"}},
-    {"skripty": ["grafy/mapa-zaklad.js?v=klid-1", "grafy/mapa.js?v=klid-1", "grafy/mapa-vlozka.js?v=klid-1", "grafy/mapa-rozvrzeni.js?v=klid-1", "grafy/mapa-cas.js?v=klid-1", "grafy/mapa-legenda.js?v=klid-1", "grafy/mapa-detail.js?v=vyl-1", "grafy/mapa-hledani.js?v=vyl-1", "grafy/mapa-pristupnost.js?v=vyl-1", "grafy/mapa-vrstvy.js?v=vyl-1", "grafy/mapa-skupiny.js?v=vyl-1", "grafy/mapa-export.js?v=vyl-1", "grafy/mapa-roky.js?v=klid-1", "grafy/mapa-dlazdice.js?v=vyl-1", "grafy/mapa-globus.js?v=vyl-1", "grafy/bivariat.js?v=vyl-1"], "styly": ["grafy/mapa.css?v=klid-1", "grafy/mapa-vlozka.css?v=vyl-1", "grafy/mapa-cas.css?v=vyl-1", "grafy/mapa-legenda.css?v=klid-1", "grafy/mapa-detail.css?v=vyl-1", "grafy/mapa-hledani.css?v=vyl-1", "grafy/mapa-pristupnost.css?v=klid-1", "grafy/mapa-vrstvy.css?v=vyl-1", "grafy/mapa-skupiny.css?v=vyl-1", "grafy/mapa-roky.css?v=vyl-1", "grafy/mapa-dlazdice.css?v=vyl-1", "grafy/mapa-globus.css?v=vyl-1", "grafy/bivariat.css?v=vyl-1"], "typy": {"mapa": "mapa", "mapa-dlazdice": "mapa", "mapa-globus": "mapa", "mapa-dva-roky": "mapa", "mapa-zmena": "mapa", "mapa-po-letech": "mapa", "bivariat": "mapa"}},
-    {"skripty": ["grafy/rozdeleni.js?v=vyl-1"], "styly": [], "typy": {"histogram": "rok", "roj": "rok", "krabice": "rok"}},
-    {"skripty": ["grafy/heatmapa.js?v=vyl-1"], "styly": ["grafy/heatmapa.css?v=vyl-1"], "typy": {"teplo": "rada"}},
-    {"skripty": ["grafy/bump.js?v=vyl-1"], "styly": ["grafy/bump.css?v=vyl-1"], "typy": {"poradi-cas": "rada"}},
-    {"skripty": ["grafy/svah.js?v=klid-1"], "styly": ["grafy/svah.css?v=vyl-1"], "typy": {"svah": "rok"}},
-    {"skripty": ["grafy/zmena.js?v=klid-1"], "styly": ["grafy/zmena.css?v=vyl-1"], "typy": {"zmena": "rok"}},
-    {"skripty": ["grafy/nasobky.js?v=vyl-1"], "styly": ["grafy/nasobky.css?v=vyl-1"], "typy": {"nasobky": "rada"}},
-    {"skripty": ["grafy/vydaje.js?v=klid-1"], "styly": ["grafy/vydaje.css?v=vyl-1"], "typy": {"prstenec": "rok", "skladba-cas": "rada", "vodopad": "rok"}},
-    {"skripty": ["grafy/vek.js?v=vyl-1"], "styly": ["grafy/vek.css?v=vyl-1"], "typy": {"pyramida": "rok", "skladba": "rok"}},
-    {"skripty": ["grafy/rozklad.js?v=vyl-1"], "styly": ["grafy/rozklad.css?v=vyl-1"], "typy": {"rozklad": "rada"}},
-    {"skripty": ["grafy/vejir.js?v=vyl-1"], "styly": ["grafy/vejir.css?v=vyl-1"], "typy": {"vejir": "rada"}},
-    {"skripty": ["grafy/trajektorie.js?v=vyl-1"], "styly": ["grafy/trajektorie.css?v=vyl-1"], "typy": {"trajektorie": "rada"}},
-    {"skripty": ["grafy/marimekko.js?v=vyl-1"], "styly": ["grafy/marimekko.css?v=vyl-1"], "typy": {"marimekko": "rok"}},
-    {"skripty": ["grafy/profil.js?v=vyl-1"], "styly": ["grafy/profil.css?v=vyl-1"], "typy": {"profil": "rok"}},
-    {"skripty": ["grafy/cile.js?v=vyl-1"], "styly": ["grafy/cile.css?v=vyl-1"], "typy": {"cile": "rok"}},
-    {"skripty": ["grafy/paralelni.js?v=vyl-1"], "styly": ["grafy/paralelni.css?v=vyl-1"], "typy": {"paralelni": "rok"}},
-    {"skripty": ["grafy/matice.js?v=vyl-1"], "styly": ["grafy/matice.css?v=vyl-1"], "typy": {"matice": "rok"}},
-    {"skripty": ["grafy/trojuhelnik.js?v=vyl-1"], "styly": ["grafy/trojuhelnik.css?v=vyl-1"], "typy": {"trojuhelnik": "rok"}}
+    {"skripty": ["grafy/zebricek.js?v=uklid-1"], "styly": ["grafy/zebricek.css?v=uklid-1"], "typy": {"poradi": "rok"}},
+    {"skripty": ["grafy/mapa-zaklad.js?v=uklid-1", "grafy/mapa.js?v=uklid-1", "grafy/mapa-vlozka.js?v=uklid-1", "grafy/mapa-rozvrzeni.js?v=uklid-1", "grafy/mapa-cas.js?v=uklid-1", "grafy/mapa-legenda.js?v=uklid-1", "grafy/mapa-detail.js?v=uklid-1", "grafy/mapa-hledani.js?v=uklid-1", "grafy/mapa-pristupnost.js?v=uklid-1", "grafy/mapa-vrstvy.js?v=uklid-1", "grafy/mapa-skupiny.js?v=uklid-1", "grafy/mapa-export.js?v=uklid-1", "grafy/mapa-roky.js?v=uklid-1", "grafy/mapa-dlazdice.js?v=uklid-1", "grafy/mapa-globus.js?v=uklid-1", "grafy/bivariat.js?v=uklid-1"], "styly": ["grafy/mapa.css?v=uklid-1", "grafy/mapa-vlozka.css?v=uklid-1", "grafy/mapa-cas.css?v=uklid-1", "grafy/mapa-legenda.css?v=uklid-1", "grafy/mapa-detail.css?v=uklid-1", "grafy/mapa-hledani.css?v=uklid-1", "grafy/mapa-pristupnost.css?v=uklid-1", "grafy/mapa-vrstvy.css?v=uklid-1", "grafy/mapa-skupiny.css?v=uklid-1", "grafy/mapa-roky.css?v=uklid-1", "grafy/mapa-dlazdice.css?v=uklid-1", "grafy/mapa-globus.css?v=uklid-1", "grafy/bivariat.css?v=uklid-1"], "typy": {"mapa": "mapa", "mapa-dlazdice": "mapa", "mapa-globus": "mapa", "mapa-dva-roky": "mapa", "mapa-zmena": "mapa", "mapa-po-letech": "mapa", "bivariat": "mapa"}},
+    {"skripty": ["grafy/rozdeleni.js?v=uklid-1"], "styly": [], "typy": {"histogram": "rok", "roj": "rok", "krabice": "rok"}},
+    {"skripty": ["grafy/heatmapa.js?v=uklid-1"], "styly": ["grafy/heatmapa.css?v=uklid-1"], "typy": {"teplo": "rada"}},
+    {"skripty": ["grafy/bump.js?v=uklid-1"], "styly": ["grafy/bump.css?v=uklid-1"], "typy": {"poradi-cas": "rada"}},
+    {"skripty": ["grafy/svah.js?v=uklid-1"], "styly": ["grafy/svah.css?v=uklid-1"], "typy": {"svah": "rok"}},
+    {"skripty": ["grafy/zmena.js?v=uklid-1"], "styly": ["grafy/zmena.css?v=uklid-1"], "typy": {"zmena": "rok"}},
+    {"skripty": ["grafy/nasobky.js?v=uklid-1"], "styly": ["grafy/nasobky.css?v=uklid-1"], "typy": {"nasobky": "rada"}},
+    {"skripty": ["grafy/vydaje.js?v=uklid-1"], "styly": ["grafy/vydaje.css?v=uklid-1"], "typy": {"prstenec": "rok", "skladba-cas": "rada", "vodopad": "rok"}},
+    {"skripty": ["grafy/vek.js?v=uklid-1"], "styly": ["grafy/vek.css?v=uklid-1"], "typy": {"pyramida": "rok", "skladba": "rok"}},
+    {"skripty": ["grafy/rozklad.js?v=uklid-1"], "styly": ["grafy/rozklad.css?v=uklid-1"], "typy": {"rozklad": "rada"}},
+    {"skripty": ["grafy/vejir.js?v=uklid-1"], "styly": ["grafy/vejir.css?v=uklid-1"], "typy": {"vejir": "rada"}},
+    {"skripty": ["grafy/trajektorie.js?v=uklid-1"], "styly": ["grafy/trajektorie.css?v=uklid-1"], "typy": {"trajektorie": "rada"}},
+    {"skripty": ["grafy/marimekko.js?v=uklid-1"], "styly": ["grafy/marimekko.css?v=uklid-1"], "typy": {"marimekko": "rok"}},
+    {"skripty": ["grafy/profil.js?v=uklid-1"], "styly": ["grafy/profil.css?v=uklid-1"], "typy": {"profil": "rok"}},
+    {"skripty": ["grafy/cile.js?v=uklid-1"], "styly": ["grafy/cile.css?v=uklid-1"], "typy": {"cile": "rok"}},
+    {"skripty": ["grafy/paralelni.js?v=uklid-1"], "styly": ["grafy/paralelni.css?v=uklid-1"], "typy": {"paralelni": "rok"}},
+    {"skripty": ["grafy/matice.js?v=uklid-1"], "styly": ["grafy/matice.css?v=uklid-1"], "typy": {"matice": "rok"}},
+    {"skripty": ["grafy/trojuhelnik.js?v=uklid-1"], "styly": ["grafy/trojuhelnik.css?v=uklid-1"], "typy": {"trojuhelnik": "rok"}}
   ]}</script>
-  <script src="hledani.js?v=vyl-1" defer></script>
-  <script src="kde-jsem.js?v=kniha-1" defer></script>
-  <script src="grafy/kniha-grafy.js?v=klid-1" defer></script>
-  <script src="kniha.js?v=klid-1" defer></script>
-  <script src="finance.js?v=klid-1" defer></script>
-  <script src="pristupnost.js?v=vyl-1" defer></script>
+  <script src="hledani.js?v=uklid-1" defer></script>
+  <script src="kde-jsem.js?v=uklid-1" defer></script>
+  <script src="grafy/kniha-grafy.js?v=uklid-1" defer></script>
+  <script src="kniha.js?v=uklid-1" defer></script>
+  <script src="finance.js?v=uklid-1" defer></script>
+  <script src="pristupnost.js?v=uklid-1" defer></script>
 </body>
 </html>

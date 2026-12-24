@@ -27,9 +27,11 @@
 .mapa-hledani-pohled .mapa-hledani-stav { flex-basis:100%; text-align:right; }
 .mapa-hledani-pohled .mapa-hledani-seznam { left:auto; right:0; }
 
-/* Gesta: v grafu jeden prst posouvá stránku (dva prsty mapu), v pohledu Mapa táhne jeden prst */
+/* Gesta: v grafu jeden prst posouvá stránku (dva prsty mapu); v pohledu Mapa táhne jeden prst přiblíženou mapu,
+   svislý tah po nepřiblížené posouvá stránku */
 .mapa-platno > svg, .mapa-platno > svg.je-priblizena { touch-action:pan-x pan-y; }
-[data-page="mapa"] .mapa-platno > svg, [data-page="mapa"] .mapa-platno > svg.je-priblizena { touch-action:none; }
+[data-page="mapa"] .mapa-platno > svg { touch-action:pan-y; }
+[data-page="mapa"] .mapa-platno > svg.je-priblizena { touch-action:none; }
 .mapa-napoveda { position:absolute; inset:0; z-index:20; display:grid; place-items:center; padding:1rem; background:rgb(14 35 80 / .42); color:white;
   font:600 1.05rem/1.3 var(--sans,system-ui); text-align:center; pointer-events:none; opacity:0; transition:opacity .25s ease; }
 .mapa-napoveda.je-videt { opacity:1; }

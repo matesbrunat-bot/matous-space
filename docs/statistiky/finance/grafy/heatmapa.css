@@ -11,7 +11,7 @@ svg.tep-pevna text, svg.graf-hlavni .tep-roky text { fill:var(--quiet); font:11p
 .tep-radek:focus-visible .tep-zasah { stroke:#244fa6; stroke-width:2; }
 svg.graf-hlavni .tep-nazev { fill:var(--ink); font:12px var(--sans,system-ui); }
 svg.graf-hlavni .je-prvni .tep-nazev, svg.graf-hlavni .je-druhy .tep-nazev { font-weight:700; }
-svg.graf-hlavni .tep-posledni, svg.graf-hlavni .tep-posledni-hlava { fill:var(--quiet); font:11px var(--mono); }
+svg.graf-hlavni .tep-posledni { fill:var(--quiet); font:11px var(--mono); }
 svg.graf-hlavni .tep-oddil { fill:var(--ink); font:600 11px var(--mono); letter-spacing:.04em; text-transform:uppercase; }
 .tep-bunka.aktivni { stroke:#0e2b63; stroke-width:2; }
 .tep-zlom { fill:#0e2b63; }

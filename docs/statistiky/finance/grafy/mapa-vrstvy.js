@@ -40,7 +40,7 @@
     'primarni-saldo-hdp':zHdp('Primární saldo v USD'),
     'prijmy-hdp':zHdp('Veřejné příjmy v USD'),
     'vydaje-hdp':zHdp('Veřejné výdaje v USD'),
-    investice:zHdp('Tvorba hrubého fixního kapitálu v USD'),
+    investice:zHdp('Investice celé ekonomiky v USD'),
     vyvoz:zHdp('Vývoz zboží a služeb v USD'),
     dovoz:zHdp('Dovoz zboží a služeb v USD'),
     'bezny-ucet':zHdp('Saldo běžného účtu v USD'),

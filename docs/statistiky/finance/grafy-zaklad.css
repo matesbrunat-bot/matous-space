@@ -6,6 +6,12 @@
 .graf-nastroje .graf-cela { margin-inline-end:auto; }
 .graf-vyska { min-width:5.6rem; text-align:center; }
 #trend-panel > .graf-nastroje, #debt-scatter > .graf-nastroje { margin-top:.4rem; }
+/* Nástroje bublinového grafu v řádku s nadpisem. */
+@media (min-width:44rem) {
+  #debt-scatter { position:relative; }
+  #debt-scatter > .graf-nastroje { position:absolute; inset-inline-end:clamp(.75rem,2vw,1.5rem); top:.6rem; margin:0; }
+  #debt-scatter > figcaption { padding-inline-end:24rem; }
+}
 
 .graf-lista { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.55rem 1.1rem; margin:.2rem 0 .8rem; }
 .graf-prepinac { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.15rem; }

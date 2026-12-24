@@ -36,5 +36,5 @@ svg.graf-hlavni .biv-pocet.je-tmava { fill:#ffffff; }
 .biv-pata a { color:var(--cover); }
 .biv-pata span::before { content:""; display:inline-block; width:.8rem; height:.7rem; margin-right:.35rem; vertical-align:middle; border:1px solid #9faec0; background:#d3dae2; }
 .biv-pata .biv-klic-chybi::before { background:repeating-linear-gradient(45deg,#f1f3f6 0 2px,#8697ad 2px 3px); }
-.biv-pata .biv-klic-vybrany::before { background:#ebebeb; border:2px solid #0e2b63; }
+.biv-pata .biv-klic-vybrany::before { background:#f8fbff; border:2px solid #0e2b63; }
 .biv-bublina-radek { margin-top:.25rem; }

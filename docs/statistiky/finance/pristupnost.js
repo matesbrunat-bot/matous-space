@@ -5,11 +5,9 @@
 // - po překreslení grafu se fokus vrátí na ovládací prvek, kterým čtenář graf změnil,
 // - dlouhý graf států je jedna zastávka klávesy Tab, po státech se chodí šipkami,
 //   nad grafem je odkaz „Přeskočit graf“,
-// - široké tabulky na úzkém displeji ukážou pokyn „Posuň do strany →“ a u přehledu
-//   států lze zvolit jediný sloupec.
+// - široké tabulky na úzkém displeji ukážou pokyn „Posuň do strany →“.
 (() => {
   const dotyk = matchMedia('(pointer: coarse)');
-  const uzky = matchMedia('(max-width: 40rem)');
   const viditelny = (e) => Boolean(e?.isConnected && e.getClientRects().length);
 
   // ---------- Přepínač jako tlačítko: mezerník ----------
@@ -145,7 +143,9 @@
     let napoveda = napovedy.get(ram);
     if (napoveda && !napoveda.isConnected) napoveda = null;
     const tabulka = ram.querySelector('table');
-    const preteka = tabulka && viditelny(ram) && ram.scrollWidth > ram.clientWidth + 4;
+    const preteka = tabulka && viditelny(ram) && tabulka.offsetWidth > ram.clientWidth + 1;
+    // Tabulka, která se vejde, nepotřebuje posuvný obal: záhlaví pak může zůstat přichycené (finance.css).
+    ram.classList.toggle('vejde-se', !preteka);
     if (!preteka || ram.dataset.posunuto || ram.scrollLeft > 8) { napoveda?.remove(); napovedy.delete(ram); return; }
     const okraj = ram.getBoundingClientRect().right;
     const radek = [...tabulka.querySelectorAll('thead tr')].at(-1);
@@ -168,52 +168,6 @@
     }
   }
 
-  // Přehled všech států (Datové tabulky): na telefonu volba jediného sloupce, aby se stát a hodnota vešly bez posouvání.
-  let zvolenySloupec = 0;
-  function volbaSloupce() {
-    const hlava = document.getElementById('summary-head');
-    const tabulka = hlava?.closest('table'), ram = tabulka?.closest('.scroll');
-    if (!ram) return;
-    let volba = ram.parentElement.querySelector(':scope > .sloupec-volba');
-    const radek = [...hlava.querySelectorAll('tr')].at(-1);
-    const nazvy = radek ? [...radek.children].slice(1).map(nazevSloupce) : [];
-    if (!uzky.matches || !viditelny(ram) || nazvy.length < 2 || nazvy.length > 5) {
-      volba?.remove();
-      delete tabulka.dataset.jen;
-      return;
-    }
-    if (zvolenySloupec > nazvy.length) zvolenySloupec = 0;
-    if (zvolenySloupec) tabulka.dataset.jen = String(zvolenySloupec + 1); else delete tabulka.dataset.jen;
-    const podpis = nazvy.join('|') + '#' + zvolenySloupec;
-    if (volba?.dataset.podpis === podpis) return;
-    if (!volba) {
-      volba = document.createElement('div');
-      volba.className = 'sloupec-volba graf-prepinac';
-      volba.setAttribute('role', 'group');
-      volba.setAttribute('aria-label', 'Zobrazit sloupec');
-      ram.before(volba);
-    }
-    volba.dataset.podpis = podpis;
-    const nazev = document.createElement('span');
-    nazev.className = 'graf-prepinac-nazev';
-    nazev.textContent = 'Zobrazit sloupec';
-    nazev.setAttribute('aria-hidden', 'true');
-    const tlacitka = ['Vše', ...nazvy].map((n, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = n;
-      b.setAttribute('aria-pressed', String(i === zvolenySloupec));
-      b.addEventListener('click', () => {
-        zvolenySloupec = i;
-        volbaSloupce();
-        volba.querySelectorAll('button')[i]?.focus();
-        napovedaPosunu(ram);
-      });
-      return b;
-    });
-    volba.replaceChildren(nazev, ...tlacitka);
-  }
-
   // ---------- Spouštění ----------
   let naplanovano = 0;
   function projdi() {
@@ -221,22 +175,20 @@
     const panel = document.getElementById('annual-visual');
     if (panel && window.StatGrafy) zpracujPanel(panel);
     for (const s of document.querySelectorAll('svg.graf-hlavni[data-jedna-zastavka]')) zastavka(s);
-    volbaSloupce();
     for (const ram of document.querySelectorAll('.scroll')) napovedaPosunu(ram);
   }
   const naplanuj = () => { if (!naplanovano) naplanovano = setTimeout(() => requestAnimationFrame(projdi), 120); };
   const start = () => {
     new MutationObserver((zmeny) => {
-      // Vlastní změny (nápověda, volba sloupce) nový průchod nespouštějí.
+      // Vlastní změny (nápověda) nový průchod nespouštějí.
       // Překreslení bubliny nebo zvýraznění uvnitř grafu také ne.
-      const vlastni = (n) => n.nodeType === 1 && n.matches('.posun-napoveda, .sloupec-volba, .sloupec-volba *, .jen-pro-ctecky');
+      const vlastni = (n) => n.nodeType === 1 && n.matches('.posun-napoveda, .jen-pro-ctecky');
       const uvnitrGrafu = (z) => z.target instanceof SVGElement || z.target.closest?.('.graf-bublina, [role="status"], [aria-live]');
       if (zmeny.every((z) => uvnitrGrafu(z) || [...z.addedNodes, ...z.removedNodes].every(vlastni))) return;
       naplanuj();
     }).observe(document.body, {childList:true, subtree:true});
     addEventListener('resize', naplanuj);
     document.addEventListener('toggle', naplanuj, true);
-    uzky.addEventListener('change', naplanuj);
     naplanuj();
   };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);

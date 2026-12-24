@@ -49,7 +49,7 @@
     const kody = [...d.vybrane].filter((k) => d.hodnota(rok, k) != null);
     return kody.length && kody.filter((k) => S.oblast(k) === 'evropa').length / kody.length > .5 ? 'evropa' : 'svet';
   }
-  const vyrezNav = (vyrez, href) => S.prepinac('Výřez', 'vyrez', Object.entries(M.vyrezy).map(([k, v]) => [k, v.nazev]), vyrez, href);
+  const vyrezNav = (vyrez, href) => S.prepinac('Výřez', 'vyrez', Object.entries(M.vyrezy).map(([k, v]) => [k, v.nazev]), vyrez, href, {'mapa-pohled':null});
   const vyberRoku = (nazev, klic, d, rok, href) => S.vyber(nazev, klic,
     d.roky.map((r) => [r, r + (d.dobre.includes(r) ? '' : ' · ' + d.pokryti(r) + ' států')]), rok, href);
 
@@ -70,7 +70,7 @@
   // vychozi = kód státu, který ji dostane jako první.
   function kresliStaty(platno, data, {vybrane, sledovane = vybrane, odkaz = null, polomer = 4.5, fokus = true, vychozi = null}) {
     const prvky = new Map(), tecky = [];
-    const obal = (kod) => odkaz ? S.svg('a', {href:odkaz(kod), 'data-kod':kod, tabindex:'-1'}) : S.svg('g', {'data-kod':kod});
+    const obal = (kod) => odkaz ? S.svg('a', {href:odkaz(kod), 'data-kod':kod, 'data-geo':kod, tabindex:'-1'}) : S.svg('g', {'data-kod':kod});
     for (const f of data.features) {
       const tvar = f.path ? S.svg('path', {class:'mapa-stat', d:f.path, 'fill-rule':'evenodd'}) : null;
       if (!vybrane.has(f.code)) {
@@ -86,17 +86,20 @@
       }
       if (!f.path || MALE.has(f.code)) {
         const a = obal(f.code);
-        const c = S.svg('circle', {r:polomer, class:'mapa-tecka'});
+        const c = S.svg('circle', {class:'mapa-tecka'});
         a.append(c); platno.body.append(a);
         z.prvky.push(a); z.tvary.push(c);
-        tecky.push({c, bod:f.point});
+        tecky.push({c, bod:f.point, tecka:M.tecka(data, f, polomer)});
       }
       prvky.set(f.code, z);
     }
     const umistiTecky = () => {
-      for (const {c, bod} of tecky) {
+      const {k} = platno.t;
+      for (const {c, bod, tecka} of tecky) {
         const [x, y] = platno.geoNaObraz(bod);
         c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1));
+        const {r, klik} = tecka(k);
+        c.setAttribute('r', r.toFixed(1)); c.setAttribute('pointer-events', klik ? 'auto' : 'none');
       }
     };
     platno.onUmisteni(umistiTecky);
@@ -245,6 +248,10 @@
     if (pozn.length) box.append(el('small', '', [...new Set(pozn)].join(' · ')));
     return box;
   }
+  // Výběr státu mapu překreslí: fokus se vrátí na stejný stát, a s ním i jeho bublina.
+  function vratFokus(ctx, {svg}) {
+    if (ctx.focusedGeo) svg.querySelector('a[data-geo="' + ctx.focusedGeo + '"]')?.focus({preventScroll:true});
+  }
   // Bublina při najetí i fokusu; najed(kod|null) volá při změně státu.
   function pripojBublinu(kontejner, plocha, obsah, najed) {
     const bublina = S.bublina(kontejner);
@@ -280,6 +287,7 @@
   }
 
   // ---------- 1. Dva roky ----------
+  let mapaSFokusem = 0;
   async function kresliDvaRoky(panel, ctx) {
     const {params, item, deps} = ctx, href = deps.href;
     const d = await zacni(panel, ctx, 'Mapa · dva roky');
@@ -346,6 +354,8 @@
       });
     }
     mapy[1].platno.nastavPohled(mapy[0].platno.t);
+    // Která z obou map má fokus (klepnutí do druhé mapy ho po překreslení vrátí do ní).
+    mapy.forEach((m, i) => m.platno.svg.addEventListener('focusin', () => { mapaSFokusem = i; }));
 
     // Společné zvýraznění státu a bublina s oběma hodnotami.
     const bublina = pripojBublinu(dvojice, mapy, (kod) => bublinaDvou(item, d, a, b, kod, deps), (kod) => {
@@ -354,6 +364,7 @@
         for (const z of m.prvky.values()) for (const p of z.prvky) p.classList.toggle('je-najety', p.dataset.kod === kod);
       }
     });
+    vratFokus(ctx, mapy[mapaSFokusem].platno);
 
     if (stup) {
       const pocty = stup.skala.tridy ? stup.skala.tridy.map(() => 0) : null;
@@ -438,6 +449,7 @@
       return box;
     };
     const bublina = pripojBublinu(plocha, [{platno, prvky}], obsah, () => {});
+    vratFokus(ctx, platno);
 
     // Souhrn: kolik států rostlo a kolik kleslo, medián změny.
     const rust = platne.filter((v) => v > 0).length, pokles = platne.filter((v) => v < 0).length;

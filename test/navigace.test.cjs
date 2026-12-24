@@ -69,3 +69,45 @@ test('the selected country travels from charts to the country card and back', as
   assert.equal(await page.locator('#rychly-start-stat').inputValue(), 'JP');
   assert.equal(await page.locator('#cards-link').getAttribute('href'), 'staty/#stat=JP');
 });
+
+test('back, reload and other pages keep the state, indicator and place on the page', async (t) => {
+  const page = await readerPage(t);
+  const param = async (key) => page.evaluate((k) => new URLSearchParams(location.hash.slice(1)).get(k), key);
+  await page.goto(base + 'finance/#srovnani');
+  await page.locator('#view:visible').waitFor();
+  assert.equal(await param('stat'), 'CZ');
+  await page.locator('#compare-country').selectOption('DE');
+  await page.waitForFunction(() => location.hash.includes('stat=DE'));
+  await page.goBack();
+  await page.waitForFunction(() => document.getElementById('compare-country').value === 'CZ');
+  // Odkaz jen s tématem otevře výchozí položku bez varování.
+  await page.goto(base + 'finance/#zobrazeni=srovnani&ukazatel=dluh&stat=CZ');
+  await page.waitForFunction(() => location.hash.includes('dluh.dluh-hdp'));
+  assert.ok(await page.locator('#link-warning').isHidden());
+  // Ukazatel přežije knihu i kartu státu; z mapy se otevře srovnání, ne mapa.
+  await page.goto(base + 'finance/#zobrazeni=mapa&ukazatel=ekonomika.inflace&stat=CZ');
+  await page.waitForFunction(() => document.getElementById('compare-item').value === 'inflace');
+  await page.locator('#finance-nav a[data-view=srovnani]').click();
+  await page.waitForFunction(() => document.querySelector('#chart-types [aria-current]')?.dataset.type === 'poradi');
+  await page.locator('#finance-nav a[data-view=kniha]').click();
+  await page.locator('#ledger:visible').waitFor();
+  await page.locator('#finance-nav a[data-view=vyvoj]').click();
+  await page.waitForFunction(() => location.hash.includes('ekonomika.inflace'));
+  await page.locator('#cards-link').click();
+  await page.locator('#country-sheet:visible').waitFor();
+  assert.match(await page.locator('#finance-nav a[data-view=vyvoj]').getAttribute('href'), /ukazatel=ekonomika\.inflace/);
+  // Místo na stránce po obnovení a po kroku zpět; nový pohled začíná nahoře.
+  await page.goto(base + 'finance/#zobrazeni=kniha&stat=CZ');
+  await page.locator('#ledger:visible').waitFor();
+  await page.waitForTimeout(500);
+  await page.evaluate(() => scrollTo(0, 900));
+  await page.waitForTimeout(500);
+  await page.reload();
+  await page.waitForFunction(() => Math.abs(scrollY - 900) < 3);
+  await page.waitForTimeout(1400);
+  await page.evaluate(() => document.querySelector('#finance-nav a[data-view=tabulky]').click());
+  await page.locator('#tables:visible').waitFor();
+  await page.waitForFunction(() => scrollY === 0);
+  await page.goBack();
+  await page.waitForFunction(() => Math.abs(scrollY - 900) < 3);
+});

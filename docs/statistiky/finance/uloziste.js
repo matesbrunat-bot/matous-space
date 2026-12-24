@@ -9,6 +9,8 @@ class CountryDataStore {
     if (index.schemaVersion !== 1 || !index.countries || !index.indicators || !index.budgetYears) {
       throw new Error('Neplatný index dat');
     }
+    // Ukazatele, ke kterým jsou v datech prognózy (graf Vývoj s prognózou se bez nich nenabízí).
+    CountryDataStore.forecasts = index.forecasts || {};
     const catalog = await CountryDataStore.fetchFile(base, index.catalog);
     const data = Object.fromEntries(catalog.years.map((year) => [year, {}]));
     return new CountryDataStore(base, index, {...catalog, data, indicatorData:{}});

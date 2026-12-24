@@ -11,11 +11,12 @@
   const VYREZY = ['svet', 'evropa', 'asie', 'afrika', 'amerika'];
 
   // Paleta 3 × 3: index = třída druhého ukazatele × 3 + třída hlavního.
-  // Hlavní ukazatel: šedá → modrá (#1649cc), druhý: šedá → oranžová (#d75f1a), roh tmavý.
+  // Hlavní ukazatel: → modrá (#1649cc), druhý: → oranžová (#d75f1a), oba vysoké tmavá, oba nízké žlutá
+  // (šedá by splynula s územím bez údajů).
   // Postaveno v OKLab a ověřeno validátorem dataviz (--pairs all, povrch #f3f8ff):
   // nejhorší dvojice ΔE 15,8 (běžné vidění), 12,9 (protanopie/deuteranopie).
   const PALETA = [
-    '#ebebeb', '#8ca9e3', '#3363d2',
+    '#f1e68c', '#8ca9e3', '#3363d2',
     '#e3aa91', '#8c7292', '#413586',
     '#d16631', '#7f3846', '#380342'
   ];
@@ -61,7 +62,7 @@
     const vyrezy = M.vyrezy;
     const katalog = db.indicators.items;
     const druhy = katalog.find((i) => i.code === kodDruheho(params, item, katalog));
-    const vyrez = VYREZY.includes(params.get('biv-vyrez')) ? params.get('biv-vyrez') : 'svet';
+    const vyrez = VYREZY.includes(params.get('biv-vyrez')) ? params.get('biv-vyrez') : M.vychoziVyrez(ctx);
     const prvni = ctx.primary?.country?.code || ctx.country?.code, porovnavany = ctx.peer?.code;
 
     ctx.heading('Mapa dvou ukazatelů', [item.name, druhy?.name].filter(Boolean).join(' × '));
@@ -72,8 +73,7 @@
       .map((i) => [i.code, i.name + (temata[i.topic] && i.topic !== item.topic ? ' · ' + temata[i.topic] : ''), i.topic])
       .sort((a, b) => (a[2] === item.topic ? 0 : 1) - (b[2] === item.topic ? 0 : 1));
     const vyberDruheho = S.vyber('Druhý ukazatel', 'biv-druhy', volbyDruheho, druhy?.code, href);
-    const vyrezNav = S.prepinac('Výřez', 'biv-vyrez', VYREZY.map((k) => [k === 'svet' ? null : k, vyrezy[k].nazev]),
-      vyrez === 'svet' ? null : vyrez, href);
+    const vyrezNav = S.prepinac('Výřez', 'biv-vyrez', VYREZY.map((k) => [k, vyrezy[k].nazev]), vyrez, href);
     panel.append(S.lista(vyberDruheho, vyrezNav));
     if (!druhy) { panel.append(el('p', 'biv-prazdno', 'Druhý ukazatel není k dispozici.')); return; }
 
@@ -184,8 +184,8 @@
         if (maly) { tvar.setAttribute('aria-hidden', 'true'); zeme.append(tvar); } else { a.append(tvar); zeme.append(a); }
       }
       if (maly) {
-        const [x, y] = geoNaObraz(f.point);
-        const tecka = S.svg('circle', {class:'biv-tecka', cx:x.toFixed(1), cy:y.toFixed(1), r:4.5, fill:z.uplny ? PALETA[z.bunka] : '#e3e7ec'});
+        const [x, y] = geoNaObraz(f.point), velikost = M.tecka(data, f)(platno.t.k);
+        const tecka = S.svg('circle', {class:'biv-tecka', cx:x.toFixed(1), cy:y.toFixed(1), r:velikost.r.toFixed(1), 'pointer-events':velikost.klik ? 'auto' : 'none', fill:z.uplny ? PALETA[z.bunka] : '#e3e7ec'});
         a.append(tecka);
         teckyPrvky.push({e:tecka, bod:f.point});
         tecky.append(a);
@@ -229,7 +229,7 @@
         ['#3363d2', 'Modrá: vysoká hodnota – ' + item.name],
         ['#d16631', 'Oranžová: vysoká hodnota – ' + druhy.name],
         ['#380342', 'Tmavá: obojí vysoké'],
-        ['#ebebeb', 'Světle šedá: obojí nízké'],
+        [PALETA[0], 'Žlutá: obojí nízké'],
         ['url(#' + platno.id('legenda-srafa') + ')', 'Šrafa: chybí údaj']
       ];
       const srafa2 = S.svg('pattern', {id:platno.id('legenda-srafa'), width:4, height:4, patternUnits:'userSpaceOnUse', patternTransform:'rotate(40)'});
@@ -355,7 +355,7 @@
     kdy:({section, row, time}) => !time && Boolean(section.indicatorTopic) && Boolean(row?.unit) && section.id !== 'vek',
     klice:(params, row) => [kodDruheho(params, row)].filter(Boolean),
     kresli,
-    metoda:'Barva státu spojuje dva ukazatele. Každý je rozdělen na třetiny států: nízká, střední a vysoká. Modrá znamená vysoký hlavní ukazatel, oranžová vysoký druhý ukazatel, tmavá obojí vysoké a světle šedá obojí nízké. ' +
+    metoda:'Barva státu spojuje dva ukazatele. Každý je rozdělen na třetiny států: nízká, střední a vysoká. Modrá znamená vysoký hlavní ukazatel, oranžová vysoký druhý ukazatel, tmavá obojí vysoké a žlutá obojí nízké. ' +
       'Najetím na políčko legendy zvýrazníš státy této kombinace, kliknutím je ponecháš zvýrazněné. Šrafa znamená, že chybí aspoň jeden údaj. Kliknutím na stát ho vybereš ke srovnání.'
   });
 })();

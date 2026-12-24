@@ -23,6 +23,7 @@
   const MIMO = '#dce4ec', NESLEDOVANO = '#ebeff4', OBRYS = 'rgba(250,252,255,.9)', TMAVY = '#183861';
   const zniceniPanelu = new WeakMap();
   let pamet = {...VYCHOZI};
+  let klepnuty = null;                          // stát vybraný prstem: po překreslení ukáže bublinu
 
   // ---------- Podklad ----------
   let podklad = null;
@@ -255,7 +256,7 @@
       const median = medianRoku(r);
       const mn = Math.min(...hodnoty), mx = Math.max(...hodnoty);
       const stred = rezimStredu === 'nula' ? 0 : rezimStredu === 'median' ? median : rezimStredu === 'ne' ? null : (mn < 0 && mx > 0 ? 0 : null);
-      const skala = stupnice(hodnoty, {typ:typStupnice, tridy:pocetTrid, stred, obracene});
+      const skala = stupnice(hodnoty, {typ:typStupnice, tridy:pocetTrid, stred, obracene, orez:true});
       return {rok:r, radky, podleKodu, poradi, pocet:sHodnotou.length, viditelne, skala, median};
     }
 
@@ -580,22 +581,24 @@
         legenda.append(el('span', 'mapa-klic-nazev', (typStupnice === 'kvantily' ? 'Kvantilové třídy' : 'Stejně široké třídy') + ' · ' + jednotka + stredText), sez);
       } else {
         const klic = el('div', 'mapa-spojita'), pruh = el('div', 'mapa-pruh');
-        const vzorky = skala.divergentni ? [skala.min, skala.stred, skala.max] : [skala.min, (skala.min + skala.max) / 2, skala.max];
+        const {vzorky} = skala;
         const pozice = (v) => (v - skala.min) / ((skala.max - skala.min) || 1) * 100;
         pruh.style.background = 'linear-gradient(90deg,' + Array.from({length:11}, (_, i) =>
           skala.barva(skala.min + (skala.max - skala.min) * i / 10) + ' ' + i * 10 + '%').join(',') + ')';
         const znacky = el('div', 'mapa-znacky');
-        for (const v of vzorky) { const s = el('span', '', cislo(v)); s.style.left = pozice(v) + '%'; znacky.append(s); }
+        for (const v of vzorky) { const s = el('span', '', (v === skala.min && skala.dole ? '≤ ' : v === skala.max && skala.nahore ? '≥ ' : '') + cislo(v)); s.style.left = pozice(v) + '%'; znacky.append(s); }
         const ukazatel = el('i', 'mapa-pruh-ukazatel'); ukazatel.hidden = true;
         pruh.append(ukazatel);
         const stitek = el('span', 'mapa-pruh-stitek');
         pruh.addEventListener('pointermove', (ev) => {
           const bx = pruh.getBoundingClientRect(), p = Math.max(0, Math.min(1, (ev.clientX - bx.left) / bx.width));
-          const v = skala.min + p * (skala.max - skala.min), d = (skala.max - skala.min) / 10, v0 = v - d / 2, v1 = v + d / 2;
+          const v = skala.min + p * (skala.max - skala.min), d = (skala.max - skala.min) / 10;
+          const zaDole = skala.dole && p <= .05, zaNahore = skala.nahore && p >= .95;
+          const v0 = zaDole ? -Infinity : v - d / 2, v1 = zaNahore ? Infinity : v + d / 2;
           ukazatel.hidden = false; ukazatel.style.left = p * 100 + '%';
           const uvnitr = (e) => e && Number.isFinite(e.value) && e.value >= v0 && e.value <= v1;
           zvyrazni((kod) => uvnitr(stav.podleKodu.get(kod)));
-          stitek.textContent = cislo(v0) + ' – ' + cislo(v1) + ' ' + jednotka + ' · států ' + stav.viditelne.filter(uvnitr).length;
+          stitek.textContent = (zaDole ? '≤ ' + cislo(v1) : zaNahore ? '≥ ' + cislo(v0) : cislo(v0) + ' – ' + cislo(v1)) + ' ' + jednotka + ' · států ' + stav.viditelne.filter(uvnitr).length;
         });
         pruh.addEventListener('pointerleave', () => { ukazatel.hidden = true; stitek.textContent = ''; zvyrazni(null); });
         klic.append(el('span', 'mapa-klic-nazev', 'Spojitá stupnice · ' + jednotka + stredText), pruh, znacky, stitek);
@@ -678,7 +681,11 @@
 
     // kolečko
     platno.addEventListener('wheel', (ev) => {
-      const nk = Math.max(K_MIN, Math.min(K_MAX, pohled.k * Math.exp(-ev.deltaY * (ev.deltaMode ? .05 : .0018))));
+      // kolečko dolů oddaluje jen k výchozí velikosti, dál posouvá stránku
+      if (ev.deltaY > 0 && !ev.ctrlKey && pohled.k <= VYCHOZI.k) return;
+      // nahoru se odrolovaná stránka nejdřív vrátí na začátek
+      if (ev.deltaY < 0 && !ev.ctrlKey && !ev.metaKey && pohled.k <= VYCHOZI.k && scrollY > 0 && !document.fullscreenElement) return;
+      const nk = Math.max(ev.ctrlKey ? K_MIN : Math.min(VYCHOZI.k, pohled.k), Math.min(K_MAX, pohled.k * Math.exp(-ev.deltaY * (ev.deltaMode ? .05 : .0018))));
       if (nk === pohled.k) return;
       ev.preventDefault();
       zastavAnimaci();
@@ -687,12 +694,13 @@
 
     // tažení, setrvačnost a gesto dvěma prsty
     const ukazatele = new Map();
-    let tah = null, posunuto = false, rychlost = [0, 0], posledni = 0, setrvacnost = 0;
+    let tah = null, posunuto = false, dotyk = false, rychlost = [0, 0], posledni = 0, setrvacnost = 0;
     const bod = (ev) => { const bx = platno.getBoundingClientRect(); return [ev.clientX - bx.left, ev.clientY - bx.top]; };
     platno.addEventListener('pointerdown', (ev) => {
       if (ev.button !== 0 && ev.pointerType === 'mouse') return;
       zastavAnimaci(); cancelAnimationFrame(setrvacnost); setrvacnost = 0;
       ukazatele.set(ev.pointerId, bod(ev));
+      dotyk = ev.pointerType === 'touch';
       posunuto = false; rychlost = [0, 0]; posledni = performance.now();
       tah = {pohled:{...pohled}, body:new Map(ukazatele)};
     });
@@ -752,7 +760,12 @@
     platno.addEventListener('click', (ev) => {
       if (posunuto) { posunuto = false; return; }
       const [x, y] = bod(ev), kod = statNa(x, y);
-      if (kod && vybraneKody.has(kod)) location.hash = odkaz(kod);
+      const vybran = kod && vybraneKody.has(kod);
+      if (dotyk) { najed(kod); ukazBublinu(kod, x, y); }
+      if (!vybran) return;
+      const pred = location.hash;
+      location.hash = odkaz(kod);
+      if (dotyk && location.hash !== pred) klepnuty = {kod, x, y};
     });
 
     // seznam států: jedna zarážka tabulátoru, šipky mezi státy, fokus natočí glóbus
@@ -833,6 +846,7 @@
     panel.append(png);
 
     if (ctx.focusedGeo) seznam.querySelector('a[data-geo="' + ctx.focusedGeo + '"]')?.focus({preventScroll:true});
+    if (klepnuty) { najed(klepnuty.kod); ukazBublinu(klepnuty.kod, klepnuty.x, klepnuty.y); klepnuty = null; }
 
     // změna šířky: jen přepočítat plátno
     sledovac = new ResizeObserver(() => {

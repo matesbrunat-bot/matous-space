@@ -106,4 +106,8 @@ svg.graf-hlavni .mapa-popisek.na-tmave text, svg.graf-hlavni .mapa-popisek.na-tm
   .mapa-volby .graf-prepinac a { padding:.3rem .42rem; font-size:.74rem; }
   .mapa-zoom button { width:1.9rem; height:1.9rem; }
   .mapa-roh-vpravo-nahore { top:.25rem; right:.25rem; }
+  /* mapy bez vlastní lišty (Srovnání, Dva roky, Změna, Dlaždice): přiblížení v řádku nad mapou, aby nezakrývalo státy */
+  .mapa-platno:not(.globus-obal, :has(.mapa-ovladani)) { display:flex; flex-direction:column; }
+  .mapa-platno:not(.globus-obal, :has(.mapa-ovladani)) > .mapa-roh-vpravo-nahore { position:static; order:-1; align-self:flex-end; margin:.25rem; }
+  .mapa-platno:not(.globus-obal, :has(.mapa-ovladani)) .mapa-zoom { flex-direction:row; }
 }

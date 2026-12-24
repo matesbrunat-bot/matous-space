@@ -21,7 +21,7 @@
 :is(.visual-panel:not([data-type^="mapa"]), #trend-panel, #debt-scatter) :is(
   .biv-hranice, .biv-pocet, .bump-rok, .bump-mimo-popis,
   .cile-hlavicka text, .cile-hranice-popis, .cile-rok, .cile-trend-rok, .cile-znacka, .cile-vzdalenost, .cile-stav,
-  .tep-roky text, .tep-posledni, .tep-posledni-hlava, .tep-oddil, .mar-znacka, .mar-prumer-popisek,
+  .tep-roky text, .tep-posledni, .tep-oddil, .mar-znacka, .mar-prumer-popisek,
   .mat-osy text, .mat-rok, .mat-n, .nas-znacka, .nas-posledni,
   .par-jednotka, .par-znacka, .par-mez, .par-rok, .par-odznak-text,
   .profil-jednotka, .profil-poradi, .profil-znacka, .profil-chybi,

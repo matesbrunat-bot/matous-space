@@ -335,7 +335,7 @@
     const oblast = G.oblastiNazvy[params.get('vek-oblast')] ? params.get('vek-oblast') : null;
     const cely = params.get('vek-priblizeni') === 'cely';
     const hlavni = ctx.primary.country.code, peer = ctx.peer?.code;
-    const odkaz = (kod) => href({porovnat:kod === hlavni ? peer || null : kod, rok:ctx.year});
+    const odkaz = (kod) => href({porovnat:kod === hlavni ? peer || null : kod});
     const popis = ({entry, v}) => [G.html('strong', '', entry.country.name + ' · ' + ctx.year),
       G.html('div', '', NAZVY.map((n, i) => n + ' ' + pct(v[i])).join(' · ')),
       G.html('small', '', 'Index stáří ' + (v[0] > 0 ? cela.format(Math.round(v[2] / v[0] * 100)) : '—') + ' · ' + (G.oblastiNazvy[G.oblast(entry.country.code)] || 'Jiné'))];
@@ -481,7 +481,7 @@
         a.append(G.svg('rect', {x:0, y, width:W, height:rh, class:'vek-zasah'}));
         if (w) a.append(G.svg('rect', {x:0, y:y + 3, width:4, height:rh - 6, fill:G.barvyRad[w === 3 ? 0 : 1]}));
         const jmeno = g.entry.country.name;
-        a.append(G.svg('text', {x:10, y:y + rh - 6, class:'vek-jmeno' + (w ? ' is-vybrany' : '')}, W < 500 && jmeno.length > 15 ? jmeno.slice(0, 14) + '…' : jmeno));
+        a.append(G.svg('text', {x:10, y:y + rh - 6, class:'vek-jmeno' + (w ? ' is-vybrany' : '')}, jmeno.length > (W < 500 ? 15 : 24) ? jmeno.slice(0, W < 500 ? 14 : 23).trimEnd() + '…' : jmeno));
         let p = 0;
         g.v.forEach((v, k) => {
           const x0 = x(p), sir = x(p + v) - x0;

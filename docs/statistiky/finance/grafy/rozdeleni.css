@@ -49,3 +49,4 @@ svg.graf-hlavni .roz-pocet { fill:var(--ink); font:600 11px var(--mono); visibil
 }
 .roz-box-obrys { fill:none; stroke:#2b5ea6; stroke-width:1.5; }
 .roz-krabice .roz-bod, .roz-body .roz-bod { fill-opacity:.92; }
+.roz-klic-text::before { display:none; }

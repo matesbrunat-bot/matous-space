@@ -188,7 +188,7 @@
       }
       const popis = d.country.name + ': ' + chartValue(d.value, item) + ', ' + V.kratce + ' ' + vahaText(d) + ' (' + pct.format(d.podil * 100) + ' %)';
       const prvek = d.ostatni ? G.svg('g', {class:'mar-stat ostatni', tabindex:0, role:'img', 'aria-label':popis})
-        : G.svg('a', {href:href({porovnat:d.geo === prvni ? druhy : d.geo, rok:year}), class:'mar-stat' + (b ? ' zvyrazneny' : ''), 'aria-label':popis + ' · vybrat ke srovnání'});
+        : G.svg('a', {href:href({porovnat:d.geo === prvni ? druhy : d.geo}), class:'mar-stat' + (b ? ' zvyrazneny' : ''), 'aria-label':popis + ' · vybrat ke srovnání'});
       if (!d.ostatni) prvek.dataset.geo = d.geo;
       prvek.append(G.svg('rect', {...rect, class:'mar-sloupec', style:b ? 'fill:' + b : null}));
       // Široké neviditelné pole pro ukázání i u velmi úzkých sloupců.
@@ -231,7 +231,9 @@
     const popisky = G.svg('g', {class:'mar-popisky', 'aria-hidden':'true'});
     const obsazeno = [];
     const volno = (b) => !obsazeno.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
-    const sirkaTextu = (t) => t.length * 6.4 + 4;
+    const mereni = document.createElement('canvas').getContext('2d');
+    mereni.font = '12.5px ' + getComputedStyle(plocha).fontFamily;
+    const sirkaTextu = (t) => mereni.measureText(t).width + 4;
     if (otoceny) {
       // Názvy vlevo u pruhů, které jsou dost vysoké (vybrané státy vždy, případně s vodítkem).
       const poradi = [...sloupce].sort((a, b) => Number(Boolean(barva(b))) - Number(Boolean(barva(a))) || b.podil - a.podil);
@@ -257,7 +259,7 @@
         const a0 = pozice(d.p0), a1 = pozice(d.p1), sirka = a1 - a0, stred = (a0 + a1) / 2;
         const nutne = Boolean(barva(d));
         const jmeno = d.ostatni ? 'ostatní' : d.country.name;
-        const text = sirkaTextu(jmeno) <= sirka + 2 ? jmeno : !d.ostatni && sirkaTextu(d.geo) <= sirka + 4 ? d.geo : nutne ? d.geo : null;
+        const text = sirkaTextu(jmeno) <= sirka + 4 ? jmeno : !d.ostatni && sirkaTextu(d.geo) <= sirka + 4 ? d.geo : nutne ? d.geo : null;
         if (!text) continue;
         const nad = d.value >= 0;
         const v = sv(d.value);

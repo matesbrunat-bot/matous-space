@@ -26,9 +26,8 @@
   }
 
   M.rozsir({id:'vlozka-evropa', poradi:40, init(api) {
-    const vyrez = M.vyrezy[api.params.get('vyrez')] ? api.params.get('vyrez') : 'svet';
     const box = M.vyrezy.evropa.box;
-    if (api.rezim !== 'pohled' || api.W < 700 || vyrez !== 'svet' || !box) return;
+    if (api.rezim !== 'pohled' || api.W < 700 || api.vyrez !== 'svet' || !box) return;
 
     // ~17 % šířky, ale nejvýš 34 % výšky mapy, aby nízká mapa nezmizela pod vložkou
     const sirka = Math.round(Math.min(api.W * .17, api.H * .34 * box[2] / box[3])), vyska = Math.round(sirka * box[3] / box[2]);

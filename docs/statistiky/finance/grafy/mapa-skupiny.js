@@ -58,7 +58,7 @@
     const volby = [[null, 'Svět'], ...Object.entries(uskupeni), ...Object.entries(S.oblastiNazvy)];
     for (const [kod, nazev] of volby) {
       const a = document.createElement('a');
-      a.href = href({[KLIC]:kod, vyrez:vyrez(kod), 'mapa-trida':null});
+      a.href = href({[KLIC]:kod, vyrez:vyrez(kod) || 'svet', 'mapa-trida':null, 'mapa-pohled':null});
       a.dataset.skupina = kod || 'svet';
       const n = pocet(kod);
       a.append(nazev);

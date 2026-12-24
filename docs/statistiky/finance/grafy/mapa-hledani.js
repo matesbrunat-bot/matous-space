@@ -284,15 +284,19 @@
       const h = location.hash.slice(1);
       return new URLSearchParams(h.includes('=') ? h : '').get('zobrazeni') || h;
     };
+    // Pohled se vztahuje k výřezu: bez výřezu v adrese ke Světu, proto se výchozí Evropa zapíše s ním.
+    const vyrezKPohledu = (hodnota) => api.params.get('vyrez') || (hodnota && api.vyrez !== 'svet' ? api.vyrez : null);
     // Odkazy na tutéž mapu v panelu nesou aktuální pohled; přepnutí výřezu ho zahodí.
     function opravOdkazy(hodnota) {
-      const pohled = nynejsiPohled(), vyrez = api.params.get('vyrez') || '';
+      const pohled = nynejsiPohled();
       for (const a of api.panel.querySelectorAll('a[href^="#zobrazeni="]')) {
         const p = new URLSearchParams(a.getAttribute('href').slice(1));
         if (p.get('zobrazeni') !== pohled) continue;
         const puvodni = p.toString();
-        if (hodnota && (p.get('vyrez') || '') === vyrez) p.set(KLIC, hodnota);
-        else p.delete(KLIC);
+        if (hodnota && (p.get('vyrez') || api.vychoziVyrez) === api.vyrez) {
+          p.set(KLIC, hodnota);
+          if (vyrezKPohledu(hodnota)) p.set('vyrez', vyrezKPohledu(hodnota));
+        } else p.delete(KLIC);
         if (p.toString() !== puvodni) a.setAttribute('href', citelne('#' + p));
       }
     }
@@ -300,7 +304,7 @@
       clearTimeout(casovace.zapis);
       if (!api.svg.isConnected) return;
       const hodnota = pohledVAdrese();
-      const adresa = citelne(api.href({[KLIC]:hodnota}));
+      const adresa = citelne(api.href({[KLIC]:hodnota, vyrez:vyrezKPohledu(hodnota)}));
       if (adresa !== location.hash) history.replaceState(history.state, '', adresa);
       opravOdkazy(hodnota);
     }

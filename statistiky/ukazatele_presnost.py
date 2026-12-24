@@ -10,8 +10,8 @@ Both are derived from the published values, so they always match the snapshot:
 
 # Units shown with a fixed number of decimal places. Percentages default to one place.
 UNIT_DECIMALS = {
-    'mezinár. $': -2, 'USD': -2, 'mld. USD': 0, 'osob': 0, 'os./km²': 0,
-    'bezrozměrný, 0–1': 3, 'bezrozměrný, 0–100': 1, 'dětí/ženu': 2, 'mil. lidí': 2, 't CO₂ na obyvatele': 2,
+    'mezinárodní $': -2, 'USD': -2, 'EUR/rok': -2, 'mld. USD': 0, 'osob': 0, 'os./km²': 0,
+    'index 0–1': 3, 'index 0–100': 1, 'dětí/ženu': 2, 'mil. lidí': 2, 't CO₂ na obyvatele': 2,
 }
 
 # Who produces the estimate when every value of a series is flagged as one.

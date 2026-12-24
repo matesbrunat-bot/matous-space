@@ -17,6 +17,7 @@
 //   stav()                          {rok, radky, podleKodu, poradi, pocet, viditelne, skala, median, maxAbs}
 //   roky, rok(), obarvi(rok)        dostupné roky, zobrazený rok, přebarvení na jiný rok
 //   legenda, casova, ovladani       prvek legendy, časová osa (nebo null), lišta přiblížení
+//   vyrez, vychoziVyrez             zobrazený výřez a výřez bez volby v adrese
 //   W, H, rezim                     rozměry mapy, 'graf' nebo 'pohled' (samostatné zobrazení)
 //   on(udalost, fn) → odhlášení     'obarveno' (rok), 'umisteni' (t), 'klik' ({kod, event}),
 //                                   'hover' ({kod} nebo {kod:null}), 'zniceni' ()
@@ -71,6 +72,39 @@
   function doplnVyrezy(data) {
     vyrezy.svet.box = data.world; vyrezy.evropa.box = data.europe;
     return vyrezy;
+  }
+  // Výřez bez volby v adrese: Evropa, když v ní leží většina států s údajem (za kterýkoli rok), jinak Svět.
+  // Odkaz s pohledem (mapa-pohled) a bez výřezu se vztahuje ke Světu.
+  function vychoziVyrez({params, rows = [], series}) {
+    if (params.has('mapa-pohled')) return 'svet';
+    const kody = new Set([rows, ...[...(series?.values() || [])].map((x) => x?.rows || [])].flat()
+      .filter((e) => Number.isFinite(e.value)).map((e) => e.country.code));
+    return kody.size && [...kody].filter((k) => S.oblast(k) === 'evropa').length / kody.size > .5 ? 'evropa' : 'svet';
+  }
+
+  // ---------- Tečky malých států ----------
+  // tecka(data, f, max)(k) → {r, klik} pro přiblížení k. Tečka je velká jen tak, aby nezakryla souseda
+  // (nejméně 1,5 px, od většího přiblížení plná), a dokud ho zakrývá, nebere mu kliknutí ani najetí.
+  const odstupy = new WeakMap();
+  function odstup(data, f) {
+    if (!odstupy.has(f)) {
+      const [px, py] = f.point;
+      let nej = Infinity;
+      for (const jiny of data.features) {
+        if (jiny === f || !jiny.path || Math.hypot(jiny.point[0] - px, jiny.point[1] - py) > 250) continue;
+        const c = jiny.cisla ||= (jiny.path.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+        for (let i = 0; i + 1 < c.length; i += 2) nej = Math.min(nej, (c[i] - px) ** 2 + (c[i + 1] - py) ** 2);
+      }
+      odstupy.set(f, Math.sqrt(nej));
+    }
+    return odstupy.get(f);
+  }
+  function tecka(data, f, max = 4.5) {
+    const d = odstup(data, f);
+    return (k) => {
+      const r = Math.min(max, Math.max(1.5, 1.2 * k, d * k));
+      return {r, klik:r <= d * k + .5 || r >= 3};
+    };
   }
 
   // ---------- Barevná stupnice ----------
@@ -183,15 +217,30 @@
   }
 
   // typ: 'spojita' | 'kvantily' | 'intervaly' | 'log' (jen kladná data, jinak se vrátí 'spojita').
-  // Vrací {min, max, stred, divergentni, typ, barva(v), trida(v), tridy, podil(v), zPodilu(p), znacky}.
+  // orez: spojitá stupnice skončí na 2. a 98. (u velmi vychýlených dat 5. a 95.) percentilu (od 30 hodnot), aby ji neroztáhl jeden extrém;
+  //   hodnoty za krajem mají krajní barvu. Kraj se neořízne, kdyby za ním zůstal střed stupnice.
+  // Vrací {min, max, stred, divergentni, typ, barva(v), trida(v), tridy, podil(v), zPodilu(p), znacky, dole, nahore, krajni, vzorky}.
+  //   dole/nahore: true, když jsou pod min / nad max další hodnoty (v legendě ≤ a ≥), krajni = [nejnižší, nejvyšší] hodnota,
   //   podil/zPodilu převádí hodnotu na polohu 0–1 v pruhu legendy a zpět (u 'log' logaritmicky),
   //   znacky jsou hezké hodnoty pro popis pruhu (u lineární stupnice null).
-  function stupnice(hodnoty, {typ, tridy, stred, obracene}) {
+  function stupnice(hodnoty, {typ, tridy, stred, obracene, orez = false}) {
     const s = hodnoty.filter(Number.isFinite).sort((a, b) => a - b);
     if (!s.length) return null;
-    const min = s[0], max = s.at(-1);
+    let min = s[0], max = s.at(-1);
     if (typ === 'log' && !(min > 0)) typ = 'spojita';
     const log = typ === 'log';
+    if (orez && typ === 'spojita' && s.length >= 30) {
+      // když i ta 2 % nechají konec víc než dvakrát delší než 5 % (inflace 2021), ořízne se 5 %
+      const kraj = (p) => {
+        const uzsi = S.kvantil(s, p < .5 ? .05 : .95), sirsi = S.kvantil(s, p), med = S.kvantil(s, .5);
+        return Math.abs(sirsi - med) > 2 * Math.abs(uzsi - med) ? uzsi : sirsi;
+      };
+      const lo = kraj(.02), hi = kraj(.98), uvnitr = stred != null && stred > min && stred < max;
+      if (lo < hi) {
+        if (!uvnitr || lo < stred) min = lo;
+        if (!uvnitr || hi > stred) max = hi;
+      }
+    }
     const f = log ? Math.log10 : (v) => v, zf = log ? (v) => 10 ** v : (v) => v;
     const c = stred != null && stred > min && stred < max ? stred : null;
     const fmin = f(min), fmax = f(max), fc = c == null ? null : f(c);
@@ -208,7 +257,11 @@
     const spojita = (v) => barvaT(otoc(poloha(v)));
     const podil = (v) => fmax === fmin ? .5 : Math.max(0, Math.min(1, (f(v) - fmin) / (fmax - fmin)));
     const zPodilu = (p) => zf(fmin + p * (fmax - fmin));
-    const vysledek = {min, max, stred:c, divergentni:c != null, typ, podil, zPodilu, znacky:log ? logZnacky(min, max) : null};
+    // značky pruhu: kraje a prostředek, pokud by se u kraje nepřekryl s jeho popiskem
+    const prostredek = c ?? (min + max) / 2, uKraje = Math.abs((prostredek - min) / ((max - min) || 1) - .5) > .35;
+    const vysledek = {min, max, stred:c, divergentni:c != null, typ, podil, zPodilu, znacky:log ? logZnacky(min, max) : null,
+      dole:min > s[0], nahore:max < s.at(-1), krajni:[s[0], s.at(-1)],
+      vzorky:uKraje ? [min, max] : [min, prostredek, max]};
     if (typ !== 'kvantily' && typ !== 'intervaly') return {...vysledek, barva:spojita, trida:() => null, tridy:null};
 
     let meze;
@@ -283,6 +336,7 @@
   //   W, H          rozměry mapové plochy v px
   //   box           výchozí výřez [x, y, w, h] v souřadnicích podkladu
   //   svet          celý svět (data.world) – meze posunu a nejmenší přiblížení
+  //   odsazeni      px shora, které výchozí pohled nechá volné pro lištu přes mapu
   //   predpona      předpona tříd ('mapa' → mapa-svg, mapa-more, mapa-zeme, mapa-body, mapa-popisky, mapa-obal)
   //   popis         aria-label svg
   //   vyskaSvg      celková výška svg (> H, když je pod mapou ještě legenda; mapa se pak ořízne)
@@ -292,7 +346,7 @@
   //   popisObalu    aria-label rámu s klávesovým ovládáním
   function platno(opts) {
     const {W, H, box, predpona = 'mapa', popis = '', priblizeni = true, pamet = null,
-      srafa:barvySrafy = {}} = opts;
+      srafa:barvySrafy = {}, odsazeni = 0} = opts;
     const svet = opts.svet || box;
     const vyskaSvg = opts.vyskaSvg || H;
     const el = S.html;
@@ -300,16 +354,24 @@
     const id = (nazev) => predpona + '-' + nazev + '-' + cislo;
 
     const prilozeni = (b) => {
-      const k = Math.min(W / b[2], H / b[3]);
-      return {k, tx:(W - b[2] * k) / 2 - b[0] * k, ty:(H - b[3] * k) / 2 - b[1] * k};
+      const k = Math.min(W / b[2], (H - odsazeni) / b[3]);
+      return {k, tx:(W - b[2] * k) / 2 - b[0] * k, ty:odsazeni + (H - odsazeni - b[3] * k) / 2 - b[1] * k};
     };
     const vychozi = prilozeni(box), celySvet = prilozeni(svet);
-    const kMin = Math.min(vychozi.k, celySvet.k) * .8, kMax = vychozi.k * 24;
+    const kMin = Math.min(vychozi.k, celySvet.k), kMax = vychozi.k * 24;
     const ulozeny = pamet && pohledy.get(pamet.skupina);
     let t = ulozeny && ulozeny.klic === pamet.klic ? {k:ulozeny.k, tx:ulozeny.tx, ty:ulozeny.ty} : {...vychozi};
+    const priblizena = () => t.k > vychozi.k * 1.05;
     const omez = () => {
       t.k = Math.max(kMin, Math.min(kMax, t.k));
       const [wx, wy, ww, wh] = svet, okraj = 60;
+      if (!priblizena()) {
+        // nepřiblížená mapa nejde odtáhnout z rámu
+        const drz = (v, a, b, v0) => Math.max(Math.min(a, b, v0), Math.min(Math.max(a, b, v0), v));
+        t.tx = drz(t.tx, -wx * t.k, W - (wx + ww) * t.k, vychozi.tx);
+        t.ty = drz(t.ty, odsazeni - wy * t.k, H - (wy + wh) * t.k, vychozi.ty);
+        return;
+      }
       t.tx = Math.min(W - okraj - wx * t.k, Math.max(okraj - (wx + ww) * t.k, t.tx));
       t.ty = Math.min(H - okraj - wy * t.k, Math.max(okraj - (wy + wh) * t.k, t.ty));
     };
@@ -350,7 +412,7 @@
       rohy[roh] = el('div', 'mapa-roh mapa-roh-' + roh);
       obal.append(rohy[roh]);
     }
-    let ovladani = null, tlacitkoVychozi = null;
+    let ovladani = null, tlacitkoVychozi = null, tlacitkoOddalit = null;
 
     const priUmisteni = [], priTahu = [];
     const geoNaObraz = ([x, y]) => [x * t.k + t.tx, y * t.k + t.ty];
@@ -361,7 +423,8 @@
       for (const e of [srafa, srafaPozadi]) { e.setAttribute('width', s); e.setAttribute('height', s); }
       srafaCara.setAttribute('d', 'M0 0V' + s); srafaCara.setAttribute('stroke-width', s * tloustkaSrafy);
       if (tlacitkoVychozi) tlacitkoVychozi.disabled = jeVychozi();
-      svg.classList.toggle('je-priblizena', t.k > vychozi.k * 1.05);
+      if (tlacitkoOddalit) tlacitkoOddalit.disabled = t.k <= kMin + 1e-9;
+      svg.classList.toggle('je-priblizena', priblizena());
       if (pamet) pohledy.set(pamet.skupina, {klic:pamet.klic, ...t});
       for (const fn of priUmisteni) fn(t);
     }
@@ -394,7 +457,7 @@
       b.onclick = akce; ovladani.append(b); return b;
     };
     tlacitko('+', 'Přiblížit', () => priblizNa(t.k * 1.6));
-    tlacitko('−', 'Oddálit', () => priblizNa(t.k / 1.6));
+    tlacitkoOddalit = tlacitko('−', 'Oddálit', () => priblizNa(t.k / 1.6));
     tlacitkoVychozi = tlacitko('⟲', 'Výchozí výřez', vychoziPohled);
     rohy['vpravo-nahore'].append(ovladani);
 
@@ -412,7 +475,7 @@
     });
 
     // kolečko a dotyk podle režimu: v 'pohled' (mapa na celé okno) přibližuje volné kolečko a táhne
-    // jeden prst; v 'graf' (mapa mezi dalším obsahem) přibližuje jen Ctrl/⌘ + kolečko (i sevření
+    // jeden prst, jakmile je mapa přiblížená (jinak prst a kolečko dolů, na odrolované stránce i nahoru, posouvají stránku); v 'graf' (mapa mezi dalším obsahem) přibližuje jen Ctrl/⌘ + kolečko (i sevření
     // na touchpadu, které přichází jako kolečko s ctrlKey) a mapou hýbou dva prsty, aby šla
     // stránka dál posouvat. Volba opts.rezim má přednost; jinak rozhoduje hlavní pohled Mapa.
     const rezimGest = () => opts.rezim || (obal.closest('[data-page="mapa"]') ? 'pohled' : 'graf');
@@ -435,12 +498,19 @@
         ukazNapovedu('Přibližuj s ' + (mac ? '⌘' : 'Ctrl') + ' + kolečko');
         return;
       }
+      // nad nepřiblíženou mapou se odrolovaná stránka kolečkem nahoru vrací na začátek
+      if (ev.deltaY < 0 && !ev.ctrlKey && !ev.metaKey && t.k <= vychozi.k + 1e-9 && scrollY > 0 && !document.fullscreenElement) return;
       // s Ctrl by jinak prohlížeč zvětšil celou stránku
       if (!volne || ev.ctrlKey) ev.preventDefault();
       napoveda?.classList.remove('je-videt');
       // sevření na touchpadu posílá malé kroky, kolečko myši velké
       const d = ev.deltaMode ? ev.deltaY * 33 : ev.deltaY;
-      const nk = t.k * Math.exp(-d * (ev.ctrlKey && Math.abs(d) < 50 ? 0.01 : 0.0018));
+      let nk = t.k * Math.exp(-d * (ev.ctrlKey && Math.abs(d) < 50 ? 0.01 : 0.0018));
+      // volné kolečko oddaluje jen k výchozímu pohledu, dál posouvá stránku
+      if (nk < t.k && !ev.ctrlKey && !ev.metaKey) {
+        if (t.k <= vychozi.k + 1e-9) return;
+        nk = Math.max(nk, vychozi.k);
+      }
       if ((nk < t.k && t.k <= kMin + 1e-9) || (nk > t.k && t.k >= kMax - 1e-9)) return;
       ev.preventDefault();
       const bx = svg.getBoundingClientRect(), m = W / bx.width;
@@ -475,7 +545,8 @@
       } else {
         const id = ev.pointerId, a = tah.body.get(id), b = ukazatele.get(id);
         if (!a) return;
-        const dx = b[0] - a[0], dy = b[1] - a[1];
+        // svislý tah prstem po nepřiblížené mapě posouvá stránku (touch-action), mapu jen vodorovný
+        const dx = b[0] - a[0], dy = ev.pointerType === 'touch' && !priblizena() ? 0 : b[1] - a[1];
         if (!posunuto && Math.hypot(dx, dy) < 5) return;
         if (!posunuto) { try { svg.setPointerCapture(id); } catch {} }
         posunuto = true;
@@ -491,14 +562,14 @@
       tah = ukazatele.size ? {t:{...t}, body:new Map(ukazatele)} : null;
       svg.classList.remove('je-tazena');
     };
-    // Dotyk: dva prsty v režimu 'graf' nesmí posouvat stránku; táhne-li jeden, napoví se gesto.
+    // Dotyk: dva prsty nesmí posouvat stránku; táhne-li v režimu 'graf' jeden, napoví se gesto.
     let dotykStart = null;
     svg.addEventListener('touchstart', (ev) => {
       dotykStart = ev.touches.length === 1 ? [ev.touches[0].clientX, ev.touches[0].clientY] : null;
     }, {passive:true});
     svg.addEventListener('touchmove', (ev) => {
-      if (rezimGest() !== 'graf') return;
       if (ev.touches.length >= 2) { if (ev.cancelable) ev.preventDefault(); dotykStart = null; napoveda?.classList.remove('je-videt'); return; }
+      if (rezimGest() !== 'graf') return;
       const d = ev.touches[0];
       if (dotykStart && Math.hypot(d.clientX - dotykStart[0], d.clientY - dotykStart[1]) > 12) {
         dotykStart = null;
@@ -603,5 +674,5 @@
     return uklid;
   }
 
-  S.mapa = {nactiPodklad, vyrezy, doplnVyrezy, stupnice, paleta, mixOklab, oklab, svetlost, referencni, zvolStred, vyskaMapy, platno, putovniFokus, udalosti, rozsir, spustRozsireni, rozsireni};
+  S.mapa = {nactiPodklad, vyrezy, doplnVyrezy, vychoziVyrez, tecka, stupnice, paleta, mixOklab, oklab, svetlost, referencni, zvolStred, vyskaMapy, platno, putovniFokus, udalosti, rozsir, spustRozsireni, rozsireni};
 })();

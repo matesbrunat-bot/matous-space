@@ -15,24 +15,24 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Mapa světa obarvená podle veřejného dluhu v procentech HDP.">
   <title>Karty států · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="../finance/pohledy.css?v=vyl-1">
-  <link rel="stylesheet" href="../finance/barvy.css?v=klid-1">
-  <link rel="stylesheet" href="../finance/finance.css?v=klid-1">
+  <link rel="stylesheet" href="../finance/pohledy.css?v=uklid-1">
+  <link rel="stylesheet" href="../finance/barvy.css?v=uklid-1">
+  <link rel="stylesheet" href="../finance/finance.css?v=uklid-1">
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
-  <link rel="stylesheet" href="../finance/grafy-zaklad.css?v=vyl-1">
-  <link rel="stylesheet" href="karty.css?v=vyl-1">
-  <link rel="stylesheet" href="../finance/navigace.css?v=vyl-1">
-  <link rel="stylesheet" href="../finance/pristupnost.css?v=vyl-1">
-  <script defer src="../finance/pohledy.js?v=vyl-1"></script>
-  <script defer src="../finance/navigace.js?v=klid-1"></script>
-  <script defer src="../finance/uloziste.js?v=vyl-1"></script>
-  <script defer src="../finance/ukazatele.js?v=vyl-1"></script>
-  <script defer src="../finance/pyramida.js?v=vyl-1"></script>
-  <script defer src="../finance/grafy-zaklad.js?v=klid-1"></script>
-  <script defer src="karty.js?v=klid-1"></script>
-  <script defer src="../finance/kde-jsem.js?v=vyl-1"></script>
-  <link rel="stylesheet" href="../../assets/site-menu.css?v=vyl-2">
-  <script src="../../assets/site-menu.js?v=vyl-2" defer></script>
+  <link rel="stylesheet" href="../finance/grafy-zaklad.css?v=uklid-1">
+  <link rel="stylesheet" href="karty.css?v=uklid-1">
+  <link rel="stylesheet" href="../finance/navigace.css?v=uklid-1">
+  <link rel="stylesheet" href="../finance/pristupnost.css?v=uklid-1">
+  <script defer src="../finance/pohledy.js?v=uklid-1"></script>
+  <script defer src="../finance/navigace.js?v=uklid-1"></script>
+  <script defer src="../finance/uloziste.js?v=uklid-1"></script>
+  <script defer src="../finance/ukazatele.js?v=uklid-1"></script>
+  <script defer src="../finance/pyramida.js?v=uklid-1"></script>
+  <script defer src="../finance/grafy-zaklad.js?v=uklid-1"></script>
+  <script defer src="karty.js?v=uklid-1"></script>
+  <script defer src="../finance/kde-jsem.js?v=uklid-1"></script>
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=uklid-1">
+  <script src="../../assets/site-menu.js?v=uklid-1" defer></script>
 </head>
 <body class="finance-layout">
   <a class="skip-link" href="#workspace">Přeskočit na obsah</a>
@@ -68,11 +68,15 @@
     </div>
     <section class="country-sheet" id="country-sheet" aria-labelledby="sheet-topic" hidden>
       <div class="sheet-head"><h2 id="sheet-topic"></h2><div class="sheet-share" id="sheet-share"></div></div>
+      <p class="sheet-note" id="sheet-year" role="status" hidden></p>
       <div id="card-pyramid" hidden></div>
+      <details class="sheet-values" id="sheet-values" open><summary hidden>Hodnoty podle věku</summary>
+      <p class="sheet-note" id="sheet-note" hidden></p>
       <table>
         <thead><tr id="sheet-columns"></tr></thead>
         <tbody id="sheet-rows"></tbody>
       </table>
+      </details>
       <nav class="sheet-links" id="sheet-links" aria-label="Datové listy a rozpočty"></nav>
     </section>
     <footer class="book-foot"><span>Zdroje a metodika všech ukazatelů</span><a href="../o-datech/">O datech</a></footer>

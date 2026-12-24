@@ -12,7 +12,7 @@
 [data-page="mapa"] .head-share { display: none; }
 
 /* Řádek Kam dál pod výběrem států ve srovnání a časových řadách. */
-.country-next { margin: .15rem 0 .9rem; color: var(--quiet); font-size: .9rem; line-height: 1.5; }
+.country-next { margin: .8rem 0 .2rem; color: var(--quiet); font-size: .9rem; line-height: 1.5; }
 .country-next strong { color: var(--ink); font-weight: 600; }
 .country-next a { color: var(--cover); }
 .country-next .oddelovac { white-space: pre; color: #6d8aba; }

@@ -1,6 +1,6 @@
 'use strict';
 
-function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue, chartPercent, number, tickStep, download}) {
+function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue, chartPercent, number, tickStep, download, firstPlaces}) {
   const labels = {poradi:'Žebříček', mapa:'Mapa', histogram:'Histogram', osa:'Srovnávací osa', body:'Bublinový graf',
     skladba:'Věková skladba', pyramida:'Věková pyramida', prstenec:'Složení výdajů', cara:'Čáry', sloupce:'Sloupce'};
   const icons = {
@@ -17,6 +17,8 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   // Pořadí karet v pohledu Mapa: hlavní mapa, mapy času, dva ukazatele, jiné tvary mapy; krátké názvy karet.
   const mapOrder = ['mapa', 'mapa-zmena', 'mapa-dva-roky', 'mapa-po-letech', 'bivariat', 'mapa-dlazdice', 'mapa-globus'];
   const mapShort = {'mapa-dlazdice':'Dlaždice', bivariat:'Dva ukazatele'};
+  // Mimo pohled Mapa musí být z názvu poznat, že jde o mapu (vedle grafu „Změna“).
+  const mapLong = {'mapa-zmena':'Mapa změny'};
   function mapSelection(section, row, params) {
     const rank = (id) => (mapOrder.indexOf(id) + 1) || mapOrder.length + 1;
     const choices = ['mapa', ...StatGrafy.nabidka({section,row,time:false}).filter((t) => t.rodina === 'mapa' && t.id !== 'mapa').map((t) => t.id)]
@@ -33,15 +35,13 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     if (!time && age) choices.unshift('skladba');
     if (!time && section.id === 'vek') choices.unshift('pyramida');
     if (!time && section.id === 'ucel') choices.unshift('prstenec');
-    for (const t of StatGrafy.nabidka({section,row,time})) if (!choices.includes(t.id)) choices.push(t.id);
-    let standard = time ? 'cara' : !row.unit ? 'osa' : 'poradi';
-    if (!time && row.code === 'uroky-prijmy') standard = 'body';
-    if (!time && age) standard = 'skladba';
-    if (!time && section.id === 'zdravi') standard = 'mapa';
-    if (!time && section.id === 'vek') standard = 'pyramida';
+    for (const t of StatGrafy.nabidka({section,row,time,naPrvnim:time && firstPlaces ? firstPlaces(row) : 0})) if (!choices.includes(t.id)) choices.push(t.id);
+    const standard = time ? 'cara' : 'poradi';
     const key = time ? 'rada' : 'typ';
     const selected = choices.includes(params.get(key)) ? params.get(key) : standard;
-    return {selected, choices, key, standard};
+    // Graf vhodný právě pro tento ukazatel stojí v hlavní nabídce hned za žebříčkem.
+    const vhodny = time ? null : section.id === 'vek' ? 'pyramida' : age ? 'skladba' : row.code === 'uroky-prijmy' ? 'body' : !row.unit ? 'osa' : null;
+    return {selected, choices, key, standard, vhodny};
   }
 
   const moreGroups = [
@@ -58,11 +58,11 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     const nav = el('chart-types');
     nav.hidden = table;
     if (table) return '';
-    const {selected, choices, key, standard} = selection(section,row,params,time,mapy);
+    const {selected, choices, key, standard, vhodny} = selection(section,row,params,time,mapy);
     missing = StatGrafy.moduly && !StatGrafy.moduly.pripraveno(selected) ? selected : null;
     const focused = nav.contains(document.activeElement) && document.activeElement.closest('a')?.dataset.type;
-    // Hlavní nabídka ukáže tři základní grafy (výchozí, žebříček/čáry, mapu), ostatní jsou pod „Další grafy“.
-    const main = mapy ? [...choices] : [...new Set([standard, ...(time ? ['cara','sloupce'] : ['poradi','mapa'])])]
+    // Hlavní nabídka ukáže základní grafy (žebříček, graf vhodný pro ukazatel a mapu, nebo čáry a sloupce), ostatní jsou pod „Další grafy“.
+    const main = mapy ? [...choices] : [...new Set([standard, ...(time ? ['cara','sloupce'] : [vhodny,'mapa'])])]
       .filter((type) => choices.includes(type)).slice(0, 3);
     if (!main.includes(selected)) main.push(selected);
     const buttons = choices.map((type) => {
@@ -71,7 +71,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
       const icon = svgNode('svg',{viewBox:'0 0 22 19','aria-hidden':'true'});
       const extra = StatGrafy.typ(type);
       icon.append(svgNode('path',{d:extra?.ikona || icons[type],'stroke-width':type === 'body' || extra?.tecky ? 3.6 : 1.65}));
-      const name = extra?.nazev || labels[type];
+      const name = !mapy && mapLong[type] || extra?.nazev || labels[type];
       a.append(icon, node('span',mapy && mapShort[type] || name));
       if (mapy && mapShort[type]) a.title = name;
       if (type === selected) a.setAttribute('aria-current','true');
@@ -90,9 +90,11 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
         if (members.length) list.append(styled('p','chart-more-group',title), ...members);
       }
       more.append(summary, list);
-      more.open = nav.querySelector('.chart-more')?.open || Boolean(focused && extra.some((a) => a.dataset.type === focused));
+      // Výběrem grafu se nabídka zavře, jiné překreslení ji nechá otevřenou.
+      more.open = Boolean(nav.querySelector('.chart-more')?.open && nav.dataset.selected === selected) || Boolean(focused && extra.some((a) => a.dataset.type === focused));
       nav.replaceChildren(...shown, more);
     } else nav.replaceChildren(...shown);
+    nav.dataset.selected = selected;
     if (focused) buttons.find((a) => a.dataset.type === focused)?.focus({preventScroll:true});
     // Posuvná řada karet (pohled Mapa na úzkém displeji): zvolená karta má být vidět.
     if (mapy) requestAnimationFrame(() => {
@@ -121,7 +123,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
 
   function countryLink(entry, ctx) {
     const code = entry.country.code;
-    const a = link(href({porovnat:code === ctx.primary.country.code ? ctx.peer?.code : code, rok:ctx.year}), entry.country.name);
+    const a = link(href({porovnat:code === ctx.primary.country.code ? ctx.peer?.code : code}), entry.country.name);
     a.dataset.geo = code;
     a.title = [entry.country.name,chartValue(entry.value,ctx.item),entry.note].filter(Boolean).join(' · ');
     return a;

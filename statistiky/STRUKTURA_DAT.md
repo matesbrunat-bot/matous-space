@@ -117,11 +117,11 @@ Témata a jejich ukazatele:
 | Téma (soubor) | Ukazatele | Počet |
 |---|---|---|
 | `dluh` – Dluh a veřejné finance | dluh, saldo, příjmy a výdaje v % HDP, úroky placené státem v % příjmů; z MMF WEO pro všechny státy primární saldo a čistý dluh v % HDP a strukturální saldo v % potenciálního HDP; daňová kvóta v % HDP dopočtená z daní a příjmů Eurostatu nebo OECD pro 40 států (EU, Island, Norsko, Švýcarsko a 10 zemí OECD) | 9 |
-| `ekonomika` – Ekonomika | HDP na obyvatele v mezinárodních $ (jednotka `mezinárodní $`), HDP v mld. USD, růst HDP v %, inflace v %, nezaměstnanost v % pracovní síly, investice, vývoz, dovoz a zpracovatelský průmysl v % HDP; z MMF WEO HDP na obyvatele v USD, saldo běžného účtu a hrubé národní úspory v % HDP | 12 |
+| `ekonomika` – Ekonomika | HDP na obyvatele v mezinárodních $ (jednotka `mezinárodní $`), HDP v mld. USD, růst HDP v %, inflace v %, investice, vývoz, dovoz a zpracovatelský průmysl v % HDP; z MMF WEO HDP na obyvatele v USD, saldo běžného účtu a hrubé národní úspory v % HDP | 11 |
 | `demografie` – Demografie | počet obyvatel v mil., růst v %, podíly věkových skupin v % obyvatel, senioři na 100 osob 15–64 let, plodnost v dětech na ženu, městské obyvatelstvo v %, hustota v os./km²; z OSN WPP medián věku a průměrný věk matky při porodu v letech, hrubá míra porodnosti a úmrtnosti, přirozený přírůstek a čistá migrace na 1 000 obyvatel | 15 |
 | `zdravi` – Zdraví | naděje dožití celkem, žen a mužů v letech, úmrtnost do 5 let a kojenecká na 1 000 narozených, výdaje na zdraví v % HDP, přímé platby domácností v % výdajů na zdraví, očkování v % dětí; z OSN WPP naděje dožití v 65 letech | 9 |
 | `podminky` – Životní podmínky | elektřina, pitná voda a internet v % obyvatel | 3 |
-| `prace` – Trh práce | zaměstnanost od 15 let celkem, žen a mužů, zaměstnanost, nezaměstnanost a NEET mladých 15–24 let, míra ekonomické aktivity od 15 let celkem a žen, neformální zaměstnanost, ženy v řídicích pozicích a podíl práce na HDP, vše v %; skutečně odpracované hodiny v h/týden | 12 |
+| `prace` – Trh práce | míra nezaměstnanosti v % pracovní síly (WDI, do 24. 12. 2026 v tématu `ekonomika`, starší odkazy se přesměrují), zaměstnanost od 15 let celkem, žen a mužů, zaměstnanost, nezaměstnanost a NEET mladých 15–24 let, míra ekonomické aktivity od 15 let celkem a žen, neformální zaměstnanost, ženy v řídicích pozicích a podíl práce na HDP, vše v %; skutečně odpracované hodiny v h/týden | 13 |
 | `vzdelavani` – Vzdělávání a výzkum | veřejné výdaje na vzdělávání a výdaje na výzkum a vývoj v % HDP, hrubá míra zápisu do sekundárního a terciárního vzdělávání a dokončení primárního vzdělávání v % věkové skupiny, gramotnost v % osob 15+ (WDI); očekávaná délka vzdělávání a průměrná délka vzdělání dospělých v letech (UNDP) | 8 |
 | `prostredi` – Energie a životní prostředí | emise CO₂ v t CO₂ na obyvatele, obnovitelné zdroje v % konečné spotřeby energie, lesy v % rozlohy souše, expozice PM2,5 v µg/m³ (WDI) | 4 |
 | `spolecnost` – Společnost a rozvoj | index lidského rozvoje, index upravený o nerovnosti a index genderové nerovnosti, jednotka `index 0–1` (UNDP); Giniho koeficient, jednotka `index 0–100`, extrémní chudoba v % obyvatel, úmyslné vraždy na 100 000 obyvatel, ženy v % křesel parlamentu, vojenské výdaje v % HDP (WDI) | 8 |
@@ -292,8 +292,8 @@ Tyto ukazatele jsou připravené v [cekajici.py](cekajici.py), ale v datech zat�
 
 | Ukazatel | Téma | Sada Eurostatu | Výběr | Jednotka |
 |---|---|---|---|---|
-| `mzda-cista` Čistý roční výdělek při průměrné mzdě | `ekonomika` | [earn_nt_net](https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table?lang=en) | `currency=EUR`, `estruct=NET`, `ecase=P1_NCH_AW100` (svobodný bez dětí, 100 % průměrné mzdy) | EUR/rok |
+| `mzda-cista` Roční čistá mzda při průměrném výdělku | `ekonomika` | [earn_nt_net](https://ec.europa.eu/eurostat/databrowser/view/earn_nt_net/default/table?lang=en) | `currency=EUR`, `estruct=NET`, `ecase=P1_NCH_AW100` (svobodný bez dětí, 100 % průměrné mzdy) | EUR/rok |
 | `ceny-bydleni` Meziroční změna cen bydlení | `ekonomika` | [prc_hpi_a](https://ec.europa.eu/eurostat/databrowser/view/prc_hpi_a/default/table?lang=en) | `purchase=TOTAL`, `unit=RCH_A_AVG` | % |
-| `nahradovy-pomer` Náhradový poměr důchodů | `prace` | [ilc_pnp3](https://ec.europa.eu/eurostat/databrowser/view/ilc_pnp3/default/table?lang=en) | `sex=T`, poměr převeden na procenta | % výdělku |
+| `nahradovy-pomer` Důchod v poměru k výdělku | `prace` | [ilc_pnp3](https://ec.europa.eu/eurostat/databrowser/view/ilc_pnp3/default/table?lang=en) | `sex=T`, poměr převeden na procenta | % výdělku |
 
 Kódy výběru nebyly ověřeny na živém rozhraní. Když Eurostat vrátí jiné dimenze, varování v protokolu úlohy je vypíše a stačí upravit výběr v `PENDING`. Mimo Evropu tyto sady data nemají. Pro ostatní státy by bylo potřeba doplnit OECD (Average annual wages, Analytical house prices, Pensions at a Glance).

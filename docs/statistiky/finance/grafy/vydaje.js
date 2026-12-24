@@ -551,11 +551,12 @@
       }
       hranice.set(y, radky);
     }
+    // Zvýrazněný účel je vždy plně modrý, ostatní mají svou barvu utlumenou.
+    const barvaPasu = (u) => !zvyrazneny ? u.barva : u.code === zvyrazneny ? K[0] : rgbHex(S.mix(hexRgb(u.barva), hexRgb(POVRCH), .5));
     const vrstvy = el('g');
     for (const u of UCELY) {
-      const tlumeny = zvyrazneny && u.code !== zvyrazneny;
       const g = el('g', {class:'vyd-pas' + (u.code === zvyrazneny ? ' je-zvyrazneny' : '')});
-      const barva = tlumeny ? rgbHex(S.mix(hexRgb(u.barva), hexRgb(POVRCH), .5)) : u.barva;
+      const barva = barvaPasu(u);
       if (tvar === 'sloupce') {
         roky.forEach((y, i) => {
           const h = hranice.get(y);
@@ -614,10 +615,12 @@
     if (siroke) {
       const posledni = platne.at(-1), i = roky.indexOf(posledni), h = hranice.get(posledni);
       const xl = (tvar === 'sloupce' ? xRok(i) + pasmo * .36 : xRok(i)) + 8;
+      const stred = (u) => (ys(h[u.code][0]) + ys(h[u.code][1])) / 2;
+      const hlavni = zvyrazneny && ucel[zvyrazneny];
       for (const u of UCELY) {
-        const [a, b, v] = h[u.code];
-        if (ys(a) - ys(b) < 13) continue;
-        const ym = (ys(a) + ys(b)) / 2;
+        const [a, b, v] = h[u.code], ym = stred(u);
+        // Zvýrazněný účel má popisek vždy, sousední mu případně ustoupí.
+        if (u !== hlavni && (ys(a) - ys(b) < 13 || (hlavni && Math.abs(ym - stred(hlavni)) < 13))) continue;
         svg.append(el('line', {x1:xl - 6, x2:xl - 2, y1:ym, y2:ym, stroke:'#8fa6c4'}),
           textSvg(xl, ym + 4, zkrat(u.kratce, 108, 6.6) + ' ' + (mira === 'podil' ? procenta1.format(v) : kratke.format(v)),
             {velikost:11, barva:u.code === zvyrazneny ? INKOUST : null, tucne:u.code === zvyrazneny}));
@@ -682,7 +685,7 @@
       a.href = href({ukazatel:'ucel.' + u.code});
       const k = S.html('span', 'vyd-klic');
       // Legenda tlumí stejně jako plochy v grafu, aby barvy seděly.
-      k.style.setProperty('--barva', zvyrazneny && u.code !== zvyrazneny ? rgbHex(S.mix(hexRgb(u.barva), hexRgb(POVRCH), .5)) : u.barva);
+      k.style.setProperty('--barva', barvaPasu(u));
       a.append(k, u.kratce);
       if (u.code === zvyrazneny) a.setAttribute('aria-current', 'true');
       leg.append(a);

@@ -254,7 +254,7 @@
     const countries = second ? [first, second] : [first];
     const topics = Object.entries(data.indicators.topics).filter(([id]) => countries.some((c) => store.index.countries[c.code][id]));
     const validTopic = (id) => topics.some(([key]) => key === id);
-    const topic = [params.get('tema')].find(validTopic) || topics[0]?.[0];
+    const topic = [params.get('tema'), 'ekonomika'].find(validTopic) || topics[0]?.[0];
     const year = data.years.includes(params.get('rok')) ? params.get('rok') : '';
     el('stat').value = first.code;
     el('porovnat').value = second?.code || '';
@@ -266,7 +266,7 @@
     return {countries, topic, year};
   }
 
-  function metricRow(metric, countries, sheets, fixedYear) {
+  function metricRow(metric, countries, sheets, fixedYear, sharedNote) {
     const year = fixedYear || [...metric.years].reverse().find((y) =>
       sheets.every((sheet) => Number.isFinite(sheet.years[y]?.[metric.code]?.[0])));
     const params = new URLSearchParams({zobrazeni:'srovnani', ukazatel:metric.topic + '.' + metric.code,
@@ -289,12 +289,6 @@
     ranking.setAttribute('aria-label', 'Žebříček států · ' + metric.name);
     trend.setAttribute('aria-label', 'Časová řada · ' + metric.name);
     more.append(ranking, ' · ', trend);
-    // Příznak společný všem hodnotám řady (např. modelový odhad) stojí jednou u ukazatele.
-    if (metric.flagNote) {
-      const note = node('small', metric.flagNote);
-      note.className = 'karta-poznamka';
-      name.append(note);
-    }
     if (G) {
       const toggle = node('button', '');
       toggle.type = 'button';
@@ -314,7 +308,13 @@
       };
       name.append(' ', toggle);
     }
-    name.append(node('small', metric.unit + (metric.unitNote ? ' · ' + metric.unitNote : '')), more);
+    name.append(node('small', metric.unit + (metric.unitNote ? ' · ' + metric.unitNote : '')));
+    if (metric.flagNote && metric.flagNote !== sharedNote) {
+      const note = node('small', metric.flagNote);
+      note.className = 'karta-poznamka';
+      name.append(note);
+    }
+    name.append(more);
     tr.append(name);
     const entries = year ? countries.map((c) => countryIndicators.entry(store.data, c, year, metric, observationNote)) : [];
     if (entries.length === 2 && entries[0].period !== entries[1].period) name.append(node('small','Odlišná účetní období'));
@@ -371,6 +371,15 @@
       el('country-sheet').querySelector('table').before(key);
     }
     key.hidden = !show;
+  }
+
+  // Roky, za které mají zvolené státy v tématu nějaký údaj. Místo prázdného roku vrátí nejbližší s údaji.
+  function yearOptions(sheets, wanted) {
+    const known = store.data.years.filter((y) => sheets.some((sheet) => sheet.years[y]));
+    const year = !wanted || known.includes(wanted) ? wanted : StatNavigace.nejblizsiRok(known, wanted) || '';
+    el('rok').replaceChildren(el('rok').options[0], ...known.reverse().map((y) => new Option(y, y)));
+    el('rok').value = year;
+    return year;
   }
 
   let rendered = null, observer = null;
@@ -460,6 +469,9 @@
       }
       changed = true;
     }
+    // Starší odkaz na graf ukazatele, který se přesunul do jiného tématu.
+    const chart = params.has('tema') && data.indicators.items.find((m) => m.code === params.get('karta-graf'));
+    if (chart && chart.topic !== params.get('tema')) { params.set('tema', chart.topic); changed = true; }
     if (!changed) return;
     StatNavigace.opravAdresu(params);
     if (messages.length) StatNavigace.upozorni(warning, messages);
@@ -472,7 +484,8 @@
     el('sheet-topic').textContent = names + ' · ' + topicName;
     document.title = names + ' · ' + topicName + ' · Karty států · Statistiky · matous.space';
     StatNavigace.ulozStat(countries[0].code);
-    const metric = rows[0];
+    // Odkazy do grafů vedou na naposledy zobrazený ukazatel, pokud patří do tématu karty.
+    const metric = rows.find((r) => topic + '.' + r.code === StatNavigace.posledniUkazatel()) || rows[0];
     for (const entry of document.querySelectorAll('#finance-nav a[data-view]')) {
       const target = entry.dataset.view;
       const params = new URLSearchParams({zobrazeni:target, stat:countries[0].code});
@@ -485,7 +498,7 @@
   async function render() {
     const ticket = ++generation;
     repairLink();
-    const {countries, topic, year} = controls(new URLSearchParams(location.hash.slice(1)));
+    const {countries, topic, year:wantedYear} = controls(new URLSearchParams(location.hash.slice(1)));
     // Při změně výběru zůstane dosavadní karta, dokud nedorazí nová data (stránka se nezkrátí a neposkočí).
     const first = el('country-sheet').hidden;
     el('country-sheet').setAttribute('aria-busy', 'true');
@@ -499,6 +512,9 @@
       try {
       const rows = store.data.indicators.items.filter((metric) => metric.topic === topic);
       describe(countries, topic, rows);
+      const year = yearOptions(sheets, wantedYear);
+      el('sheet-year').hidden = !year || year === wantedYear;
+      el('sheet-year').textContent = el('sheet-year').hidden ? '' : StatNavigace.jinyRok(countries.map((c) => c.name).join(' a '), wantedYear, year);
       const pyramid = el('card-pyramid');
       pyramid.hidden = topic !== 'vek';
       if (!pyramid.hidden) {
@@ -508,7 +524,15 @@
       el('sheet-columns').replaceChildren(...['Ukazatel', ...countries.map((c) => c.name)].map((s) => {
         const th = node('th', s); th.scope = 'col'; return th;
       }));
-      el('sheet-rows').replaceChildren(...rows.map((metric) => metricRow(metric, countries, sheets, year)));
+      const sharedNote = rows.length && rows.every((m) => m.flagNote === rows[0].flagNote) ? rows[0].flagNote : '';
+      el('sheet-note').textContent = sharedNote || '';
+      el('sheet-note').hidden = !sharedNote;
+      el('sheet-rows').replaceChildren(...rows.map((metric) => metricRow(metric, countries, sheets, year, sharedNote)));
+      // Hodnoty pod věkovou pyramidou (42 řádků) jsou sbalené, dokud si je čtenář neotevře.
+      const values = el('sheet-values'), folded = topic === 'vek';
+      if (values.firstElementChild.hidden === folded) values.open = !folded || hashParams().has('karta-graf');
+      values.firstElementChild.hidden = !folded;
+      el('country-sheet').classList.toggle('dva-staty', countries.length > 1);
       stripKey(comparable(topic) && rows.length > 0);
       rendered = {key:renderKey(), rows, countries};
       watchStrips(rows, countries);
@@ -530,6 +554,7 @@
       if (!rows.length) el('card-status').textContent = 'Pro tento výběr chybějí tematické ukazatele.';
       el('country-sheet').removeAttribute('aria-busy');
       } finally { release(); }
+      StatNavigace.vratPosun();
     } catch (error) {
       if (ticket === generation) failed(error);
     }
@@ -582,14 +607,19 @@
     el('rok').replaceChildren(new Option('', ''), ...[...store.data.years].reverse().map((y) => new Option(y,y)));
     el('card-controls').hidden = false;
     el('sheet-share').replaceChildren(StatNavigace.odkazTlacitko());
-    el('card-controls').onchange = () => {
-      const params = new URLSearchParams();
+    el('card-controls').onchange = (e) => {
+      const params = new URLSearchParams(), before = hashParams();
       for (const id of ['stat','tema','porovnat','rok']) {
         if (el(id).value && !(id === 'porovnat' && el(id).value === el('stat').value)) params.set(id,el(id).value);
       }
+      // Zvolený rok platí dál, i když se místo něj zrovna ukazuje nejbližší s údaji.
+      if (e.target.id !== 'rok' && before.has('rok')) params.set('rok', before.get('rok'));
+      // Otevřený graf ukazatele patří k tématu, jiný stát ani rok ho nezavře.
+      if (e.target.id !== 'tema' && before.has('karta-graf')) params.set('karta-graf', before.get('karta-graf'));
       location.hash = params.toString();
     };
     window.addEventListener('hashchange', onHash);
+    StatNavigace.sledujPosun();
     await render();
   }
   init().catch(failed);

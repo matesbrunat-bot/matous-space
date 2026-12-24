@@ -78,7 +78,7 @@
     const bezUdaju = staty.size - radky.length;
     for (const s of radky) {
       const h = roky.map((y) => s.bunky.get(y)?.value).filter((v) => v != null);
-      s.posledni = h.at(-1); s.prvniHodnota = h[0];
+      s.posledni = h.at(-1); s.rokPosledni = roky.findLast((y) => s.bunky.get(y)?.value != null); s.prvniHodnota = h[0];
       s.prumer = h.reduce((a, b) => a + b, 0) / h.length;
       s.zmena = h.length > 1 ? h.at(-1) - h[0] : null;
       s.oblast = s.country.eu ? 'evropa' : G.oblast(s.country.code);
@@ -145,7 +145,7 @@
     // ---------- Rozměry ----------
     const sirka = Math.max(280, sirkaPanelu(panel));
     const uzky = sirka < 540;
-    const levy = uzky ? 96 : 168, pravy = uzky ? 8 : 64, hlava = 30;
+    const levy = uzky ? 96 : 168, pravy = uzky ? 8 : radky.some((s) => s.rokPosledni !== roky.at(-1)) ? 100 : 64, hlava = 30;
     const bunkaW = Math.max(uzky ? 11 : 14, Math.min(64, (sirka - levy - pravy) / roky.length));
     const W = Math.round(levy + pravy + bunkaW * roky.length);
     const radekH = 18;
@@ -174,6 +174,7 @@
         if ((roky.length - 1 - i) % krokPopisku) return;
         g.append(G.svg('text', {x:levy + (i + .5) * bunkaW, y:hlava - 10, 'text-anchor':'middle'}, r));
       });
+      if (!uzky) g.append(G.svg('text', {x:levy + roky.length * bunkaW + 6, y:hlava - 10}, 'Poslední'));
       cil.append(g);
     };
     hlavicka(svg);
@@ -216,7 +217,7 @@
         if (b?.breakBefore && b.value != null) a.append(G.svg('rect', {class:'tep-zlom', x:x + .5, y:ry + .5, width:2, height:radekH - 1}));
       });
       if (!uzky) a.append(G.svg('text', {class:'tep-posledni', x:levy + roky.length * bunkaW + 6, y:ry + radekH / 2 + 4},
-        s.posledni == null ? '—' : G.popisOsy(s.posledni)));
+        s.posledni == null ? '—' : G.popisOsy(s.posledni) + (s.rokPosledni === roky.at(-1) ? '' : ' (' + s.rokPosledni + ')')));
       if (kod === prvni || kod === druhy) a.append(G.svg('rect', {class:'tep-obrys', x:levy - .5, y:ry, width:roky.length * bunkaW + 1, height:radekH,
         stroke:G.barvyRad[kod === prvni ? 0 : 1]}));
       let aktivni = roky.length - 1;
@@ -251,7 +252,6 @@
       odkazy.push(a);
       svg.append(a);
     });
-    if (!uzky) svg.append(G.svg('text', {class:'tep-posledni-hlava', x:levy + roky.length * bunkaW + 6, y:hlava - 10}, roky.at(-1)));
 
     posuv.append(pevna, svg);
     ram.append(posuv);
