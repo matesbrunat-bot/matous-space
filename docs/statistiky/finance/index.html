@@ -17,9 +17,9 @@
   <meta property="og:image:alt" content="Mapa světa obarvená podle veřejného dluhu v procentech HDP.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
   <link rel="stylesheet" href="pohledy.css?v=vyl-1">
-  <link rel="stylesheet" href="barvy.css?v=vyl-1">
-  <link rel="stylesheet" href="finance.css?v=kniha-1">
-  <link rel="stylesheet" href="kniha.css?v=kniha-1">
+  <link rel="stylesheet" href="barvy.css?v=klid-1">
+  <link rel="stylesheet" href="finance.css?v=klid-1">
+  <link rel="stylesheet" href="kniha.css?v=klid-1">
   <link rel="stylesheet" href="grafy/kniha-grafy.css?v=kniha-1">
   <link rel="stylesheet" href="grafy.css?v=vyl-1">
   <link rel="stylesheet" href="grafy-zaklad.css?v=vyl-1">
@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="nad-grafem.css?v=vyl-1">
   <link rel="stylesheet" href="mobil-vypis.css?v=vyl-1">
   <link rel="stylesheet" href="grafy-jednotne.css?v=vyl-1">
-  <link rel="stylesheet" href="mapa-pohled.css?v=vyl-1">
+  <link rel="stylesheet" href="mapa-pohled.css?v=klid-1">
   <link rel="stylesheet" href="navigace.css?v=vyl-1">
   <link rel="stylesheet" href="pristupnost.css?v=vyl-1">
   <link rel="stylesheet" href="data-popisy.css?v=vyl-1">
@@ -286,29 +286,29 @@
   </template>
   <!-- OFFLINE_DATA -->
   <script src="pohledy.js?v=vyl-1" defer></script>
-  <script src="navigace.js?v=vyl-1" defer></script>
+  <script src="navigace.js?v=klid-1" defer></script>
   <script src="pojmy.js?v=kniha-1" defer></script>
   <script src="tabulky.js?v=vyl-1" defer></script>
   <script src="uloziste.js?v=vyl-1" defer></script>
   <script src="ukazatele.js?v=vyl-1" defer></script>
   <script src="pyramida.js?v=vyl-1" defer></script>
   <script src="hranice.js?v=vyl-1" defer></script>
-  <script src="grafy-zaklad.js?v=vyl-1" defer></script>
+  <script src="grafy-zaklad.js?v=klid-1" defer></script>
   <script src="grafy-moduly.js?v=vyl-1" defer></script>
   <script src="grafy.js?v=vyl-1" defer></script>
   <script src="mobil-vypis.js?v=vyl-1" defer></script>
   <!-- Moduly grafů (grafy/*.js) se načítají až podle potřeby, viz grafy-moduly.js. Typ grafu: "rok" = Jeden rok,
        "rada" = Vývoj v čase, "mapa" = rodina map (Jeden rok i pohled Mapa). Nový graf přidej sem, ne jako <script>. -->
   <script type="application/json" id="grafy-moduly">{"moduly":[
-    {"skripty": ["grafy/zebricek.js?v=vyl-1"], "styly": ["grafy/zebricek.css?v=vyl-1"], "typy": {"poradi": "rok"}},
-    {"skripty": ["grafy/mapa-zaklad.js?v=vyl-1", "grafy/mapa.js?v=vyl-1", "grafy/mapa-vlozka.js?v=vyl-1", "grafy/mapa-rozvrzeni.js?v=vyl-1", "grafy/mapa-cas.js?v=vyl-1", "grafy/mapa-legenda.js?v=vyl-1", "grafy/mapa-detail.js?v=vyl-1", "grafy/mapa-hledani.js?v=vyl-1", "grafy/mapa-pristupnost.js?v=vyl-1", "grafy/mapa-vrstvy.js?v=vyl-1", "grafy/mapa-skupiny.js?v=vyl-1", "grafy/mapa-export.js?v=vyl-1", "grafy/mapa-roky.js?v=vyl-1", "grafy/mapa-dlazdice.js?v=vyl-1", "grafy/mapa-globus.js?v=vyl-1", "grafy/mapa-pribehy.js?v=vyl-1", "grafy/bivariat.js?v=vyl-1"], "styly": ["grafy/mapa.css?v=vyl-1", "grafy/mapa-vlozka.css?v=vyl-1", "grafy/mapa-cas.css?v=vyl-1", "grafy/mapa-legenda.css?v=vyl-1", "grafy/mapa-detail.css?v=vyl-1", "grafy/mapa-hledani.css?v=vyl-1", "grafy/mapa-pristupnost.css?v=vyl-1", "grafy/mapa-vrstvy.css?v=vyl-1", "grafy/mapa-skupiny.css?v=vyl-1", "grafy/mapa-roky.css?v=vyl-1", "grafy/mapa-dlazdice.css?v=vyl-1", "grafy/mapa-globus.css?v=vyl-1", "grafy/mapa-pribehy.css?v=vyl-1", "grafy/bivariat.css?v=vyl-1"], "typy": {"mapa": "mapa", "mapa-dlazdice": "mapa", "mapa-globus": "mapa", "mapa-dva-roky": "mapa", "mapa-zmena": "mapa", "mapa-po-letech": "mapa", "bivariat": "mapa"}},
+    {"skripty": ["grafy/zebricek.js?v=klid-1"], "styly": ["grafy/zebricek.css?v=vyl-1"], "typy": {"poradi": "rok"}},
+    {"skripty": ["grafy/mapa-zaklad.js?v=klid-1", "grafy/mapa.js?v=klid-1", "grafy/mapa-vlozka.js?v=klid-1", "grafy/mapa-rozvrzeni.js?v=klid-1", "grafy/mapa-cas.js?v=klid-1", "grafy/mapa-legenda.js?v=klid-1", "grafy/mapa-detail.js?v=vyl-1", "grafy/mapa-hledani.js?v=vyl-1", "grafy/mapa-pristupnost.js?v=vyl-1", "grafy/mapa-vrstvy.js?v=vyl-1", "grafy/mapa-skupiny.js?v=vyl-1", "grafy/mapa-export.js?v=vyl-1", "grafy/mapa-roky.js?v=klid-1", "grafy/mapa-dlazdice.js?v=vyl-1", "grafy/mapa-globus.js?v=vyl-1", "grafy/bivariat.js?v=vyl-1"], "styly": ["grafy/mapa.css?v=klid-1", "grafy/mapa-vlozka.css?v=vyl-1", "grafy/mapa-cas.css?v=vyl-1", "grafy/mapa-legenda.css?v=klid-1", "grafy/mapa-detail.css?v=vyl-1", "grafy/mapa-hledani.css?v=vyl-1", "grafy/mapa-pristupnost.css?v=klid-1", "grafy/mapa-vrstvy.css?v=vyl-1", "grafy/mapa-skupiny.css?v=vyl-1", "grafy/mapa-roky.css?v=vyl-1", "grafy/mapa-dlazdice.css?v=vyl-1", "grafy/mapa-globus.css?v=vyl-1", "grafy/bivariat.css?v=vyl-1"], "typy": {"mapa": "mapa", "mapa-dlazdice": "mapa", "mapa-globus": "mapa", "mapa-dva-roky": "mapa", "mapa-zmena": "mapa", "mapa-po-letech": "mapa", "bivariat": "mapa"}},
     {"skripty": ["grafy/rozdeleni.js?v=vyl-1"], "styly": [], "typy": {"histogram": "rok", "roj": "rok", "krabice": "rok"}},
     {"skripty": ["grafy/heatmapa.js?v=vyl-1"], "styly": ["grafy/heatmapa.css?v=vyl-1"], "typy": {"teplo": "rada"}},
     {"skripty": ["grafy/bump.js?v=vyl-1"], "styly": ["grafy/bump.css?v=vyl-1"], "typy": {"poradi-cas": "rada"}},
-    {"skripty": ["grafy/svah.js?v=vyl-1"], "styly": ["grafy/svah.css?v=vyl-1"], "typy": {"svah": "rok"}},
-    {"skripty": ["grafy/zmena.js?v=vyl-1"], "styly": ["grafy/zmena.css?v=vyl-1"], "typy": {"zmena": "rok"}},
+    {"skripty": ["grafy/svah.js?v=klid-1"], "styly": ["grafy/svah.css?v=vyl-1"], "typy": {"svah": "rok"}},
+    {"skripty": ["grafy/zmena.js?v=klid-1"], "styly": ["grafy/zmena.css?v=vyl-1"], "typy": {"zmena": "rok"}},
     {"skripty": ["grafy/nasobky.js?v=vyl-1"], "styly": ["grafy/nasobky.css?v=vyl-1"], "typy": {"nasobky": "rada"}},
-    {"skripty": ["grafy/vydaje.js?v=vyl-1"], "styly": ["grafy/vydaje.css?v=vyl-1"], "typy": {"prstenec": "rok", "skladba-cas": "rada", "vodopad": "rok"}},
+    {"skripty": ["grafy/vydaje.js?v=klid-1"], "styly": ["grafy/vydaje.css?v=vyl-1"], "typy": {"prstenec": "rok", "skladba-cas": "rada", "vodopad": "rok"}},
     {"skripty": ["grafy/vek.js?v=vyl-1"], "styly": ["grafy/vek.css?v=vyl-1"], "typy": {"pyramida": "rok", "skladba": "rok"}},
     {"skripty": ["grafy/rozklad.js?v=vyl-1"], "styly": ["grafy/rozklad.css?v=vyl-1"], "typy": {"rozklad": "rada"}},
     {"skripty": ["grafy/vejir.js?v=vyl-1"], "styly": ["grafy/vejir.css?v=vyl-1"], "typy": {"vejir": "rada"}},
@@ -322,9 +322,9 @@
   ]}</script>
   <script src="hledani.js?v=vyl-1" defer></script>
   <script src="kde-jsem.js?v=kniha-1" defer></script>
-  <script src="grafy/kniha-grafy.js?v=kniha-1" defer></script>
-  <script src="kniha.js?v=kniha-1" defer></script>
-  <script src="finance.js?v=kniha-1" defer></script>
+  <script src="grafy/kniha-grafy.js?v=klid-1" defer></script>
+  <script src="kniha.js?v=klid-1" defer></script>
+  <script src="finance.js?v=klid-1" defer></script>
   <script src="pristupnost.js?v=vyl-1" defer></script>
 </body>
 </html>

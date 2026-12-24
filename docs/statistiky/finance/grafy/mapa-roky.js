@@ -7,16 +7,12 @@
 //                   divergentní stupnice se středem v nule
 //   mapa-po-letech  malé násobky: mini mapa za každý rok, společná stupnice všech let
 // Volby v adrese: roky-a, roky-b (roky A a B), vyrez (sdílený s typem Mapa),
-// roky-stupnice=kvantily, zmena-mira=relativni, zmena-barvy=rust-modre|pokles-modre.
+// roky-stupnice=kvantily, zmena-mira=relativni, zmena-barvy=pokles-modre (výchozí: růst červeně)|rust-modre.
 // Stavební kameny (podklad, výřezy, stupnice, plátno) jsou z grafy/mapa-zaklad.js.
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;
   const el = S.html;
   const MALE = new Set(['MT', 'LU', 'SG', 'BH', 'MU', 'MV', 'CY']);
-  // Ukazatele, u nichž je vyšší hodnota spíš horší (pokles se pak barví modře).
-  const HORSI = new Set(['dluh-hdp', 'cisty-dluh-hdp', 'uroky-prijmy', 'inflace', 'nezamestnanost', 'nezamestnanost-mladych', 'neet',
-    'neformalni', 'umrtnost', 'umrtnost-do-peti', 'kojenecka-umrtnost', 'platby-domacnosti', 'co2', 'pm25', 'gender-nerovnost',
-    'gini', 'chudoba', 'vrazdy']);
   const procentni = (item) => !item.unit || item.unit.startsWith('%');
   const jednotkaZmeny = (item) => procentni(item) ? 'p. b.' : item.unit;
   const kratke = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
@@ -385,9 +381,8 @@
     const vyrez = zvolVyrez(params, d, b);
     const lzeRelativne = !procentni(item);
     const relativni = lzeRelativne && params.get('zmena-mira') === 'relativni';
-    const horsi = HORSI.has(item.code);
-    const volbaBarev = ['rust-modre', 'pokles-modre'].includes(params.get('zmena-barvy')) ? params.get('zmena-barvy') : horsi ? 'pokles-modre' : 'rust-modre';
-    const obracene = volbaBarev === 'pokles-modre';
+    const volbaBarev = ['rust-modre', 'pokles-modre'].includes(params.get('zmena-barvy')) ? params.get('zmena-barvy') : 'pokles-modre';
+    const obracene = volbaBarev === 'rust-modre';
     const jednotka = relativni ? '%' : jednotkaZmeny(item);
     const rozdil = (kod) => {
       const va = d.hodnota(a, kod), vb = d.hodnota(b, kod);
@@ -399,7 +394,7 @@
     const ovladani = [vyberRoku('Od roku (A)', 'roky-a', d, a, href), vyberRoku('Do roku (B)', 'roky-b', d, b, href)];
     if (lzeRelativne) ovladani.push(S.prepinac('Míra', 'zmena-mira', [[null, 'Rozdíl v jednotkách'], ['relativni', 'Relativně v %']],
       relativni ? 'relativni' : null, href));
-    ovladani.push(S.prepinac('Barvy', 'zmena-barvy', [['rust-modre', 'Růst modře'], ['pokles-modre', 'Pokles modře']], volbaBarev, href));
+    ovladani.push(S.prepinac('Barvy', 'zmena-barvy', [['pokles-modre', 'Růst červeně'], ['rust-modre', 'Růst modře']], volbaBarev, href));
     panel.append(S.lista(...ovladani), S.lista(vyrezNav(vyrez, href)));
 
     const souhrn = el('p', 'mroky-souhrn');
@@ -454,7 +449,7 @@
 
     const presahuje = abs.length && abs.at(-1) > m;
     legendaStupnice(legenda, {skala, dole:presahuje, nahore:presahuje},
-      'Změna ' + b + ' − ' + a + ' · ' + jednotka + ' · ' + (obracene ? 'pokles modře, růst hnědě' : 'růst modře, pokles hnědě'),
+      'Změna ' + b + ' − ' + a + ' · ' + jednotka + ' · ' + (obracene ? 'růst modře, pokles červeně' : 'růst červeně, pokles modře'),
       {znacky:[[-m, (presahuje ? '≤ ' : '') + znamenko(-m)], [0, '0'], [m, (presahuje ? '≥ ' : '') + znamenko(m)]]});
     pata(legenda, plocha);
 
@@ -603,7 +598,7 @@
     id:'mapa-zmena', rodina:'mapa', nazev:'Změna', poradi:64, filtr:true, vsechnyRoky:true, kdy, kresli:kresliZmenu,
     ikona:'M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M10 6v6 M7 9h6',
     metoda:'Barva státu ukazuje změnu mezi rokem A a rokem B (B − A). U ukazatelů v procentech je změna v procentních bodech, u ostatních v jednotkách ukazatele; relativní změna v % se počítá jen ze kladné výchozí hodnoty. ' +
-      'Stupnice je divergentní se středem v nule a souměrná: konce odpovídají 95. percentilu absolutních změn, větší změny mají plnou barvu. Modrá značí růst a hnědá pokles; u ukazatelů, kde je vyšší hodnota horší (dluh, inflace, nezaměstnanost, úmrtnost, emise…), je to naopak, a směr lze přepnout. ' +
+      'Stupnice je divergentní se středem v nule a souměrná: konce odpovídají 95. percentilu absolutních změn, větší změny mají plnou barvu. Červená značí růst a modrá pokles, směr lze přepnout. ' +
       'Šrafa znamená, že chybí údaj aspoň za jeden z obou let. Bublina ukazuje obě hodnoty a změnu.'
   });
   S.registruj({

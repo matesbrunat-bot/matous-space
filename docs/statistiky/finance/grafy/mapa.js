@@ -268,11 +268,12 @@
         if (!z.f.path) { z.odkaz.remove(); z.odkaz = a; }
       }
       kruhySeznam.sort((a, b) => b.rr - a.rr);
+      const smisene = kruhySeznam.some((k) => k.v < 0);
       for (const {kod, rr, v} of kruhySeznam) {
         const z = prvky.get(kod);
         const a = S.svg('a', {href:odkaz(kod), tabindex:'-1', 'data-kod':kod, class:z.odkaz.getAttribute('class'),
           'aria-label':podleKodu.get(kod) ? popisStatu(podleKodu.get(kod)) : kod});
-        const c = S.svg('circle', {r:rr.toFixed(1), class:'mapa-kruh' + (v < 0 ? ' je-zaporny' : '')});
+        const c = S.svg('circle', {r:rr.toFixed(1), class:'mapa-kruh' + (v < 0 ? ' je-zaporny' : smisene ? ' je-kladny' : '')});
         a.append(c);
         body.append(a);
         kruhyPrvky.push({e:c, bod:z.f.point});

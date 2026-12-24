@@ -1,7 +1,7 @@
 'use strict';
 
 // Doplňky Rozpočtové knihy: rovnice rozpočtu nahoře, nástroje (podoba, účel výdajů, roky, hledání,
-// CSV, tisk, prohlídka), kapitoly pod knihou (saldo, kam jde 100 Kč, dluh a majetek, úrovně vlády, EU,
+// CSV, tisk), kapitoly pod knihou (saldo, kam jde 100 Kč, dluh a majetek, úrovně vlády, EU,
 // srovnání s Evropou) a srovnání otevřené položky s ostatními státy.
 // finance.js volá KnihaDoplnky.vykresli(kontext) po vykreslení knihy a poPolozce(...) u otevřené položky.
 window.KnihaDoplnky = (() => {
@@ -141,7 +141,6 @@ window.KnihaDoplnky = (() => {
     tisk.type = 'button';
     tisk.addEventListener('click', () => window.print());
     akce.append(csv, tisk);
-    if (country.profile !== 'weo') akce.prepend(odkaz(k.href({pribeh:'1', podoba:null}), params.has('pribeh') ? 'Prohlídka běží' : 'Prohlídka knihy', 'kniha-tlacitko kniha-pribeh-start'));
     lista.append(akce);
     // Na telefonu se další možnosti schovají pod jeden řádek, aby kniha začínala výš.
     if (!window.matchMedia('(max-width: 40rem)').matches) return lista;
@@ -149,7 +148,7 @@ window.KnihaDoplnky = (() => {
     dalsi.id = 'book-more';
     const souhrn = prvek('summary', null, 'Další možnosti: podoba, roky, hledání, CSV');
     dalsi.append(souhrn, ...lista.childNodes);
-    dalsi.open = !window.matchMedia('(max-width: 40rem)').matches || Boolean(k.params.get('podoba') || k.params.get('vydaje-podle') || k.params.has('pribeh'));
+    dalsi.open = !window.matchMedia('(max-width: 40rem)').matches || Boolean(k.params.get('podoba') || k.params.get('vydaje-podle'));
     const otevreno = sessionStorage.getItem('kniha-vice');
     if (otevreno !== null && window.matchMedia('(max-width: 40rem)').matches) dalsi.open = otevreno === '1' || dalsi.open;
     dalsi.addEventListener('toggle', () => sessionStorage.setItem('kniha-vice', dalsi.open ? '1' : '0'));
@@ -524,47 +523,6 @@ window.KnihaDoplnky = (() => {
     return s;
   }
 
-  // ---------- Prohlídka (příběh) ----------
-  function zastavky(k) {
-    const {country, year} = k;
-    const sp = k.sideSections.TR, sv = k.sideSections.TE;
-    const bp = k.accounts(year, country, sp), bv = k.accounts(year, country, sv);
-    const nejP = k.sortedChildren(sp, sp.root, bp)[0], nejV = k.sortedChildren(sv, sv.root, bv)[0];
-    const tr = castka(bp, sp.root), te = castka(bv, sv.root);
-    const saldo = k.accounts(year, country, {id:'bilance'}).B9?.[1];
-    const m = (x) => k.measured(x, k.measure, k.bases) + ' ' + k.measureUnit(k.measure, k.currency);
-    const z = [{zmeny:{}, text:country.name + ' v roce ' + year + ' vybral ' + m(tr) + ' a utratil ' + m(te) + '. ' +
-      (saldo < 0 ? 'Rozdíl ' + m(-saldo) + ' si musel půjčit.' : saldo > 0 ? 'Zbylo mu ' + m(saldo) + '.' : '')}];
-    if (nejP) z.push({zmeny:{[sp.id]:nejP.code}, text:'Největší příjem: ' + k.bookName(nejP) + ', ' + m(castka(bp, nejP.code)) + ', tedy ' + fmt0(castka(bp, nejP.code) / tr * 100) + ' % všech příjmů. Vpravo vidíš, z čeho se skládá.'});
-    if (nejV) z.push({zmeny:{[sv.id]:nejV.code, strana:'TE'}, text:'Největší výdaj: ' + k.bookName(nejV) + ', ' + m(castka(bv, nejV.code)) + ', tedy ' + fmt0(castka(bv, nejV.code) / te * 100) + ' % všech výdajů.'});
-    const uroky = castka(bv, 'D41PAY');
-    if (uroky != null) z.push({zmeny:{[sv.id]:'D4PAY', strana:'TE'}, text:'Úroky z dluhu stály ' + m(uroky) + '. To je ' + fmt1(uroky / te * 100) + ' % výdajů, peníze, které nejdou na žádnou službu.'});
-    if (castka(bv, 'P51G') != null) z.push({zmeny:{[sv.id]:'P5', strana:'TE'}, text:'Investice do budov, silnic, strojů a vybavení: ' + m(castka(bv, 'P51G')) + '.'});
-    z.push({zmeny:{}, kotva:'kniha-dluh', text:'Pod knihou najdeš kapitoly: saldo podrobněji, kam jde 100 ' + k.currency + ', dluh a jeho věřitele, úrovně vlády a srovnání s Evropou.'});
-    return z;
-  }
-  function pribeh(k) {
-    el('book-story')?.remove();
-    const krok = Number(k.params.get('pribeh'));
-    if (!krok) return;
-    const z = zastavky(k);
-    const i = Math.min(Math.max(1, krok), z.length) - 1;
-    const karta = prvek('aside', 'kniha-pribeh');
-    karta.id = 'book-story';
-    karta.setAttribute('aria-label', 'Prohlídka knihy');
-    karta.setAttribute('aria-live', 'polite');
-    karta.append(prvek('p', 'kniha-pribeh-krok mono', 'Prohlídka · ' + (i + 1) + ' z ' + z.length), prvek('p', 'kniha-pribeh-text', z[i].text));
-    const cist = {prijmy:null, vydaje:null, gfs_prijmy:null, gfs_vydaje:null, strana:null, ucel:null};
-    const nav = prvek('div', 'kniha-pribeh-nav');
-    if (i > 0) nav.append(odkaz(k.href({...cist, ...z[i - 1].zmeny, pribeh:String(i)}), '← Zpět', 'kniha-tlacitko'));
-    if (i < z.length - 1) nav.append(odkaz(k.href({...cist, ...z[i + 1].zmeny, pribeh:String(i + 2)}), 'Další →', 'kniha-tlacitko hlavni'));
-    nav.append(odkaz(k.href({pribeh:null}), 'Ukončit prohlídku', 'kniha-pribeh-konec'));
-    karta.append(nav);
-    el('book-tools').after(karta);
-    for (const [klic, kod] of Object.entries(z[i].zmeny)) if (klic !== 'strana') el('item-' + kod)?.classList.add('zvyrazneno');
-    if (z[i].kotva) requestAnimationFrame(() => el(z[i].kotva)?.scrollIntoView({block:'start'}));
-  }
-
   // ---------- Srovnání otevřené položky ----------
   function poPolozce(k, sekce, polozka, castkaPolozky) {
     if (castkaPolozky == null || k.country.profile === 'weo' || !polozka.parent) return [];
@@ -623,7 +581,6 @@ window.KnihaDoplnky = (() => {
       const dluh = kapitolaDluh(k);
       if (dluh) { const kapitoly = prvek('div', 'kniha-kapitoly'); kapitoly.id = 'book-chapters'; kapitoly.append(dluh); el('book-chart').before(kapitoly); }
     }
-    pribeh(k);
   }
 
   // Odkazy na kapitoly (#kniha-dluh) nesmí přepsat adresu knihy: posunout na kapitolu a adresu nechat.

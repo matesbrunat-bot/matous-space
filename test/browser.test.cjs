@@ -168,7 +168,8 @@ test("statistics overview offers six browsing modes, map links and a quick start
   const mapLinks = await hashParams(page.locator(".zpusob-mapa .zpusob-odkazy a"));
   assert.equal(mapLinks.length, 3);
   assert.ok(mapLinks.every(h => h.get("zobrazeni") === "mapa" && h.get("ukazatel")));
-  assert.ok(mapLinks.some(h => h.get("pribeh")));
+  assert.ok(mapLinks.every(h => !h.has("pribeh")));
+  assert.equal(await page.locator(".pribehy-uvod").count(), 0);
   // Na širokém displeji stojí pět způsobů pod hlavní dlaždicí ve dvou řadách (3 + 2).
   const rows = await tiles.evaluateAll(ts => ts.slice(1).map(t => Math.round(t.getBoundingClientRect().top)));
   assert.equal(new Set(rows).size, 2);

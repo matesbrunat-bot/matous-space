@@ -774,7 +774,7 @@
         textSvg(xs(v), H - 10, S.popisOsy(v), {kotva:'middle', velikost:11}));
     }
     svg.append(mrizka);
-    const B = S.slovnik, barvy = {prijem:B.prijmy, soucet:B.prijmySoucet, vydaj:B.vydaje, 'soucet-vydaje':B.vydajeSoucet, saldo:saldo >= 0 ? B.prijmySoucet : B.pokles};
+    const B = S.slovnik, barvy = {prijem:B.prijmy, soucet:B.prijmySoucet, vydaj:B.vydaje, 'soucet-vydaje':B.vydajeSoucet, saldo:saldo >= 0 ? B.prijmySoucet : B.vydaje};
     kroky.forEach((k, i) => {
       const y = 4 + i * radekH, vys = uzke ? radekH * .45 : radekH * .66, yBar = uzke ? y + radekH - vys - 4 : y + (radekH - vys) / 2;
       const xa = X(Math.min(k.a, k.b)), xb = X(Math.max(k.a, k.b));

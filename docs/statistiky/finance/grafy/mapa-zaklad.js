@@ -25,7 +25,7 @@
 //   pridejNaMapu(el, roh)           prvek přes mapu; roh: 'vlevo-nahore', 'vpravo-nahore',
 //                                   'vlevo-dole', 'vpravo-dole'
 //   V pohledu #mapa (rezim 'pohled') vše uspořádá grafy/mapa-rozvrzeni.js (poradi 95, po ostatních):
-//   lišta vlevo nahoře je jeden řádek, akce (příběhy, tabulka, odkaz, nápověda) jdou do řádku nástrojů
+//   lišta vlevo nahoře je jeden řádek, akce (tabulka, odkaz, nápověda) jdou do řádku nástrojů
 //   panelu, překryvy prvků přes mapu řeší jeho rozmisti(). Nové prvky přes mapu tam zařaď do pořadí.
 //
 // Barvy: S.mapa.stupnice(hodnoty, {typ, tridy, stred, obracene}) vrací barevnou stupnici
@@ -85,17 +85,15 @@
   //                                       ΔE k „mimo výběr“ 8,6
   //   sekvenční tmavý konec #123e97       L* 28,9  kontrast k moři 9,1:1
   //   divergentní střed #cbcdd1 (neutrál) L* 82,4  ΔE k moři 13,0, k „mimo výběr“ 6,6
-  //   divergentní póly #8f401d / #123e97  hnědá–modrá (CVD bezpečná): protan ΔE 21,3, tritan 22,5,
-  //                                       běžné vidění 26,6 → PASS
+  //   divergentní póly #123e97 (méně) / #9b2a2a (více): modrá–červená, stejně jako v grafech (barvy.css)
   //   validate_palette.js --ordinal --surface #f4f8fd (rampy po smíchání v OKLab):
   //     sekvenční 5 tříd #bcd0ee,#8fabd9,#6587c4,#3b63ae,#123e97: monotónní L PASS, kroky ΔL ≥ 0,06 PASS,
   //       jeden odstín (rozptyl 4°) PASS; modré rameno divergentní stupnice obdobně (2°).
-  //     hnědé rameno #cbcdd1→#8f401d: L i kroky PASS; „single hue“ FAIL je dané neutrálním středem (C≈0).
   //     světlý konec 1,47:1 vůči moři: FAIL proti prahu 2:1 validátoru – vědomá volba (L* 82–85):
   //       nízké hodnoty mají zůstat světlé; od moře je odděluje ΔE 13 a obrys --mapa-hranice-svetla.
   const paleta = {
     sekvencni:['#bcd0ee', '#123e97'],
-    divergentni:{zaporne:'#8f401d', stred:'#cbcdd1', kladne:'#123e97'}
+    divergentni:{zaporne:'#123e97', stred:'#cbcdd1', kladne:'#9b2a2a'}
   };
 
   // OKLab (B. Ottosson). barvaNaRgb přijme '#rrggbb' i 'rgb(r,g,b)'.

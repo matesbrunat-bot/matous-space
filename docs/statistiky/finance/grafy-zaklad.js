@@ -49,7 +49,7 @@ const StatGrafy = (() => {
   const slovnik = (() => {
     const zaloha = {stat:'#1649cc', 'stat-2':'#d75f1a', 'stat-3':'#14967a', 'stat-4':'#8f1f5c', median:'#46536a',
       kontext:'#6b84ab', 'kontext-slaba':'#9db1cc', prijmy:'#2458c0', 'prijmy-soucet':'#0c2b70', vydaje:'#9b2a2a',
-      'vydaje-soucet':'#6a1b1b', rust:'#2458c0', pokles:'#9b2a2a', 'rust-tlumena':'#5b84bd', 'pokles-tlumena':'#8e4545', muzi:'#2f5fb3', zeny:'#14967a',
+      'vydaje-soucet':'#6a1b1b', rust:'#9b2a2a', pokles:'#2458c0', 'rust-tlumena':'#8e4545', 'pokles-tlumena':'#5b84bd', muzi:'#2f5fb3', zeny:'#14967a',
       'kat-1':'#2458c0', 'kat-2':'#b07d00', 'kat-3':'#14967a', 'kat-4':'#8f1f5c', 'kat-5':'#6a4ce2', 'kat-zbytek':'#9aa7b8'};
     let cs = null;
     try { cs = getComputedStyle(document.documentElement); } catch {}
@@ -65,7 +65,8 @@ const StatGrafy = (() => {
   const kontext = slovnik.kontext;
   const sekvencni = [[208,225,249], [18,62,151]];       // světle → tmavě modrá
   const hexRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  const divergentni = {zaporne:hexRgb(slovnik.pokles), stred:[239,242,245], kladne:[18,62,151]};
+  // Červená = víc, modrá = méně (stejně jako mapy, S.mapa.paleta).
+  const divergentni = {zaporne:[18,62,151], stred:[239,242,245], kladne:hexRgb(slovnik.rust)};
   const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * Math.max(0, Math.min(1, t)))).join(',') + ')';
 
   // ---------- Měřítka a značky os ----------
@@ -231,7 +232,16 @@ const StatGrafy = (() => {
     prekresli();
   }
   function prekresli() { window.dispatchEvent(new CustomEvent('statgrafy:prekresli')); }
-  document.addEventListener('fullscreenchange', () => requestAnimationFrame(prekresli));
+  // Celá obrazovka posune stránku na začátek; po návratu se místo na stránce obnoví.
+  let posunPredCelou = null;
+  document.addEventListener('fullscreenchange', () => {
+    const y = posunPredCelou;
+    if (!document.fullscreenElement && y != null) { posunPredCelou = null; scrollTo({top:y, behavior:'instant'}); }
+    requestAnimationFrame(() => {
+      if (!document.fullscreenElement && y != null) scrollTo({top:y, behavior:'instant'});
+      prekresli();
+    });
+  });
 
   // ---------- Export ----------
   const styly = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin',
@@ -301,7 +311,7 @@ const StatGrafy = (() => {
     const cela = () => document.fullscreenElement === ram;
     if (document.fullscreenEnabled) {
       const fs = tlacitko(cela() ? 'Zavřít' : 'Celá obrazovka', cela() ? 'Ukončit celou obrazovku' : 'Zobrazit graf na celou obrazovku', () => {
-        if (cela()) document.exitFullscreen(); else ram.requestFullscreen?.().catch(() => {});
+        if (cela()) document.exitFullscreen(); else { posunPredCelou = scrollY; ram.requestFullscreen?.().catch(() => {}); }
       });
       fs.classList.add('graf-cela');
     }

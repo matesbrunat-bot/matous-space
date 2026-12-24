@@ -7,12 +7,12 @@
 //   výřez (segmenty, při nedostatku místa rozbalovací nabídka), skupina států (nabídka místo řady
 //   čipů z grafy/mapa-skupiny.js), znázornění a ⚙ Nastavení mapy (vrstva, doplnění, stupnice,
 //   střed, popisky) jako vyskakovací panel.
-// - Akce (příběhy, tabulka, odkaz na pohled, nápověda klávesnice) jdou do řádku nástrojů panelu
+// - Akce (tabulka, odkaz na pohled, nápověda klávesnice) jdou do řádku nástrojů panelu
 //   vedle Celé obrazovky / PNG / SVG / CSV (.mapa-akce).
 // - Vpravo nahoře hledání a přiblížení, vlevo nahoře pod lištou vložka Evropy, vlevo dole legenda,
-//   vpravo dole karta příběhu, vpravo detail státu. Když se prvky přes mapu překrývají (nízké či
-//   úzké okno, otevřený detail), rozmisti() zúží lištu, sbalí hledání do ikony, posune kartu nebo
-//   legendu a nakonec skryje méně důležitý prvek (vložku, kartu).
+//   vpravo detail státu. Když se prvky přes mapu překrývají (nízké či
+//   úzké okno, otevřený detail), rozmisti() zúží lištu, sbalí hledání do ikony
+//   a nakonec skryje vložku.
 // - Na úzkém displeji zůstane nad mapou jen tlačítko Nastavení (spodní list <dialog> s lištou
 //   i akcemi), ikona hledání a přiblížení; legenda je sbalená do pilulky.
 // - Při výrazné změně výšky okna se mapa překreslí (výška mapy se řídí oknem).
@@ -99,14 +99,12 @@
     const akce = el('div', 'mapa-akce');
     akce.setAttribute('role', 'group');
     akce.setAttribute('aria-label', 'Další možnosti mapy');
-    const pribehy = obal.querySelector('.mapa-pribehy');
     const pristupnost = panel.querySelector('.mapa-pr-lista');
     const napoveda = panel.querySelector('.mapa-pr-napoveda');
     const hledani = obal.querySelector('.mapa-hledani');
     const odkaz = hledani?.querySelector('.mapa-hledani-odkaz');
     const hlaseni = hledani?.querySelector('.mapa-hledani-stav');
     const tlacitkoTabulky = pristupnost?.querySelector('.mapa-pr-prepinac');
-    if (pribehy) akce.append(pribehy);
     const prave = el('div', 'mapa-akce-prave');
     if (tlacitkoTabulky) prave.append(tlacitkoTabulky);
     if (odkaz) { odkaz.classList.add('mapa-akce-odkaz'); prave.append(odkaz); }
@@ -203,13 +201,10 @@
     const legenda = api.legenda;
     function rozmisti() {
       if (!obal.isConnected || list.open) return;
-      const karta = obal.querySelector('.mapa-pribeh-karta');
       const detail = panel.querySelector('.mapa-detail:not([hidden])');
       // výchozí stav
       ovladani.classList.remove('je-kompaktni');
       vlozka?.classList.remove('je-v-ceste');
-      karta?.classList.remove('je-v-ceste');
-      rohy['vpravo-dole'].style.bottom = rohy['vlevo-dole'].style.bottom = '';
       if (hledani) hledani.classList.toggle('je-sbalene', uzky.matches);
 
       if (!uzky.matches) {
@@ -217,28 +212,10 @@
         if (prekryv(obdelnik(ovladani), obdelnik(rohy['vpravo-nahore']), 10)) ovladani.classList.add('je-kompaktni');
         if (hledani && prekryv(obdelnik(ovladani), obdelnik(rohy['vpravo-nahore']), 10)) hledani.classList.add('je-sbalene');
       }
-      // 2. karta příběhu vs. legenda: menší z nich se posune nad druhou, jinak karta ustoupí
-      const rl = obdelnik(legenda), rk = obdelnik(karta);
-      if (prekryv(rl, rk)) {
-        const vyskaMapy = obal.clientHeight;
-        if (rl.height * rl.width <= rk.height * rk.width) {
-          rohy['vlevo-dole'].style.bottom = 'calc(' + Math.ceil(rk.height) + 'px + .9rem)';
-          if (prekryv(obdelnik(legenda), obdelnik(ovladani)) || rk.height + rl.height + 30 > vyskaMapy) rohy['vlevo-dole'].style.bottom = '';
-        } else {
-          rohy['vpravo-dole'].style.bottom = 'calc(' + Math.ceil(rl.height) + 'px + .9rem)';
-        }
-        if (prekryv(obdelnik(legenda), obdelnik(karta)) || prekryv(obdelnik(karta), obdelnik(rohy['vpravo-nahore']))) {
-          rohy['vpravo-dole'].style.bottom = rohy['vlevo-dole'].style.bottom = '';
-          karta.classList.add('je-v-ceste');
-        }
-      }
-      // s otevřeným detailem na užší mapě by karta zakryla střed mapy (často i vybraný stát)
-      if (karta && detail && !uzky.matches && obal.clientWidth < 1000) karta.classList.add('je-v-ceste');
-      if (karta && prekryv(obdelnik(karta), obdelnik(detail))) karta.classList.add('je-v-ceste');
-      // 3. vložka ustoupí všemu ostatnímu
+      // 2. vložka ustoupí všemu ostatnímu
       if (vlozka) {
         const rv = obdelnik(vlozka);
-        if ([legenda, karta, detail, rohy['vpravo-nahore']].some((e) => prekryv(rv, obdelnik(e)))) vlozka.classList.add('je-v-ceste');
+        if ([legenda, detail, rohy['vpravo-nahore']].some((e) => prekryv(rv, obdelnik(e)))) vlozka.classList.add('je-v-ceste');
       }
     }
     let snimek = 0;

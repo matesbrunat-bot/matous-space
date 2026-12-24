@@ -14,7 +14,8 @@
   const radky = {husta:15, volna:32};
   const oblasti = [...Object.entries(G.oblastiNazvy), ['jine', 'Ostatní']];
   const nazevOblasti = Object.fromEntries(oblasti);
-  const barvaKladna = G.slovnik.rustTlumena, barvaZaporna = G.slovnik.poklesTlumena;
+  // Modrá je základ; když jsou v grafu i záporné hodnoty, kladné jsou červeně a záporné modře.
+  const barvaZakladni = G.slovnik.poklesTlumena, barvaKladna = G.slovnik.rustTlumena;
   const cesky = new Intl.Collator('cs');
   let sledovani = null;
   // Posun seznamu si pamatujeme sami: překreslení stránky ho jinak ztratí.
@@ -233,6 +234,7 @@
       return casti;
     };
 
+    const smisene = polozky.some((p) => p.entry?.value < 0);
     const telogr = G.svg('g', {class:'zeb-radky'});
     let y = 0;
     const polohy = new Map();
@@ -270,7 +272,7 @@
         a.append(G.svg('line', {x1:x(p.skupina.median), x2:x(p.skupina.median), y1:y, y2:y + vyskaRadku, class:'zeb-median-oblasti'}));
       }
       const v = entry.value, xv = x(v);
-      const barva = jePrvni ? G.barvyRad[0] : jePeer ? G.barvyRad[1] : v < 0 ? barvaZaporna : barvaKladna;
+      const barva = jePrvni ? G.barvyRad[0] : jePeer ? G.barvyRad[1] : v > 0 && smisene ? barvaKladna : barvaZakladni;
       if (rokSrovnani) {
         const r = Math.max(3.5, Math.min(5, vyskaRadku * .22));
         if (stare != null) {
@@ -345,7 +347,7 @@
         if (druh === 'dutý') lg.append(G.svg('circle', {cx:lx + 6, cy, r:4, class:'zeb-bod-stary', stroke:'var(--ink)'}));
         else if (druh === 'plný') lg.append(G.svg('circle', {cx:lx + 6, cy, r:4, fill:'var(--ink)'}));
         else if (druh.startsWith('cara')) lg.append(G.svg('line', {x1:lx + 6, x2:lx + 6, y1:cy - 7, y2:cy + 6, class:'zeb-ref zeb-' + druh.replace('cara', 'ref')}));
-        else if (druh === 'oblast') lg.append(G.svg('rect', {x:lx, y:cy - 5, width:12, height:10, fill:barvaKladna}));
+        else if (druh === 'oblast') lg.append(G.svg('rect', {x:lx, y:cy - 5, width:12, height:10, fill:barvaZakladni}));
         else if (druh.startsWith('pruh')) lg.append(G.svg('rect', {x:lx, y:cy - 5, width:12, height:10, fill:G.barvyRad[druh === 'pruh0' ? 0 : 1]}));
         lg.append(G.svg('text', {x:druh === 'text' ? lx : lx + 18, y:ly, class:'zeb-legenda-text'}, text));
         lx += w;

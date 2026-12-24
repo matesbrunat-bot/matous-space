@@ -198,8 +198,6 @@ Stránky čtou malé listy z `data/v1/`. Úplný export slouží ke stažení na
 
 Směr ukazatelů („vyšší hodnota je obvykle lepší / horší“) a referenční hranice a cíle (Maastricht 60 % a −3 % HDP, inflační cíl 2 %, NATO 2 % HDP, cíle OSN, WHO) nejsou v datech. Jsou jen na webu v jediném souboru `docs/statistiky/finance/hranice.js` (`StatHranice`), ze kterého čte mapa (střed divergentní stupnice), časové řady a žebříček (čárkovaná čára), popis jednotky ve srovnání a graf Vzdálenost od cíle.
 
-Čísla v příbězích na úvodu nesou atribut `data-overeni` a test `test/pribehy.test.cjs` je přepočítá z `finance-eu.json`. Denní import tento test nespouští, takže revize dat import nezastaví; po aktualizaci dat stačí čísla v textu upravit.
-
 ### Import (`statistiky/`)
 
 | Soubor | Úloha |

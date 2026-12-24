@@ -106,8 +106,8 @@
     if (extremy) {
       const ostatni = staty.filter((d) => !role.has(d)).sort((a, b) => b.zmena - a.zmena);
       const rust = ostatni[0], pokles = ostatni.at(-1);
-      if (rust && rust.zmena > 0) role.set(rust, {barva:G.barvyRad[2], nazev:rust.country.name, trida:'rust', popis:'největší růst'});
-      if (pokles && pokles !== rust && pokles.zmena < 0) role.set(pokles, {barva:G.barvyRad[3], nazev:pokles.country.name, trida:'pokles', popis:'největší pokles'});
+      if (rust && rust.zmena > 0) role.set(rust, {barva:G.barvyRad[3], nazev:rust.country.name, trida:'rust', popis:'největší růst'});
+      if (pokles && pokles !== rust && pokles.zmena < 0) role.set(pokles, {barva:G.barvyRad[2], nazev:pokles.country.name, trida:'pokles', popis:'největší pokles'});
     }
     const median0 = series.get(od).median, median1 = series.get(year).median;
     const ukazMedian = !druhy && !poradi && median0 != null && median1 != null;

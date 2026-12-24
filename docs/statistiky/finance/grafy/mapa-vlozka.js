@@ -2,8 +2,8 @@
 
 // Rozšíření mapy hodnot: vložená mapa Evropy ve výřezu Svět.
 // Jen v samostatném zobrazení (rezim 'pohled') a na šířku aspoň 700 px. Vložka leží
-// vlevo nahoře pod lištou nad severním Pacifikem (vlevo dole je legenda, vpravo dole karta příběhu
-// a Austrálie), přebírá výplně hlavní mapy při každém přebarvení a kliknutím přiblíží mapu na Evropu.
+// vlevo nahoře pod lištou nad severním Pacifikem (vlevo dole je legenda,
+// vpravo dole Austrálie), přebírá výplně hlavní mapy při každém přebarvení a kliknutím přiblíží mapu na Evropu.
 // Když se nevejde vedle legendy nebo detailu, grafy/mapa-rozvrzeni.js ji skryje (třída je-v-ceste).
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;

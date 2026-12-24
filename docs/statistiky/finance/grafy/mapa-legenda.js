@@ -265,7 +265,7 @@
       const klic = el('div', 'mapa-klic-kruhy');
       klic.append(s);
       if (stav.viditelne.some((e) => e.value < 0)) {
-        klic.append(el('span', 'mapa-klic-zaporne', 'Záporná hodnota · plocha podle absolutní velikosti'));
+        klic.append(el('span', 'mapa-klic-kladne', 'Kladná hodnota'), el('span', 'mapa-klic-zaporne', 'Záporná hodnota · plocha podle absolutní velikosti'));
       }
       telo.append(klic);
     }

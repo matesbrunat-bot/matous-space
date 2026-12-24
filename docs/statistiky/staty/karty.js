@@ -486,13 +486,17 @@
     const ticket = ++generation;
     repairLink();
     const {countries, topic, year} = controls(new URLSearchParams(location.hash.slice(1)));
-    el('country-sheet').hidden = true;
-    el('card-status').hidden = false;
+    // Při změně výběru zůstane dosavadní karta, dokud nedorazí nová data (stránka se nezkrátí a neposkočí).
+    const first = el('country-sheet').hidden;
+    el('country-sheet').setAttribute('aria-busy', 'true');
+    el('card-status').hidden = !first;
     el('card-status').textContent = 'Načítání datových listů…';
     el('card-status').className = 'notice stav-nacitani';
     try {
       const sheets = await Promise.all(countries.map((country) => store.profile(country.code, topic)));
       if (ticket !== generation) return;
+      const release = StatNavigace.drzPosun(document.querySelector('main'));
+      try {
       const rows = store.data.indicators.items.filter((metric) => metric.topic === topic);
       describe(countries, topic, rows);
       const pyramid = el('card-pyramid');
@@ -524,6 +528,8 @@
       el('card-status').className = 'notice';
       el('card-status').hidden = rows.length > 0;
       if (!rows.length) el('card-status').textContent = 'Pro tento výběr chybějí tematické ukazatele.';
+      el('country-sheet').removeAttribute('aria-busy');
+      } finally { release(); }
     } catch (error) {
       if (ticket === generation) failed(error);
     }
@@ -556,6 +562,7 @@
 
   function failed(error) {
     console.error(error);
+    el('country-sheet').hidden = true;
     el('card-status').hidden = false;
     const retry = node('button', 'Zkusit znovu');
     retry.type = 'button';

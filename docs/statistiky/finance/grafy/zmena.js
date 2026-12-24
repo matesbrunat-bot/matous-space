@@ -227,6 +227,6 @@
     ikona:'M10 2v15 M10 4h8 M4 8h6 M10 12h5 M7 16h3',
     kdy:({section}) => section.id !== 'vek',
     kresli,
-    metoda:'Pruh ukazuje, o kolik se hodnota státu změnila mezi výchozím a zvoleným rokem: doprava (modře) růst, doleva (hnědě) pokles. U procentních ukazatelů je změna v procentních bodech, volbou „v %“ ji přepočteš na relativní změnu (jen u kladného výchozího údaje). Svislá přerušovaná čára je medián změny států EU. Činky ukazují místo změny obě hodnoty: prázdný kroužek výchozí rok, plný bod zvolený rok. Přerušovaný obrys značí zlom v řadě mezi oběma roky.'
+    metoda:'Pruh ukazuje, o kolik se hodnota státu změnila mezi výchozím a zvoleným rokem: doprava (červeně) růst, doleva (modře) pokles. U procentních ukazatelů je změna v procentních bodech, volbou „v %“ ji přepočteš na relativní změnu (jen u kladného výchozího údaje). Svislá přerušovaná čára je medián změny států EU. Činky ukazují místo změny obě hodnoty: prázdný kroužek výchozí rok, plný bod zvolený rok. Přerušovaný obrys značí zlom v řadě mezi oběma roky.'
   });
 })();

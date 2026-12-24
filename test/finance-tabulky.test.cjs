@@ -532,7 +532,7 @@ test('World Bank and UN topics appear in the topic select, on cards with three-d
   assert.match(await page.locator('#view').innerText(), /Emise CO₂ na obyvatele/);
 });
 
-// ---------- Pohled Mapa světa a příběhy na mapě ----------
+// ---------- Pohled Mapa světa ----------
 
 test('map view opens from the menu with the map family only, a country link and the indicator carried over', async (t) => {
   const page = await open(t, 'zobrazeni=srovnani&ukazatel=zdravi.doziti&stat=CZ&typ=poradi');
@@ -559,103 +559,52 @@ test('direct #mapa address marks the menu item and draws the map', async (t) => 
   await page.locator('.mapa-svg a[data-kod]').first().waitFor();
   assert.equal(await page.locator('#finance-nav [data-view=mapa]').getAttribute('aria-current'), 'page');
   assert.ok(await page.locator('.mapa-svg a[data-kod]').count() > 100);
-  assert.equal(await page.locator('.mapa-pribehy-tlacitko').count(), 1);
 });
 
-test('map stories open from the menu, show a caption card and step through prev/next', async (t) => {
-  const page = await open(t, 'zobrazeni=mapa&ukazatel=zdravi.doziti');
-  const tlacitko = page.locator('.mapa-pribehy-tlacitko');
-  await tlacitko.waitFor();
-  assert.equal(await page.locator('.mapa-pribeh-karta').count(), 0);
-  await tlacitko.click();
-  assert.equal(await tlacitko.getAttribute('aria-expanded'), 'true');
-  const polozky = page.locator('.mapa-pribehy-seznam a');
-  assert.ok(await polozky.count() >= 4 && await polozky.count() <= 6);
-  await polozky.first().click();
-  const karta = page.locator('.mapa-pribeh-karta');
-  await karta.waitFor();
-  await page.waitForFunction(() => document.querySelector('#compare-item').value === 'inflace');
-  assert.match(await karta.locator('.mapa-pribeh-poradi').textContent(), /^Příběh 1 z \d$/);
-  assert.match(await karta.locator('.mapa-pribeh-zdroj').textContent(), /Spotřebitelská inflace · rok 2022/);
-  assert.equal(await page.locator('.mapa-cas-vyber select').inputValue(), '2022');
-  assert.equal(await page.locator('#finance-nav [aria-current="page"]').textContent(), 'Mapa světa');
-  await karta.getByRole('link', {name:/^Další příběh: /}).click();
-  await page.waitForFunction(() => document.querySelector('.mapa-pribeh-poradi')?.textContent.startsWith('Příběh 2 '));
-  assert.equal(await page.locator('.mapa-cas-vyber select').inputValue(), '2023');
-  await page.locator('.mapa-pribeh-karta').getByRole('link', {name:/^Předchozí příběh: /}).click();
-  await page.waitForFunction(() => document.querySelector('.mapa-pribeh-poradi')?.textContent.startsWith('Příběh 1 '));
-  await page.locator('.mapa-pribeh-karta').getByRole('link', {name:'Zavřít příběh'}).click();
-  await page.waitForFunction(() => !new URLSearchParams(location.hash.slice(1)).has('pribeh'));
-  // Pohled se po změně adresy překreslí; tlačítko existuje i ve starém DOM, proto čekej na zmizení karty.
-  await page.waitForFunction(() => !document.querySelector('.mapa-pribeh-karta'));
-  await page.locator('.mapa-pribehy-tlacitko').waitFor();
-  assert.equal(await page.locator('.mapa-cas-vyber select').inputValue(), '2022');
+test('old story links open the same view without the story', async (t) => {
+  const page = await open(t, 'zobrazeni=mapa&ukazatel=ekonomika.inflace&rok=2022&vyrez=evropa&pribeh=inflace-2022');
+  await page.locator('.mapa-svg a[data-kod]').first().waitFor();
+  const params = new URLSearchParams(new URL(page.url()).hash.slice(1));
+  assert.equal(params.has('pribeh'), false);
+  assert.equal(params.get('rok'), '2022');
+  assert.equal(await page.locator('.mapa-pribehy, .mapa-pribeh-karta').count(), 0);
 });
 
-test('map story captions quote numbers computed from the comparison data', async () => {
-  const vm = require('node:vm');
-  const fsSync = require('node:fs');
-  const v1 = path.join(docs, 'statistiky/data/v1');
-  const katalog = JSON.parse(fsSync.readFileSync(path.join(v1, JSON.parse(fsSync.readFileSync(path.join(v1, 'index.json'))).catalog)));
-  const jmena = new Map(katalog.countries.map((c) => [c.code, c.name]));
-  const eu = new Set(katalog.countries.filter((c) => c.eu).map((c) => c.code));
-  const rada = (kod) => {
-    const soubor = fsSync.readdirSync(path.join(v1, 'srovnani')).find((f) => f.startsWith(kod + '.') && f.endsWith('.json'));
-    const roky = JSON.parse(fsSync.readFileSync(path.join(v1, 'srovnani', soubor))).years;
-    return (rok) => new Map(Object.entries(roky[rok] || {}).filter(([, v]) => Number.isFinite(v?.[0])).map(([k, v]) => [k, v[0]]));
-  };
-  const kontext = {StatGrafy:{mapa:{rozsir() {}}}};
-  vm.runInNewContext(fsSync.readFileSync(path.join(docs, 'statistiky/finance/grafy/mapa-pribehy.js'), 'utf8'), kontext);
-  const pribehy = new Map(kontext.StatGrafy.mapa.pribehy.map((p) => [p.id, p]));
-  assert.ok(pribehy.size >= 4 && pribehy.size <= 6);
-  const f1 = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:1, maximumFractionDigits:1});
-  const cislo = (v) => f1.format(v).replace('-', '−');
-  const median = (a) => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
-  const euHodnoty = (m) => [...m].filter(([k]) => eu.has(k));
-  const sestupne = (m) => [...m].sort((a, b) => b[1] - a[1]);
-  const obsahuje = (id, ...casti) => { for (const c of casti) assert.ok(pribehy.get(id).text.includes(c), id + ': „' + c + '“ v „' + pribehy.get(id).text + '“'); };
-  const kat = katalog.indicators.items;
-  for (const p of pribehy.values()) {
-    const [, kod] = p.ukazatel.split('.');
-    const ukazatel = kat.find((i) => i.code === kod);
-    assert.ok(ukazatel?.years.includes(p.rok), p.id);
-    assert.equal(ukazatel.name, p.nazevUkazatele, p.id);
+test('red means more and blue means less in charts and maps', async (t) => {
+  const page = await open(t, 'zobrazeni=mapa&ukazatel=dluh.dluh-hdp');
+  await page.locator('.mapa-svg a[data-kod]').first().waitFor();
+  const cervena = (rgb) => { const [r, , b] = rgb.match(/\d+/g).map(Number); return r > b; };
+  const barvy = await page.evaluate(() => {
+    const G = StatGrafy, s = G.mapa.stupnice([-10, 0, 10], {typ:'spojita', stred:0});
+    return [[s.barva(10), s.barva(-10)], [G.divergentni.kladne.join(), G.divergentni.zaporne.join()]];
+  });
+  for (const [vic, mene] of barvy) { assert.equal(cervena(vic), true); assert.equal(cervena(mene), false); }
+});
+
+// Každé nastavení nechá stránku na místě: použitý prvek se na obrazovce nesmí pohnout.
+test('changing a setting never moves the page', async (t) => {
+  const mista = [
+    ['zobrazeni=srovnani&ukazatel=dluh.dluh-hdp&typ=poradi', '#compare-year', '2020'],
+    ['zobrazeni=srovnani&ukazatel=dluh.dluh-hdp&typ=zmena', '#compare-item', 'uroky-prijmy'],
+    ['zobrazeni=srovnani&ukazatel=dluh.dluh-hdp&typ=poradi', '#annual-visual [aria-label="Nižší graf"]'],
+    ['zobrazeni=mapa&ukazatel=dluh.dluh-hdp', '#compare-year', '2020'],
+    ['zobrazeni=vyvoj&ukazatel=dluh.dluh-hdp', '#trend-year', '2019']
+  ];
+  for (const [adresa, prvek, hodnota] of mista) for (const sirka of [1280, 390]) {
+    const page = await open(t, adresa, sirka);
+    await page.locator('#annual-visual svg, #trend-drawing .trend-line').first().waitFor({state:'attached'});
+    await page.waitForTimeout(700);
+    const pred = await page.locator(prvek).first().evaluate((e) => {
+      scrollBy(0, e.getBoundingClientRect().top - 90);
+      return {y:scrollY, top:e.getBoundingClientRect().top};
+    });
+    assert.ok(pred.y > 40, adresa + ' ' + sirka);
+    if (hodnota) await page.locator(prvek).selectOption(hodnota); else await page.locator(prvek).first().evaluate((e) => e.click());
+    await page.waitForTimeout(900);
+    const po = await page.locator(prvek).first().evaluate((e) => e.getBoundingClientRect().top);
+    assert.ok(Math.abs(po - pred.top) < 4, adresa + ' ' + prvek + ' ' + sirka + ': ' + pred.top + ' → ' + po);
+    await page.close();
   }
-
-  const inflace = rada('inflace');
-  const i21 = euHodnoty(inflace('2021')), i22 = euHodnoty(inflace('2022')), i23 = euHodnoty(inflace('2023'));
-  assert.equal(i22.length, 27);
-  obsahuje('inflace-2022', cislo(median(i21.map((e) => e[1]))) + ' % v roce 2021', 'na ' + cislo(median(i22.map((e) => e[1]))) + ' %',
-    ...sestupne(i22).slice(0, 3).map(([k, v]) => jmena.get(k) + ' ' + cislo(v) + ' %'), i22.filter((e) => e[1] >= 10).length + ' z 27 států EU');
-  obsahuje('inflace-2023', 'klesl na ' + cislo(median(i23.map((e) => e[1]))) + ' %', ...sestupne(i23).slice(0, 4).map(([k, v]) => jmena.get(k) + ' ' + cislo(v) + ' %'));
-
-  const dluh = euHodnoty(rada('dluh-hdp')('2025'));
-  assert.equal(dluh.length, 27);
-  const [prvni, druhy] = sestupne(dluh);
-  obsahuje('dluh-2025', dluh.filter((e) => e[1] > 60).length + ' z 27 států EU', 'pět z nich', jmena.get(prvni[0]) + ' (' + cislo(prvni[1]) + ' %)',
-    jmena.get(druhy[0]) + ' (' + cislo(druhy[1]) + ' %)', 'Česko má ' + cislo(new Map(dluh).get('CZ')) + ' %');
-  assert.equal(dluh.filter((e) => e[1] > 100).length, 5);
-
-  const doziti = rada('doziti'), d19 = doziti('2019'), d21 = doziti('2021');
-  const pokles = [...d21].filter(([k]) => d19.has(k)).map(([k, v]) => [k, v - d19.get(k)]).sort((a, b) => a[1] - b[1]);
-  assert.equal(pokles.length, jmena.size);
-  const [bo, py, mx] = pokles;
-  assert.deepEqual([bo[0], py[0], mx[0]], ['BO', 'PY', 'MX']);
-  obsahuje('doziti-2021', 've ' + pokles.filter((e) => e[1] < 0).length + ' ze ' + pokles.length + ' států', 'z ' + cislo(d19.get('BO')) + ' na ' + cislo(d21.get('BO')) + ' roku',
-    'o ' + cislo(-py[1]), 'o ' + cislo(-mx[1]) + ' roku', 'Česko ztratilo ' + cislo(d19.get('CZ') - d21.get('CZ')) + ' roku');
-
-  const rust = rada('rust-populace')('2024');
-  const vzestupne = sestupne(rust).reverse();
-  obsahuje('populace-2024', 've ' + vzestupne.filter((e) => e[1] < 0).length + ' ze ' + rust.size + ' států', 'v ' + euHodnoty(rust).filter((e) => e[1] < 0).length + ' státech EU',
-    ...vzestupne.slice(0, 3).map(([k, v], i) => (i === 0 ? jmena.get(k) : '') + ' (' + cislo(v) + ' %)'));
-  const nejvic = sestupne(rust);
-  // Jen státy Perského zálivu (výřez Blízký východ); Katar je zároveň nejrychlejší ze všech.
-  const zaliv = sestupne(new Map(['QA', 'AE', 'SA', 'OM', 'KW', 'BH'].filter((k) => rust.has(k)).map((k) => [k, rust.get(k)])));
-  assert.equal(nejvic[0][0], 'QA');
-  assert.deepEqual(zaliv.slice(0, 4).map(([k]) => k), ['QA', 'AE', 'SA', 'OM']);
-  obsahuje('populace-zaliv-2024', 'Katar (' + cislo(rust.get('QA')) + ' %)', ...zaliv.slice(1, 4).map(([, v]) => ' (' + cislo(v) + ' %)'),
-    'v Kuvajtu jen o ' + cislo(rust.get('KW')) + ' %', 've ' + nejvic.filter((e) => e[1] > 2.5).length + ' ze ' + rust.size + ' států');
-  assert.ok(!/Čad/.test(pribehy.get('populace-zaliv-2024').text));
 });
 
 // Řádek „kde jsem“ (kde-jsem.js) a hledání ukazatele a státu (hledani.js) jen mění parametry adresy.

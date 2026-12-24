@@ -67,7 +67,7 @@
 [data-page="mapa"] #annual-visual { padding: .4rem .55rem .55rem; }
 [data-page="mapa"] #annual-visual > .graf-nastroje { margin: 0 0 .35rem; }
 [data-page="mapa"] #annual-visual .graf-nastroje :is([aria-label="Nižší graf"], [aria-label="Vyšší graf"], .graf-vyska) { display: none; }
-[data-page="mapa"] #annual-visual :is(.graf-nastroje button, .visual-download, .mapa-akce button, .mapa-pribehy-tlacitko) {
+[data-page="mapa"] #annual-visual :is(.graf-nastroje button, .visual-download, .mapa-akce button) {
   min-height: 1.85rem; margin: 0; padding: .25rem .6rem; border: 1px solid #afc7e5; background: #f8fbff; color: var(--cover);
   box-shadow: none; font: 550 .76rem/1 var(--sans, system-ui); }
 [data-page="mapa"] #annual-visual :is(.graf-nastroje button, .visual-download, .mapa-akce button):hover { background: #dbe9fb; }
@@ -99,12 +99,9 @@
 [data-page="mapa"] #annual-visual[data-type="mapa"] > :is(.mapa-pr-souhrn, .mapa-pr-tabulka) { margin: .55rem 0 0; }
 [data-page="mapa"] #annual-visual[data-type="mapa"]:fullscreen { align-content: start; padding: .8rem 1rem; }
 
-/* Akce v řádku nástrojů: Příběhy vlevo, Tabulka · Odkaz · ? vpravo */
+/* Akce v řádku nástrojů: Tabulka · Odkaz · ? vpravo */
 .mapa-akce { display: flex; align-items: center; justify-content: space-between; gap: .3rem; min-width: 0; }
 .mapa-akce-prave { position: relative; display: flex; align-items: center; gap: .3rem; margin-left: auto; }
-[data-page="mapa"] #annual-visual .mapa-akce .mapa-pribehy-tlacitko { border-color: #173981; background: #173981; color: #fff; }
-[data-page="mapa"] #annual-visual .mapa-akce .mapa-pribehy-tlacitko:hover { background: #244fa6; }
-.mapa-akce .mapa-pribehy-nabidka { z-index: 12; max-height: min(28rem, 70vh) !important; }
 .mapa-akce .mapa-pr-otaznik { min-width: 1.85rem; padding-inline: .4rem; }
 .mapa-akce .mapa-hledani-odkaz .mapa-hledani-ikona { width: .85rem; height: .85rem; }
 [data-page="mapa"] #annual-visual .mapa-akce .mapa-pr-tlacitko[aria-expanded="true"] { border-color: #173981; background: #173981; color: #fff; }
@@ -189,10 +186,9 @@
   [data-page="mapa"] #annual-visual[data-type="mapa"] .mapa-detail { max-height: calc(var(--mapa-detail-vyska, 32rem) - 1rem); }
 }
 
-/* ---------- Vodoznak roku vpravo dole; ustoupí kartě příběhu a detailu ---------- */
+/* ---------- Vodoznak roku vpravo dole; ustoupí detailu ---------- */
 [data-page="mapa"] .mapa-cas-vodoznak { left: auto; right: 1rem; bottom: .1rem; font-size: clamp(3rem, 6vw, 5.5rem); transition: opacity .2s; }
-[data-page="mapa"] .mapa-obal:is(.ma-detail, :has(.mapa-pribeh-karta:not(.je-v-ceste))) .mapa-cas-vodoznak { opacity: 0; }
-.mapa-pribeh-karta.je-v-ceste { display: none; }
+[data-page="mapa"] .mapa-obal.ma-detail .mapa-cas-vodoznak { opacity: 0; }
 
 /* Spodní list s nastavením (jen úzký displej, <dialog>) */
 .mapa-list { width: 100%; max-width: none; max-height: min(85dvh, 44rem); margin: auto 0 0; padding: 0; overflow-y: auto; overscroll-behavior: contain;
@@ -214,16 +210,10 @@
 .mapa-list-telo .mapa-volby-obsah { padding: .9rem 0 0; border-top: 1px solid #c3d5ec; }
 .mapa-list-telo .mapa-volby-obsah .graf-lista + .graf-lista { margin-top: .9rem; }
 .mapa-list-telo .mapa-vrstvy-lista + .graf-lista:not(.mapa-vrstvy-lista) { padding-top: .9rem; border-top: 1px solid #c3d5ec; }
-/* akce v listu: příběhy jako seznam, tlačítka v řadě */
+/* akce v listu: tlačítka v řadě */
 .mapa-list-telo .mapa-akce { display: grid; gap: .9rem; padding-top: .9rem; border-top: 1px solid #c3d5ec; }
 .mapa-list-telo .mapa-akce-prave { flex-wrap: wrap; margin: 0; }
 .mapa-list-telo .mapa-akce-prave button { min-height: 2.6rem !important; padding-inline: .9rem !important; font-size: .86rem !important; }
-.mapa-list-telo .mapa-pribehy-tlacitko { display: none !important; }
-.mapa-list-telo .mapa-pribehy-nabidka, .mapa-list-telo .mapa-pribehy-nabidka[hidden] { position: static; display: block !important; width: auto; max-height: none !important; padding: 0;
-  border: 0; background: none; box-shadow: none; }
-.mapa-list-telo .mapa-pribehy-nadpis { margin: 0 0 .35rem; color: var(--ink); font: 600 .86rem/1.3 var(--sans, system-ui); }
-.mapa-list-telo .mapa-pribehy-seznam a { padding-inline: 2.2rem .5rem; border-bottom: 1px solid #dbe6f4; }
-.mapa-list-telo .mapa-pribehy-seznam a::before { left: .5rem; }
 .mapa-list-telo .mapa-pr-napoveda { position: static; width: auto; box-shadow: none; }
 @media (prefers-reduced-motion: no-preference) {
   .mapa-list[open] { animation: mapa-list-vyjet .22s ease-out; }

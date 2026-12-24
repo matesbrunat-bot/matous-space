@@ -48,7 +48,7 @@
 svg.graf-hlavni .mapa-popisek text { fill:#0d2547; stroke:#f7fbff; stroke-width:4px; }
 svg.graf-hlavni .mapa-popisek .mapa-popisek-hodnota { fill:#233f63; }
 .mapa-legenda .mapa-klic-nazev, .mapa-legenda .mapa-znacky, .mapa-legenda .mapa-trida small, .mapa-legenda .mapa-pata,
-.mapa-legenda .mapa-klic-zaporne { color:#203d62; }
+.mapa-legenda :is(.mapa-klic-kladne,.mapa-klic-zaporne) { color:#203d62; }
 .mapa-legenda .mapa-kruhy-klic text { fill:#203d62; }
 
 @media (max-width:40rem) {

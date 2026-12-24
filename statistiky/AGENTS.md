@@ -4,13 +4,19 @@ Před prací přečti [CLAUDE.md](CLAUDE.md) v této složce. Jeho aktuální zn
 
 Platí pro import dat v této složce a pro stránky v `docs/statistiky`. Společná pravidla projektu jsou v kořenovém `CLAUDE.md` pracovního prostoru.
 
-Zvláštní pravidla zatím nejsou, platí kořenový CLAUDE.md. Před prací se seznam s existujícími podklady:
+Kromě kořenového CLAUDE.md platí:
+
+- **Jen prohlížeč statistik.** Žádné příběhy, zajímavosti, prohlídky ani jiné články.
+- **Červená znamená víc, modrá méně.** Platí pro vyšší a nižší hodnotu i růst a pokles ve všech grafech, mapách a legendách. Příjmy (modře) a výdaje (červeně) v rozpočtu jsou druhy položek, ne stupnice.
+- **Změna nastavení nesmí posunout stránku.** Každé překreslení obal do `StatNavigace.drzPosun` (`navigace.js`).
+
+Před prací se seznam s existujícími podklady:
 
 - Uložení dat, soubory, tok dat a zdroje: [STRUKTURA_DAT.md](STRUKTURA_DAT.md). Přečti před každou změnou dat, importu nebo stránek statistik a po změně struktury nebo zdrojů ho aktualizuj.
 - Metodika jednotlivých zdrojů a výpočtů: [README.md](README.md).
 - Denní obnovu dat spouští úloha [eurostat.yml](../.github/workflows/eurostat.yml) v 11.37 pražského času a commituje do `main`. Proto před prací spusť `git pull`.
 - Jeden selhaný zdroj nesmí zastavit denní obnovu. Nový zdroj nebo řadu napoj přes zálohu v [zaloha.py](zaloha.py) (převzetí z předchozího `finance-eu.json`, `RangeCheck` pro věrohodný rozsah), viz [Výpadek zdroje](STRUKTURA_DAT.md#výpadek-zdroje).
-- Testy: [test](../test/) (`test_svetove_zdroje.py`, `test_wdi_osn.py`, `test_uloziste.py`, `test_zaloha.py` pro zálohu zdrojů při výpadku, `finance-tabulky.test.cjs`, `navigace.test.cjs`, `browser.test.cjs`, `pribehy.test.cjs` pro čísla v příbězích na úvodu).
+- Testy: [test](../test/) (`test_svetove_zdroje.py`, `test_wdi_osn.py`, `test_uloziste.py`, `test_zaloha.py` pro zálohu zdrojů při výpadku, `finance-tabulky.test.cjs`, `navigace.test.cjs`, `browser.test.cjs`).
 
 ## Zdroje dat
 

@@ -39,11 +39,11 @@
 
   // Odkazy v panelu tvoří href() při prvním kreslení, takže nesou tehdejší rok (nebo žádný).
   // Po zápisu roku bez nového kreslení jim rok přepíše: odkazy, jejichž rok odpovídá staré adrese,
-  // ho zdědily a dostanou nový; odkazy s vlastním rokem (stát, příběh, jiný rok) zůstanou.
+  // ho zdědily a dostanou nový; odkazy s vlastním rokem (stát, jiný rok) zůstanou.
   function prepisOdkazy(koren, stary, novy) {
     for (const a of koren.querySelectorAll('a[href^="#zobrazeni="]')) {
       const q = new URLSearchParams(a.getAttribute('href').slice(1));
-      if (q.get('rok') !== stary || q.has('pribeh')) continue;
+      if (q.get('rok') !== stary) continue;
       q.set('rok', novy);
       a.setAttribute('href', '#' + q);
     }

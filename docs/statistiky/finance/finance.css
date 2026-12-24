@@ -196,6 +196,8 @@ a.scatter-kontinent:focus-visible .scatter-kontinent-zasah { stroke: #244fa6; st
 .draha-najeti path { stroke-dasharray: 4 3; }
 #scatter-plot .scatter-draha-rok { font-size: 10.5px; paint-order: stroke; stroke: #d7e7fa; stroke-width: 3px; }
 .menu-toggle { display: none; }
+/* Graf se dokresluje i po vykreslení stránky; prohlížeč by se kotvil na text pod ním a stránkou pohnul (viz drzPosun). */
+body:has(#workspace:is([data-page="srovnani"], [data-page="mapa"], [data-page="vyvoj"])) { overflow-anchor: none; }
 .book { min-width: 0; display: flex; flex-direction: column; overflow-wrap: break-word; background: var(--paper); }
 .book:is([data-page="srovnani"],[data-page="vyvoj"]) { background: #e4efff; }
 .head-tools { display: grid; justify-items: end; gap: .55rem; min-width: 0; max-width: 100%; color: #fff; }

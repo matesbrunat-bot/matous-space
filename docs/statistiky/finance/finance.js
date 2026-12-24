@@ -2936,7 +2936,8 @@
       if (ticket !== requestNumber) return;
       // Zobrazit plochu před kreslením, aby grafy znaly svou šířku.
       el('view').hidden = false;
-      drawPage(page);
+      const drz = StatNavigace.drzPosun(el('workspace'));
+      try { drawPage(page); } finally { drz(); }
       el('status').hidden = el('local-file').hidden = true;
       el('status').classList.remove('stav-nacitani', 'stav-chyba');
       const missing = inChart && charts.missingType();
@@ -2953,6 +2954,14 @@
     } finally {
       if (ticket === requestNumber) el('workspace').removeAttribute('aria-busy');
     }
+  }
+
+  // Rozbalení položky v knize stránkou nehýbe; posune ji, jen když by strana knihy byla celá mimo obrazovku.
+  function showLeaf(target) {
+    const leaf = target?.closest('.leaf');
+    if (!leaf) return;
+    const box = leaf.getBoundingClientRect();
+    if (Math.min(box.bottom, innerHeight) - Math.max(box.top, 0) < 120) leaf.scrollIntoView({block:'nearest'});
   }
 
   function drawPage({view, params, topicTable, inBook, inTables, inChart, country}) {
@@ -3034,15 +3043,14 @@
     }
     if (!nextFocus && historyFocus && inBook) {
       const target = historyFocus.map((code) => el('item-' + code)).find(Boolean);
-      if (target) { target.focus({preventScroll:true}); target.scrollIntoView({block:'nearest'}); }
+      if (target) { target.focus({preventScroll:true}); showLeaf(target); }
       else el('ledger').querySelector('.leaf:not([hidden]) h2 button')?.focus({preventScroll:true});
     }
     historyFocus = null;
     if (nextFocus) {
       const target = el(nextFocus);
       target?.focus({ preventScroll:true });
-      if (nextFocus.startsWith('back-')) target?.closest('.leaf')?.scrollIntoView({block:'nearest'});
-      else target?.scrollIntoView({block:'nearest'});
+      showLeaf(target);
       nextFocus = null;
     }
     // Doplňky stránky (řádek „kde jsem“, hledání) se obnoví po každém vykreslení.
@@ -3059,7 +3067,9 @@
     if (!fragment.includes('=')) return;
     let params = new URLSearchParams(fragment);
     const messages = [];
-    let changed = false;
+    // Starší odkazy na zrušené příběhy a prohlídku otevřou stejný pohled bez nich.
+    let changed = params.has('pribeh');
+    params.delete('pribeh');
     const allCountries = route().view === 'tabulky' && params.get('tabulka') !== 'ukazatele';
     const fallbackName = () => allCountries ? 'přehled všech států' : StatNavigace.vychoziStat(db.countries)?.name || 'výchozí stát';
     for (const key of ['stat', 'porovnat']) {
@@ -3232,6 +3242,7 @@
   }
 
   function focusTitle() {
+    StatNavigace.pustPosun();
     el('view-title').focus({preventScroll:true});
     window.scrollTo(0, 0);
   }

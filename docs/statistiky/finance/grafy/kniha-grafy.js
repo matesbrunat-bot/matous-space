@@ -29,7 +29,7 @@
   };
   const B = {
     prijmy: () => barva('prijmy', '#2458c0'), vydaje: () => barva('vydaje', '#9b2a2a'),
-    prijmySoucet: () => barva('prijmy-soucet', '#0c2b70'), pokles: () => barva('pokles', '#9b2a2a'),
+    prijmySoucet: () => barva('prijmy-soucet', '#0c2b70'), schodek: () => barva('vydaje', '#9b2a2a'),
     zbytek: () => barva('kat-zbytek', '#9aa7b8')
   };
   // Účely COFOG: stejné pořadí a barvy jako „Složení výdajů“ (grafy/vydaje.js, UCELY).
@@ -305,7 +305,7 @@
         if (t.mezera) {
           const g = svg('g', {class:'kg-mezera'});
           g.append(svg('rect', {x:t.x + 1, y:t.y + 1, width:Math.max(0, t.w - 2), height:Math.max(0, t.h - 2),
-            fill:srafa(defs, id + '-m', zesvetli(B.pokles(), .55)), stroke:B.pokles(), 'stroke-width':1, 'stroke-dasharray':'4 3'}));
+            fill:srafa(defs, id + '-m', zesvetli(B.schodek(), .55)), stroke:B.schodek(), 'stroke-width':1, 'stroke-dasharray':'4 3'}));
           if (t.w > 70 && t.h > 30) {
             const r = zalom(t.name, t.w - 14, 13, 3, 600);
             r.forEach((l, k) => g.append(text(t.x + 7, t.y + 18 + k * 15, l, {barva:INKOUST, vaha:600, trida:'kg-obrys'})));
@@ -408,7 +408,7 @@
         'aria-label':'Tok peněz: příjmy vlevo se slévají do rozpočtu a odtékají do výdajů vpravo. Hodnoty jsou v tabulce pod grafem.'});
       const defs = svg('defs');
       s.append(defs);
-      if (rozdil > prah) vlevo.push({code:'SCHODEK', name:'Půjčky (schodek)', amount:rozdil, barva:B.pokles(), fill:srafa(defs, id + '-s', zesvetli(B.pokles(), .35), '#fbecec'), saldo:true});
+      if (rozdil > prah) vlevo.push({code:'SCHODEK', name:'Půjčky (schodek)', amount:rozdil, barva:B.schodek(), fill:srafa(defs, id + '-s', zesvetli(B.schodek(), .35), '#fbecec'), saldo:true});
       if (rozdil < -prah) vpravo.push({code:'PREBYTEK', name:'Přebytek', amount:-rozdil, barva:B.prijmySoucet(), fill:srafa(defs, id + '-p', zesvetli(B.prijmySoucet(), .45), '#e8effc'), saldo:true});
       const sumL = vlevo.reduce((s, p) => s + p.amount, 0), sumR = vpravo.reduce((s, p) => s + p.amount, 0);
       const celkem = Math.max(sumL, sumR);

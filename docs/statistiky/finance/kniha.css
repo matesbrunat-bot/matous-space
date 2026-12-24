@@ -1,4 +1,4 @@
-/* Doplňky Rozpočtové knihy (kniha.js): rovnice nahoře, nástroje, kapitoly pod knihou, prohlídka, tisk. */
+/* Doplňky Rozpočtové knihy (kniha.js): rovnice nahoře, nástroje, kapitoly pod knihou, tisk. */
 
 /* Rovnice rozpočtu: přilepená nahoře při posouvání knihy. */
 .kniha-rovnice { position: sticky; top: 0; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem;
@@ -56,7 +56,6 @@ a.kniha-rovnice-clen:hover strong, a.kniha-rovnice-clen:focus-visible strong { t
 .ledger-row.ledger-rest { color: var(--quiet); background: repeating-linear-gradient(135deg, transparent 0 6px, rgb(148 178 216 / .18) 6px 8px); }
 .ledger-row.ledger-rest::after { visibility: hidden; }
 .ledger-row.ledger-rest .row-name { font-weight: 500; font-style: italic; }
-.ledger-row.zvyrazneno { outline: 3px solid #ecae41; outline-offset: -3px; background: #fff6df; }
 .leaf-trend { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: -.4rem 0 .8rem; }
 .leaf-trend-text { margin: 0; font-size: .78rem; color: var(--quiet); flex-basis: 100%; }
 .leaf-spark { display: inline-flex; align-items: center; gap: .4rem; color: var(--quiet); font-size: .72rem; }
@@ -73,12 +72,6 @@ a.kniha-rovnice-clen:hover strong, a.kniha-rovnice-clen:focus-visible strong { t
 .kniha-dlazdice { margin: .6rem 0 .4rem; }
 .kniha-tok { margin: 0 .3rem; padding: .9rem var(--edge); background: var(--paper); border-bottom: 1px solid var(--line); }
 
-/* Prohlídka. */
-.kniha-pribeh { margin: 0 .3rem; padding: .8rem var(--edge); background: #fff6df; border-bottom: 2px solid #ecae41; color: var(--ink); }
-.kniha-pribeh-krok { margin: 0 0 .2rem; font-size: .74rem; color: #7a5a12; }
-.kniha-pribeh-text { margin: 0 0 .55rem; font-size: 1.02rem; line-height: 1.45; max-width: 70ch; }
-.kniha-pribeh-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
-.kniha-pribeh-konec { margin-left: auto; font-size: .82rem; color: var(--cover); }
 
 /* Kapitoly pod knihou. */
 .kniha-kapitoly { margin: 0 .3rem; padding: 1.2rem var(--edge) 1.6rem; background: var(--paper); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.4rem 2.4rem; }
@@ -100,8 +93,9 @@ a.kniha-rovnice-clen:hover strong, a.kniha-rovnice-clen:focus-visible strong { t
 .kniha-pruh { display: grid; grid-template-columns: minmax(8rem, 15rem) minmax(4rem, 1fr) auto; align-items: center; gap: .6rem; font-size: .85rem; }
 .kniha-pruh-stopa { position: relative; height: .7rem; background: #bcd3f0; }
 .kniha-pruh-stopa i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--blue); }
-.se-znamenkem .kniha-pruh-stopa i { left: 50%; }
-.se-znamenkem .kniha-pruh-stopa i.zaporny { left: auto; right: 50%; background: #c1442e; }
+/* Kladné i záporné hodnoty v jednom grafu: červená = víc, modrá = méně. */
+.se-znamenkem .kniha-pruh-stopa i { left: 50%; background: var(--barva-rust); }
+.se-znamenkem .kniha-pruh-stopa i.zaporny { left: auto; right: 50%; background: var(--barva-pokles); }
 .se-znamenkem .kniha-pruh-stopa::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 1px solid var(--quiet); }
 .kniha-pruh-hodnota { color: var(--cover); white-space: nowrap; }
 .kniha-poznamka { margin: .4rem 0; color: var(--quiet); font-size: .82rem; line-height: 1.45; }
@@ -117,7 +111,7 @@ a.kniha-rovnice-clen:hover strong, a.kniha-rovnice-clen:focus-visible strong { t
   #ledger .kniha-nastroje { margin-inline: 3px; padding-inline: .85rem; }
   .kniha-akce { margin-left: 0; }
   .kniha-hledani { max-width: none; flex-basis: 100%; }
-  .kniha-kapitoly, .kniha-tok, .kniha-pribeh { margin-inline: 3px; padding-inline: .85rem; }
+  .kniha-kapitoly, .kniha-tok { margin-inline: 3px; padding-inline: .85rem; }
   .kniha-pruh { grid-template-columns: minmax(6rem, 9rem) minmax(3rem, 1fr) auto; font-size: .8rem; }
   .leaf-trend { margin-top: -.2rem; }
 }

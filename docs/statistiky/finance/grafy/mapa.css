@@ -10,8 +10,9 @@
   --mapa-podklad-kruhu:#dfe7f2;    /* státy pod proporcionálními kruhy */
   --mapa-srafa-pozadi:#f6f4f0;     /* šrafa „bez údaje“ */
   --mapa-srafa-cara:#7d8796;
-  --mapa-kruh:#2357ad;             /* proporcionální kruh; záporné hodnoty hnědě jako divergentní pól */
-  --mapa-kruh-zaporny:#8f401d;
+  --mapa-kruh:#2357ad;             /* proporcionální kruh; když jsou v mapě i záporné: kladné červeně, záporné modře */
+  --mapa-kruh-kladny:#9b2a2a;
+  --mapa-kruh-zaporny:#2357ad;
   --mapa-hranice:#ffffff;          /* obrys státu na sytých výplních */
   --mapa-hranice-svetla:#97a6b9;   /* obrys na světlých výplních, aby hranice nezmizely */
 }
@@ -42,6 +43,7 @@
 .mapa-svg a:is(:hover,:focus) .mapa-stat { stroke-width:2px; }
 .mapa-tecka, .mapa-kruh { stroke:#f5faff; stroke-width:.9px; }
 .mapa-kruh { fill:var(--mapa-kruh); fill-opacity:.72; }
+.mapa-kruh.je-kladny { fill:var(--mapa-kruh-kladny); }
 .mapa-kruh.je-zaporny { fill:var(--mapa-kruh-zaporny); }
 .mapa-svg a:is(:hover,:focus) :is(.mapa-tecka,.mapa-kruh), .mapa-svg :is(.mapa-prvni,.mapa-druhy) :is(.mapa-tecka,.mapa-kruh) { stroke:#162e54; stroke-width:2px; }
 .mapa-svg .mapa-ztlumeny { opacity:.22; }
@@ -90,8 +92,10 @@ svg.graf-hlavni .mapa-popisek.na-tmave text, svg.graf-hlavni .mapa-popisek.na-tm
 .mapa-kruhy-klic text { fill:var(--quiet); font:11px var(--mono); }
 .mapa-kruh-vzor { fill:var(--mapa-kruh); fill-opacity:.25; stroke:var(--mapa-kruh); }
 .mapa-kruh-voditko { stroke:#7f99bb; stroke-dasharray:2 2; }
-.mapa-klic-zaporne { color:var(--quiet); font-size:.77rem; }
-.mapa-klic-zaporne::before { content:""; display:inline-block; width:.7rem; height:.7rem; margin-right:.35rem; border-radius:50%; background:var(--mapa-kruh-zaporny); vertical-align:middle; }
+:is(.mapa-klic-kladne,.mapa-klic-zaporne) { color:var(--quiet); font-size:.77rem; }
+.mapa-klic-kladne { margin-right:.9rem; }
+.mapa-klic-kladne::before { --mapa-klic-barva:var(--mapa-kruh-kladny); }
+:is(.mapa-klic-kladne,.mapa-klic-zaporne)::before { content:""; display:inline-block; width:.7rem; height:.7rem; margin-right:.35rem; border-radius:50%; background:var(--mapa-klic-barva,var(--mapa-kruh-zaporny)); vertical-align:middle; }
 .mapa-pata { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1.1rem; color:var(--quiet); font-size:.77rem; }
 .mapa-pata a { color:var(--cover); }
 .mapa-klic-chybi::before, .mapa-klic-mimo::before { content:""; display:inline-block; width:.8rem; height:.7rem; margin-right:.35rem; vertical-align:middle; border:1px solid var(--mapa-hranice-svetla); background:var(--mapa-mimo); }

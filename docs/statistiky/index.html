@@ -5,7 +5,7 @@
   <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#103085">
-  <meta name="description" content="Statistiky 156 států světa od roku 2015. Rozpočtová kniha, srovnání států, mapa světa s příběhy, časové řady, datové tabulky a karty států.">
+  <meta name="description" content="Statistiky 156 států světa od roku 2015. Rozpočtová kniha, srovnání států, mapa světa, časové řady, datové tabulky a karty států.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="cs_CZ">
   <meta property="og:site_name" content="matous.space">
@@ -17,16 +17,15 @@
   <meta property="og:image:alt" content="Mapa světa obarvená podle veřejného dluhu v procentech HDP.">
   <title>Statistiky · matous.space</title>
   <link rel="stylesheet" href="finance/pohledy.css?v=vyl-1">
-  <link rel="stylesheet" href="finance/barvy.css?v=vyl-1">
-  <link rel="stylesheet" href="finance/finance.css?v=davky-2">
+  <link rel="stylesheet" href="finance/barvy.css?v=klid-1">
+  <link rel="stylesheet" href="finance/finance.css?v=klid-1">
   <link rel="stylesheet" href="prehled.css?v=vyl-1">
   <link rel="stylesheet" href="uvod.css?v=vyl-1">
   <link rel="stylesheet" href="finance/pristupnost.css?v=vyl-1">
-  <link rel="stylesheet" href="pribehy-uvod.css?v=vyl-1">
   <script src="finance/pohledy.js?v=vyl-1" defer></script>
-  <script src="finance/navigace.js?v=vyl-1" defer></script>
+  <script src="finance/navigace.js?v=klid-1" defer></script>
   <link rel="stylesheet" href="finance/grafy-zaklad.css?v=vyl-1">
-  <script src="finance/grafy-zaklad.js?v=vyl-1" defer></script>
+  <script src="finance/grafy-zaklad.js?v=klid-1" defer></script>
   <script src="dluh.js?v=vyl-1" defer></script>
   <script src="uvod.js?v=vyl-1" defer></script>
   <link rel="stylesheet" href="finance/navigace.css?v=vyl-1">
@@ -142,11 +141,11 @@
             <g class="il-stupnice"><rect x="166" y="80" width="12" height="5"/><rect x="178" y="80" width="12" height="5"/><rect x="190" y="80" width="12" height="5"/><rect x="202" y="80" width="12" height="5"/></g>
           </svg>
           <h3 id="zp-mapa"><a href="finance/#mapa" data-view="mapa"><span class="view-symbol" aria-hidden="true"></span>Mapa světa</a></h3>
-          <p>Obarvi svět podle jednoho ukazatele, projdi roky posuvníkem a přibliž si region. Příběhy tě provedou zajímavými místy.</p>
+          <p>Obarvi svět podle jednoho ukazatele, projdi roky posuvníkem a přibliž si region.</p>
           <ul class="zpusob-odkazy">
             <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=zdravi.doziti">Mapa naděje dožití</a></li>
             <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=dluh.dluh-hdp&amp;rok=2025&amp;vyrez=evropa">Mapa veřejného dluhu v Evropě</a></li>
-            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=ekonomika.inflace&amp;rok=2022&amp;vyrez=evropa&amp;pribeh=inflace-2022">Inflace 2022 na mapě (příběh)</a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=ekonomika.inflace&amp;rok=2022&amp;vyrez=evropa">Mapa inflace v Evropě 2022</a></li>
           </ul>
         </article>
 
@@ -211,46 +210,6 @@
     </section>
 
     <section class="rychly-start" id="rychly-start" aria-labelledby="rychly-start-title" hidden></section>
-
-    <section class="pribehy-uvod" aria-labelledby="pribehy-uvod-title">
-      <div class="pribehy-uvod-head">
-        <h2 id="pribehy-uvod-title">Co je v datech zajímavé</h2>
-        <p>Šest krátkých zjištění s čísly z aktuálních dat. Klepnutím otevřeš graf, ve kterém číslo najdeš a můžeš ho dál zkoumat.</p>
-      </div>
-      <ul class="pribehy-uvod-mrizka">
-        <li><a href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=dluh.uroky-prijmy">
-          <span class="pribeh-tema">Veřejné finance</span>
-          <strong>Úroky se vrátily</strong>
-          <span class="pribeh-text">V roce 2019 dalo Česko na úroky ze svého dluhu <b data-overeni="hodnota:uroky-prijmy:CZ:2019">1,7 %</b> všech veřejných příjmů. V roce 2024 už <b data-overeni="hodnota:uroky-prijmy:CZ:2024">3,2 %</b>, o něco víc než střední stát EU (<b data-overeni="median:uroky-prijmy:2024">3,1 %</b>).</span>
-          <span class="pribeh-odkaz">Časová řada Česka a mediánu EU</span></a></li>
-        <li><a href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=ekonomika.inflace&amp;cas-staty=SK,PL,HU">
-          <span class="pribeh-tema">Ekonomika</span>
-          <strong>Inflační šok a návrat</strong>
-          <span class="pribeh-text">Spotřebitelské ceny v Česku vzrostly v roce 2022 o <b data-overeni="hodnota:inflace:CZ:2022">15,1 %</b>. V roce 2025 už jen o <b data-overeni="hodnota:inflace:CZ:2025">2,5 %</b>, blízko inflačního cíle 2 %. Maďarsko mělo vrchol až v roce 2023 (<b data-overeni="hodnota:inflace:HU:2023">17,1 %</b>).</span>
-          <span class="pribeh-odkaz">Česko, Slovensko, Polsko a Maďarsko v čase</span></a></li>
-        <li><a href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=ekonomika.rust-hdp&amp;rada=sloupce">
-          <span class="pribeh-tema">Ekonomika</span>
-          <strong>Covidový propad</strong>
-          <span class="pribeh-text">V roce 2020 se české HDP po očištění o růst cen propadlo o <b data-overeni="hodnota:rust-hdp:CZ:2020">5,3 %</b>, víc než ve středním státě EU (<b data-overeni="median:rust-hdp:2020">3,6 %</b>). O rok později vzrostlo o <b data-overeni="hodnota:rust-hdp:CZ:2021">4,0 %</b>.</span>
-          <span class="pribeh-odkaz">Roční růst HDP ve sloupcích</span></a></li>
-        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=body&amp;osa-y=saldo-hdp&amp;rok=2025">
-          <span class="pribeh-tema">Veřejné finance</span>
-          <strong>Maastricht v roce 2025</strong>
-          <span class="pribeh-text">Dluh nad 60 % HDP mělo <b data-overeni="pocet-nad:dluh-hdp:2025:60">12</b> z 27 států EU, schodek nad 3 % HDP <b data-overeni="pocet-pod:saldo-hdp:2025:-3">10</b> z nich. Česko splňuje obě hranice s dluhem <b data-overeni="hodnota:dluh-hdp:CZ:2025">44,2 %</b> a schodkem <b data-overeni="hodnota:saldo-hdp:CZ:2025">2,2 %</b> HDP.</span>
-          <span class="pribeh-odkaz">Bodový graf dluhu a salda</span></a></li>
-        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ucel.GF10&amp;typ=prstenec&amp;stat=CZ&amp;rok=2024">
-          <span class="pribeh-tema">Rozpočet</span>
-          <strong>Kam jde 100 Kč výdajů</strong>
-          <span class="pribeh-text">Ze 100 Kč, které vládní instituce v Česku v roce 2024 utratily, šlo <b data-overeni="ucel:CZ:2024:GF10">31 Kč</b> na sociální ochranu včetně důchodů, <b data-overeni="ucel:CZ:2024:GF07">21 Kč</b> na zdravotnictví a <b data-overeni="ucel:CZ:2024:GF09">11 Kč</b> na vzdělávání.</span>
-          <span class="pribeh-odkaz">Výdaje Česka podle účelu</span></a></li>
-        <li><a href="staty/#stat=CZ&amp;tema=vek&amp;porovnat=IN">
-          <span class="pribeh-tema">Demografie</span>
-          <strong>Stárnoucí Česko, mladá Indie</strong>
-          <span class="pribeh-text">Lidé od 65 let tvoří v Česku <b data-overeni="hodnota:seniori:CZ:2025">21,2 %</b> obyvatel, v Indii <b data-overeni="hodnota:seniori:IN:2025">7,4 %</b>. Polovina Čechů je starší než <b data-overeni="hodnota:median-vek:CZ:2023">42,7</b> roku, polovina Indů starší než <b data-overeni="hodnota:median-vek:IN:2023">28,1</b> roku.</span>
-          <span class="pribeh-odkaz">Věkové pyramidy Česka a Indie</span></a></li>
-      </ul>
-      <p class="pribehy-uvod-dalsi">Další příběhy s přehráváním let najdeš na <a href="finance/#zobrazeni=mapa&amp;ukazatel=zdravi.doziti&amp;rok=2021&amp;pribeh=doziti-2021">mapě světa</a>. Odkud čísla pocházejí, vysvětluje stránka <a href="o-datech/">O datech</a>.</p>
-    </section>
 
     <nav class="oblasti" aria-labelledby="oblasti-title">
       <h2 id="oblasti-title">Co v datech najdeš</h2>
