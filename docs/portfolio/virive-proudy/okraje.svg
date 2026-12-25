@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 628" stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><title>Okrajové podmínky</title><rect width="100%" height="100%" fill="white"/>
+<defs><marker id="m0" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#193748"/></marker></defs>
+<defs><marker id="m1" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#00797d"/></marker></defs>
+<defs><marker id="m2" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#0877aa"/></marker></defs>
+<defs><marker id="m3" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#b2552d"/></marker></defs>
+<defs><marker id="m4" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#bc4434"/></marker></defs>
+<g transform="translate(0 0)">
+<text x="43" y="46" text-anchor="start" font-size="21" fill="#00797d" font-weight="650">01</text>
+<text x="88" y="46" text-anchor="start" font-size="26" fill="#193748" font-weight="650">Sonda a deska v řezu</text>
+<path d="M42 68H678" fill="none" stroke="#b6d2d6" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M42 68h34" fill="none" stroke="#00797d" stroke-width="4" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M695 280h50" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<rect x="84" y="321" width="552" height="142" rx="0" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<rect x="346" y="320" width="28" height="84" rx="0" fill="white" stroke="#bc4434" stroke-width="2"/>
+<rect x="173" y="192" width="108" height="99" rx="0" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="188" cy="206" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="188" cy="206" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="188" cy="229" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="188" cy="229" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="188" cy="252" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="188" cy="252" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="188" cy="275" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="188" cy="275" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="214" cy="206" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="214" cy="206" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="214" cy="229" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="214" cy="229" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="214" cy="252" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="214" cy="252" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="214" cy="275" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="214" cy="275" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="240" cy="206" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="240" cy="206" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="240" cy="229" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="240" cy="229" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="240" cy="252" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="240" cy="252" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="240" cy="275" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="240" cy="275" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="266" cy="206" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="266" cy="206" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="266" cy="229" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="266" cy="229" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="266" cy="252" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="266" cy="252" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="266" cy="275" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="266" cy="275" rx="3" ry="3" fill="#b2552d" stroke="#b2552d" stroke-width="2"/>
+<rect x="439" y="192" width="108" height="99" rx="0" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="454" cy="206" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M449 201l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="454" cy="229" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M449 224l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="454" cy="252" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M449 247l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="454" cy="275" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M449 270l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="480" cy="206" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M475 201l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="480" cy="229" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M475 224l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="480" cy="252" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M475 247l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="480" cy="275" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M475 270l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="506" cy="206" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M501 201l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="506" cy="229" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M501 224l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="506" cy="252" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M501 247l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="506" cy="275" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M501 270l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="532" cy="206" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M527 201l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="532" cy="229" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M527 224l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="532" cy="252" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M527 247l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="532" cy="275" rx="10" ry="10" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M527 270l10 10m0 -10l-10 10" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="106" cy="146" rx="17" ry="17" fill="#00797d" stroke="white" stroke-width="2"/>
+<text x="106" y="153" text-anchor="middle" font-size="20" fill="white" font-weight="650">A</text>
+<text x="139" y="153" text-anchor="start" font-size="21" fill="#00797d" font-weight="650">Proud ve vinutí</text>
+<path d="M221 161v24" fill="none" stroke="#00797d" stroke-width="2" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="447" cy="146" rx="17" ry="17" fill="#b2552d" stroke="white" stroke-width="2"/>
+<text x="447" y="153" text-anchor="middle" font-size="20" fill="white" font-weight="650">B</text>
+<text x="478" y="153" text-anchor="start" font-size="21" fill="#b2552d" font-weight="650">Vzduch</text>
+<path d="M584 163V302H522" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#m3)" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="184" cy="391" rx="17" ry="17" fill="#0877aa" stroke="white" stroke-width="2"/>
+<text x="184" y="398" text-anchor="middle" font-size="20" fill="white" font-weight="650">C</text>
+<text x="215" y="399" text-anchor="start" font-size="21" fill="#0877aa" font-weight="650">Deska</text>
+<text x="500" y="400" text-anchor="middle" font-size="21" fill="#bc4434" font-weight="400">Drážka</text>
+<path d="M446 394L369 375" fill="none" stroke="#bc4434" stroke-width="2" marker-end="url(#m4)" marker-start="none" stroke-dasharray="none"/>
+<text x="360.0" y="560" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">Proud v protilehlých stranách vinutí míří</text>
+<text x="360.0" y="587" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">z roviny řezu ven a do ní.</text>
+</g>
+<g transform="translate(720 0)">
+<text x="43" y="46" text-anchor="start" font-size="21" fill="#00797d" font-weight="650">02</text>
+<text x="88" y="46" text-anchor="start" font-size="26" fill="#193748" font-weight="650">Polovina modelu shora</text>
+<path d="M42 68H678" fill="none" stroke="#b6d2d6" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M42 68h34" fill="none" stroke="#00797d" stroke-width="4" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<rect x="80" y="131" width="560" height="288" rx="0" fill="#f1f8f8" stroke="#193748" stroke-width="2"/>
+<path d="M232 419a128 128 0 0 1 256 0h-58a70 70 0 0 0 -140 0Z" fill="#f4cba7" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M450 390Q430 313 335 324" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="417" cy="340" rx="17" ry="17" fill="#00797d" stroke="white" stroke-width="2"/>
+<text x="417" y="347" text-anchor="middle" font-size="20" fill="white" font-weight="650">A</text>
+<ellipse cx="173" cy="219" rx="17" ry="17" fill="#0877aa" stroke="white" stroke-width="2"/>
+<text x="173" y="226" text-anchor="middle" font-size="20" fill="white" font-weight="650">C</text>
+<text x="206" y="225" text-anchor="start" font-size="21" fill="#0877aa" font-weight="650">Deska</text>
+<ellipse cx="503" cy="180" rx="17" ry="17" fill="#193748" stroke="white" stroke-width="2"/>
+<text x="503" y="187" text-anchor="middle" font-size="20" fill="white" font-weight="650">E</text>
+<text x="473" y="187" text-anchor="end" font-size="20" fill="#193748" font-weight="650">Vnější hranice</text>
+<path d="M528 179L603 136" fill="none" stroke="#193748" stroke-width="2" marker-end="url(#m0)" marker-start="none" stroke-dasharray="none"/>
+<rect x="192" y="407" width="144" height="12" rx="0" fill="white" stroke="#bc4434" stroke-width="2"/>
+<ellipse cx="195" cy="360" rx="17" ry="17" fill="#b2552d" stroke="white" stroke-width="2"/>
+<text x="195" y="367" text-anchor="middle" font-size="20" fill="white" font-weight="650">B</text>
+<path d="M194 380L240 412" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#m3)" marker-start="none" stroke-dasharray="none"/>
+<path d="M80 419H640" fill="none" stroke="#bc4434" stroke-width="3" marker-end="none" marker-start="none" stroke-dasharray="10 6"/>
+<ellipse cx="193" cy="475" rx="17" ry="17" fill="#bc4434" stroke="white" stroke-width="2"/>
+<text x="193" y="482" text-anchor="middle" font-size="20" fill="white" font-weight="650">D</text>
+<text x="224" y="483" text-anchor="start" font-size="21" fill="#bc4434" font-weight="650">Rovina symetrie</text>
+<path d="M430 475L498 425" fill="none" stroke="#bc4434" stroke-width="2" marker-end="url(#m4)" marker-start="none" stroke-dasharray="none"/>
+<text x="360.0" y="560" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">Zrcadlením přes řez dostanu celé vinutí.</text>
+<text x="360.0" y="587" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">Rozměry jsou pro názornost upravené.</text>
+</g></svg>

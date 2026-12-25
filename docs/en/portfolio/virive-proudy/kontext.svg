@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 568" stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><title>Plate inspection</title><rect width="100%" height="100%" fill="white"/>
+<defs><marker id="m0" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#193748"/></marker></defs>
+<defs><marker id="m1" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#00797d"/></marker></defs>
+<defs><marker id="m2" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#0877aa"/></marker></defs>
+<defs><marker id="m3" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#b2552d"/></marker></defs>
+<defs><marker id="m4" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#bc4434"/></marker></defs>
+<g transform="translate(0 0)">
+<text x="43" y="46" text-anchor="start" font-size="21" fill="#00797d" font-weight="650">01</text>
+<text x="88" y="46" text-anchor="start" font-size="26" fill="#193748" font-weight="650">Surface inspection</text>
+<path d="M42 68H458" fill="none" stroke="#b6d2d6" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M42 68h34" fill="none" stroke="#00797d" stroke-width="4" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M475 280h50" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<path d="M60 293L191 219H440L309 293Z" fill="#dceaf0" stroke="#193748" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M60 293H309L440 219V249L309 323H60Z" fill="#bdd2dd" stroke="#193748" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M309 294V322" fill="none" stroke="#193748" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M150 274l22 -15 25 4 25 -15 22 5 18 -15" fill="none" stroke="#bc4434" stroke-width="3" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<rect x="226" y="133" width="56" height="82" rx="10" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<rect x="211" y="199" width="86" height="32" rx="6" fill="#a8d7dc" stroke="#00797d" stroke-width="2"/>
+<ellipse cx="254" cy="230" rx="43" ry="9" fill="#d7f0ec" stroke="#00797d" stroke-width="2"/>
+<path d="M254 132V98H394" fill="none" stroke="#193748" stroke-width="5" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M90 183H187" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<text x="139" y="163" text-anchor="middle" font-size="20" fill="#00797d" font-weight="400">Scan</text>
+<text x="365" y="164" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">Probe</text>
+<path d="M365 173L289 204" fill="none" stroke="#193748" stroke-width="1.6" marker-end="url(#m0)" marker-start="none" stroke-dasharray="none"/>
+<text x="152" y="401" text-anchor="middle" font-size="20" fill="#bc4434" font-weight="400">Crack</text>
+<path d="M150 379L110 353V289L158 272" fill="none" stroke="#bc4434" stroke-width="1.6" marker-end="url(#m4)" marker-start="none" stroke-dasharray="none"/>
+<text x="345" y="401" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">Metal part</text>
+<path d="M342 380L326 323" fill="none" stroke="#193748" stroke-width="1.6" marker-end="url(#m0)" marker-start="none" stroke-dasharray="none"/>
+<text x="250.0" y="500" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">A probe can inspect the part</text>
+<text x="250.0" y="527" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">without cutting it open.</text>
+</g>
+<g transform="translate(500 0)">
+<text x="43" y="46" text-anchor="start" font-size="21" fill="#00797d" font-weight="650">02</text>
+<text x="88" y="46" text-anchor="start" font-size="26" fill="#193748" font-weight="650">Plate test</text>
+<path d="M42 68H458" fill="none" stroke="#b6d2d6" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M42 68h34" fill="none" stroke="#00797d" stroke-width="4" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M475 280h50" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<path d="M58 327L145 261H442L355 327Z" fill="#dceaf0" stroke="#193748" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M58 327H355L442 261V312L355 378H58Z" fill="#bdd2dd" stroke="#193748" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M355 327V378" fill="none" stroke="#193748" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M125 305h150" fill="none" stroke="#bc4434" stroke-width="5" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="280" cy="218" rx="106" ry="38" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="280" cy="211" rx="106" ry="38" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="280" cy="204" rx="106" ry="38" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="280" cy="197" rx="106" ry="38" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="280" cy="190" rx="106" ry="38" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="280" cy="190" rx="50" ry="18" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M239 200q41 -15 82 0" fill="none" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<text x="131" y="116" text-anchor="middle" font-size="20" fill="#b2552d" font-weight="400">Winding</text>
+<path d="M132 127l66 37" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#m3)" marker-start="none" stroke-dasharray="none"/>
+<path d="M280 113V322" fill="none" stroke="#00797d" stroke-width="1.5" marker-end="none" marker-start="none" stroke-dasharray="7 6"/>
+<text x="367" y="120" text-anchor="middle" font-size="20" fill="#00797d" font-weight="400">Axis</text>
+<path d="M346 115H288" fill="none" stroke="#00797d" stroke-width="1.5" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<text x="196" y="439" text-anchor="middle" font-size="20" fill="#bc4434" font-weight="400">Slot 12.6 mm</text>
+<path d="M202 417V311" fill="none" stroke="#bc4434" stroke-width="1.5" marker-end="url(#m4)" marker-start="none" stroke-dasharray="none"/>
+<text x="250.0" y="500" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">The machined flaw has a known</text>
+<text x="250.0" y="527" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">size and position.</text>
+</g>
+<g transform="translate(1000 0)">
+<text x="43" y="46" text-anchor="start" font-size="21" fill="#00797d" font-weight="650">03</text>
+<text x="88" y="46" text-anchor="start" font-size="26" fill="#193748" font-weight="650">Top view</text>
+<path d="M42 68H458" fill="none" stroke="#b6d2d6" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M42 68h34" fill="none" stroke="#00797d" stroke-width="4" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<rect x="58" y="144" width="384" height="264" rx="0" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<ellipse cx="286" cy="275" rx="116" ry="116" fill="none" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="286" cy="275" rx="65" ry="65" fill="none" stroke="#b2552d" stroke-width="2"/>
+<ellipse cx="286" cy="275" rx="77" ry="77" fill="none" stroke="#d6976f" stroke-width="1"/>
+<ellipse cx="286" cy="275" rx="89" ry="89" fill="none" stroke="#d6976f" stroke-width="1"/>
+<ellipse cx="286" cy="275" rx="101" ry="101" fill="none" stroke="#d6976f" stroke-width="1"/>
+<path d="M90 275H425" fill="none" stroke="#193748" stroke-width="1.5" marker-end="url(#m0)" marker-start="none" stroke-dasharray="none"/>
+<text x="423" y="262" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">x</text>
+<path d="M118 275H248" fill="none" stroke="#bc4434" stroke-width="6" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M183 275V121M286 275V121" fill="none" stroke="#00797d" stroke-width="1.5" marker-end="none" marker-start="none" stroke-dasharray="5 6"/>
+<path d="M183 125h103" fill="none" stroke="#00797d" stroke-width="1.8" marker-end="url(#m1)" marker-start="url(#m1)" stroke-dasharray="none"/>
+<path d="M183 115v20m103 -20v20" fill="none" stroke="#00797d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<text x="234.5" y="112" text-anchor="middle" font-size="20" fill="#00797d" font-weight="400">Offset</text>
+<ellipse cx="286" cy="275" rx="4" ry="4" fill="#00797d" stroke="#00797d" stroke-width="2"/>
+<text x="132" y="371" text-anchor="middle" font-size="20" fill="#bc4434" font-weight="400">Flaw</text>
+<path d="M130 349V284" fill="none" stroke="#bc4434" stroke-width="1.5" marker-end="url(#m4)" marker-start="none" stroke-dasharray="none"/>
+<text x="250.0" y="500" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">I vary the offset between the coil</text>
+<text x="250.0" y="527" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">axis and the centre of the slot.</text>
+</g></svg>
