@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="en" role="img" aria-labelledby="tit"><title id="tit">Loudspeaker horn</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" /><path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" />
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text><text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Speaker above an audience</text><path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text><text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Measurement on a tower</text><path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text><text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Modelled region</text><path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<rect x="62" y="176" width="62" height="96" fill="#eaf1f3" stroke="#193748" stroke-width="2.6" rx="5"/>
+<path d="M124 194L96 212V236L124 254Z" stroke="#00797d" stroke-width="2.6" fill="#cde5e2" />
+<path d="M130 206L450 268M130 242L246 440" stroke="#0877aa" stroke-width="2" fill="none" stroke-dasharray="8 7"/>
+<path d="M182 239A60 60 0 0 1 159 273" stroke="#0877aa" stroke-width="2.6" fill="none" />
+<path d="M221 250A100 100 0 0 1 182 305" stroke="#0877aa" stroke-width="2.6" fill="none" />
+<path d="M259 260A140 140 0 0 1 205 338" stroke="#0877aa" stroke-width="2.6" fill="none" />
+<path d="M298 270A180 180 0 0 1 229 370" stroke="#0877aa" stroke-width="2.6" fill="none" />
+<circle cx="286" cy="398" r="13" fill="#fff" stroke="#193748" stroke-width="2.4"/><path d="M266 440C266 414 306 414 306 440" stroke="#193748" stroke-width="2.4" fill="#eaf1f3" />
+<circle cx="334" cy="398" r="13" fill="#fff" stroke="#193748" stroke-width="2.4"/><path d="M314 440C314 414 354 414 354 440" stroke="#193748" stroke-width="2.4" fill="#eaf1f3" />
+<circle cx="382" cy="398" r="13" fill="#fff" stroke="#193748" stroke-width="2.4"/><path d="M362 440C362 414 402 414 402 440" stroke="#193748" stroke-width="2.4" fill="#eaf1f3" />
+<circle cx="430" cy="398" r="13" fill="#fff" stroke="#193748" stroke-width="2.4"/><path d="M410 440C410 414 450 414 450 440" stroke="#193748" stroke-width="2.4" fill="#eaf1f3" />
+<text x="93" y="300" fill="#00797d" font-size="20" font-weight="600" text-anchor="middle">Horn</text>
+<text x="250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The beam should cover the audience</text>
+<text x="250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">and avoid walls and ceiling.</text>
+<path d="M605.4 253.0L613.9 251.3L622.3 249.3L630.8 246.9L639.2 244.1L647.7 240.7L656.2 236.7L664.6 231.9L673.1 226.3L681.5 219.6L690.0 211.6L690.0 312.4L681.5 304.4L673.1 297.7L664.6 292.1L656.2 287.3L647.7 283.3L639.2 279.9L630.8 277.1L622.3 274.7L613.9 272.7L605.4 271.0Z" stroke="#00797d" stroke-width="2.8" fill="#cde5e2" /><rect x="583.8" y="240.4" width="21.599999999999998" height="43.199999999999996" fill="#eaf1f3" stroke="#193748" stroke-width="2.4" rx="4"/>
+<rect x="618" y="306" width="64" height="10" fill="#eaf1f3" stroke="#193748" stroke-width="2.2" />
+<path d="M650 316V430M650 330L612 430M650 330L688 430M602 430H698" stroke="#193748" stroke-width="2.6" fill="none" />
+<path d="M600 296A54 15 0 0 0 698 296" stroke="#b2552d" stroke-width="2.8" fill="none" />
+<text x="566" y="352" fill="#b2552d" font-size="20" font-weight="600" text-anchor="middle">Rotation</text>
+<text x="566" y="376" fill="#b2552d" font-size="20" font-weight="400" text-anchor="middle">in 5° steps</text>
+<path d="M900 262V430M880 430H920" stroke="#193748" stroke-width="2.6" fill="none" />
+<circle cx="896" cy="262" r="9" fill="#fff" stroke="#0877aa" stroke-width="2.8"/>
+<text x="896" y="236" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">Microphone</text>
+<path d="M694 330H894" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="794" y="358" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">3 m</text>
+<text x="640" y="200" fill="#00797d" font-size="20" font-weight="600" text-anchor="middle">Horn</text>
+<text x="750" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The horn turns and the microphone records</text>
+<text x="750" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">the pressure in every direction.</text>
+<circle cx="1250" cy="290" r="146" fill="#d9ecf5" stroke="#0877aa" stroke-width="2" stroke-dasharray="8 7"/><circle cx="1250" cy="290" r="118" fill="#f4fafc" stroke="#0877aa" stroke-width="2"/>
+<path d="M1168.0 280.0L1177.4 278.1L1186.8 275.9L1196.2 273.2L1205.6 270.1L1215.0 266.3L1224.4 261.9L1233.8 256.6L1243.2 250.3L1252.6 242.9L1262.0 234.0L1262.0 346.0L1252.6 337.1L1243.2 329.7L1233.8 323.4L1224.4 318.1L1215.0 313.7L1205.6 309.9L1196.2 306.8L1186.8 304.1L1177.4 301.9L1168.0 300.0Z" stroke="#00797d" stroke-width="2.8" fill="#cde5e2" /><rect x="1144.0" y="266.0" width="24.0" height="48.0" fill="#eaf1f3" stroke="#193748" stroke-width="2.4" rx="4"/>
+<path d="M1313 255A62 62 0 0 1 1313 325" stroke="#0877aa" stroke-width="2.4" fill="none" />
+<path d="M1330 244A82 82 0 0 1 1330 336" stroke="#0877aa" stroke-width="2.4" fill="none" />
+<path d="M1346 232A102 102 0 0 1 1346 348" stroke="#0877aa" stroke-width="2.4" fill="none" />
+<text x="1420" y="176" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">Absorbing</text>
+<text x="1420" y="200" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">layer</text>
+<path d="M1392 206L1366 222" stroke="#0877aa" stroke-width="1.8" fill="none" />
+<text x="1226" y="216" fill="#193748" font-size="20" font-weight="600" text-anchor="middle">Air</text>
+<text x="1250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The layer at the edge absorbs the wave,</text>
+<text x="1250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">as if the air never ended.</text></g></svg>
