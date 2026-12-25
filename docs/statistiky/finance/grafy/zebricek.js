@@ -11,12 +11,13 @@
 //   zeb-hustota  husta | volna (výška řádku)
 (() => {
   const G = StatGrafy;
+  const {L, locale, jednotkaCs} = StatJazyk;
   const radky = {husta:15, volna:32};
-  const oblasti = [...Object.entries(G.oblastiNazvy), ['jine', 'Ostatní']];
+  const oblasti = [...Object.entries(G.oblastiNazvy), ['jine', L('Ostatní', 'Other')]];
   const nazevOblasti = Object.fromEntries(oblasti);
   // Modrá je základ; když jsou v grafu i záporné hodnoty, kladné jsou červeně a záporné modře.
   const barvaZakladni = G.slovnik.poklesTlumena, barvaKladna = G.slovnik.rustTlumena;
-  const cesky = new Intl.Collator('cs');
+  const cesky = new Intl.Collator(locale);
   let sledovani = null;
   // Posun seznamu si pamatujeme sami: překreslení stránky ho jinak ztratí.
   const pamet = {klic:null, top:0};
@@ -58,37 +59,37 @@
     };
     const caryNav = G.html('div', 'graf-prepinac');
     caryNav.setAttribute('role', 'group');
-    caryNav.setAttribute('aria-label', 'Referenční čáry');
-    caryNav.append(G.html('span', 'graf-prepinac-nazev', 'Čáry'));
-    for (const [c, popisek] of [['eu', 'Medián EU27'], ['svet', 'Medián světa'], ['prumer', 'Průměr']]) {
+    caryNav.setAttribute('aria-label', L('Referenční čáry', 'Reference lines'));
+    caryNav.append(G.html('span', 'graf-prepinac-nazev', L('Čáry', 'Lines')));
+    for (const [c, popisek] of [['eu', L('Medián EU27', 'EU27 median')], ['svet', L('Medián světa', 'World median')], ['prumer', L('Průměr', 'Average')]]) {
       const a = deps.link(caryHref(c), popisek);
       if (cary.has(c)) a.setAttribute('aria-current', 'true');
       a.setAttribute('role', 'button');
       a.setAttribute('aria-pressed', String(cary.has(c)));
-      a.setAttribute('aria-label', 'Čára · ' + popisek);
+      a.setAttribute('aria-label', L('Čára · ', 'Line · ') + popisek);
       caryNav.append(a);
     }
     // Referenční hranice a cíle (hranice.js), výchozí zapnuté; zeb-hranice=ne je skryje.
     const hranice = typeof StatHranice === 'object' ? StatHranice.pro(item.code) : [];
     const hraniceZap = hranice.length > 0 && params.get('zeb-hranice') !== 'ne';
     if (hranice.length) {
-      const a = deps.link(href({'zeb-hranice':hraniceZap ? 'ne' : null}), 'Hranice');
+      const a = deps.link(href({'zeb-hranice':hraniceZap ? 'ne' : null}), L('Hranice', 'Thresholds'));
       if (hraniceZap) a.setAttribute('aria-current', 'true');
-      a.setAttribute('aria-label', (hraniceZap ? 'Skrýt čáru · ' : 'Zobrazit čáru · ') + hranice.map((h) => h.kratce).join(', '));
+      a.setAttribute('aria-label', (hraniceZap ? L('Skrýt čáru · ', 'Hide line · ') : L('Zobrazit čáru · ', 'Show line · ')) + hranice.map((h) => h.kratce).join(', '));
       caryNav.append(a);
     }
-    ctx.heading('Pořadí států', 'Státy s údajem ve výběru · ' + ctx.entries.length);
+    ctx.heading(L('Pořadí států', 'Country ranking'), L('Státy s údajem ve výběru · ', 'Countries with data in the selection · ') + ctx.entries.length);
     const hlavni = G.lista(
-      G.vyber('Řazení', 'zeb-razeni', [[null, 'Jako tabulka'], ['sestupne', 'Od nejvyšší'], ['vzestupne', 'Od nejnižší'],
-        ['abeceda', 'Abecedně'], ['oblasti', 'Podle oblastí světa']], razeni, href),
-      G.vyber('Rozsah', 'zeb-rozsah', [[null, 'Všechny státy'], ['10', 'Prvních 10'], ['20', 'Prvních 20'], ['posl10', 'Posledních 10']], rozsah, href),
-      G.vyber('Zvýraznit', 'zeb-oblast', [[null, 'Nic'], ['eu', 'EU27'], ...Object.entries(G.oblastiNazvy)], zvyraznit, href),
-      G.vyber('Srovnat s rokem', 'zeb-rok', [[null, 'Bez srovnání'], ...[...roky].reverse().map((r) => [r, r])], rokSrovnani, href));
+      G.vyber(L('Řazení', 'Sort order'), 'zeb-razeni', [[null, L('Jako tabulka', 'Same as table')], ['sestupne', L('Od nejvyšší', 'Highest first')], ['vzestupne', L('Od nejnižší', 'Lowest first')],
+        ['abeceda', L('Abecedně', 'Alphabetical')], ['oblasti', L('Podle oblastí světa', 'By world region')]], razeni, href),
+      G.vyber(L('Rozsah', 'Range'), 'zeb-rozsah', [[null, L('Všechny státy', 'All countries')], ['10', L('Prvních 10', 'Top 10')], ['20', L('Prvních 20', 'Top 20')], ['posl10', L('Posledních 10', 'Bottom 10')]], rozsah, href),
+      G.vyber(L('Zvýraznit', 'Highlight'), 'zeb-oblast', [[null, L('Nic', 'None')], ['eu', 'EU27'], ...Object.entries(G.oblastiNazvy)], zvyraznit, href),
+      G.vyber(L('Srovnat s rokem', 'Compare with year'), 'zeb-rok', [[null, L('Bez srovnání', 'No comparison')], ...[...roky].reverse().map((r) => [r, r])], rokSrovnani, href));
     const dalsi = G.lista(
       caryNav,
-      rokSrovnani && G.prepinac('Změna', 'zeb-zmena', [[null, 'Činka'], ['sipka', 'Šipka']], sipka ? 'sipka' : null, href),
-      G.prepinac('Hodnoty', 'zeb-popisky', [[null, 'Ano'], ['ne', 'Ne']], popisky ? null : 'ne', href),
-      G.prepinac('Řádky', 'zeb-hustota', [['husta', 'Hustě'], [null, 'Běžně'], ['volna', 'Volně']], hustota, href));
+      rokSrovnani && G.prepinac(L('Změna', 'Change'), 'zeb-zmena', [[null, L('Činka', 'Dumbbell')], ['sipka', L('Šipka', 'Arrow')]], sipka ? 'sipka' : null, href),
+      G.prepinac(L('Hodnoty', 'Values'), 'zeb-popisky', [[null, L('Ano', 'Yes')], ['ne', L('Ne', 'No')]], popisky ? null : 'ne', href),
+      G.prepinac(L('Řádky', 'Rows'), 'zeb-hustota', [['husta', L('Hustě', 'Compact')], [null, L('Běžně', 'Normal')], ['volna', L('Volně', 'Spacious')]], hustota, href));
     hlavni.classList.add('zeb-lista'); dalsi.classList.add('zeb-lista');
     panel.append(hlavni, dalsi);
     if (!ctx.entries.length) return;
@@ -134,9 +135,9 @@
     const vsechny = ctx.available.map((r) => r.value);
     const clenove = ctx.available.filter((r) => r.country.eu !== false).map((r) => r.value);
     const reference = [
-      ['eu', 'Medián EU27', 'EU', medianZ(clenove)],
-      ['svet', 'Medián světa', 'svět', medianZ(vsechny)],
-      ['prumer', 'Průměr států', 'Ø', G.souhrn(vsechny)?.prumer ?? null]
+      ['eu', L('Medián EU27', 'EU27 median'), 'EU', medianZ(clenove)],
+      ['svet', L('Medián světa', 'World median'), L('svět', 'world'), medianZ(vsechny)],
+      ['prumer', L('Průměr států', 'Country average'), 'Ø', G.souhrn(vsechny)?.prumer ?? null]
     ].filter(([k, , , v]) => cary.has(k) && v != null);
     if (hraniceZap) hranice.forEach((h) => reference.push(['hranice', h.popis, h.kratce, h.hodnota]));
 
@@ -144,7 +145,7 @@
     const seznam = G.html('div', 'visual-list zeb-seznam');
     seznam.tabIndex = -1;
     seznam.setAttribute('role', 'region');
-    seznam.setAttribute('aria-label', 'Státy a hodnoty');
+    seznam.setAttribute('aria-label', L('Státy a hodnoty', 'Countries and values'));
     panel.append(seznam);
     const vyskaRadku = radky[hustota] || 24, vyskaTitulku = vyskaRadku + 10;
     const vyskaHlavy = 26, vyskaOsy = reference.length ? 40 : 24;
@@ -154,14 +155,14 @@
     // Barva pruhu nesmí záviset na tom, které řádky jsou právě vidět: rozhodují všechny státy v roce.
     const smisene = ctx.available.some((r) => r.value < 0) && ctx.available.some((r) => r.value > 0);
     const legenda = [];
-    legenda.push(['text', 'Jednotka · ' + (item.unit || '%')]);
-    if (smisene) legenda.push(['kladna', 'Kladná hodnota'], ['zaporna', 'Záporná hodnota']);
+    legenda.push(['text', L('Jednotka · ', 'Unit · ') + (item.unit || '%')]);
+    if (smisene) legenda.push(['kladna', L('Kladná hodnota', 'Positive value')], ['zaporna', L('Záporná hodnota', 'Negative value')]);
     if (rokSrovnani) legenda.push(['dutý', rokSrovnani], ['plný', String(ctx.year)]);
     if (ctx.entries.some((e) => e.country.code === primary.country.code)) legenda.push(['pruh0', primary.country.name]);
     if (peer && ctx.entries.some((e) => e.country.code === peer.code)) legenda.push(['pruh1', peer.name]);
-    if (zvyraznit) legenda.push(['oblast', 'Zvýrazněno · ' + vRade(zvyraznit)]);
+    if (zvyraznit) legenda.push(['oblast', L('Zvýrazněno · ', 'Highlighted · ') + vRade(zvyraznit)]);
     for (const [klic, nazev, zkratka, v] of reference) legenda.push(['cara-' + klic, klic === 'hranice' ? zkratka : zkratka + ' = ' + nazev + ' ' + chartValue(v, item)]);
-    if (mez != null && zobrazene.some((e) => Math.abs(e.value) > mez)) legenda.push(['zkraceny', 'Zkrácený pruh, hodnota je za koncem osy']);
+    if (mez != null && zobrazene.some((e) => Math.abs(e.value) > mez)) legenda.push(['zkraceny', L('Zkrácený pruh, hodnota je za koncem osy', 'Shortened bar, the value is beyond the end of the axis')]);
     const maxVyska = G.vyska(440, panel);
     const odhadSirky = seznam.clientWidth || panel.clientWidth || 600;
     const radkuLegendy = Math.max(1, Math.ceil(legenda.reduce((s, [, t]) => s + t.length * 7.2 + 30, 0) / Math.max(200, odhadSirky - 60)));
@@ -178,11 +179,11 @@
     const sirkaJmena = Math.round(Math.max(76, Math.min(170, sirka * .28)));
     // Procenta se v celém grafu zaokrouhlují na stejný počet desetinných míst (sloupec nezubatí).
     const mista = Math.max(...zobrazene.map((e) => Math.abs(e.value))) < 1 ? 2 : 1;
-    const formatProcent = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:mista, maximumFractionDigits:mista});
-    const formatBilionu = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:1, maximumFractionDigits:1});
+    const formatProcent = new Intl.NumberFormat(locale, {minimumFractionDigits:mista, maximumFractionDigits:mista});
+    const formatBilionu = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1});
     const popisHodnoty = (v) => {
       if (v == null) return '—';
-      if (G.biliony(v, item.unit)) return formatBilionu.format(v / 1000).replace('-', '−') + ' bil.';
+      if (G.biliony(v, jednotkaCs(item))) return formatBilionu.format(v / 1000).replace('-', '−') + L(' bil.', ' tn');
       if (uzky && Math.abs(v) >= 10000) return G.popisOsy(v);
       if (Number.isInteger(item.decimals) && typeof countryIndicators !== 'undefined') return countryIndicators.format(item, v);
       return item.unit && !item.unit.startsWith('%') ? number(v) : formatProcent.format(v).replace('-', '−');
@@ -202,20 +203,20 @@
     for (let pocet = Math.max(2, Math.min(7, Math.floor((x1 - x0) / 70))); pocet >= 1; pocet--) {
       x = rokSrovnani ? G.linearni(lo >= 0 ? Math.max(0, lo - (hi - lo) * .03) : lo - (hi - lo) * .03, hi + (hi - lo) * .03, [x0, x1], {pocet})
         : G.linearni(lo, hi, [x0, x1], {nula:true, pocet});
-      sirkaZnacek = Math.max(...x.znacky.map((v) => G.popisOsy(v, item.unit).length)) * 7.4;
+      sirkaZnacek = Math.max(...x.znacky.map((v) => G.popisOsy(v, jednotkaCs(item)).length)) * 7.4;
       if (x.znacky.length < 2 || (x(x.znacky[1]) - x(x.znacky[0])) >= sirkaZnacek + 12) break;
     }
     const nula = x(0);
 
-    const formatZmeny = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3, signDisplay:'exceptZero'});
+    const formatZmeny = new Intl.NumberFormat(locale, {maximumSignificantDigits:3, signDisplay:'exceptZero'});
     const zmena = (nove, stare) => stare == null ? null :
-      formatZmeny.format(nove - stare).replace('-', '−') + ' ' + (procentni(item) ? 'p. b.' : item.unit);
+      formatZmeny.format(nove - stare).replace('-', '−') + ' ' + (procentni(item) ? L('p. b.', 'pp') : item.unit);
 
     // ---------- Hlavička se stupnicí (zůstává nahoře při posunu) ----------
     const osaSvg = (y, horni) => {
       const g = G.svg('g', {class:'zeb-osa', 'aria-hidden':'true'});
       x.znacky.forEach((v) => {
-        const text = G.popisOsy(v, item.unit), pul = text.length * 3.7;
+        const text = G.popisOsy(v, jednotkaCs(item)), pul = text.length * 3.7;
         g.append(G.svg('text', {x:Math.max(pul + 2, Math.min(sirka - pul - 2, x(v))), y, 'text-anchor':'middle'}, text));
       });
       const jednotka = item.unit || '%';
@@ -223,12 +224,12 @@
       return g;
     };
     const hlava = G.svg('svg', {class:'zeb-hlava', viewBox:'0 0 ' + sirka + ' ' + vyskaHlavy, width:sirka, height:vyskaHlavy, 'aria-hidden':'true'});
-    hlava.append(G.svg('text', {x:4, y:vyskaHlavy - 9, class:'zeb-jednotka'}, 'Stát'), osaSvg(vyskaHlavy - 9, true));
+    hlava.append(G.svg('text', {x:4, y:vyskaHlavy - 9, class:'zeb-jednotka'}, L('Stát', 'Country')), osaSvg(vyskaHlavy - 9, true));
     hlava.append(G.svg('line', {x1:0, x2:sirka, y1:vyskaHlavy - .5, y2:vyskaHlavy - .5, class:'zeb-hlava-cara'}));
 
     // ---------- Hlavní graf ----------
     const svg = G.svg('svg', {class:'graf-hlavni zeb-graf', viewBox:'0 0 ' + sirka + ' ' + vyska, width:sirka, height:vyska,
-      role:'group', 'data-hustota':hustota || 'bezna', 'aria-label':item.name + ' · ' + ctx.year + ' · pořadí států'});
+      role:'group', 'data-hustota':hustota || 'bezna', 'aria-label':item.name + ' · ' + ctx.year + L(' · pořadí států', ' · country ranking')});
     if (posun) { svg.dataset.vyskaObrazku = vyskaObrazku; svg.style.overflow = 'hidden'; }
     const mrizka = G.svg('g', {class:'graf-mrizka', 'aria-hidden':'true'});
     for (const v of x.znacky) mrizka.append(G.svg('line', {x1:x(v), x2:x(v), y1:0, y2:telo, class:v === 0 ? 'nula' : null}));
@@ -239,11 +240,11 @@
       const kod = entry.country.code, stare = stareHodnoty.get(kod);
       const casti = [G.html('strong', '', entry.country.name),
         G.html('span', 'mono', ctx.year + ' · ' + chartValue(entry.value, item)), document.createElement('br'),
-        G.html('small', '', 'Pořadí ' + poradi.get(kod) + '. z ' + ctx.available.length +
-          (rokSrovnani && starePoradi.has(kod) ? ' · ' + rokSrovnani + ': ' + starePoradi.get(kod) + '.' : ''))];
+        G.html('small', '', L('Pořadí ' + poradi.get(kod) + '. z ', 'Rank ' + poradi.get(kod) + ' of ') + ctx.available.length +
+          (rokSrovnani && starePoradi.has(kod) ? ' · ' + rokSrovnani + ': ' + starePoradi.get(kod) + L('.', '') : ''))];
       if (rokSrovnani) {
-        casti.push(document.createElement('br'), G.html('small', '', stare == null ? rokSrovnani + ' · bez údaje' :
-          rokSrovnani + ' · ' + chartValue(stare, item) + ' · změna ' + zmena(entry.value, stare)));
+        casti.push(document.createElement('br'), G.html('small', '', stare == null ? rokSrovnani + L(' · bez údaje', ' · no data') :
+          rokSrovnani + ' · ' + chartValue(stare, item) + L(' · změna ', ' · change ') + zmena(entry.value, stare)));
       }
       if (entry.note) casti.push(document.createElement('br'), G.html('small', '', entry.note));
       return casti;
@@ -265,7 +266,7 @@
         if (s.median != null) {
           const mx = x(s.median);
           g.append(G.svg('text', {x:Math.min(Math.max(mx, x0 + 40), x1), y:ty, 'text-anchor':'middle', class:'zeb-titulek-median'},
-            'medián ' + popisHodnoty(s.median)));
+            L('medián ', 'median ') + popisHodnoty(s.median)));
         }
         telogr.append(g);
         y += vyskaTitulku;
@@ -278,9 +279,9 @@
       const a = G.svg('a', {href:odkaz.getAttribute('href'), 'data-geo':kod,
         class:'zeb-radek' + (jePrvni ? ' je-prvni' : jePeer ? ' je-peer' : '') + (tlumeny ? ' je-tlumeny' : '')});
       const stare = stareHodnoty.get(kod);
-      a.setAttribute('aria-label', [entry.country.name, chartValue(entry.value, item), 'pořadí ' + poradi.get(kod) + '.',
-        rokSrovnani ? (stare == null ? rokSrovnani + ' bez údaje' : rokSrovnani + ' ' + chartValue(stare, item) + ', změna ' + zmena(entry.value, stare)) : '',
-        entry.note, jePrvni ? (peer ? 'zrušit srovnání' : '') : 'vybrat ke srovnání'].filter(Boolean).join(' · '));
+      a.setAttribute('aria-label', [entry.country.name, chartValue(entry.value, item), L('pořadí ' + poradi.get(kod) + '.', 'rank ' + poradi.get(kod)),
+        rokSrovnani ? (stare == null ? rokSrovnani + L(' bez údaje', ' no data') : rokSrovnani + ' ' + chartValue(stare, item) + L(', změna ', ', change ') + zmena(entry.value, stare)) : '',
+        entry.note, jePrvni ? (peer ? L('zrušit srovnání', 'cancel comparison') : '') : L('vybrat ke srovnání', 'select to compare')].filter(Boolean).join(' · '));
       const stred = y + vyskaRadku / 2;
       polohy.set(kod, stred);
       a.append(G.svg('rect', {x:0, y, width:sirka, height:vyskaRadku, class:'zeb-zasah'}));
@@ -443,14 +444,14 @@
       obnov(); requestAnimationFrame(obnov);
       seznam.addEventListener('scroll', () => { pamet.top = seznam.scrollTop; }, {passive:true});
     }
-    if (rokSrovnani && !stara) panel.append(G.html('p', 'zeb-poznamka', 'Údaje za rok ' + rokSrovnani + ' se nepodařilo načíst.'));
+    if (rokSrovnani && !stara) panel.append(G.html('p', 'zeb-poznamka', L('Údaje za rok ' + rokSrovnani + ' se nepodařilo načíst.', 'The data for ' + rokSrovnani + ' could not be loaded.')));
 
     // ---------- CSV ----------
     // Bez srovnání s rokem dává stejné řádky tlačítko pod tabulkou pořadí.
     const jednotka = item.unit || '%';
     if (rokSrovnani) ctx.csvButton([
-      ['Rok', 'Pořadí', 'Kód státu', 'Stát', 'Oblast', 'Hodnota', 'Jednotka',
-        ...(rokSrovnani ? ['Hodnota ' + rokSrovnani, 'Pořadí ' + rokSrovnani, 'Změna'] : []), 'Stav'],
+      [L('Rok', 'Year'), L('Pořadí', 'Rank'), L('Kód státu', 'Country code'), L('Stát', 'Country'), L('Oblast', 'Region'), L('Hodnota', 'Value'), L('Jednotka', 'Unit'),
+        ...(rokSrovnani ? [L('Hodnota ', 'Value ') + rokSrovnani, L('Pořadí ', 'Rank ') + rokSrovnani, L('Změna', 'Change')] : []), L('Stav', 'Status')],
       ...polozky.filter((p) => p.entry).map(({entry}) => {
         const kod = entry.country.code, stare = stareHodnoty.get(kod);
         return [ctx.year, poradi.get(kod), kod, entry.country.name, nazevOblasti[G.oblast(kod)], entry.value, jednotka,
@@ -471,10 +472,10 @@
   }
 
   G.registruj({
-    id:'poradi', nazev:'Žebříček', ikona:'M3 4h15 M3 9h11 M3 14h6', poradi:10, filtr:true, kresli,
-    metoda:'Pruh začíná na nule, záporné hodnoty směřují doleva. Výběr států odpovídá filtru tabulky; řazení, rozsah a zvýraznění oblasti volíš nad grafem. ' +
-      'Svislé čárkované čáry ukazují medián EU27, medián světa nebo průměr států. Při srovnání s jiným rokem spojuje činka dutý bod (druhý rok) s plným (zvolený rok), šipka míří ke zvolenému roku; stupnice pak nezačíná nutně nulou. ' +
-      'Při řazení podle oblastí ukazuje krátká čárka v řádcích medián oblasti. Najetím nebo fokusem zobrazíš hodnotu, pořadí a změnu; kliknutím stát vybereš ke srovnání.'
+    id:'poradi', nazev:L('Žebříček', 'Ranking'), ikona:'M3 4h15 M3 9h11 M3 14h6', poradi:10, filtr:true, kresli,
+    metoda:L('Pruh začíná na nule, záporné hodnoty směřují doleva. Výběr států odpovídá filtru tabulky; řazení, rozsah a zvýraznění oblasti volíš nad grafem. ', 'Bars start at zero and negative values point left. The countries shown follow the table filter; choose the sort order, range and highlighted region above the chart. ') +
+      L('Svislé čárkované čáry ukazují medián EU27, medián světa nebo průměr států. Při srovnání s jiným rokem spojuje činka dutý bod (druhý rok) s plným (zvolený rok), šipka míří ke zvolenému roku; stupnice pak nezačíná nutně nulou. ', 'Vertical dashed lines show the EU27 median, the world median or the country average. When you compare with another year, a dumbbell links a hollow dot (the other year) to a solid one (the selected year), and an arrow points towards the selected year; the axis then need not start at zero. ') +
+      L('Při řazení podle oblastí ukazuje krátká čárka v řádcích medián oblasti. Najetím nebo fokusem zobrazíš hodnotu, pořadí a změnu; kliknutím stát vybereš ke srovnání.', 'When countries are sorted by region, a short line in the rows marks the regional median. Hover or focus to see the value, rank and change; click a country to select it for comparison.')
   });
   // Data všech let jsou potřeba jen při srovnání s jiným rokem (jinak by se zbytečně načítala).
   Object.defineProperty(G.typ('poradi'), 'vsechnyRoky', {

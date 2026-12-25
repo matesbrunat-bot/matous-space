@@ -2,11 +2,11 @@
 
 // Titles of the finance views. The navigation itself is static markup in each page.
 const financeViews = new Map([
-  ['kniha', ['Rozpočtová', 'kniha']],
-  ['srovnani', ['Srovnání', 'států']],
-  ['mapa', ['Mapa', 'světa']],
-  ['vyvoj', ['Časové', 'řady']],
-  ['tabulky', ['Datové', 'tabulky']]
+  ['kniha', StatJazyk.L(['Rozpočtová', 'kniha'], ['Budget', 'book'])],
+  ['srovnani', StatJazyk.L(['Srovnání', 'států'], ['Compare', 'countries'])],
+  ['mapa', StatJazyk.L(['Mapa', 'světa'], ['World', 'map'])],
+  ['vyvoj', StatJazyk.L(['Časové', 'řady'], ['Time', 'series'])],
+  ['tabulky', StatJazyk.L(['Datové', 'tabulky'], ['Data', 'tables'])]
 ]);
 
 // The overview and every finance view share this responsive navigation.

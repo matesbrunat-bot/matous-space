@@ -2,7 +2,7 @@
 
 // Grafy Rozpočtové knihy: dlaždice jedné strany, tok peněz, „Kam jde 100 Kč“
 // a kalkulačka „Kam jdou mé daně“. Samostatný modul bez závislosti na finance.js
-// a StatGrafy: dostane hotový model (částky v jednotce, kterou volající zobrazuje)
+// a StatGrafy (jen jazyk.js): dostane hotový model (částky v jednotce, kterou volající zobrazuje)
 // a kreslí do kontejneru. Každá funkce vrací {destroy()} a překreslí se při změně
 // šířky kontejneru. Barvy čte ze slovníku barev (barvy.css), styl z kniha-grafy.css.
 //
@@ -17,6 +17,7 @@
 // (stejné měřítko obou stran); zbytek se vyšrafuje s popiskem gapLabel. Částka v kalkulačce
 // se nikam neukládá. Kódy GF01–GF10 mají pevné barvy a vazby věty („na zdravotnictví“).
 (() => {
+  const {L, locale, procento, sJednotkou} = StatJazyk;
   const SVG = 'http://www.w3.org/2000/svg';
   const INKOUST = '#102d53', POVRCH = '#f3f8ff';
   let poradi = 0;
@@ -35,16 +36,16 @@
   };
   // Účely COFOG: stejné pořadí a barvy jako „Složení výdajů“ (grafy/vydaje.js, UCELY).
   const UCELY = {
-    GF10: {kratce:'Sociální ochrana', na:'na sociální ochranu', barva:() => barva('kat-1', '#2458c0')},
-    GF07: {kratce:'Zdravotnictví', na:'na zdravotnictví', barva:() => barva('kat-2', '#b07d00')},
-    GF09: {kratce:'Vzdělávání', na:'na vzdělávání', barva:() => barva('kat-3', '#14967a')},
-    GF01: {kratce:'Veřejné služby', na:'na veřejné služby včetně úroků', barva:() => barva('kat-4', '#8f1f5c')},
-    GF04: {kratce:'Ekonomika', na:'na ekonomiku (doprava, zemědělství, podpory)', barva:() => barva('kat-5', '#6a4ce2')},
-    GF02: {kratce:'Obrana', na:'na obranu', barva:() => '#b0b9c5'},
-    GF03: {kratce:'Pořádek a bezpečnost', na:'na pořádek a bezpečnost', barva:() => '#6b7788'},
-    GF06: {kratce:'Bydlení a obce', na:'na bydlení a obce', barva:() => '#d3d9e0'},
-    GF08: {kratce:'Kultura a rekreace', na:'na kulturu, sport a rekreaci', barva:() => '#8793a3'},
-    GF05: {kratce:'Životní prostředí', na:'na životní prostředí', barva:() => '#c3cad4'}
+    GF10: {kratce:L('Sociální ochrana', 'Social protection'), na:L('na sociální ochranu', 'to social protection'), barva:() => barva('kat-1', '#2458c0')},
+    GF07: {kratce:L('Zdravotnictví', 'Health'), na:L('na zdravotnictví', 'to health'), barva:() => barva('kat-2', '#b07d00')},
+    GF09: {kratce:L('Vzdělávání', 'Education'), na:L('na vzdělávání', 'to education'), barva:() => barva('kat-3', '#14967a')},
+    GF01: {kratce:L('Veřejné služby', 'Public services'), na:L('na veřejné služby včetně úroků', 'to public services including interest'), barva:() => barva('kat-4', '#8f1f5c')},
+    GF04: {kratce:L('Ekonomika', 'Economy'), na:L('na ekonomiku (doprava, zemědělství, podpory)', 'to the economy (transport, agriculture, subsidies)'), barva:() => barva('kat-5', '#6a4ce2')},
+    GF02: {kratce:L('Obrana', 'Defence'), na:L('na obranu', 'to defence'), barva:() => '#b0b9c5'},
+    GF03: {kratce:L('Pořádek a bezpečnost', 'Order and safety'), na:L('na pořádek a bezpečnost', 'to public order and safety'), barva:() => '#6b7788'},
+    GF06: {kratce:L('Bydlení a obce', 'Housing and amenities'), na:L('na bydlení a obce', 'to housing and community amenities'), barva:() => '#d3d9e0'},
+    GF08: {kratce:L('Kultura a rekreace', 'Culture and recreation'), na:L('na kulturu, sport a rekreaci', 'to culture, sport and recreation'), barva:() => '#8793a3'},
+    GF05: {kratce:L('Životní prostředí', 'Environment'), na:L('na životní prostředí', 'to environmental protection'), barva:() => '#c3cad4'}
   };
   const POTLACENE = ['#b0b9c5', '#6b7788', '#d3d9e0', '#8793a3', '#c3cad4'];
 
@@ -67,20 +68,21 @@
   const formaty = new Map();
   const nf = (min, max) => {
     const k = min + '-' + max;
-    if (!formaty.has(k)) formaty.set(k, new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:min, maximumFractionDigits:max}));
+    if (!formaty.has(k)) formaty.set(k, new Intl.NumberFormat(locale, {minimumFractionDigits:min, maximumFractionDigits:max}));
     return formaty.get(k);
   };
   const minus = (s) => s.replace(/^[-−]/, '−');
   const cislo = (v, des = 1) => {
     const s = nf(des, des).format(v);
-    return /^[-−]0(,0*)?$/.test(s) ? s.slice(1) : minus(s);
+    return /^[-−]0([.,]0*)?$/.test(s) ? s.slice(1) : minus(s);
   };
   const cele = (v) => minus(nf(0, 0).format(Math.round(v)));
-  const procenta = (v) => cislo(v, 1) + ' %';
-  const mena = (c) => !c ? '' : c === 'CZK' ? 'Kč' : c;
+  const procenta = (v) => cislo(v, 1) + procento;
+  const KC = L('Kč', 'CZK');
+  const mena = (c) => !c ? '' : c === 'CZK' ? KC : c;
   const jednotka = (m) => [m.unit, mena(m.currency)].filter(Boolean).join(' ');
-  const castka = (v, m) => cislo(v, 1) + (jednotka(m) ? ' ' + jednotka(m) : '');
-  const kc = (v, m) => cele(v) + ' ' + (mena(m.currency) || 'Kč');
+  const castka = (v, m) => sJednotkou(cislo(v, 1), jednotka(m));
+  const kc = (v, m) => cele(v) + ' ' + (mena(m.currency) || KC);
   const platna = (v) => typeof v === 'number' && Number.isFinite(v);
 
   // Zaokrouhlení na celá čísla se zachovaným součtem (metoda největšího zbytku).
@@ -286,7 +288,7 @@
       const fig = html('figure', 'kg-figura');
       const cap = html('figcaption', 'kg-hlava');
       if (model.title) cap.append(html('span', 'kg-nadpis', model.title));
-      if (platna(celek)) cap.append(html('span', 'kg-celek', 'Celkem ' + castka(celek, model)));
+      if (platna(celek)) cap.append(html('span', 'kg-celek', L('Celkem ', 'Total ') + castka(celek, model)));
       fig.append(cap);
       const obal = html('div', 'kg-plocha'), bub = bublina(obal);
       fig.append(obal);
@@ -295,11 +297,11 @@
       const H = Math.round(uzke ? Math.min(W * 1.15, 560) : Math.max(300, Math.min(W * .5, 540)));
       const vstup = kladne.map((p) => ({...p, v:p.amount}));
       const mezera = platna(model.scaleTotal) && model.scaleTotal > soucetKladnych * 1.002 ? model.scaleTotal - soucetKladnych : 0;
-      if (mezera) vstup.push({mezera:true, v:mezera, name:model.gapLabel || 'Rozdíl', code:'_mezera'});
+      if (mezera) vstup.push({mezera:true, v:mezera, name:model.gapLabel || L('Rozdíl', 'Difference'), code:'_mezera'});
       const dl = ctverce(vstup, 0, 0, W, H);
       const ma = kladne.some((p) => p.href);
       const s = svg('svg', {class:'kg-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H,
-        role:ma ? 'group' : 'img', 'aria-label':(model.title || 'Dlaždicový graf') + '. Plocha dlaždice odpovídá částce. Hodnoty jsou v tabulce.'});
+        role:ma ? 'group' : 'img', 'aria-label':(model.title || L('Dlaždicový graf', 'Tile chart')) + L('. Plocha dlaždice odpovídá částce. Hodnoty jsou v tabulce.', '. The area of each tile is proportional to the amount. The values are in the table.')});
       const defs = svg('defs');
       s.append(defs);
       for (const t of dl) {
@@ -338,9 +340,9 @@
         }
         const popis = t.name + ': ' + hod + (pod ? ', ' + pod : '') + (t.hint ? '. ' + t.hint : '');
         g.append(svg('title', {}, popis));
-        const prvek = t.href ? odkaz(t.href, popis + (t.href ? '. Otevřít rozpis.' : '')) : g;
+        const prvek = t.href ? odkaz(t.href, popis + (t.href ? L('. Otevřít rozpis.', '. Open the breakdown.') : '')) : g;
         if (t.href) prvek.append(g);
-        bub.napoj(prvek, () => radkyBubliny(t.name, hod + (pod ? ' · ' + pod : ''), t.hint, t.href ? 'Klepnutím otevřeš rozpis' : null));
+        bub.napoj(prvek, () => radkyBubliny(t.name, hod + (pod ? ' · ' + pod : ''), t.hint, t.href ? L('Klepnutím otevřeš rozpis', 'Select to open the breakdown') : null));
         s.append(prvek);
       }
       obal.append(s);
@@ -349,14 +351,14 @@
       const zaporne = mimo.filter((p) => platna(p.amount) && p.amount < 0);
       const nulove = mimo.filter((p) => platna(p.amount) && p.amount === 0);
       const chybi = mimo.filter((p) => !platna(p.amount));
-      if (zaporne.length) poznamky.push('Odečítá se (záporná položka nemá plochu): ' + zaporne.map((p) => p.name + ' ' + hodnota(p)).join(', ') + '.');
-      if (nulove.length) poznamky.push('Nulové: ' + nulove.map((p) => p.name).join(', ') + '.');
-      if (chybi.length) poznamky.push('Bez údaje ve zdroji: ' + chybi.map((p) => p.name).join(', ') + '.');
-      if (zaporne.length) poznamky.push('Dlaždice kreslí součet kladných položek ' + castka(soucetKladnych, model) + '.');
-      if (mezera) poznamky.push('Šrafovaná plocha: ' + (model.gapLabel || 'rozdíl') + '. Měřítko plochy je ' + castka(model.scaleTotal, model) + ' na celý obdélník.');
+      if (zaporne.length) poznamky.push(L('Odečítá se (záporná položka nemá plochu): ', 'Deducted (a negative item has no area): ') + zaporne.map((p) => p.name + ' ' + hodnota(p)).join(', ') + '.');
+      if (nulove.length) poznamky.push(L('Nulové: ', 'Zero: ') + nulove.map((p) => p.name).join(', ') + '.');
+      if (chybi.length) poznamky.push(L('Bez údaje ve zdroji: ', 'No data in the source: ') + chybi.map((p) => p.name).join(', ') + '.');
+      if (zaporne.length) poznamky.push(L('Dlaždice kreslí součet kladných položek ', 'The tiles show the sum of positive items, ') + castka(soucetKladnych, model) + '.');
+      if (mezera) poznamky.push(L('Šrafovaná plocha: ', 'Hatched area: ') + (model.gapLabel || L('rozdíl', 'difference')) + L('. Měřítko plochy je ', '. The full rectangle represents ') + castka(model.scaleTotal, model) + L(' na celý obdélník.', '.'));
       if (poznamky.length) fig.append(html('p', 'kg-poznamka', poznamky.join(' ')));
-      fig.append(tabulka((model.title || 'Položky') + ' (' + jednotka(model) + ')', ['Položka', 'Částka', 'Podíl'],
-        polozky.map((p) => [p.name, platna(p.amount) ? hodnota(p) : 'bez údaje', platna(p.amount) ? podil(p.amount) : ''])));
+      fig.append(tabulka((model.title || L('Položky', 'Items')) + ' (' + jednotka(model) + ')', L(['Položka', 'Částka', 'Podíl'], ['Item', 'Amount', 'Share']),
+        polozky.map((p) => [p.name, platna(p.amount) ? hodnota(p) : L('bez údaje', 'no data'), platna(p.amount) ? podil(p.amount) : ''])));
       kontejner.replaceChildren(fig);
     });
   }
@@ -391,7 +393,7 @@
   function tok(kontejner, model) {
     const id = 'kg' + (++poradi);
     return napoj(kontejner, 'kg-tok', () => {
-      const P = pripravStranu(model.revenue, 'Ostatní příjmy'), V = pripravStranu(model.expense, 'Ostatní výdaje');
+      const P = pripravStranu(model.revenue, L('Ostatní příjmy', 'Other revenue')), V = pripravStranu(model.expense, L('Ostatní výdaje', 'Other expenditure'));
       const rozdil = V.celek - P.celek;  // kladný = schodek dorovnaný půjčkou
       const prah = Math.max(P.celek, V.celek) * .0005;
       const barvaP = B.prijmy(), barvaV = B.vydaje();
@@ -399,32 +401,32 @@
       const vpravo = V.uzly.map((p, k) => ({...p, barva:p.ostatni ? B.zbytek() : odstin(barvaV, k)}));
       const fig = html('figure', 'kg-figura');
       const cap = html('figcaption', 'kg-hlava');
-      cap.append(html('span', 'kg-nadpis', model.title || 'Tok peněz rozpočtem'),
-        html('span', 'kg-celek', 'Příjmy ' + castka(P.celek, model) + ' · výdaje ' + castka(V.celek, model)));
+      cap.append(html('span', 'kg-nadpis', model.title || L('Tok peněz rozpočtem', 'Money flow through the budget')),
+        html('span', 'kg-celek', L('Příjmy ', 'Revenue ') + castka(P.celek, model) + L(' · výdaje ', ' · expenditure ') + castka(V.celek, model)));
       fig.append(cap);
       const obal = html('div', 'kg-plocha'), bub = bublina(obal);
       fig.append(obal);
       const W = vnitrni(kontejner, fig, obal);
       const s = svg('svg', {class:'kg-svg', role:'group',
-        'aria-label':'Tok peněz: příjmy vlevo se slévají do rozpočtu a odtékají do výdajů vpravo. Hodnoty jsou v tabulce pod grafem.'});
+        'aria-label':L('Tok peněz: příjmy vlevo se slévají do rozpočtu a odtékají do výdajů vpravo. Hodnoty jsou v tabulce pod grafem.', 'Money flow: revenue on the left runs into the budget and out to expenditure on the right. The values are in the table below the chart.')});
       const defs = svg('defs');
       s.append(defs);
-      if (rozdil > prah) vlevo.push({code:'SCHODEK', name:'Půjčky (schodek)', amount:rozdil, barva:B.schodek(), fill:srafa(defs, id + '-s', zesvetli(B.schodek(), .35), '#fbecec'), saldo:true});
-      if (rozdil < -prah) vpravo.push({code:'PREBYTEK', name:'Přebytek', amount:-rozdil, barva:B.prijmySoucet(), fill:srafa(defs, id + '-p', zesvetli(B.prijmySoucet(), .45), '#e8effc'), saldo:true});
+      if (rozdil > prah) vlevo.push({code:'SCHODEK', name:L('Půjčky (schodek)', 'Borrowing (deficit)'), amount:rozdil, barva:B.schodek(), fill:srafa(defs, id + '-s', zesvetli(B.schodek(), .35), '#fbecec'), saldo:true});
+      if (rozdil < -prah) vpravo.push({code:'PREBYTEK', name:L('Přebytek', 'Surplus'), amount:-rozdil, barva:B.prijmySoucet(), fill:srafa(defs, id + '-p', zesvetli(B.prijmySoucet(), .45), '#e8effc'), saldo:true});
       const sumL = vlevo.reduce((s, p) => s + p.amount, 0), sumR = vpravo.reduce((s, p) => s + p.amount, 0);
       const celkem = Math.max(sumL, sumR);
-      const nazevStredu = model.centerLabel || 'Rozpočet';
+      const nazevStredu = model.centerLabel || L('Rozpočet', 'Budget');
       const pod = (p, strana) => procenta(p.amount / (strana === 'L' ? sumL : sumR) * 100);
-      const popisPasu = (p, strana) => p.name + ': ' + castka(p.amount, model) + ', ' + pod(p, strana) + (strana === 'L' ? ' zdrojů' : ' použití');
-      const bubPas = (p, strana) => () => radkyBubliny(p.name, castka(p.amount, model) + ' · ' + pod(p, strana) + (strana === 'L' ? ' všech zdrojů' : ' všech výdajů'),
+      const popisPasu = (p, strana) => p.name + ': ' + castka(p.amount, model) + ', ' + pod(p, strana) + (strana === 'L' ? L(' zdrojů', ' of sources') : L(' použití', ' of uses'));
+      const bubPas = (p, strana) => () => radkyBubliny(p.name, castka(p.amount, model) + ' · ' + pod(p, strana) + (strana === 'L' ? L(' všech zdrojů', ' of all sources') : L(' všech výdajů', ' of all expenditure')),
         p.clenove ? p.clenove.map((c) => c.name).join(', ') : null,
-        p.saldo && platna(model.balance) ? 'Saldo podle EDP: ' + castka(model.balance, model) : null,
-        p.href ? 'Klepnutím otevřeš rozpis' : null);
+        p.saldo && platna(model.balance) ? L('Saldo podle EDP: ', 'EDP balance: ') + castka(model.balance, model) : null,
+        p.href ? L('Klepnutím otevřeš rozpis', 'Select to open the breakdown') : null);
       const pas = (d, p, strana) => {
         const path = svg('path', {d, class:'kg-pas', fill:p.fill || (p.ostatni ? B.zbytek() : strana === 'L' ? barvaP : barvaV), 'fill-opacity':p.fill ? .9 : .28, stroke:POVRCH, 'stroke-width':1});
         path.append(svg('title', {}, popisPasu(p, strana)));
         if (!p.href) { bub.napoj(path, bubPas(p, strana)); return path; }
-        const a = odkaz(p.href, popisPasu(p, strana) + '. Otevřít rozpis.');
+        const a = odkaz(p.href, popisPasu(p, strana) + L('. Otevřít rozpis.', '. Open the breakdown.'));
         a.append(path);
         bub.napoj(a, bubPas(p, strana));
         return a;
@@ -472,8 +474,8 @@
         s.append(svg('rect', {x:xS, y:yS0, width:sW, height:celkem * k, fill:'#0e3085', class:'kg-stred'}));
         s.append(text(W / 2, horni - 22, nazevStredu, {kotva:'middle', barva:'#0e3085', velikost:16, vaha:600}),
           text(W / 2, horni - 6, castka(celkem, model), {kotva:'middle', barva:'#304f75', velikost:12}));
-        s.append(text(xL + nW, 14, 'Z čeho', {kotva:'end', barva:'#304f75', velikost:12, vaha:600}),
-          text(xR, 14, 'Na co', {kotva:'start', barva:'#304f75', velikost:12, vaha:600}));
+        s.append(text(xL + nW, 14, L('Z čeho', 'From'), {kotva:'end', barva:'#304f75', velikost:12, vaha:600}),
+          text(xR, 14, L('Na co', 'To'), {kotva:'start', barva:'#304f75', velikost:12, vaha:600}));
       } else {
         // Úzký kontejner: tok shora dolů. Příjmy nahoře, rozpočet uprostřed, výdaje dole;
         // čísla nad úseky odkazují na seznamy nad a pod grafem.
@@ -522,22 +524,22 @@
         return d;
       };
       if (uzke) {
-        obal.append(seznam(vlevo, 'L', 'Z čeho (příjmy)'), s, seznam(vpravo, 'R', 'Na co (výdaje)'));
+        obal.append(seznam(vlevo, 'L', L('Z čeho (příjmy)', 'From (revenue)')), s, seznam(vpravo, 'R', L('Na co (výdaje)', 'To (expenditure)')));
       } else obal.append(s);
-      const poznamky = ['Peníze se v rozpočtu slévají. Graf neukazuje, která daň platí který výdaj.'];
-      if (rozdil > prah) poznamky.push('Výdaje převyšují příjmy o ' + castka(rozdil, model) + '; rozdíl stát dorovnává půjčkou (šrafovaný pás).');
-      if (rozdil < -prah) poznamky.push('Příjmy převyšují výdaje o ' + castka(-rozdil, model) + ' (šrafovaný pás Přebytek).');
+      const poznamky = [L('Peníze se v rozpočtu slévají. Graf neukazuje, která daň platí který výdaj.', 'All money is pooled in the budget. The chart does not show which tax pays for which expenditure.')];
+      if (rozdil > prah) poznamky.push(L('Výdaje převyšují příjmy o ', 'Expenditure exceeds revenue by ') + castka(rozdil, model) + L('; rozdíl stát dorovnává půjčkou (šrafovaný pás).', '. The gap is covered by borrowing (hatched band).'));
+      if (rozdil < -prah) poznamky.push(L('Příjmy převyšují výdaje o ', 'Revenue exceeds expenditure by ') + castka(-rozdil, model) + L(' (šrafovaný pás Přebytek).', ' (hatched band labelled Surplus).'));
       if (platna(model.balance) && Math.abs(model.balance + rozdil) > Math.max(prah, Math.abs(rozdil) * .005))
-        poznamky.push('Saldo podle EDP je ' + castka(model.balance, model) + '; pás počítá rozdíl výdajů a příjmů ze stejné tabulky.');
+        poznamky.push(L('Saldo podle EDP je ', 'The EDP balance is ') + castka(model.balance, model) + L('; pás počítá rozdíl výdajů a příjmů ze stejné tabulky.', '. The band shows expenditure minus revenue from the same table.'));
       const ostatni = [...vlevo, ...vpravo].filter((p) => p.clenove);
-      if (ostatni.length) poznamky.push('Položky pod 2 % strany jsou sečtené: ' + ostatni.map((p) => p.name.replace(/ \(\d+\)$/, '') + ' = ' + p.clenove.map((c) => c.name).join(', ')).join('; ') + '.');
+      if (ostatni.length) poznamky.push(L('Položky pod 2 % strany jsou sečtené: ', 'Items below 2% of their side are added together: ') + ostatni.map((p) => p.name.replace(/ \(\d+\)$/, '') + ' = ' + p.clenove.map((c) => c.name).join(', ')).join('; ') + '.');
       const zap = [...P.zaporne, ...V.zaporne];
-      if (zap.length) poznamky.push('Záporné položky nemají pás: ' + zap.map((p) => p.name + ' ' + castka(p.amount, model)).join(', ') + '.');
+      if (zap.length) poznamky.push(L('Záporné položky nemají pás: ', 'Negative items have no band: ') + zap.map((p) => p.name + ' ' + castka(p.amount, model)).join(', ') + '.');
       fig.append(html('p', 'kg-poznamka', poznamky.join(' ')));
-      fig.append(tabulka('Tok peněz (' + jednotka(model) + ')', ['Položka', 'Strana', 'Částka', 'Podíl'],
-        [...vlevo.map((p) => [p.name, p.saldo ? 'zdroj' : 'příjem', castka(p.amount, model), pod(p, 'L')]),
-          [nazevStredu, 'celkem', castka(celkem, model), ''],
-          ...vpravo.map((p) => [p.name, p.saldo ? 'zbývá' : 'výdaj', castka(p.amount, model), pod(p, 'R')])]));
+      fig.append(tabulka(L('Tok peněz (', 'Money flow (') + jednotka(model) + ')', L(['Položka', 'Strana', 'Částka', 'Podíl'], ['Item', 'Side', 'Amount', 'Share']),
+        [...vlevo.map((p) => [p.name, p.saldo ? L('zdroj', 'source') : L('příjem', 'revenue'), castka(p.amount, model), pod(p, 'L')]),
+          [nazevStredu, L('celkem', 'total'), castka(celkem, model), ''],
+          ...vpravo.map((p) => [p.name, p.saldo ? L('zbývá', 'left over') : L('výdaj', 'expenditure'), castka(p.amount, model), pod(p, 'R')])]));
       kontejner.replaceChildren(fig);
     });
   }
@@ -547,7 +549,7 @@
     let sede = 0;
     const polozky = (model.items || []).filter((p) => platna(p.amount) && p.amount > 0).map((p) => {
       const u = UCELY[p.code];
-      return {...p, kratce:p.short || u?.kratce || p.name, na:p.phrase || u?.na || 'na „' + p.name + '“',
+      return {...p, kratce:p.short || u?.kratce || p.name, na:p.phrase || u?.na || L('na „' + p.name + '“', 'to “' + p.name + '”'),
         barva:p.color || (u ? u.barva() : POTLACENE[sede++ % POTLACENE.length])};
     }).sort((a, b) => b.amount - a.amount);
     const soucet = polozky.reduce((s, p) => s + p.amount, 0);
@@ -555,19 +557,22 @@
     polozky.forEach((p, i) => { p.korun = korun[i]; p.podil = p.amount / soucet * 100; });
     return {polozky, soucet};
   }
-  const vycet = (casti) => casti.length < 2 ? casti.join('') : casti.slice(0, -1).join(', ') + ' a ' + casti[casti.length - 1];
-  const veta100 = (polozky, m) => 'Ze 100 ' + (mena(m.currency) || 'Kč') + ' veřejných výdajů jde ' +
-    vycet(polozky.map((p) => (p.korun ? p.korun + ' ' + (mena(m.currency) || 'Kč') : 'méně než 1 ' + (mena(m.currency) || 'Kč')) + ' ' + p.na)) + '.';
+  const vycet = (casti) => casti.length < 2 ? casti.join('') : casti.slice(0, -1).join(', ') + L(' a ', ' and ') + casti[casti.length - 1];
+  const veta100 = (polozky, m) => {
+    const kolik = (p) => (p.korun ? p.korun + ' ' : L('méně než 1', 'less than 1') + ' ') + (mena(m.currency) || KC);
+    return L('Ze 100 ', 'Out of every 100 ') + (mena(m.currency) || KC) + L(' veřejných výdajů jde ', ' of public expenditure, ') +
+      vycet(polozky.map((p, i) => kolik(p) + L(' ', i ? ' ' : ' goes ') + p.na)) + '.';
+  };
 
   function sto(kontejner, model) {
     return napoj(kontejner, 'kg-sto', () => {
       const {polozky} = ucely(model);
       const fig = html('figure', 'kg-figura');
       const cap = html('figcaption', 'kg-hlava');
-      cap.append(html('span', 'kg-nadpis', model.title || 'Kam jde 100 ' + (mena(model.currency) || 'Kč')));
-      if (model.year) cap.append(html('span', 'kg-celek', 'Výdaje podle účelu (COFOG) · ' + model.year));
+      cap.append(html('span', 'kg-nadpis', model.title || L('Kam jde 100 ' + (mena(model.currency) || KC), 'Where 100 ' + (mena(model.currency) || KC) + ' goes')));
+      if (model.year) cap.append(html('span', 'kg-celek', L('Výdaje podle účelu (COFOG) · ', 'Expenditure by function (COFOG) · ') + model.year));
       if (!model.strucne) fig.append(cap);
-      if (!polozky.length) { fig.append(html('p', 'kg-poznamka', 'Rozpis výdajů podle účelu chybí.')); kontejner.replaceChildren(fig); return; }
+      if (!polozky.length) { fig.append(html('p', 'kg-poznamka', L('Rozpis výdajů podle účelu chybí.', 'No breakdown of expenditure by function is available.'))); kontejner.replaceChildren(fig); return; }
       const veta = veta100(polozky, model);
       if (!model.strucne) fig.append(html('p', 'kg-veta', veta));
       const telo = html('div', 'kg-sto-telo');
@@ -584,8 +589,8 @@
           const r = Math.floor(i / 10), c = i % 10;
           g.append(svg('rect', {x:(c * (bunka + mez)).toFixed(2), y:(r * (bunka + mez)).toFixed(2), width:bunka.toFixed(2), height:bunka.toFixed(2), rx:2, fill:p.barva}));
         }
-        g.append(svg('title', {}, p.name + ': ' + p.korun + ' ' + (mena(model.currency) || 'Kč') + ' ze 100'));
-        bub.napoj(g, () => radkyBubliny(p.name, p.korun + ' ' + (mena(model.currency) || 'Kč') + ' ze 100 · přesně ' + procenta(p.podil)));
+        g.append(svg('title', {}, p.name + ': ' + p.korun + ' ' + (mena(model.currency) || KC) + L(' ze 100', ' out of 100')));
+        bub.napoj(g, () => radkyBubliny(p.name, p.korun + ' ' + (mena(model.currency) || KC) + L(' ze 100 · přesně ', ' out of 100 · exactly ') + procenta(p.podil)));
         s.append(g);
       }
       obal.append(s);
@@ -594,44 +599,47 @@
       for (const p of polozky) {
         const li = html('li');
         const klic = html('span', 'kg-klic'); klic.style.setProperty('--barva', p.barva);
-        li.append(klic, html('span', 'kg-nazev', p.kratce), html('span', 'kg-hodnota', p.korun + ' ' + (mena(model.currency) || 'Kč')));
+        li.append(klic, html('span', 'kg-nazev', p.kratce), html('span', 'kg-hodnota', p.korun + ' ' + (mena(model.currency) || KC)));
         li.title = p.name + ' · ' + procenta(p.podil);
         ol.append(li);
       }
       telo.append(ol);
-      fig.append(html('p', 'kg-poznamka', 'Každý čtvereček je 1 ' + (mena(model.currency) || 'Kč') + ' ze 100. Podíly jsou zaokrouhlené na celá čísla metodou největšího zbytku, aby součet dal přesně 100.'));
+      fig.append(html('p', 'kg-poznamka', L('Každý čtvereček je 1 ', 'Each square is 1 ') + (mena(model.currency) || KC) +
+        L(' ze 100. Podíly jsou zaokrouhlené na celá čísla metodou největšího zbytku, aby součet dal přesně 100.', ' out of 100. Shares are rounded to whole numbers with the largest remainder method so that they add up to exactly 100.')));
       kontejner.replaceChildren(fig);
     });
   }
 
   // ---------- Kalkulačka ----------
   const precti = (s) => {
-    const t = String(s).replace(/[\s  ]/g, '').replace(/Kč$/i, '').replace(',', '.');
+    const bez = String(s).replace(/[\s  ]/g, '');
+    // Česky je čárka desetinná, anglicky odděluje tisíce.
+    const t = L(bez.replace(/Kč$/i, '').replace(',', '.'), bez.replace(/[a-z]{3}$/i, '').replace(/,/g, ''));
     if (!/^\d+(\.\d+)?$/.test(t)) return NaN;
     return Number(t);
   };
   function kalkulacka(kontejner, model) {
     const id = 'kg' + (++poradi);
     let hodnota = platna(model.value) ? model.value : 120000, zadano = cele(hodnota), vystup = null;
-    const m = mena(model.currency) || 'Kč';
+    const m = mena(model.currency) || KC;
     const prepocti = () => {
       const {polozky} = ucely(model);
       const v = precti(zadano);
       vystup.replaceChildren();
-      if (!polozky.length) { vystup.append(html('p', 'kg-poznamka', 'Rozpis výdajů podle účelu chybí.')); return; }
+      if (!polozky.length) { vystup.append(html('p', 'kg-poznamka', L('Rozpis výdajů podle účelu chybí.', 'No breakdown of expenditure by function is available.'))); return; }
       if (!(v > 0) || v > 1e10) {
-        vystup.append(html('p', 'kg-chyba', 'Zadej kladnou částku v korunách, například 120 000.'));
+        vystup.append(html('p', 'kg-chyba', L('Zadej kladnou částku v korunách, například 120 000.', 'Enter a positive amount, for example 120,000.')));
         return;
       }
       hodnota = v;
       const celkem = Math.round(v), rozpis = nejvetsiZbytek(polozky.map((p) => p.amount), celkem);
       const max = Math.max(...rozpis);
-      vystup.append(html('p', 'kg-veta', 'Z tvých ' + cele(celkem) + ' ' + m + ' jde ' +
-        vycet(polozky.slice(0, 3).map((p, i) => cele(rozpis[i]) + ' ' + m + ' ' + p.na)) + (polozky.length > 3 ? ' a zbytek na další účely.' : '.')));
+      vystup.append(html('p', 'kg-veta', L('Z tvých ', 'Out of your ') + cele(celkem) + ' ' + m + L(' jde ', ', ') +
+        vycet(polozky.slice(0, 3).map((p, i) => cele(rozpis[i]) + ' ' + m + L(' ', i ? ' ' : ' goes ') + p.na)) + (polozky.length > 3 ? L(' a zbytek na další účely.', '. The rest goes to other purposes.') : '.')));
       const t = html('table', 'kg-kalk-tabulka');
-      t.append(html('caption', 'kg-sr-text', 'Rozpočítání částky ' + cele(celkem) + ' ' + m + ' podle účelu'));
+      t.append(html('caption', 'kg-sr-text', L('Rozpočítání částky ', 'Breakdown of ') + cele(celkem) + ' ' + m + L(' podle účelu', ' by function')));
       const hl = html('tr');
-      for (const [h, c] of [['Účel', ''], ['Částka', 'cislo'], ['Podíl', 'cislo']]) { const th = html('th', c, h); th.scope = 'col'; hl.append(th); }
+      for (const [h, c] of [[L('Účel', 'Function'), ''], [L('Částka', 'Amount'), 'cislo'], [L('Podíl', 'Share'), 'cislo']]) { const th = html('th', c, h); th.scope = 'col'; hl.append(th); }
       const thead = html('thead'); thead.append(hl);
       const tbody = html('tbody');
       polozky.forEach((p, i) => {
@@ -653,28 +661,30 @@
       const fig = html('section', 'kg-figura');
       fig.setAttribute('aria-labelledby', id + '-n');
       const cap = html('div', 'kg-hlava');
-      const n = html('span', 'kg-nadpis', model.title || 'Kam jdou mé daně');
+      const n = html('span', 'kg-nadpis', model.title || L('Kam jdou mé daně', 'Where my taxes go'));
       n.id = id + '-n';
       cap.append(n);
-      if (model.year) cap.append(html('span', 'kg-celek', 'Podle výdajů ' + model.year));
+      if (model.year) cap.append(html('span', 'kg-celek', L('Podle výdajů ', 'Based on expenditure in ') + model.year));
       fig.append(cap);
       const form = html('form', 'kg-kalk-pole');
       form.addEventListener('submit', (e) => { e.preventDefault(); prepocti(); });
-      const label = html('label', '', 'Kolik ročně zaplatím na daních a pojistném (' + m + ')');
+      const label = html('label', '', L('Kolik ročně zaplatím na daních a pojistném (', 'What I pay a year in taxes and social contributions (') + m + ')');
       label.htmlFor = id + '-v';
       const input = html('input');
       Object.assign(input, {id:id + '-v', type:'text', inputMode:'numeric', autocomplete:'off', value:zadano, spellcheck:false});
       input.setAttribute('aria-describedby', id + '-h');
       input.addEventListener('input', () => { zadano = input.value; prepocti(); });
-      const napoveda = html('small', '', 'Najdeš na výplatní pásce: daň z příjmů plus sociální a zdravotní pojištění, za 12 měsíců. Částka se nikam neukládá ani neodesílá.');
+      const napoveda = html('small', '', L('Najdeš na výplatní pásce: daň z příjmů plus sociální a zdravotní pojištění, za 12 měsíců. Částka se nikam neukládá ani neodesílá.', 'Your payslip shows it: income tax plus social and health insurance, over 12 months. The amount is not stored or sent anywhere.'));
       napoveda.id = id + '-h';
       form.append(label, input, napoveda);
       fig.append(form);
       vystup = html('div', 'kg-kalk-vystup');
       vystup.setAttribute('aria-live', 'polite');
       fig.append(vystup);
-      fig.append(html('p', 'kg-poznamka', 'Jde o průměrné rozdělení veřejných výdajů, ne o přesné využití tvých konkrétních peněz. ' +
-        'Daně nejsou účelově vázané: kalkulačka jen rozpočítá tvou částku ve stejném poměru, v jakém stát utrácí. Nepočítá s DPH, kterou platíš v obchodě.'));
+      fig.append(html('p', 'kg-poznamka', L('Jde o průměrné rozdělení veřejných výdajů, ne o přesné využití tvých konkrétních peněz. ' +
+        'Daně nejsou účelově vázané: kalkulačka jen rozpočítá tvou částku ve stejném poměru, v jakém stát utrácí. Nepočítá s DPH, kterou platíš v obchodě.',
+      'This is the average split of public expenditure, not the exact use of your own money. ' +
+        'Taxes are not earmarked: the calculator only divides your amount in the same proportions in which the state spends. It leaves out the VAT you pay in shops.')));
       const meloFokus = kontejner.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
       kontejner.replaceChildren(fig);
       prepocti();

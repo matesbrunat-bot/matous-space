@@ -44,6 +44,7 @@
 //   }});
 (() => {
   const S = StatGrafy;
+  const {english, L, locale} = StatJazyk;
 
   // ---------- Podklad ----------
   // Jeden sdílený příslib: vložený #map-snapshot, jinak mapa.json. Po chybě se zkusí znovu.
@@ -52,22 +53,25 @@
     if (!podklad) {
       const vlozeny = document.getElementById('map-snapshot');
       podklad = (vlozeny ? Promise.resolve().then(() => JSON.parse(vlozeny.textContent)) :
-        fetch('mapa.json?v=2').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }))
+        fetch(new URL('finance/mapa.json?v=2', StatJazyk.koren)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }))
         .catch((e) => { podklad = null; throw e; });
     }
     return podklad;
   }
 
+  // Rozmezí nebo změna s jednotkou: „10 – 20 % HDP“, anglicky bez mezery před procentem.
+  const sJednotkou = (text, jednotka) => english ? StatJazyk.sJednotkou(text, jednotka) : text + ' ' + jednotka;
+
   // ---------- Výřezy ----------
   // V souřadnicích podkladu mapa.json (svět 0 −12 1000 444); svět a Evropu doplní doplnVyrezy(data).
   const vyrezy = {
-    svet:{nazev:'Svět', box:null},
-    evropa:{nazev:'Evropa', box:null},
-    asie:{nazev:'Asie', box:[555, 0, 345, 255]},
-    'blizky-vychod':{nazev:'Blízký východ', box:[540, 72, 135, 105]},
-    afrika:{nazev:'Afrika', box:[425, 95, 230, 305]},
-    amerika:{nazev:'Amerika', box:[60, -10, 360, 432]},
-    oceanie:{nazev:'Oceánie', box:[750, 200, 245, 225]}
+    svet:{nazev:L('Svět', 'World'), box:null},
+    evropa:{nazev:L('Evropa', 'Europe'), box:null},
+    asie:{nazev:L('Asie', 'Asia'), box:[555, 0, 345, 255]},
+    'blizky-vychod':{nazev:L('Blízký východ', 'Middle East'), box:[540, 72, 135, 105]},
+    afrika:{nazev:L('Afrika', 'Africa'), box:[425, 95, 230, 305]},
+    amerika:{nazev:L('Amerika', 'Americas'), box:[60, -10, 360, 432]},
+    oceanie:{nazev:L('Oceánie', 'Oceania'), box:[750, 200, 245, 225]}
   };
   function doplnVyrezy(data) {
     vyrezy.svet.box = data.world; vyrezy.evropa.box = data.europe;
@@ -143,9 +147,9 @@
     return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s,
       .0259040371 * l + .7827717662 * m - .808675766 * s];
   }
-  function zOklab([L, a, b]) {
-    const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3,
-      s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
+  function zOklab([sv, a, b]) {
+    const l = (sv + .3963377774 * a + .2158037573 * b) ** 3, m = (sv - .1055613458 * a - .0638541728 * b) ** 3,
+      s = (sv - .0894841775 * a - 1.291485548 * b) ** 3;
     return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s,
       -.0041960863 * l - .7034186147 * m + 1.707614701 * s].map((c) => Math.round(Math.max(0, Math.min(255, zLin(c)))));
   }
@@ -165,7 +169,7 @@
   function zvolStred(rezim, {hodnoty = [], median = null, kod = null} = {}) {
     const ref = referencni[kod];
     if (rezim === 'nula') return {stred:0, popis:null};
-    if (rezim === 'median') return {stred:median, popis:'medián EU'};
+    if (rezim === 'median') return {stred:median, popis:L('medián EU', 'EU median')};
     if (rezim === 'reference') return ref ? {stred:ref.hodnota, popis:ref.popis} : {stred:null, popis:null};
     if (rezim === 'ne') return {stred:null, popis:null};
     const f = hodnoty.filter(Number.isFinite);
@@ -451,18 +455,18 @@
 
     ovladani = el('div', 'mapa-zoom');
     ovladani.setAttribute('role', 'toolbar');
-    ovladani.setAttribute('aria-label', 'Přiblížení mapy');
+    ovladani.setAttribute('aria-label', L('Přiblížení mapy', 'Map zoom'));
     const tlacitko = (text, popisek, akce) => {
       const b = el('button', '', text); b.type = 'button'; b.title = popisek; b.setAttribute('aria-label', popisek);
       b.onclick = akce; ovladani.append(b); return b;
     };
-    tlacitko('+', 'Přiblížit', () => priblizNa(t.k * 1.6));
-    tlacitkoOddalit = tlacitko('−', 'Oddálit', () => priblizNa(t.k / 1.6));
-    tlacitkoVychozi = tlacitko('⟲', 'Výchozí výřez', vychoziPohled);
+    tlacitko('+', L('Přiblížit', 'Zoom in'), () => priblizNa(t.k * 1.6));
+    tlacitkoOddalit = tlacitko('−', L('Oddálit', 'Zoom out'), () => priblizNa(t.k / 1.6));
+    tlacitkoVychozi = tlacitko('⟲', L('Výchozí výřez', 'Reset view'), vychoziPohled);
     rohy['vpravo-nahore'].append(ovladani);
 
     obal.tabIndex = 0;
-    obal.setAttribute('aria-label', opts.popisObalu || 'Mapa · šipky posouvají, + a − přibližují, 0 vrátí výřez');
+    obal.setAttribute('aria-label', opts.popisObalu || L('Mapa · šipky posouvají, + a − přibližují, 0 vrátí výřez', 'Map · arrow keys move, + and − zoom, 0 resets the view'));
     obal.addEventListener('keydown', (ev) => {
       if (ev.target !== obal) return;
       const posun = {ArrowLeft:[60, 0], ArrowRight:[-60, 0], ArrowUp:[0, 60], ArrowDown:[0, -60]}[ev.key];
@@ -495,7 +499,7 @@
     svg.addEventListener('wheel', (ev) => {
       const volne = rezimGest() === 'pohled';
       if (!volne && !ev.ctrlKey && !ev.metaKey) {
-        ukazNapovedu('Přibližuj s ' + (mac ? '⌘' : 'Ctrl') + ' + kolečko');
+        ukazNapovedu(L('Přibližuj s ' + (mac ? '⌘' : 'Ctrl') + ' + kolečko', 'Zoom with ' + (mac ? '⌘' : 'Ctrl') + ' + scroll'));
         return;
       }
       // nad nepřiblíženou mapou se odrolovaná stránka kolečkem nahoru vrací na začátek
@@ -573,7 +577,7 @@
       const d = ev.touches[0];
       if (dotykStart && Math.hypot(d.clientX - dotykStart[0], d.clientY - dotykStart[1]) > 12) {
         dotykStart = null;
-        ukazNapovedu('Mapou pohneš dvěma prsty');
+        ukazNapovedu(L('Mapou pohneš dvěma prsty', 'Use two fingers to move the map'));
       }
     }, {passive:false});
     svg.addEventListener('dragstart', (ev) => ev.preventDefault());
@@ -595,7 +599,7 @@
   // [data-kod] s tabindexem v `koren` (stát s víc prvky – obrys a tečka – bere první z nich).
   // Překreslení států uvnitř `koren` hlídá MutationObserver. Hlavní mapa hodnot má bohatší
   // variantu v grafy/mapa-pristupnost.js. Vrací {obnov, zrus}.
-  const kolatorStatu = new Intl.Collator('cs');
+  const kolatorStatu = new Intl.Collator(locale);
   function putovniFokus(obal, koren, {vychozi = null, selektor = 'a[data-kod]'} = {}) {
     let aktualni = null, cekam = false;
     const prvni = () => {
@@ -674,5 +678,5 @@
     return uklid;
   }
 
-  S.mapa = {nactiPodklad, vyrezy, doplnVyrezy, vychoziVyrez, tecka, stupnice, paleta, mixOklab, oklab, svetlost, referencni, zvolStred, vyskaMapy, platno, putovniFokus, udalosti, rozsir, spustRozsireni, rozsireni};
+  S.mapa = {sJednotkou, nactiPodklad, vyrezy, doplnVyrezy, vychoziVyrez, tecka, stupnice, paleta, mixOklab, oklab, svetlost, referencni, zvolStred, vyskaMapy, platno, putovniFokus, udalosti, rozsir, spustRozsireni, rozsireni};
 })();

@@ -1,8 +1,9 @@
 'use strict';
 
 function renderPopulationPyramids(panel, countries, observations, year, source, selectedAge = 25) {
-  const number = new Intl.NumberFormat('cs-CZ');
-  const percent = new Intl.NumberFormat('cs-CZ', {style:'percent', maximumFractionDigits:2});
+  const {L, locale} = StatJazyk;
+  const number = new Intl.NumberFormat(locale);
+  const percent = new Intl.NumberFormat(locale, {style:'percent', maximumFractionDigits:2});
   const ages = Array.from({length:21}, (_, i) => 100 - i * 5);
   const band = (age) => age === 100 ? '100+' : age + '–' + (age + 4);
   const groups = countries.map((country) => {
@@ -22,7 +23,7 @@ function renderPopulationPyramids(panel, countries, observations, year, source, 
   }
   const sourceLink = element('a', '', source.provider + ' · ' + source.shortName);
   sourceLink.href = source.url;
-  const caption = element('p', 'pyramid-caption', 'Podíl na všech obyvatelích země k 1. červenci · historický odhad · ');
+  const caption = element('p', 'pyramid-caption', L('Podíl na všech obyvatelích země k 1. červenci · historický odhad · ', 'Share of the total population on 1 July · historical estimate · '));
   caption.append(sourceLink);
   const grid = element('div', 'pyramids');
   panel.replaceChildren(caption, grid);
@@ -32,11 +33,11 @@ function renderPopulationPyramids(panel, countries, observations, year, source, 
     figure.append(element('figcaption', '', country.name + (year ? ' · ' + year : '')));
     grid.append(figure);
     if (!total) {
-      figure.append(element('p', '', 'Pro vybrané období chybí úplná věková struktura.'));
+      figure.append(element('p', '', L('Pro vybrané období chybí úplná věková struktura.', 'No complete age structure is available for the selected period.')));
       continue;
     }
     const axis = element('div', 'pyramid-axis');
-    axis.append(element('span', '', 'Muži'), element('span', '', 'Věk'), element('span', '', 'Ženy'));
+    axis.append(element('span', '', L('Muži', 'Men')), element('span', '', L('Věk', 'Age')), element('span', '', L('Ženy', 'Women')));
     const plot = element('div', 'pyramid-plot');
     const readout = element('output', 'pyramid-readout');
     const ticks = element('div', 'pyramid-ticks');
@@ -52,8 +53,8 @@ function renderPopulationPyramids(panel, countries, observations, year, source, 
       const row = element('button', 'pyramid-band');
       row.type = 'button';
       row.dataset.age = age;
-      const description = band(age) + ' let · muži ' + number.format(male) + ' (' + percent.format(male / total) +
-        ') · ženy ' + number.format(female) + ' (' + percent.format(female / total) + ')';
+      const description = band(age) + L(' let · muži ', ' years · men ') + number.format(male) + ' (' + percent.format(male / total) +
+        L(') · ženy ', ') · women ') + number.format(female) + ' (' + percent.format(female / total) + ')';
       row.setAttribute('aria-label', description);
       row.setAttribute('aria-pressed', 'false');
       function bar(count, cls) {

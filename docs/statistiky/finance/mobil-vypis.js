@@ -6,6 +6,7 @@
 // vždy) a tlačítko „Zobrazit všech N států“. Rozbalení platí do obnovení stránky
 // pro stejný graf, ukazatel a rok.
 (() => {
+  const {L} = StatJazyk;
   const G = StatGrafy;
   const LIMIT = 20;
   const dotyk = window.matchMedia('(max-width: 640px) and (hover: none), (max-width: 640px) and (pointer: coarse)');
@@ -24,7 +25,7 @@
   }
   // Tlačítko pod grafem; po rozbalení se graf překreslí a fokus přejde na první nově zobrazený řádek.
   function tlacitko(panel, klic, celkem, dalsiGeo) {
-    const b = G.html('button', 'graf-vsechny', 'Zobrazit všech ' + celkem + ' států');
+    const b = G.html('button', 'graf-vsechny', L('Zobrazit všech ' + celkem + ' států', 'Show all ' + celkem + ' countries'));
     b.type = 'button';
     b.onclick = () => {
       rozbalene.add(klic);

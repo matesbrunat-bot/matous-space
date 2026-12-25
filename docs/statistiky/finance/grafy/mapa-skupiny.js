@@ -12,6 +12,7 @@
 //   vyrez(kod)             klíč výřezu mapy pro skupinu, nebo null (celý svět)
 (() => {
   const S = StatGrafy;
+  const {L} = StatJazyk;
 
   // Členství k 15. 12. 2026 (ověřeno: ECB a Banque de France – Bulharsko je od 1. 1. 2026
   // 21. členem eurozóny; OECD má 38 členů, přistoupení Bulharska, Chorvatska a Rumunska
@@ -25,10 +26,10 @@
   };
   const mnoziny = Object.fromEntries(Object.entries(CLENOVE).map(([k, v]) => [k, new Set(v.split(' '))]));
 
-  const uskupeni = {eu:'EU27', eurozona:'Eurozóna', oecd:'OECD', g20:'G20'};
-  const nazvy = {...uskupeni, 'mimo-eu':'Mimo EU', ...S.oblastiNazvy};
-  const popisy = {eu:'27 členských států Evropské unie', eurozona:'21 států s eurem (od roku 2026 i Bulharsko)',
-    oecd:'38 členských států OECD', g20:'19 států skupiny G20 (bez EU a Africké unie jako celků)'};
+  const uskupeni = {eu:'EU27', eurozona:L('Eurozóna', 'Euro area'), oecd:'OECD', g20:'G20'};
+  const nazvy = {...uskupeni, 'mimo-eu':L('Mimo EU', 'Outside the EU'), ...S.oblastiNazvy};
+  const popisy = {eu:L('27 členských států Evropské unie', '27 member states of the European Union'), eurozona:L('21 států s eurem (od roku 2026 i Bulharsko)', '21 countries that use the euro (including Bulgaria from 2026)'),
+    oecd:L('38 členských států OECD', '38 member countries of the OECD'), g20:L('19 států skupiny G20 (bez EU a Africké unie jako celků)', '19 countries of the G20 (without the EU and the African Union as members)')};
 
   // eu (a mimo-eu) řeší přímo filtr podle příznaku country.eu v datech.
   function clen(skupina, kod, eu) {
@@ -42,7 +43,7 @@
     ['eu', 'eurozona'].includes(skupina) ? 'evropa' : null;
 
   S.skupiny = {nazvy, popisy, clen, vyrez, clenove:CLENOVE,
-    nabidka:[['Uskupení', Object.entries(uskupeni).filter(([k]) => k !== 'eu')], ['Kontinenty', Object.entries(S.oblastiNazvy)]]};
+    nabidka:[[L('Uskupení', 'Country groups'), Object.entries(uskupeni).filter(([k]) => k !== 'eu')], [L('Kontinenty', 'Continents'), Object.entries(S.oblastiNazvy)]]};
 
   // ---------- Čipy nad mapou ----------
   const KLIC = 'poradi-uzemi';
@@ -53,16 +54,16 @@
     const pocet = (skupina) => radky.filter((e) => e.value != null && (skupina == null || clen(skupina, e.country.code, e.country.eu))).length;
 
     const nav = S.html('nav', 'graf-prepinac mapa-skupiny' + (rezim === 'pohled' ? ' je-plovouci' : ''));
-    nav.setAttribute('aria-label', 'Skupina států');
-    nav.append(S.html('span', 'graf-prepinac-nazev', 'Skupina'));
-    const volby = [[null, 'Svět'], ...Object.entries(uskupeni), ...Object.entries(S.oblastiNazvy)];
+    nav.setAttribute('aria-label', L('Skupina států', 'Country group'));
+    nav.append(S.html('span', 'graf-prepinac-nazev', L('Skupina', 'Group')));
+    const volby = [[null, L('Svět', 'World')], ...Object.entries(uskupeni), ...Object.entries(S.oblastiNazvy)];
     for (const [kod, nazev] of volby) {
       const a = document.createElement('a');
       a.href = href({[KLIC]:kod, vyrez:vyrez(kod) || 'svet', 'mapa-trida':null, 'mapa-pohled':null});
       a.dataset.skupina = kod || 'svet';
       const n = pocet(kod);
       a.append(nazev);
-      a.title = (kod ? popisy[kod] || nazev : 'Všechny státy') + ' · s údajem ' + n;
+      a.title = (kod ? popisy[kod] || nazev : L('Všechny státy', 'All countries')) + L(' · s údajem ', ' · with data: ') + n;
       if (kod === aktualni) a.setAttribute('aria-current', 'true');
       nav.append(a);
     }

@@ -5,12 +5,13 @@
 // nas-osa=vlastni, nas-razeni=zmena|abeceda.
 (() => {
   const G = StatGrafy;
+  const {L, locale} = StatJazyk;
   const osa = (v) => G.popisOsy(v).replace('-', '−');
-  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
+  const cislo = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
   const procentni = (item) => !item.unit || item.unit.startsWith('%');
-  const kratce = (v, item) => v == null ? '—' : procentni(item) ? cislo.format(v).replace('-', '−') + ' %' : osa(v);
+  const kratce = (v, item) => v == null ? '—' : procentni(item) ? cislo.format(v).replace('-', '−') + L(' %', '%') : osa(v);
   const zkrat = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
-  const vybery = [[null, 'EU27'], ...Object.entries(G.oblastiNazvy), ['prvni', 'Nejvyšší poslední hodnota'], ['vybrane', 'Vybrané státy']];
+  const vybery = [[null, 'EU27'], ...Object.entries(G.oblastiNazvy), ['prvni', L('Nejvyšší poslední hodnota', 'Highest latest value')], ['vybrane', L('Vybrané státy', 'Selected countries')]];
 
   // Osa políčka: konce jen o kousek za daty (na pětinu dílku), dílky po „hezkém“ kroku uvnitř.
   // Dřív osa se dvěma dílky zaokrouhlila 210 % na 400 % a horní půlka políček zůstala prázdná.
@@ -86,21 +87,21 @@
       if (p.posledni) rady.unshift(p);
     }
     const zmena = (r) => r.posledni.v - r.prvni.v;
-    if (razeni === 'abeceda') rady.sort((a, b) => a.country.name.localeCompare(b.country.name, 'cs'));
+    if (razeni === 'abeceda') rady.sort((a, b) => a.country.name.localeCompare(b.country.name, locale));
     else if (razeni === 'zmena') rady.sort((a, b) => zmena(b) - zmena(a));
     else rady.sort((a, b) => b.posledni.v - a.posledni.v);
 
     const od = period[0], doRok = period.at(-1);
-    ctx.heading('Malé násobky', [item.name, od === doRok ? od : od + '–' + doRok, 'Státy · ' + rady.length].join(' · '));
+    ctx.heading(L('Malé násobky', 'Small multiples'), [item.name, od === doRok ? od : od + '–' + doRok, L('Státy · ', 'Countries · ') + rady.length].join(' · '));
     const ovladani = [
-      G.vyber('Státy', 'nas-vyber', vybery, vyber, deps.href),
-      vyber === 'prvni' && G.prepinac('Počet', 'nas-n', [['6', '6'], [null, '12'], ['24', '24'], ['48', '48']], n === 12 ? null : String(n), deps.href),
-      G.prepinac('Osa y', 'nas-osa', [[null, 'Společná'], ['vlastni', 'Vlastní']], vlastni ? 'vlastni' : null, deps.href),
-      G.prepinac('Řadit', 'nas-razeni', [[null, 'Poslední hodnota'], ['zmena', 'Změna'], ['abeceda', 'Abeceda']], razeni, deps.href)];
+      G.vyber(L('Státy', 'Countries'), 'nas-vyber', vybery, vyber, deps.href),
+      vyber === 'prvni' && G.prepinac(L('Počet', 'Number'), 'nas-n', [['6', '6'], [null, '12'], ['24', '24'], ['48', '48']], n === 12 ? null : String(n), deps.href),
+      G.prepinac(L('Osa y', 'Y-axis'), 'nas-osa', [[null, L('Společná', 'Shared')], ['vlastni', L('Vlastní', 'Own')]], vlastni ? 'vlastni' : null, deps.href),
+      G.prepinac(L('Řadit', 'Sort by'), 'nas-razeni', [[null, L('Poslední hodnota', 'Latest value')], ['zmena', L('Změna', 'Change')], ['abeceda', L('Abeceda', 'Name')]], razeni, deps.href)];
     panel.append(G.lista(...ovladani));
     if (vyber === 'vybrane') panel.append(vyberStatu(ctx, rady.map((r) => r.country.code), vybraneKody.length ? vybraneKody : rady.map((r) => r.country.code)));
     if (!rady.length) {
-      panel.append(G.html('p', '', 'Ve zvoleném období nemá žádný vybraný stát údaj.'));
+      panel.append(G.html('p', '', L('Ve zvoleném období nemá žádný vybraný stát údaj.', 'No selected country has data in this period.')));
       return;
     }
 
@@ -113,7 +114,7 @@
     const radku = Math.ceil(rady.length / sloupcu);
     const H = radku * ch;
     const svg = G.svg('svg', {class:'graf-hlavni nas-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Malé násobky · ' + item.name + ' · ' + rady.length + ' států'});
+      'aria-label':L('Malé násobky · ', 'Small multiples · ') + item.name + ' · ' + rady.length + L(' států', rady.length === 1 ? ' country' : ' countries')});
     plocha.append(svg);
     const medianHodnoty = roky.map((r) => r.median).filter((v) => v != null);
     const rozsah = (vals) => [Math.min(...vals), Math.max(...vals)];
@@ -135,7 +136,7 @@
       const zmeny = {stat:kod, rada:'cara'};
       if (params.get('porovnat') === kod) zmeny.porovnat = primaryCode;
       const a = G.svg('a', {href:deps.href(zmeny), class:'nas-bunka' + (prvni ? ' prvni' : ''),
-        'aria-label':r.country.name + ' · ' + r.posledni.rok + ': ' + deps.chartValue(r.posledni.v, item) + ' · otevřít vývoj státu'});
+        'aria-label':r.country.name + ' · ' + r.posledni.rok + ': ' + deps.chartValue(r.posledni.v, item) + L(' · otevřít vývoj státu', ' · open the time series of the country')});
       a.dataset.geo = kod;
       a.append(G.svg('rect', {x:sx + 2, y:sy + 2, width:cw - 4, height:ch - 4, class:'nas-pozadi'}));
       // Osa y: značky (u společné osy jen v prvním sloupci).
@@ -166,7 +167,7 @@
         kurzor.replaceChildren(G.svg('line', {x1:xx, x2:xx, y1:y1, y2:y0, class:'nas-voditko'}));
         if (b.v != null) kurzor.append(G.svg('circle', {cx:xx, cy:y(b.v), r:4.2, fill:prvni ? G.barvyRad[0] : '#3d5e8e', class:'nas-bod'}));
         const obsah = [G.html('strong', '', r.country.name + ' · ' + b.rok), G.html('span', 'mono', deps.chartValue(b.v, item)), G.html('br'),
-          G.html('small', '', ['Medián EU27 ' + deps.chartValue(m, item), b.zlom ? 'zlom v řadě' : '', b.v == null ? '' : b.pozn].filter(Boolean).join(' · '))];
+          G.html('small', '', [L('Medián EU27 ', 'EU27 median ') + deps.chartValue(m, item), b.zlom ? L('zlom v řadě', 'break in series') : '', b.v == null ? '' : b.pozn].filter(Boolean).join(' · '))];
         if (udalost) bub.ukazU(obsah, udalost);
         else bub.ukaz(obsah, xx, b.v != null ? y(b.v) : y1);
       };
@@ -190,17 +191,17 @@
 
     // Legenda a poznámka.
     const legenda = G.html('ul', 'nas-legenda');
-    for (const [trida, text] of [['cara', 'Stát'], ['median', 'Medián EU27'], ['prvni', ctx.country.name + ' · první stát']]) {
+    for (const [trida, text] of [['cara', L('Stát', 'Country')], ['median', L('Medián EU27', 'EU27 median')], ['prvni', ctx.country.name + L(' · první stát', ' · first country')]]) {
       const li = G.html('li');
       li.append(G.html('span', 'nas-vzorek ' + trida), text);
       legenda.append(li);
     }
     panel.append(legenda);
-    panel.append(G.html('p', 'visual-unit', ['Jednotka · ' + (item.unit || '% podíl'), vlastni ? 'Každý graf má vlastní osu y' : 'Společná osa y',
-      'Šipky ← → posouvají rok · klik otevře vývoj státu'].join(' · ')));
+    panel.append(G.html('p', 'visual-unit', [L('Jednotka · ', 'Unit · ') + (item.unit || L('% podíl', '% share')), vlastni ? L('Každý graf má vlastní osu y', 'Each chart has its own y-axis') : L('Společná osa y', 'Shared y-axis'),
+      L('Šipky ← → posouvají rok · klik otevře vývoj státu', 'Use ← → to move between years · click to open the time series of the country')].join(' · ')));
 
-    const csv = [['Stát', 'Kód', 'Rok', 'Ukazatel', 'Jednotka', 'Hodnota', 'Medián EU27', 'Zlom v řadě', 'Poznámka']];
-    for (const r of rady) r.body.forEach((b, j) => csv.push([r.country.name, r.country.code, b.rok, item.name, item.unit || '%', b.v, roky[j].median, b.zlom ? 'ano' : '', b.pozn]));
+    const csv = [[L('Stát', 'Country'), L('Kód', 'Code'), L('Rok', 'Year'), L('Ukazatel', 'Indicator'), L('Jednotka', 'Unit'), L('Hodnota', 'Value'), L('Medián EU27', 'EU27 median'), L('Zlom v řadě', 'Break in series'), L('Poznámka', 'Note')]];
+    for (const r of rady) r.body.forEach((b, j) => csv.push([r.country.name, r.country.code, b.rok, item.name, item.unit || '%', b.v, roky[j].median, b.zlom ? L('ano', 'yes') : '', b.pozn]));
     ctx.csvButton(csv, ['nasobky', item.code, od, doRok].join('-'));
     if (ctx.focusedGeo) svg.querySelector('[data-geo="' + ctx.focusedGeo + '"]')?.focus({preventScroll:true});
   }
@@ -220,20 +221,20 @@
   function vyberStatu(ctx, zobrazene, kody) {
     const {db, deps} = ctx;
     const box = G.html('div', 'nas-vyber');
-    box.append(G.html('span', 'graf-prepinac-nazev', 'Vybrané'));
+    box.append(G.html('span', 'graf-prepinac-nazev', L('Vybrané', 'Selected')));
     for (const k of kody) {
       const c = db.countries.find((x) => x.code === k);
       const zbytek = kody.filter((x) => x !== k);
       const a = G.html('a', 'nas-stitek', c.name + ' ×');
       a.href = deps.href({'nas-staty':zbytek.join(',') || null});
-      a.setAttribute('aria-label', 'Odebrat ' + c.name);
-      if (!zobrazene.includes(k)) a.title = 'Bez údaje v období';
+      a.setAttribute('aria-label', L('Odebrat ', 'Remove ') + c.name);
+      if (!zobrazene.includes(k)) a.title = L('Bez údaje v období', 'No data in this period');
       box.append(a);
     }
     const select = document.createElement('select');
-    select.setAttribute('aria-label', 'Přidat stát');
-    select.append(new Option('Přidat stát…', ''));
-    for (const c of [...db.countries].sort((a, b) => a.name.localeCompare(b.name, 'cs'))) if (!kody.includes(c.code)) select.append(new Option(c.name, c.code));
+    select.setAttribute('aria-label', L('Přidat stát', 'Add a country'));
+    select.append(new Option(L('Přidat stát…', 'Add a country…'), ''));
+    for (const c of [...db.countries].sort((a, b) => a.name.localeCompare(b.name, locale))) if (!kody.includes(c.code)) select.append(new Option(c.name, c.code));
     select.onchange = () => { if (select.value) location.hash = deps.href({'nas-staty':[...kody, select.value].join(',')}); };
     const pick = G.html('span', 'pick');
     pick.append(select);
@@ -242,10 +243,10 @@
   }
 
   G.registruj({
-    id:'nasobky', nazev:'Malé násobky', rada:true, poradi:62,
+    id:'nasobky', nazev:L('Malé násobky', 'Small multiples'), rada:true, poradi:62,
     ikona:'M2 2h8v7H2z M12 2h8v7h-8z M2 11h8v7H2z M12 11h8v7h-8z M3 7l3-2 3 1 M13 7l3-2 3 1',
     kdy:({section}) => section.id !== 'vek',
     kresli,
-    metoda:'Každý malý graf ukazuje vývoj jednoho státu; slabá přerušovaná čára je medián EU27 ve stejném roce. Při společné ose y lze grafy porovnávat výškou, při vlastní ose vynikne tvar vývoje každého státu. Číslo vpravo nahoře je poslední dostupná hodnota. Chybějící údaj nebo zlom v řadě čáru přeruší. Výběrem grafu (klik nebo Enter) otevřeš vývoj státu.'
+    metoda:L('Každý malý graf ukazuje vývoj jednoho státu; slabá přerušovaná čára je medián EU27 ve stejném roce. Při společné ose y lze grafy porovnávat výškou, při vlastní ose vynikne tvar vývoje každého státu. Číslo vpravo nahoře je poslední dostupná hodnota. Chybějící údaj nebo zlom v řadě čáru přeruší. Výběrem grafu (klik nebo Enter) otevřeš vývoj státu.', 'Each small chart shows one country over time; the faint dashed line is the EU27 median in the same year. With a shared y-axis you can compare the charts by height; with its own axis the shape of each country’s trend stands out. The number at the top right is the latest available value. Missing data or a break in series interrupts the line. Select a chart (click or Enter) to open the time series of the country.')
   });
 })();

@@ -8,6 +8,7 @@
 // - návrat na místo na stránce po obnovení a po kroku zpět (sledujPosun, vratPosun),
 // - naposledy zobrazený ukazatel (platí jen v jedné kartě prohlížeče).
 const StatNavigace = (() => {
+  const {L} = StatJazyk;
   const klic = 'stat-posledni';
 
   function posledniStat() {
@@ -62,12 +63,12 @@ const StatNavigace = (() => {
     tlacitko.type = 'button';
     tlacitko.className = ('kopirovat-odkaz ' + trida).trim();
     const text = document.createElement('span');
-    text.textContent = 'Kopírovat odkaz';
+    text.textContent = L('Kopírovat odkaz', 'Copy link');
     const stav = document.createElement('span');
     stav.className = 'kopirovat-odkaz-stav';
     stav.setAttribute('role', 'status');
     tlacitko.append(text, stav);
-    tlacitko.title = 'Zkopírovat odkaz na právě zobrazený výběr';
+    tlacitko.title = L('Zkopírovat odkaz na právě zobrazený výběr', 'Copy a link to the current selection');
     let casovac;
     const ohlas = (zprava) => {
       stav.textContent = zprava;
@@ -82,7 +83,7 @@ const StatNavigace = (() => {
         try { await navigator.share({title:document.title, url:adresa}); return; }
         catch (chyba) { if (chyba?.name === 'AbortError') return; }
       }
-      ohlas(await zkopiruj(adresa) ? 'Odkaz zkopírován' : 'Odkaz se nepodařilo zkopírovat');
+      ohlas(await zkopiruj(adresa) ? L('Odkaz zkopírován', 'Link copied') : L('Odkaz se nepodařilo zkopírovat', 'The link could not be copied'));
     });
     return tlacitko;
   }
@@ -208,7 +209,7 @@ const StatNavigace = (() => {
 
   // Rok bez údajů: nejbližší rok s údaji (při shodě novější) a věta, která to řekne.
   const nejblizsiRok = (roky, rok) => [...roky].sort((a, b) => Math.abs(a - rok) - Math.abs(b - rok) || b - a)[0];
-  const jinyRok = (nazev, chteny, rok) => nazev + ': za rok ' + chteny + ' údaje nejsou, zobrazuje se rok ' + rok + '.';
+  const jinyRok = (nazev, chteny, rok) => L(nazev + ': za rok ' + chteny + ' údaje nejsou, zobrazuje se rok ' + rok + '.', nazev + ': no data for ' + chteny + ', showing ' + rok + ' instead.');
 
   return {nejblizsiRok, jinyRok, posledniUkazatel, ulozUkazatel, ulozenyPosun, sledujPosun, vratPosun, drzPosun, pustPosun, posledniStat, ulozStat, najdiStat, vychoziStat, odkazTlacitko, upozorni, skryjUpozorneni, opravAdresu};
 })();

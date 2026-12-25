@@ -1,13 +1,15 @@
 'use strict';
 
-const tableCollator = new Intl.Collator('cs', {numeric:true});
+const tableCollator = new Intl.Collator(StatJazyk.locale, {numeric:true});
 
 function searchText(value) {
-  return value.toLocaleLowerCase('cs').normalize('NFD').replace(/\p{M}/gu, '');
+  return value.toLocaleLowerCase(StatJazyk.locale).normalize('NFD').replace(/\p{M}/gu, '');
 }
 
 function rangeNumber(text) {
-  const value = text.trim().replace(/\s/g, '').replace('−', '-').replace(',', '.');
+  // Čárka je česky desetinná, anglicky odděluje tisíce.
+  const digits = text.trim().replace(/\s/g, '').replace('−', '-');
+  const value = StatJazyk.english ? digits.replace(/,/g, '') : digits.replace(',', '.');
   if (!value) return null;
   return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) ? Number(value) : NaN;
 }
@@ -24,7 +26,7 @@ class FinanceTable {
     this.fields = Object.fromEntries([...this.tools.querySelectorAll('[data-field]')].map((e) => [e.dataset.field, e]));
     this.fields.udaje.append(new Option(availability[0], 'ano'), new Option(availability[1], 'ne'));
     if (items) {
-      this.tools.querySelector('[data-search-label]').textContent = 'Hledat položku';
+      this.tools.querySelector('[data-search-label]').textContent = StatJazyk.L('Hledat položku', 'Find an item');
       this.tools.querySelector('[data-region-label]').hidden = true;
     } else {
       // Další skupiny států (eurozóna, OECD, G20, kontinenty) z grafy/mapa-skupiny.js.
@@ -77,7 +79,7 @@ class FinanceTable {
       button.dataset.sort = col.key;
       button.dataset.first = col.first || (col.numeric ? 'desc' : 'asc');
       button.textContent = col.label;
-      button.setAttribute('aria-label', 'Seřadit podle sloupce ' + col.label + (col.unit ? ' (' + col.unit + ')' : ''));
+      button.setAttribute('aria-label', StatJazyk.L('Seřadit podle sloupce ', 'Sort by ') + col.label + (col.unit ? ' (' + col.unit + ')' : ''));
       if (col.key === order.replace(/^-/, '')) th.setAttribute('aria-sort', order.startsWith('-') ? 'descending' : 'ascending');
       th.append(button);
       if (col.unit) {
@@ -114,14 +116,14 @@ class FinanceTable {
     const bounded = from !== null || to !== null;
     const reversed = from !== null && to !== null && from > to;
     const invalid = (n) => n !== null && !Number.isFinite(n);
-    const rangeError = invalid(from) || invalid(to) ? 'Zadej číselnou hodnotu.' : reversed ? 'Dolní mez je vyšší než horní.' : '';
+    const rangeError = invalid(from) || invalid(to) ? StatJazyk.L('Zadej číselnou hodnotu.', 'Enter a number.') : reversed ? StatJazyk.L('Dolní mez je vyšší než horní.', 'The lower limit is higher than the upper limit.') : '';
     this.fields.od.setAttribute('aria-invalid', String(invalid(from) || reversed));
     this.fields.do.setAttribute('aria-invalid', String(invalid(to) || reversed));
     if (bounded && !this.bounded) this.range.open = true;
     this.bounded = bounded;
     this.range.querySelector('summary').textContent = bounded ?
-      [measure.range, from !== null && 'od ' + this.fields.od.value, to !== null && 'do ' + this.fields.do.value].filter(Boolean).join(' · ') :
-      'Rozmezí hodnot';
+      [measure.range, from !== null && StatJazyk.L('od ', 'from ') + this.fields.od.value, to !== null && StatJazyk.L('do ', 'to ') + this.fields.do.value].filter(Boolean).join(' · ') :
+      StatJazyk.L('Rozmezí hodnot', 'Value range');
     const orderParam = read('radit');
     const order = columns.some((col) => col.key === orderParam.replace(/^-/, '')) ? orderParam : this.defaultOrder;
     this.headers(columns, order);
@@ -152,7 +154,7 @@ class FinanceTable {
     this.flat = this.filtered || order !== this.defaultOrder;
     this.reset.hidden = !this.flat && measure === measures[0];
     const count = this.tools.querySelector('[data-count]');
-    const message = rangeError || [this.items ? 'Položky' : 'Státy', result.length + ' / ' + records.length].join(' · ');
+    const message = rangeError || [this.items ? StatJazyk.L('Položky', 'Items') : StatJazyk.L('Státy', 'Countries'), result.length + ' / ' + records.length].join(' · ');
     if (count.textContent !== message) count.textContent = message;
     return result;
   }
@@ -162,7 +164,7 @@ class FinanceTable {
       const row = document.createElement('tr'), cell = document.createElement('td');
       cell.colSpan = columns;
       cell.className = 'list-empty';
-      cell.textContent = this.items ? 'Výběru neodpovídá žádná položka.' : 'Výběru neodpovídá žádný stát.';
+      cell.textContent = this.items ? StatJazyk.L('Výběru neodpovídá žádná položka.', 'No items match the selection.') : StatJazyk.L('Výběru neodpovídá žádný stát.', 'No countries match the selection.');
       row.append(cell);
       fragment.append(row);
     }

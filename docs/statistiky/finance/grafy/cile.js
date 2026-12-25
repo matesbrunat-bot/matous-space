@@ -6,8 +6,9 @@
 // (který medián je výrazný; výchozí oba), cile-rozsah=hranice (stupnice jen kolem hranice a hodnot).
 (() => {
   const G = StatGrafy;
-  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
-  const ctyri = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:4});
+  const {L, locale} = StatJazyk;
+  const cislo = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
+  const ctyri = new Intl.NumberFormat(locale, {maximumSignificantDigits:4});
   const minus = (t) => String(t).replace(/-(?=\d)/g, '−');
   const zkrat = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
 
@@ -38,17 +39,17 @@
     return Number.isFinite(v) ? v : null;
   };
   const procentni = (row) => !row.unit || row.unit.startsWith('%');
-  const jednotkaRozdilu = (row) => procentni(row) ? 'p. b.' : row.unit;
+  const jednotkaRozdilu = (row) => procentni(row) ? L('p. b.', 'pp') : row.unit;
 
   // Slovní vzdálenost od hranice.
   function vzdalenost(v, h, row) {
     const rozdil = v - h.hodnota, abs = Math.abs(rozdil);
-    const nazev = h.druh === 'hranice' ? 'hranicí' : 'cílem';
+    const nazev = h.druh === 'hranice' ? L('hranicí', 'threshold') : L('cílem', 'target');
     const splneno = h.smer === 'nejvyse' ? v <= h.hodnota : v >= h.hodnota;
     if (Number(cislo.format(abs).replace(/\s/g, '').replace(',', '.')) === 0 || abs < 1e-9)
-      return {text:'přesně na ' + (h.druh === 'hranice' ? 'hranici' : 'cíli'), splneno:true, rozdil};
-    const kolik = 'o ' + new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:abs >= 10 ? 1 : 2}).format(abs) + ' ' + (h.jednotka || jednotkaRozdilu(row)) + ' ' + (rozdil > 0 ? 'nad ' : 'pod ') + nazev;
-    return {text:kolik, splneno, rozdil, stav:splneno ? (h.druh === 'hranice' ? 'v mezích' : 'splněno') : (h.druh === 'hranice' ? 'překročeno' : 'nesplněno')};
+      return {text:h.druh === 'hranice' ? L('přesně na hranici', 'exactly at the threshold') : L('přesně na cíli', 'exactly on target'), splneno:true, rozdil};
+    const kolik = L('o ', '') + new Intl.NumberFormat(locale, {maximumFractionDigits:abs >= 10 ? 1 : 2}).format(abs) + ' ' + (h.jednotka || jednotkaRozdilu(row)) + ' ' + (rozdil > 0 ? L('nad ', 'above ') : L('pod ', 'below ')) + nazev;
+    return {text:kolik, splneno, rozdil, stav:splneno ? (h.druh === 'hranice' ? L('v mezích', 'within the limit') : L('splněno', 'met')) : (h.druh === 'hranice' ? L('překročeno', 'breached') : L('nesplněno', 'not met'))};
   }
 
   function median(db, rok, kod, staty) {
@@ -61,11 +62,11 @@
     const zuzit = params.get('cile-rozsah') === 'hranice';
     const radkyTematu = new Map(section.rows.map((r) => [r.code, r]));
     const hranice = proTema(section.id).filter((h) => radkyTematu.has(h.kod));
-    ctx.heading('Vzdálenost od cíle', [ctx.country.name, section.name, year].join(' · '));
+    ctx.heading(L('Vzdálenost od cíle', 'Distance to target'), [ctx.country.name, section.name, year].join(' · '));
     panel.append(G.lista(
-      G.prepinac('Stupnice', 'cile-rozsah', [[null, 'Od nuly'], ['hranice', 'Kolem hranice']], zuzit ? 'hranice' : null, deps.href)));
+      G.prepinac(L('Stupnice', 'Scale'), 'cile-rozsah', [[null, L('Od nuly', 'From zero')], ['hranice', L('Kolem hranice', 'Around the threshold')]], zuzit ? 'hranice' : null, deps.href)));
     if (!hranice.length) {
-      panel.append(G.html('p', '', 'V tomto tématu nemáme žádný ukazatel s doloženou hranicí nebo cílem.'));
+      panel.append(G.html('p', '', L('V tomto tématu nemáme žádný ukazatel s doloženou hranicí nebo cílem.', 'This topic has no indicator with a documented threshold or target.')));
       return;
     }
     const eu = db.countries.filter((c) => c.eu === true);
@@ -103,15 +104,15 @@
       return {...x, sirkaTrend:trend, sirkaText:text, sirkaNazev:nazev};
     })();
     const svg = G.svg('svg', {class:'graf-hlavni cile-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Vzdálenost od cíle · ' + ctx.country.name + ' · ' + section.name + ' · ' + year});
+      'aria-label':L('Vzdálenost od cíle · ', 'Distance to target · ') + ctx.country.name + ' · ' + section.name + ' · ' + year});
     plocha.append(svg);
     if (!narrow) {
       const g = G.svg('g', {class:'cile-hlavicka', 'aria-hidden':'true'});
-      g.append(G.svg('text', {x:sl.nazev, y:14}, 'Ukazatel a hranice'),
-        G.svg('text', {x:sl.hodnota, y:14, 'text-anchor':'end'}, 'Hodnota'),
-        G.svg('text', {x:sl.trend, y:14}, 'Vývoj'),
-        G.svg('text', {x:sl.bullet, y:14}, 'Hodnota, hranice a mediány'),
-        G.svg('text', {x:sl.text, y:14}, 'Vzdálenost'));
+      g.append(G.svg('text', {x:sl.nazev, y:14}, L('Ukazatel a hranice', 'Indicator and threshold')),
+        G.svg('text', {x:sl.hodnota, y:14, 'text-anchor':'end'}, L('Hodnota', 'Value')),
+        G.svg('text', {x:sl.trend, y:14}, L('Vývoj', 'Trend')),
+        G.svg('text', {x:sl.bullet, y:14}, L('Hodnota, hranice a mediány', 'Value, threshold and medians')),
+        G.svg('text', {x:sl.text, y:14}, L('Vzdálenost', 'Distance')));
       svg.append(g);
     }
 
@@ -119,10 +120,10 @@
     const hodn = (v, row) => v == null ? '—' : minus(deps.chartValue(v, row));
     const obsah = (d) => [G.html('strong', '', d.row.name),
       G.html('span', 'mono', ctx.country.name + ': ' + hodn(d.v, d.row) + (d.rok && d.rok !== year ? ' (' + d.rok + ')' : '')), G.html('br'),
-      G.html('span', 'mono', (d.h.druh === 'hranice' ? 'Hranice: ' : 'Cíl: ') + d.h.popis), G.html('br'),
+      G.html('span', 'mono', (d.h.druh === 'hranice' ? L('Hranice: ', 'Threshold: ') : L('Cíl: ', 'Target: ')) + d.h.popis), G.html('br'),
       ...(d.peer != null ? [G.html('span', 'mono', ctx.peer.name + ': ' + hodn(d.peer, d.row)), G.html('br')] : []),
-      G.html('small', '', ['Medián EU ' + hodn(d.medEu, d.row), 'medián světa ' + hodn(d.medSvet, d.row),
-        d.podil != null ? 'hranici splňuje ' + d.podil + ' z ' + d.pocet + ' států s údajem' : '', 'Platí pro: ' + d.h.plati, d.h.pozn || ''].filter(Boolean).join(' · '))];
+      G.html('small', '', [L('Medián EU ', 'EU median ') + hodn(d.medEu, d.row), L('medián světa ', 'world median ') + hodn(d.medSvet, d.row),
+        d.podil != null ? L('hranici splňuje ' + d.podil + ' z ' + d.pocet + ' států s údajem', 'met by ' + d.podil + ' of ' + d.pocet + ' countries with data') : '', L('Platí pro: ', 'Applies to: ') + d.h.plati, d.h.pozn || ''].filter(Boolean).join(' · '))];
 
     const radky = G.svg('g', {class:'cile-radky'});
     data.forEach((d, i) => {
@@ -130,7 +131,7 @@
       const aktivni = d.row.code === ctx.item.code;
       const a = G.svg('a', {href:deps.href({ukazatel:section.id + '.' + d.row.code, typ:null}),
         class:'cile-radek' + (aktivni ? ' aktivni' : ''),
-        'aria-label':d.row.name + ', ' + d.h.kratce + ': ' + (d.v == null ? 'bez údaje' : hodn(d.v, d.row) + ', ' + d.vzd.text + (d.vzd.stav ? ', ' + d.vzd.stav : ''))});
+        'aria-label':d.row.name + ', ' + d.h.kratce + ': ' + (d.v == null ? L('bez údaje', 'no data') : hodn(d.v, d.row) + ', ' + d.vzd.text + (d.vzd.stav ? ', ' + d.vzd.stav : ''))});
       a.append(G.svg('rect', {x:0, y:y + 1, width:W, height:rh - 2, class:'cile-pas'}));
       if (i || !narrow) radky.append(G.svg('line', {x1:0, x2:W, y1:y, y2:y, class:'cile-predel'}));
 
@@ -150,7 +151,7 @@
       }
       a.append(G.svg('text', {x:nazevXY[0], y:nazevXY[1], class:'cile-nazev'}, zkrat(d.row.name, znakuNazev)));
       a.append(G.svg('text', {x:nazevXY[0], y:nazevXY[1] + 14, class:'cile-hranice-popis'}, zkrat(d.h.kratce, znakuNazev + 6)));
-      a.append(G.svg('text', {x:hodnotaXY[0], y:hodnotaXY[1], 'text-anchor':'end', class:'cile-hodnota'}, d.v == null ? '—' : minus((Math.abs(d.v) >= 1000 ? ctyri : cislo).format(d.v)) + (procentni(d.row) ? ' %' : '')));
+      a.append(G.svg('text', {x:hodnotaXY[0], y:hodnotaXY[1], 'text-anchor':'end', class:'cile-hodnota'}, d.v == null ? '—' : minus((Math.abs(d.v) >= 1000 ? ctyri : cislo).format(d.v)) + (procentni(d.row) ? L(' %', '%') : '')));
       if (d.rok && d.rok !== year) a.append(G.svg('text', {x:hodnotaXY[0], y:hodnotaXY[1] + 13, 'text-anchor':'end', class:'cile-rok'}, d.rok));
 
       // Minigraf vývoje s hranicí.
@@ -167,7 +168,7 @@
         g.append(G.svg('text', {x:tx, y:ty + th + 10, class:'cile-trend-rok'}, d.rada[0].rok));
         g.append(G.svg('text', {x:tx + tw, y:ty + th + 10, 'text-anchor':'end', class:'cile-trend-rok'}, d.rada.at(-1).rok));
         a.append(g);
-      } else a.append(G.svg('text', {x:tx, y:ty + th / 2 + 4, class:'cile-rok'}, 'málo let'));
+      } else a.append(G.svg('text', {x:tx, y:ty + th / 2 + 4, class:'cile-rok'}, L('málo let', 'too few years')));
 
       // Bullet graf.
       const [bx, by, bw, bh] = bulletBox;
@@ -195,8 +196,8 @@
       a.append(b);
 
       // Slovní vzdálenost (u úzkého zobrazení na jednom řádku).
-      const t1 = d.v == null ? 'bez údaje' : d.vzd.text;
-      const t2 = [d.v == null ? '' : d.vzd.stav, d.clen ? '' : 'stát mimo: ' + d.h.plati].filter(Boolean).join(' · ');
+      const t1 = d.v == null ? L('bez údaje', 'no data') : d.vzd.text;
+      const t2 = [d.v == null ? '' : d.vzd.stav, d.clen ? '' : L('stát mimo: ', 'not covered: ') + d.h.plati].filter(Boolean).join(' · ');
       if (narrow) {
         a.append(G.svg('text', {x:textXY[0], y:textXY[1], class:'cile-vzdalenost' + (d.vzd && !d.vzd.splneno ? ' mimo' : '')}, t1 + (t2 ? ' · ' + t2 : '')));
       } else {
@@ -223,42 +224,42 @@
     };
     polozka('pruh', ctx.country.name, G.barvyRad[0]);
     if (ctx.peer) polozka('bod', ctx.peer.name, G.barvyRad[1]);
-    polozka('hranice', 'Hranice nebo cíl');
-    polozka('splneno', 'Pásmo splňující hranici');
-    polozka('eu', 'Medián EU27');
-    polozka('svet', 'Medián světa');
+    polozka('hranice', L('Hranice nebo cíl', 'Threshold or target'));
+    polozka('splneno', L('Pásmo splňující hranici', 'Range that meets the threshold'));
+    polozka('eu', L('Medián EU27', 'EU27 median'));
+    polozka('svet', L('Medián světa', 'World median'));
     panel.append(legenda);
-    panel.append(G.html('p', 'visual-unit', ['Stupnice každého řádku je vlastní' + (zuzit ? '' : ' a začíná na nule'),
-      'Minigraf ukazuje vývoj státu do roku ' + year + ' s čárkovanou hranicí', 'Klik na řádek otevře ukazatel'].join(' · ')));
+    panel.append(G.html('p', 'visual-unit', [L('Stupnice každého řádku je vlastní', 'Each row has its own scale') + (zuzit ? '' : L(' a začíná na nule', ', starting at zero')),
+      L('Minigraf ukazuje vývoj státu do roku ' + year + ' s čárkovanou hranicí', 'The small chart shows the trend of the country up to ' + year + ', with the threshold as a dashed line'), L('Klik na řádek otevře ukazatel', 'Click a row to open the indicator')].join(' · ')));
 
     // Zdroje hranic.
     const zdroje = G.html('details', 'cile-zdroje');
-    zdroje.append(G.html('summary', '', 'Zdroje hranic a cílů (' + hranice.length + ')'));
+    zdroje.append(G.html('summary', '', L('Zdroje hranic a cílů (', 'Sources of thresholds and targets (') + hranice.length + ')'));
     const seznam = G.html('ul');
     for (const h of hranice) {
       const li = G.html('li');
       const odkaz = G.html('a', '', h.zdroj);
       odkaz.href = h.url; odkaz.rel = 'noopener'; odkaz.target = '_blank';
-      li.append(G.html('strong', '', radkyTematu.get(h.kod).name + ' · '), h.popis + '. ', odkaz, '. Platí pro: ' + h.plati + '.' + (h.pozn ? ' ' + h.pozn : ''));
+      li.append(G.html('strong', '', radkyTematu.get(h.kod).name + ' · '), h.popis + '. ', odkaz, L('. Platí pro: ', '. Applies to: ') + h.plati + '.' + (h.pozn ? ' ' + h.pozn : ''));
       seznam.append(li);
     }
     zdroje.append(seznam);
     panel.append(zdroje);
 
-    ctx.csvButton([['Ukazatel', 'Kód', 'Jednotka', 'Rok údaje', 'Stát', 'Hodnota', 'Hranice nebo cíl', 'Směr', 'Rozdíl od hranice', 'Jednotka rozdílu', 'Stav',
-      ...(ctx.peer ? [ctx.peer.name + ' · hodnota'] : []), 'Medián EU27', 'Medián světa', 'Států splňujících', 'Států s údajem', 'Platí pro', 'Zdroj hranice', 'Odkaz'],
-      ...data.map((d) => [d.row.name, d.row.code, d.row.unit, d.rok || '', ctx.country.name, d.v, d.h.hodnota, d.h.smer === 'nejvyse' ? 'nejvýše' : 'aspoň',
+    ctx.csvButton([[L('Ukazatel', 'Indicator'), L('Kód', 'Code'), L('Jednotka', 'Unit'), L('Rok údaje', 'Data year'), L('Stát', 'Country'), L('Hodnota', 'Value'), L('Hranice nebo cíl', 'Threshold or target'), L('Směr', 'Direction'), L('Rozdíl od hranice', 'Difference from threshold'), L('Jednotka rozdílu', 'Unit of difference'), L('Stav', 'Status'),
+      ...(ctx.peer ? [ctx.peer.name + L(' · hodnota', ' · value')] : []), L('Medián EU27', 'EU27 median'), L('Medián světa', 'World median'), L('Států splňujících', 'Countries meeting it'), L('Států s údajem', 'Countries with data'), L('Platí pro', 'Applies to'), L('Zdroj hranice', 'Threshold source'), L('Odkaz', 'Link')],
+      ...data.map((d) => [d.row.name, d.row.code, d.row.unit, d.rok || '', ctx.country.name, d.v, d.h.hodnota, d.h.smer === 'nejvyse' ? L('nejvýše', 'at most') : L('aspoň', 'at least'),
         d.vzd ? d.vzd.rozdil : null, jednotkaRozdilu(d.row), d.vzd ? d.vzd.stav || d.vzd.text : '',
         ...(ctx.peer ? [d.peer] : []), d.medEu, d.medSvet, d.podil, d.pocet, d.h.plati, d.h.zdroj, d.h.url])],
       ['cile', ctx.country.code, section.id, year].join('-'));
   }
 
   G.registruj({
-    id:'cile', nazev:'Vzdálenost od cíle', poradi:63,
+    id:'cile', nazev:L('Vzdálenost od cíle', 'Distance to target'), poradi:63,
     ikona:'M2 10h12 M15 4v12 M2 7h18v6H2z M4 16l2-3 3 1 3-4',
     kdy:({section}) => Boolean(section.indicatorTopic) && section.rows.some((r) => HRANICE.some((h) => h.kod === r.code && h.tema === section.id)),
     klice:(params, row) => [...new Set(proTema(row.topic).map((h) => h.kod))],
     kresli,
-    metoda:'Tabulka obsahuje jen ukazatele, k nimž existuje doložitelná hranice nebo cíl (Maastrichtská kritéria, závazky NATO, cíle udržitelného rozvoje OSN, směrná hodnota WHO, cíl EU pro výzkum); zdroj každé hranice je pod grafem. Modrý pruh je hodnota vybraného státu, svislá tmavá čára hranice, světle zelené pásmo hodnoty, které ji splňují. Šedá čárka je medián všech států s údajem, trojúhelník nad pruhem medián EU27, oranžová tečka porovnávaný stát. Minigraf vlevo ukazuje vývoj státu v čase s čárkovanou hranicí. Vzdálenost je rozdíl hodnoty a hranice (u procent v procentních bodech). Některé hranice platí jen pro členy EU nebo NATO, nebo jen pro svět či EU jako celek; řádek to uvádí. Vojenské výdaje jsou ze SIPRI a nemusí přesně odpovídat definici NATO.'
+    metoda:L('Tabulka obsahuje jen ukazatele, k nimž existuje doložitelná hranice nebo cíl (Maastrichtská kritéria, závazky NATO, cíle udržitelného rozvoje OSN, směrná hodnota WHO, cíl EU pro výzkum); zdroj každé hranice je pod grafem. Modrý pruh je hodnota vybraného státu, svislá tmavá čára hranice, světle zelené pásmo hodnoty, které ji splňují. Šedá čárka je medián všech států s údajem, trojúhelník nad pruhem medián EU27, oranžová tečka porovnávaný stát. Minigraf vlevo ukazuje vývoj státu v čase s čárkovanou hranicí. Vzdálenost je rozdíl hodnoty a hranice (u procent v procentních bodech). Některé hranice platí jen pro členy EU nebo NATO, nebo jen pro svět či EU jako celek; řádek to uvádí. Vojenské výdaje jsou ze SIPRI a nemusí přesně odpovídat definici NATO.', 'The chart covers only indicators with a documented threshold or target (Maastricht criteria, NATO commitments, UN Sustainable Development Goals, a WHO guideline value, the EU research target); the source of each one is listed below the chart. The blue bar is the value of the selected country, the dark vertical line the threshold and the light green band the values that meet it. The grey line is the median of all countries with data, the triangle above the bar the EU27 median and the orange dot the comparison country. The small chart on the left shows the trend of the country over time with the threshold as a dashed line. Distance is the difference between the value and the threshold (in percentage points for percentages). Some thresholds apply only to EU or NATO members, or only to the world or the EU as a whole; the row says so. Military expenditure comes from SIPRI and may not match the NATO definition exactly.')
   });
 })();

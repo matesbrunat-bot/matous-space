@@ -16,24 +16,27 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Mapa světa obarvená podle veřejného dluhu v procentech HDP.">
   <title>Rozpočtová kniha · Statistiky · matous.space</title>
-  <link rel="stylesheet" href="pohledy.css?v=uklid-1">
-  <link rel="stylesheet" href="barvy.css?v=uklid-1">
-  <link rel="stylesheet" href="finance.css?v=uklid-2">
-  <link rel="stylesheet" href="kniha.css?v=uklid-1">
-  <link rel="stylesheet" href="grafy/kniha-grafy.css?v=uklid-1">
-  <link rel="stylesheet" href="grafy.css?v=uklid-1">
-  <link rel="stylesheet" href="grafy-zaklad.css?v=uklid-1">
+  <link rel="alternate" hreflang="cs" href="https://matous.space/statistiky/finance/">
+  <link rel="alternate" hreflang="en" href="https://matous.space/en/statistiky/finance/">
+  <link rel="alternate" hreflang="x-default" href="https://matous.space/statistiky/finance/">
+  <link rel="stylesheet" href="pohledy.css?v=en-1">
+  <link rel="stylesheet" href="barvy.css?v=en-1">
+  <link rel="stylesheet" href="finance.css?v=en-1">
+  <link rel="stylesheet" href="kniha.css?v=en-1">
+  <link rel="stylesheet" href="grafy/kniha-grafy.css?v=en-1">
+  <link rel="stylesheet" href="grafy.css?v=en-1">
+  <link rel="stylesheet" href="grafy-zaklad.css?v=en-1">
   <meta name="grafy-styly">
-  <link rel="stylesheet" href="grafy/rozdeleni.css?v=uklid-1">
-  <link rel="stylesheet" href="nad-grafem.css?v=uklid-1">
-  <link rel="stylesheet" href="mobil-vypis.css?v=uklid-1">
-  <link rel="stylesheet" href="grafy-jednotne.css?v=uklid-1">
-  <link rel="stylesheet" href="mapa-pohled.css?v=uklid-1">
-  <link rel="stylesheet" href="navigace.css?v=uklid-2">
-  <link rel="stylesheet" href="pristupnost.css?v=uklid-1">
-  <link rel="stylesheet" href="data-popisy.css?v=uklid-1">
-  <link rel="stylesheet" href="../../assets/site-menu.css?v=uklid-1">
-  <script src="../../assets/site-menu.js?v=5" defer></script>
+  <link rel="stylesheet" href="grafy/rozdeleni.css?v=en-1">
+  <link rel="stylesheet" href="nad-grafem.css?v=en-1">
+  <link rel="stylesheet" href="mobil-vypis.css?v=en-1">
+  <link rel="stylesheet" href="grafy-jednotne.css?v=en-1">
+  <link rel="stylesheet" href="mapa-pohled.css?v=en-1">
+  <link rel="stylesheet" href="navigace.css?v=en-1">
+  <link rel="stylesheet" href="pristupnost.css?v=en-1">
+  <link rel="stylesheet" href="data-popisy.css?v=en-1">
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=en-1">
+  <script src="../../assets/site-menu.js?v=6" defer></script>
 </head>
 <body class="finance-layout">
   <a class="skip-link" href="#workspace">Přeskočit na obsah</a>
@@ -41,6 +44,7 @@
     <div class="rail-inner">
       <div class="rail-head">
         <div class="rail-brand"><a class="site-logo" id="brand" href="../../" data-sekce="statistiky" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a><a id="home" href="../">Statistiky</a></div>
+        <nav class="lang-switch" aria-label="Jazyk"><a href="./" lang="cs" hreflang="cs" aria-current="page">CZ</a><a href="../../en/statistiky/finance/" lang="en" hreflang="en">EN</a></nav>
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
       </div>
       <nav class="finance-nav" id="finance-nav" aria-label="Způsoby procházení statistik">
@@ -292,46 +296,47 @@
     </div>
   </template>
   <!-- OFFLINE_DATA -->
-  <script src="pohledy.js?v=uklid-1" defer></script>
-  <script src="navigace.js?v=uklid-1" defer></script>
-  <script src="pojmy.js?v=uklid-1" defer></script>
-  <script src="tabulky.js?v=uklid-1" defer></script>
-  <script src="uloziste.js?v=uklid-1" defer></script>
-  <script src="ukazatele.js?v=uklid-1" defer></script>
-  <script src="pyramida.js?v=uklid-1" defer></script>
-  <script src="hranice.js?v=uklid-1" defer></script>
-  <script src="grafy-zaklad.js?v=uklid-1" defer></script>
-  <script src="grafy-moduly.js?v=uklid-1" defer></script>
-  <script src="grafy.js?v=uklid-1" defer></script>
-  <script src="mobil-vypis.js?v=uklid-1" defer></script>
+  <script src="jazyk.js?v=en-1" defer></script>
+  <script src="pohledy.js?v=en-1" defer></script>
+  <script src="navigace.js?v=en-1" defer></script>
+  <script src="pojmy.js?v=en-1" defer></script>
+  <script src="tabulky.js?v=en-1" defer></script>
+  <script src="uloziste.js?v=en-1" defer></script>
+  <script src="ukazatele.js?v=en-1" defer></script>
+  <script src="pyramida.js?v=en-1" defer></script>
+  <script src="hranice.js?v=en-1" defer></script>
+  <script src="grafy-zaklad.js?v=en-1" defer></script>
+  <script src="grafy-moduly.js?v=en-1" defer></script>
+  <script src="grafy.js?v=en-1" defer></script>
+  <script src="mobil-vypis.js?v=en-1" defer></script>
   <!-- Moduly grafů (grafy/*.js) se načítají až podle potřeby, viz grafy-moduly.js. Typ grafu: "rok" = Jeden rok,
        "rada" = Vývoj v čase, "mapa" = rodina map (Jeden rok i pohled Mapa). Nový graf přidej sem, ne jako <script>. -->
   <script type="application/json" id="grafy-moduly">{"moduly":[
-    {"skripty": ["grafy/zebricek.js?v=uklid-1"], "styly": ["grafy/zebricek.css?v=uklid-1"], "typy": {"poradi": "rok"}},
-    {"skripty": ["grafy/mapa-zaklad.js?v=uklid-1", "grafy/mapa.js?v=uklid-1", "grafy/mapa-vlozka.js?v=uklid-1", "grafy/mapa-rozvrzeni.js?v=uklid-1", "grafy/mapa-cas.js?v=uklid-1", "grafy/mapa-legenda.js?v=uklid-1", "grafy/mapa-detail.js?v=uklid-1", "grafy/mapa-hledani.js?v=uklid-1", "grafy/mapa-pristupnost.js?v=uklid-1", "grafy/mapa-vrstvy.js?v=uklid-1", "grafy/mapa-skupiny.js?v=uklid-1", "grafy/mapa-export.js?v=uklid-1", "grafy/mapa-roky.js?v=uklid-1", "grafy/mapa-dlazdice.js?v=uklid-1", "grafy/mapa-globus.js?v=uklid-1", "grafy/bivariat.js?v=uklid-1"], "styly": ["grafy/mapa.css?v=uklid-1", "grafy/mapa-vlozka.css?v=uklid-1", "grafy/mapa-cas.css?v=uklid-1", "grafy/mapa-legenda.css?v=uklid-1", "grafy/mapa-detail.css?v=uklid-1", "grafy/mapa-hledani.css?v=uklid-1", "grafy/mapa-pristupnost.css?v=uklid-1", "grafy/mapa-vrstvy.css?v=uklid-1", "grafy/mapa-skupiny.css?v=uklid-1", "grafy/mapa-roky.css?v=uklid-1", "grafy/mapa-dlazdice.css?v=uklid-1", "grafy/mapa-globus.css?v=uklid-1", "grafy/bivariat.css?v=uklid-1"], "typy": {"mapa": "mapa", "mapa-dlazdice": "mapa", "mapa-globus": "mapa", "mapa-dva-roky": "mapa", "mapa-zmena": "mapa", "mapa-po-letech": "mapa", "bivariat": "mapa"}},
-    {"skripty": ["grafy/rozdeleni.js?v=uklid-1"], "styly": [], "typy": {"histogram": "rok", "roj": "rok", "krabice": "rok"}},
-    {"skripty": ["grafy/heatmapa.js?v=uklid-1"], "styly": ["grafy/heatmapa.css?v=uklid-1"], "typy": {"teplo": "rada"}},
-    {"skripty": ["grafy/bump.js?v=uklid-1"], "styly": ["grafy/bump.css?v=uklid-1"], "typy": {"poradi-cas": "rada"}},
-    {"skripty": ["grafy/svah.js?v=uklid-1"], "styly": ["grafy/svah.css?v=uklid-1"], "typy": {"svah": "rok"}},
-    {"skripty": ["grafy/zmena.js?v=uklid-1"], "styly": ["grafy/zmena.css?v=uklid-1"], "typy": {"zmena": "rok"}},
-    {"skripty": ["grafy/nasobky.js?v=uklid-1"], "styly": ["grafy/nasobky.css?v=uklid-1"], "typy": {"nasobky": "rada"}},
-    {"skripty": ["grafy/vydaje.js?v=uklid-1"], "styly": ["grafy/vydaje.css?v=uklid-1"], "typy": {"prstenec": "rok", "skladba-cas": "rada", "vodopad": "rok"}},
-    {"skripty": ["grafy/vek.js?v=uklid-1"], "styly": ["grafy/vek.css?v=uklid-1"], "typy": {"pyramida": "rok", "skladba": "rok"}},
-    {"skripty": ["grafy/rozklad.js?v=uklid-1"], "styly": ["grafy/rozklad.css?v=uklid-1"], "typy": {"rozklad": "rada"}},
-    {"skripty": ["grafy/vejir.js?v=uklid-1"], "styly": ["grafy/vejir.css?v=uklid-1"], "typy": {"vejir": "rada"}},
-    {"skripty": ["grafy/trajektorie.js?v=uklid-1"], "styly": ["grafy/trajektorie.css?v=uklid-1"], "typy": {"trajektorie": "rada"}},
-    {"skripty": ["grafy/marimekko.js?v=uklid-1"], "styly": ["grafy/marimekko.css?v=uklid-1"], "typy": {"marimekko": "rok"}},
-    {"skripty": ["grafy/profil.js?v=uklid-1"], "styly": ["grafy/profil.css?v=uklid-1"], "typy": {"profil": "rok"}},
-    {"skripty": ["grafy/cile.js?v=uklid-1"], "styly": ["grafy/cile.css?v=uklid-1"], "typy": {"cile": "rok"}},
-    {"skripty": ["grafy/paralelni.js?v=uklid-1"], "styly": ["grafy/paralelni.css?v=uklid-1"], "typy": {"paralelni": "rok"}},
-    {"skripty": ["grafy/matice.js?v=uklid-1"], "styly": ["grafy/matice.css?v=uklid-1"], "typy": {"matice": "rok"}},
-    {"skripty": ["grafy/trojuhelnik.js?v=uklid-1"], "styly": ["grafy/trojuhelnik.css?v=uklid-1"], "typy": {"trojuhelnik": "rok"}}
+    {"skripty": ["grafy/zebricek.js?v=en-1"], "styly": ["grafy/zebricek.css?v=en-1"], "typy": {"poradi": "rok"}},
+    {"skripty": ["grafy/mapa-zaklad.js?v=en-1", "grafy/mapa.js?v=en-1", "grafy/mapa-vlozka.js?v=en-1", "grafy/mapa-rozvrzeni.js?v=en-1", "grafy/mapa-cas.js?v=en-1", "grafy/mapa-legenda.js?v=en-1", "grafy/mapa-detail.js?v=en-1", "grafy/mapa-hledani.js?v=en-1", "grafy/mapa-pristupnost.js?v=en-1", "grafy/mapa-vrstvy.js?v=en-1", "grafy/mapa-skupiny.js?v=en-1", "grafy/mapa-export.js?v=en-1", "grafy/mapa-roky.js?v=en-1", "grafy/mapa-dlazdice.js?v=en-1", "grafy/mapa-globus.js?v=en-1", "grafy/bivariat.js?v=en-1"], "styly": ["grafy/mapa.css?v=en-1", "grafy/mapa-vlozka.css?v=en-1", "grafy/mapa-cas.css?v=en-1", "grafy/mapa-legenda.css?v=en-1", "grafy/mapa-detail.css?v=en-1", "grafy/mapa-hledani.css?v=en-1", "grafy/mapa-pristupnost.css?v=en-1", "grafy/mapa-vrstvy.css?v=en-1", "grafy/mapa-skupiny.css?v=en-1", "grafy/mapa-roky.css?v=en-1", "grafy/mapa-dlazdice.css?v=en-1", "grafy/mapa-globus.css?v=en-1", "grafy/bivariat.css?v=en-1"], "typy": {"mapa": "mapa", "mapa-dlazdice": "mapa", "mapa-globus": "mapa", "mapa-dva-roky": "mapa", "mapa-zmena": "mapa", "mapa-po-letech": "mapa", "bivariat": "mapa"}},
+    {"skripty": ["grafy/rozdeleni.js?v=en-1"], "styly": [], "typy": {"histogram": "rok", "roj": "rok", "krabice": "rok"}},
+    {"skripty": ["grafy/heatmapa.js?v=en-1"], "styly": ["grafy/heatmapa.css?v=en-1"], "typy": {"teplo": "rada"}},
+    {"skripty": ["grafy/bump.js?v=en-1"], "styly": ["grafy/bump.css?v=en-1"], "typy": {"poradi-cas": "rada"}},
+    {"skripty": ["grafy/svah.js?v=en-1"], "styly": ["grafy/svah.css?v=en-1"], "typy": {"svah": "rok"}},
+    {"skripty": ["grafy/zmena.js?v=en-1"], "styly": ["grafy/zmena.css?v=en-1"], "typy": {"zmena": "rok"}},
+    {"skripty": ["grafy/nasobky.js?v=en-1"], "styly": ["grafy/nasobky.css?v=en-1"], "typy": {"nasobky": "rada"}},
+    {"skripty": ["grafy/vydaje.js?v=en-1"], "styly": ["grafy/vydaje.css?v=en-1"], "typy": {"prstenec": "rok", "skladba-cas": "rada", "vodopad": "rok"}},
+    {"skripty": ["grafy/vek.js?v=en-1"], "styly": ["grafy/vek.css?v=en-1"], "typy": {"pyramida": "rok", "skladba": "rok"}},
+    {"skripty": ["grafy/rozklad.js?v=en-1"], "styly": ["grafy/rozklad.css?v=en-1"], "typy": {"rozklad": "rada"}},
+    {"skripty": ["grafy/vejir.js?v=en-1"], "styly": ["grafy/vejir.css?v=en-1"], "typy": {"vejir": "rada"}},
+    {"skripty": ["grafy/trajektorie.js?v=en-1"], "styly": ["grafy/trajektorie.css?v=en-1"], "typy": {"trajektorie": "rada"}},
+    {"skripty": ["grafy/marimekko.js?v=en-1"], "styly": ["grafy/marimekko.css?v=en-1"], "typy": {"marimekko": "rok"}},
+    {"skripty": ["grafy/profil.js?v=en-1"], "styly": ["grafy/profil.css?v=en-1"], "typy": {"profil": "rok"}},
+    {"skripty": ["grafy/cile.js?v=en-1"], "styly": ["grafy/cile.css?v=en-1"], "typy": {"cile": "rok"}},
+    {"skripty": ["grafy/paralelni.js?v=en-1"], "styly": ["grafy/paralelni.css?v=en-1"], "typy": {"paralelni": "rok"}},
+    {"skripty": ["grafy/matice.js?v=en-1"], "styly": ["grafy/matice.css?v=en-1"], "typy": {"matice": "rok"}},
+    {"skripty": ["grafy/trojuhelnik.js?v=en-1"], "styly": ["grafy/trojuhelnik.css?v=en-1"], "typy": {"trojuhelnik": "rok"}}
   ]}</script>
-  <script src="hledani.js?v=uklid-1" defer></script>
-  <script src="kde-jsem.js?v=uklid-1" defer></script>
-  <script src="grafy/kniha-grafy.js?v=uklid-1" defer></script>
-  <script src="kniha.js?v=uklid-1" defer></script>
-  <script src="finance.js?v=uklid-2" defer></script>
-  <script src="pristupnost.js?v=uklid-1" defer></script>
+  <script src="hledani.js?v=en-1" defer></script>
+  <script src="kde-jsem.js?v=en-1" defer></script>
+  <script src="grafy/kniha-grafy.js?v=en-1" defer></script>
+  <script src="kniha.js?v=en-1" defer></script>
+  <script src="finance.js?v=en-1" defer></script>
+  <script src="pristupnost.js?v=en-1" defer></script>
 </body>
 </html>

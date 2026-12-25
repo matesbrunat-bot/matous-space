@@ -8,6 +8,7 @@
 // karta použije systémová písma.
 (() => {
   const S = StatGrafy, NS = 'http://www.w3.org/2000/svg';
+  const {L, locale, mnozne} = StatJazyk;
   const SIRKA = 1600, VYSKA = 1000, OKRAJ = 56, MERITKO = 2;
   const PISMO = '"DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
   const MONO = '"IBM Plex Mono", Consolas, "Courier New", monospace';
@@ -59,7 +60,7 @@
   const cisloLegendy = (skala) => {
     const krok = skala ? (skala.max - skala.min) / (skala.tridy?.length || 5) : 1;
     const mista = Math.max(0, Math.min(3, 1 - Math.floor(Math.log10(krok || 1))));
-    const f = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:mista});
+    const f = new Intl.NumberFormat(locale, {maximumFractionDigits:mista});
     return (v) => f.format(v).replace('-', '−');
   };
 
@@ -145,7 +146,7 @@
   function pata(koren, zdrojeNazvy) {
     const sirka = SIRKA - 2 * OKRAJ;
     koren.append(svg('line', {x1:OKRAJ, x2:SIRKA - OKRAJ, y1:VYSKA - 78, y2:VYSKA - 78, stroke:BARVA.linka, 'stroke-width':1}));
-    const text = 'Zdroj: ' + [...zdrojeNazvy, 'Podklad Natural Earth'].join(' · ');
+    const text = L('Zdroj: ', 'Source: ') + [...zdrojeNazvy, L('Podklad Natural Earth', 'Base map Natural Earth')].join(' · ');
     koren.append(svg('text', {x:OKRAJ, y:VYSKA - 48, fill:BARVA.text, 'font-size':18}, zkrat(text, sirka, '400 18px ' + PISMO)));
     const adresa = zkrat(location.href, sirka, '400 13px ' + MONO);
     koren.append(svg('text', {x:OKRAJ, y:VYSKA - 24, fill:BARVA.tichy, 'font-size':13, 'font-family':MONO}, adresa));
@@ -212,18 +213,18 @@
     // Barvy podkladu z proměnných grafy/mapa.css; vysvětlivka jen u území, která na mapě opravdu jsou.
     const promenna = (nazev, zaloha) => getComputedStyle(api.svg).getPropertyValue(nazev).trim() || zaloha;
     const je = (trida) => [...api.svg.querySelectorAll('.' + trida)].some((e) => getComputedStyle(e).display !== 'none');
-    vysvetlivky(koren, defs, y + 2, [['Bez údaje', 'srafa'],
-      ...(je('mapa-nesledovano') ? [['Nesledovaný stát', promenna('--mapa-nesledovano', BARVA.nesledovano)]] : []),
-      ...(je('mapa-mimo') ? [['Mimo výběr', promenna('--mapa-mimo', BARVA.mimo)]] : [])]);
+    vysvetlivky(koren, defs, y + 2, [[L('Bez údaje', 'No data'), 'srafa'],
+      ...(je('mapa-nesledovano') ? [[L('Nesledovaný stát', 'Not covered'), promenna('--mapa-nesledovano', BARVA.nesledovano)]] : []),
+      ...(je('mapa-mimo') ? [[L('Mimo výběr', 'Not in selection'), promenna('--mapa-mimo', BARVA.mimo)]] : [])]);
     const malyText = (x, yy, text, kotva) => svg('text', {x, y:yy, fill:BARVA.tichy, 'font-size':15, 'font-family':MONO, 'text-anchor':kotva}, text);
     if (!skala) {
-      koren.append(svg('text', {x:OKRAJ, y:y + 16, fill:BARVA.tichy, 'font-size':17}, 'Ve výběru nejsou státy s dostupným údajem.'));
+      koren.append(svg('text', {x:OKRAJ, y:y + 16, fill:BARVA.tichy, 'font-size':17}, L('Ve výběru nejsou státy s dostupným údajem.', 'There are no countries with data in the selection.')));
       return;
     }
     if (kruhy) {
       const maxR = Math.max(10, Math.min(38, Math.min(api.W, api.H) * .075)) * mapa.k;
       const vzorky = st.maxAbs > 0 ? [st.maxAbs, st.maxAbs / 4, st.maxAbs / 25].map((v) => Number(v.toPrecision(2))) : [];
-      koren.append(svg('text', {x:OKRAJ, y:y + 14, fill:BARVA.tichy, 'font-size':16}, 'Plocha kruhu odpovídá hodnotě · ' + jednotka));
+      koren.append(svg('text', {x:OKRAJ, y:y + 14, fill:BARVA.tichy, 'font-size':16}, L('Plocha kruhu odpovídá hodnotě · ', 'The area of the circle shows the value · ') + jednotka));
       const cx = OKRAJ + maxR + 2, dno = y + 34 + 2 * maxR;
       for (const v of vzorky) {
         const r = maxR * Math.sqrt(v / st.maxAbs), cy = dno - r;
@@ -245,7 +246,7 @@
         const w = Math.max(96, sirkaTextu(popis, pismo) + 18);
         koren.append(svg('rect', {x, y:y0, width:w - 8, height:20, fill:t.barva, stroke:'#6f8db3', 'stroke-width':1}));
         koren.append(malyText(x, y0 + 40, popis, 'start'));
-        koren.append(svg('text', {x, y:y0 + 60, fill:BARVA.tichy, 'font-size':13, 'font-family':MONO}, pocty[i] + ' ' + (pocty[i] === 1 ? 'stát' : pocty[i] >= 2 && pocty[i] <= 4 ? 'státy' : 'států')));
+        koren.append(svg('text', {x, y:y0 + 60, fill:BARVA.tichy, 'font-size':13, 'font-family':MONO}, pocty[i] + ' ' + mnozne(pocty[i], ['stát', 'státy', 'států'], ['country', 'countries'])));
         x += w;
       });
       return;
@@ -262,7 +263,7 @@
       koren.append(malyText(x, y0 + 44, (kotva === 'start' && skala.dole ? '≤ ' : kotva === 'end' && skala.nahore ? '≥ ' : '') + cislo(v), kotva));
     }
     koren.append(svg('text', {x:OKRAJ + sirka + 16, y:y0 + 16, fill:BARVA.tichy, 'font-size':15, 'font-family':MONO},
-      'min ' + cislo(skala.krajni[0]) + ' · max ' + cislo(skala.krajni[1]) + ' ' + jednotka));
+      S.mapa.sJednotkou('min ' + cislo(skala.krajni[0]) + ' · max ' + cislo(skala.krajni[1]), jednotka)));
   }
 
   // ---------- Popis výběru ----------
@@ -270,7 +271,7 @@
     const skupina = params?.get('poradi-uzemi');
     const nazev = skupina && (S.skupiny?.nazvy[skupina] || skupina);
     const dalsi = ['hledat', 'udaje', 'od', 'do'].some((k) => params?.get('poradi-' + k));
-    return [nazev ? 'Skupina ' + nazev : '', dalsi ? 'státy podle filtru' : ''].filter(Boolean).join(', ');
+    return [nazev ? L('Skupina ', 'Group: ') + nazev : '', dalsi ? L('státy podle filtru', 'filtered countries') : ''].filter(Boolean).join(', ');
   }
 
   // ---------- Karty ----------
@@ -279,8 +280,8 @@
     const {item, ctx, params} = api;
     const st = api.stav(), rok = api.rok();
     const vyrez = S.mapa.vyrezy[api.vyrez]?.nazev;
-    const pod = [String(rok), item.unit || '%', popisVyberu(params), vyrez && api.vyrez !== 'svet' ? 'výřez ' + vyrez : '',
-      st ? 'údaj má ' + st.viditelne.length + (st.viditelne.length === 1 ? ' stát' : st.viditelne.length >= 2 && st.viditelne.length <= 4 ? ' státy' : ' států') : '']
+    const pod = [String(rok), item.unit || '%', popisVyberu(params), vyrez && api.vyrez !== 'svet' ? L('výřez ', 'area: ') + vyrez : '',
+      st ? L('údaj má ', 'data for ') + st.viditelne.length + ' ' + mnozne(st.viditelne.length, ['stát', 'státy', 'států'], ['country', 'countries']) : '']
       .filter(Boolean).join(' · ');
     const {koren, defs, y} = kostra(item.name + ' · ' + rok, pod);
     // Kruhy v legendě mají stejné měřítko jako na mapě: podle odhadu zvětšení jim nech místo.
@@ -301,9 +302,9 @@
 
   function kartaBivariatu(s, ram) {
     const ctx = kontexty.get(ram);
-    const titulek = ram.querySelector('.visual-caption')?.textContent || ram.querySelector('.visual-heading h3')?.textContent || 'Mapa dvou ukazatelů';
+    const titulek = ram.querySelector('.visual-caption')?.textContent || ram.querySelector('.visual-heading h3')?.textContent || L('Mapa dvou ukazatelů', 'Two-indicator map');
     const popis = ram.querySelector('.biv-popis')?.textContent?.replace(/\.$/, '') || '';
-    const pod = ['Mapa dvou ukazatelů', popis, popisVyberu(ctx?.params)].filter(Boolean).join(' · ');
+    const pod = [L('Mapa dvou ukazatelů', 'Two-indicator map'), popis, popisVyberu(ctx?.params)].filter(Boolean).join(' · ');
     const {koren, y} = kostra(titulek, pod);
     const mapa = vlozMapu(koren, s, OKRAJ, y + 6, SIRKA - 2 * OKRAJ, VYSKA - MISTO_PATY - y - 18);
     koren.append(svg('rect', {x:mapa.x, y:mapa.y, width:mapa.w, height:mapa.h, fill:'none', stroke:BARVA.linka, 'stroke-width':1}));

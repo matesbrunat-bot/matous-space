@@ -153,6 +153,7 @@
 .mapa-ovladani .mapa-volby-obsah { position: absolute; z-index: 6; top: calc(100% + .35rem); left: 0; width: max-content; max-width: min(40rem, calc(100vw - 3rem));
   max-height: min(34rem, 75vh); overflow: auto; padding: .7rem .85rem .8rem; background: #f8fbff; border: 1px solid #9ab8dc; box-shadow: 0 6px 22px rgb(14 43 99 / .22); }
 .mapa-ovladani .mapa-volby-obsah::before { content: "Nastavení mapy"; display: block; margin-bottom: .55rem; color: var(--cover); font: 400 1.25rem/1.1 var(--serif); }
+.mapa-ovladani:lang(en) .mapa-volby-obsah::before { content: "Map settings"; }
 .mapa-volby-obsah .graf-lista { display: grid; gap: .4rem; margin: 0; }
 .mapa-volby-obsah .graf-lista + .graf-lista { margin-top: .4rem; }
 .mapa-volby-obsah .mapa-vrstvy-lista + .graf-lista:not(.mapa-vrstvy-lista) { margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #d3e1f3; }
@@ -232,10 +233,15 @@
   [data-page="mapa"] .comparison-filters .pick { position: relative; display: block; }
   [data-page="mapa"] .comparison-filters .pick::before { position: absolute; z-index: 1; top: .3rem; left: .58rem; color: var(--quiet); font: .6rem/1 var(--mono); pointer-events: none; }
   [data-page="mapa"] .comparison-filters label:has(#compare-section) .pick::before { content: "Téma" / ""; }
+  [data-page="mapa"]:lang(en) .comparison-filters label:has(#compare-section) .pick::before { content: "Topic" / ""; }
   [data-page="mapa"] .comparison-filters label:has(#compare-item) .pick::before { content: "Položka" / ""; }
+  [data-page="mapa"]:lang(en) .comparison-filters label:has(#compare-item) .pick::before { content: "Item" / ""; }
   [data-page="mapa"] .comparison-filters label:has(#compare-basis) .pick::before { content: "Vyjádřit jako" / ""; }
+  [data-page="mapa"]:lang(en) .comparison-filters label:has(#compare-basis) .pick::before { content: "Express as" / ""; }
   [data-page="mapa"] .comparison-filters label:has(#compare-country) .pick::before { content: "Stát" / ""; }
+  [data-page="mapa"]:lang(en) .comparison-filters label:has(#compare-country) .pick::before { content: "Country" / ""; }
   [data-page="mapa"] .comparison-filters label:has(#compare-peer) .pick::before { content: "Porovnat s" / ""; }
+  [data-page="mapa"]:lang(en) .comparison-filters label:has(#compare-peer) .pick::before { content: "Compare with" / ""; }
   [data-page="mapa"] .comparison-filters .pick select { min-height: 2.55rem; padding: .95rem 1.8rem .2rem .55rem; font-size: .84rem; }
   [data-page="mapa"] #annual-visual { margin-inline: -.6rem; padding: .3rem .35rem .4rem; border-inline: 0; }
   [data-page="mapa"] #annual-visual[data-type="mapa"] { grid-template-areas: "nastroje nastroje csv" "mapa mapa mapa" "cas cas cas"; }

@@ -8,13 +8,14 @@
 // Obecný popis pohledu (#view-lead) se ukáže jen při první návštěvě daného pohledu,
 // pak ho nahradí tento řádek.
 (() => {
+  const {L} = StatJazyk;
   const el = (id) => document.getElementById(id);
   const finance = Boolean(el('comparison'));
   const karty = Boolean(el('card-controls'));
   if (!finance && !karty) return;
   const KLIC_POPISY = 'statistiky-videne-popisy';
   // Přenosná kopie (vložená data) nemá sousední stránky: odkazy mimo pohled vedou na veřejný web.
-  const web = el('snapshot') ? 'https://matous.space/statistiky/' : '../';
+  const web = el('snapshot') ? L('https://matous.space/statistiky/', 'https://matous.space/en/statistiky/') : '../';
 
   function uzel(tag, text, className) {
     const n = document.createElement(tag);
@@ -28,7 +29,7 @@
     if (!nav) {
       nav = uzel('nav', null, 'kde-jsem');
       nav.id = 'kde-jsem';
-      nav.setAttribute('aria-label', 'Kde jsem');
+      nav.setAttribute('aria-label', L('Kde jsem', 'You are here'));
       const nadpis = document.querySelector('.book-head h1');
       nadpis.after(nav);
     }
@@ -98,19 +99,19 @@
       for (const [k, val] of Object.entries(extra)) if (val) p.set(k, val);
       return '#' + p;
     };
-    const clanky = [{text:'Statistiky', href:web}];
+    const clanky = [{text:L('Statistiky', 'Statistics'), href:web}];
     const tabulkaUkazatelu = el('comparison').classList.contains('table-mode') && !el('comparison').hidden;
     const graf = !el('comparison').hidden;
     if (graf) {
       const tema = vybrano('compare-section'), polozka = vybrano('compare-item'), zeme = vybrano('compare-country');
       clanky.push({text:nazevPohledu, href:tabulkaUkazatelu ? pohledHref('tabulky') : pohledHref(view)});
-      if (tabulkaUkazatelu) clanky.push({text:'Ukazatele států', href:pohledHref('tabulky', {tabulka:'ukazatele'})});
+      if (tabulkaUkazatelu) clanky.push({text:L('Ukazatele států', 'Country indicators'), href:pohledHref('tabulky', {tabulka:'ukazatele'})});
       if (tema) {
         const p = new URLSearchParams(params);
         p.set('ukazatel', tema.value);
         for (const k of ['poradi-od', 'poradi-do', 'poradi-hledat']) p.delete(k);
         p.delete('zobrazeni');
-        clanky.push({text:tema.text, href:'#zobrazeni=' + view + '&' + p, title:'Téma ' + tema.text + ' s výchozí položkou'});
+        clanky.push({text:tema.text, href:'#zobrazeni=' + view + '&' + p, title:L('Téma ' + tema.text + ' s výchozí položkou', tema.text + ' with its default item')});
       }
       let obdobi = '';
       if (tabulkaUkazatelu) obdobi = '';
@@ -127,10 +128,10 @@
         const obeStrany = !window.matchMedia('(max-width: 40rem)').matches;
         const vydajeOtevrene = ['vydaje', 'gfs_vydaje', 'ucel', 'cn_ucel'].some((klic) => params.has(klic));
         const prijmyOtevrene = ['prijmy', 'gfs_prijmy'].some((klic) => params.has(klic));
-        const strana = view !== 'kniha' ? '' : !obeStrany ? (params.get('strana') === 'TE' ? 'Výdaje' : 'Příjmy') :
-          vydajeOtevrene && !prijmyOtevrene ? 'Výdaje' : prijmyOtevrene && !vydajeOtevrene ? 'Příjmy' : 'Příjmy a výdaje';
+        const strana = view !== 'kniha' ? '' : !obeStrany ? (params.get('strana') === 'TE' ? L('Výdaje', 'Expenditure') : L('Příjmy', 'Revenue')) :
+          vydajeOtevrene && !prijmyOtevrene ? L('Výdaje', 'Expenditure') : prijmyOtevrene && !vydajeOtevrene ? L('Příjmy', 'Revenue') : L('Příjmy a výdaje', 'Revenue and expenditure');
         clanky.push([{text:zeme.text}, {text:strana}, {text:rok}]);
-      } else clanky.push([{text:'Všechny státy'}, {text:rok}]);
+      } else clanky.push([{text:L('Všechny státy', 'All countries')}, {text:rok}]);
     }
     vykresli(clanky);
     popis(tabulkaUkazatelu ? 'ukazatele' : view);
@@ -140,8 +141,8 @@
   function kartyRadek() {
     const zeme = vybrano('stat'), tema = vybrano('tema'), druhy = vybrano('porovnat');
     if (!zeme || el('card-controls').hidden) return;
-    const clanky = [{text:'Statistiky', href:web}, {text:'Karty států', href:'./'},
-      {text:zeme.text + (druhy?.value ? ' a ' + druhy.text : ''), href:'#' + new URLSearchParams({stat:zeme.value, ...(druhy?.value ? {porovnat:druhy.value} : {})})}];
+    const clanky = [{text:L('Statistiky', 'Statistics'), href:web}, {text:L('Karty států', 'Country profiles'), href:'./'},
+      {text:zeme.text + (druhy?.value ? L(' a ', ' and ') + druhy.text : ''), href:'#' + new URLSearchParams({stat:zeme.value, ...(druhy?.value ? {porovnat:druhy.value} : {})})}];
     if (tema) clanky.push({text:tema.text});
     vykresli(clanky);
     popis('karty');

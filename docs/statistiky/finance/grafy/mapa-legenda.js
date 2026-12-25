@@ -18,6 +18,7 @@
 //   maxR()        poloměr největšího kruhu (shodný s mapou)
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;
+  const {L, locale, mnozne} = StatJazyk;
   const el = (tag, trida, text) => S.html(tag, trida, text);
   const minus = (s) => s.replace(/-/g, '−');
   const PRUHU = 20;               // sloupců histogramu
@@ -29,8 +30,8 @@
   // Počet desetinných míst podle kroku stupnice.
   function formatovac(krok, maxAbs) {
     const mista = Math.max(0, Math.min(3, 1 - Math.floor(Math.log10(Math.abs(krok) || 1))));
-    const zakladni = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:mista});
-    const kompaktni = maxAbs >= 1e5 ? new Intl.NumberFormat('cs-CZ', {notation:'compact', maximumFractionDigits:1}) : null;
+    const zakladni = new Intl.NumberFormat(locale, {maximumFractionDigits:mista});
+    const kompaktni = maxAbs >= 1e5 ? new Intl.NumberFormat(locale, {notation:'compact', maximumFractionDigits:1}) : null;
     return (v) => minus((kompaktni && Math.abs(v) >= 1e5 ? kompaktni : zakladni).format(v));
   }
 
@@ -64,10 +65,10 @@
       const jeSbalena = sbaleno ?? (matchMedia('(max-width: 60rem)').matches || (platno?.H ?? Infinity) < 520);
       b.setAttribute('aria-expanded', String(!jeSbalena));
       legenda.classList.toggle('je-sbalena', jeSbalena);
-      const stitek = el('span', 'mapa-legenda-pilulka', 'Legenda');
+      const stitek = el('span', 'mapa-legenda-pilulka', L('Legenda', 'Legend'));
       if (nahled) stitek.prepend(nahled);
       b.append(stitek, titulek, podtitul, el('span', 'mapa-legenda-sipka'));
-      b.title = 'Sbalit nebo rozbalit legendu';
+      b.title = L('Sbalit nebo rozbalit legendu', 'Collapse or expand the legend');
       b.onclick = () => {
         sbaleno = b.getAttribute('aria-expanded') === 'true';
         b.setAttribute('aria-expanded', String(!sbaleno));
@@ -113,7 +114,7 @@
       if (Number.isFinite(stav.median)) {
         const z = el('i', 'mapa-znacka-median'); z.style.left = pozice(stav.median) + '%';
         vrstva.append(z);
-        legendaZnacek.append(el('span', 'mapa-klic-median', 'medián EU ' + hodnota(stav.median)));
+        legendaZnacek.append(el('span', 'mapa-klic-median', L('medián EU ', 'EU median ') + hodnota(stav.median)));
       }
       const ukazatel = el('i', 'mapa-pruh-ukazatel'); ukazatel.hidden = true;
       vrstva.append(ukazatel);
@@ -123,7 +124,7 @@
       oblast.append(hist, pruh, vrstva);
       oblast.tabIndex = 0;
       oblast.setAttribute('role', 'slider');
-      oblast.setAttribute('aria-label', 'Sonda stupnice · šipkami vybereš rozmezí hodnot a zvýrazníš jeho státy');
+      oblast.setAttribute('aria-label', L('Sonda stupnice · šipkami vybereš rozmezí hodnot a zvýrazníš jeho státy', 'Scale probe · use the arrow keys to select a range of values and highlight its countries'));
       oblast.setAttribute('aria-valuemin', '0');
       oblast.setAttribute('aria-valuemax', String(KROKU));
       oblast.setAttribute('aria-orientation', 'horizontal');
@@ -137,7 +138,7 @@
       }
       const stitek = el('span', 'mapa-pruh-stitek');
       stitek.setAttribute('aria-live', 'polite');
-      stitek.dataset.napoveda = 'Najetím nebo šipkami na stupnici zvýrazníš státy';
+      stitek.dataset.napoveda = L('Najetím nebo šipkami na stupnici zvýrazníš státy', 'Hover or use the arrow keys on the scale to highlight countries');
 
       let krok = null;
       function ukaz(p) {
@@ -149,7 +150,7 @@
         ukazatel.classList.remove('je-stat');
         o.zvyrazni((z, e) => e && Number.isFinite(e.value) && e.value >= v0 && e.value <= v1 && ctx.visible.has(e.country.code));
         const n = stav.viditelne.filter((e) => e.value >= v0 && e.value <= v1).length;
-        const text = (zaDole ? '≤ ' + fmt(v1) : zaNahore ? '≥ ' + fmt(v0) : fmt(v0) + ' – ' + fmt(v1)) + ' ' + jednotka + ' · ' + pocetStatu(n);
+        const text = M.sJednotkou(zaDole ? '≤ ' + fmt(v1) : zaNahore ? '≥ ' + fmt(v0) : fmt(v0) + ' – ' + fmt(v1), jednotka) + ' · ' + pocetStatu(n);
         stitek.textContent = text;
         oblast.setAttribute('aria-valuenow', String(krok));
         oblast.setAttribute('aria-valuetext', text);
@@ -203,7 +204,7 @@
       const {skala} = stav;
       const seznam = el('div', 'mapa-tridy');
       seznam.setAttribute('role', 'group');
-      seznam.setAttribute('aria-label', 'Třídy hodnot · najetím zvýrazníš státy, kliknutím je ponecháš zvýrazněné');
+      seznam.setAttribute('aria-label', L('Třídy hodnot · najetím zvýrazníš státy, kliknutím je ponecháš zvýrazněné', 'Value classes · hover to highlight countries, click to keep them highlighted'));
       const pocty = skala.tridy.map(() => 0);
       for (const e of stav.viditelne) pocty[skala.trida(e.value)] += 1;
       const nejvic = Math.max(1, ...pocty);
@@ -230,8 +231,8 @@
         const sloupec = el('i'); sloupec.style.width = pocty[i] ? 'max(2px, ' + (pocty[i] / nejvic * 100) + '%)' : '0';
         graf.append(sloupec);
         a.append(vzor, rozpeti, graf, el('small', '', String(pocty[i])));
-        a.title = text + ' ' + jednotka + ' · ' + pocetStatu(pocty[i]) + (i === tridaPrvniho ? ' · včetně: ' + prvni.name : '');
-        a.setAttribute('aria-label', a.title + (zapnuta ? ' · připnuto' : ''));
+        a.title = M.sJednotkou(text, jednotka) + ' · ' + pocetStatu(pocty[i]) + (i === tridaPrvniho ? L(' · včetně: ', ' · including ') + prvni.name : '');
+        a.setAttribute('aria-label', a.title + (zapnuta ? L(' · připnuto', ' · pinned') : ''));
         const ukaz = () => o.zvyrazni((z) => z?.trida === i);
         a.addEventListener('pointerenter', ukaz); a.addEventListener('focus', ukaz);
         a.addEventListener('pointerleave', () => o.zvyrazni(null)); a.addEventListener('blur', () => o.zvyrazni(null));
@@ -244,7 +245,7 @@
       }};
       telo.append(seznam);
       if (vybraneTridy.size) {
-        const zrus = el('a', 'mapa-trida-zrus', 'Zrušit připnutí (' + vybraneTridy.size + ')');
+        const zrus = el('a', 'mapa-trida-zrus', L('Zrušit připnutí (', 'Clear pinned (') + vybraneTridy.size + ')');
         zrus.href = href({'mapa-trida':null});
         telo.append(zrus);
       }
@@ -257,7 +258,7 @@
       const vzorky = maxAbs > 0 ? [maxAbs, maxAbs / 4, maxAbs / 25].map((v) => Number(v.toPrecision(2))) : [];
       const sirka = 2 * maxR + 120, vyska = 2 * maxR + 6;
       const s = S.svg('svg', {class:'mapa-kruhy-klic', width:sirka, height:vyska, viewBox:'0 0 ' + sirka + ' ' + vyska, role:'img',
-        'aria-label':'Velikost kruhu: ' + vzorky.map(hodnota).join(', ')});
+        'aria-label':L('Velikost kruhu: ', 'Circle size: ') + vzorky.map(hodnota).join(', ')});
       for (const v of vzorky) {
         const r = maxR * Math.sqrt(v / maxAbs), cy = vyska - 3 - r;
         s.append(S.svg('circle', {cx:maxR + 2, cy, r, class:'mapa-kruh-vzor'}));
@@ -267,7 +268,7 @@
       const klic = el('div', 'mapa-klic-kruhy');
       klic.append(s);
       if (stav.viditelne.some((e) => e.value < 0)) {
-        klic.append(el('span', 'mapa-klic-kladne', 'Kladná hodnota'), el('span', 'mapa-klic-zaporne', 'Záporná hodnota · plocha podle absolutní velikosti'));
+        klic.append(el('span', 'mapa-klic-kladne', L('Kladná hodnota', 'Positive value')), el('span', 'mapa-klic-zaporne', L('Záporná hodnota · plocha podle absolutní velikosti', 'Negative value · area shows the absolute size')));
       }
       telo.append(klic);
     }
@@ -281,21 +282,21 @@
       const mimo = ctx.rows.some((e) => !ctx.visible.has(e.country.code));
       const nesledovano = [...prvky.keys()].some((kod) => !sledovane.has(kod));
       const vzorek = (trida, text, popis) => { const s = el('span', trida, text); s.title = popis; vzorky.append(s); };
-      if (chybi) vzorek('mapa-klic-chybi', 'Bez údaje', 'Sledovaný stát bez údaje za rok ' + o.rok());
-      if (mimo) vzorek('mapa-klic-mimo', 'Mimo výběr', 'Stát vyřazený filtry');
-      if (nesledovano) vzorek('mapa-klic-nesledovano', 'Nesledovaný stát', 'Území, pro které Statistiky údaje nesledují');
-      const ne = el('a', 'mapa-pata-zdroj', 'Podklad · Natural Earth');
+      if (chybi) vzorek('mapa-klic-chybi', L('Bez údaje', 'No data'), L('Sledovaný stát bez údaje za rok ', 'Covered country with no data for ') + o.rok());
+      if (mimo) vzorek('mapa-klic-mimo', L('Mimo výběr', 'Not in selection'), L('Stát vyřazený filtry', 'Country excluded by the filters'));
+      if (nesledovano) vzorek('mapa-klic-nesledovano', L('Nesledovaný stát', 'Not covered'), L('Území, pro které Statistiky údaje nesledují', 'Territory not covered by these statistics'));
+      const ne = el('a', 'mapa-pata-zdroj', L('Podklad · Natural Earth', 'Base map · Natural Earth'));
       ne.href = 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/';
       p.append(vzorky, ne);
       return p;
     }
 
     function popisStupnice(skala, fmt) {
-      const stred = skala?.divergentni ? ' · střed ' + fmt(skala.stred) + (skala.popisStredu ? ' (' + skala.popisStredu + ')' : rezimStredu === 'median' ? ' (medián EU)' : '') : '';
-      if (kruhy) return 'Plocha kruhu odpovídá hodnotě';
+      const stred = skala?.divergentni ? L(' · střed ', ' · midpoint ') + fmt(skala.stred) + (skala.popisStredu ? ' (' + skala.popisStredu + ')' : rezimStredu === 'median' ? L(' (medián EU)', ' (EU median)') : '') : '';
+      if (kruhy) return L('Plocha kruhu odpovídá hodnotě', 'The area of the circle shows the value');
       if (!skala) return '';
-      if (skala.tridy) return (typStupnice === 'kvantily' ? 'Kvantilové třídy' : 'Stejně široké třídy') + stred;
-      return (skala.typ === 'log' ? 'Logaritmická stupnice' : 'Spojitá stupnice') + stred;
+      if (skala.tridy) return (typStupnice === 'kvantily' ? L('Kvantilové třídy', 'Quantile classes') : L('Stejně široké třídy', 'Equal-width classes')) + stred;
+      return (skala.typ === 'log' ? L('Logaritmická stupnice', 'Logarithmic scale') : L('Spojitá stupnice', 'Continuous scale')) + stred;
     }
 
     function nahledStupnice(skala) {
@@ -313,13 +314,13 @@
       legenda.replaceChildren();
       const krok = skala ? (skala.max - skala.min) / (skala.tridy?.length || 10) : 1;
       const fmt = formatovac(krok, skala ? Math.max(Math.abs(skala.min), Math.abs(skala.max)) : 0);
-      const fmtLog = (v) => minus(new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:Math.abs(v) < 1 ? 2 : 3}).format(v));
+      const fmtLog = (v) => minus(new Intl.NumberFormat(locale, {maximumSignificantDigits:Math.abs(v) < 1 ? 2 : 3}).format(v));
       legenda.setAttribute('role', 'region');
-      legenda.setAttribute('aria-label', 'Legenda mapy · ' + jednotka + ' · ' + o.rok());
+      legenda.setAttribute('aria-label', L('Legenda mapy · ', 'Map legend · ') + jednotka + ' · ' + o.rok());
       const telo = el('div', 'mapa-legenda-telo');
       telo.id = id;
       legenda.append(hlavicka(popisStupnice(skala, fmt), nahledStupnice(skala)), telo);
-      if (!skala) telo.append(el('p', 'mapa-prazdno', 'Ve výběru nejsou státy s dostupným údajem za rok ' + o.rok() + '.'));
+      if (!skala) telo.append(el('p', 'mapa-prazdno', L('Ve výběru nejsou státy s dostupným údajem za rok ' + o.rok() + '.', 'There are no countries with data for ' + o.rok() + ' in the selection.')));
       else if (kruhy) klicKruhu(stav, telo);
       else if (skala.tridy) tridy(stav, telo, fmt);
       else spojita(stav, telo, skala.typ === 'log' ? fmtLog : fmt);
@@ -330,7 +331,7 @@
   }
 
   function pocetStatu(n) {
-    return n + ' ' + (n === 1 ? 'stát' : n >= 2 && n <= 4 ? 'státy' : 'států');
+    return n + ' ' + mnozne(n, ['stát', 'státy', 'států'], ['country', 'countries']);
   }
 
   M.legendaMapy = legendaMapy;

@@ -9,9 +9,10 @@
 //   z události statistiky:vykresleno (finance.js) a volba jen změní ukazatel nebo stát v adrese,
 //   stejně jako výběrová pole. Jiný systém přechodů stránka nemá.
 (() => {
-  const bezDiakritiky = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const {L, locale, english, mnozne} = StatJazyk;
+  const bezDiakritiky = (s) => String(s).replace(/’/g, "'").normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   // Jiné běžné a anglické názvy států (bez diakritiky).
-  const prezdivky = {
+  const prezdivkyCs = {
     US:'usa spojene staty americke amerika united states of america', GB:'velka britanie anglie skotsko uk united kingdom great britain england',
     CZ:'ceska republika cesko ceske republice cr czech republic czechia', NL:'holandsko netherlands holland', KR:'jizni korea south korea',
     AE:'emiraty sae united arab emirates', CD:'kongo zair democratic republic of the congo', CG:'kongo republic of the congo',
@@ -28,8 +29,23 @@
     NI:'nicaragua', QA:'qatar', RU:'russia', SD:'sudan', SM:'san marino', SO:'somalia', RS:'serbia', SS:'south sudan', SR:'suriname',
     SY:'syria', TD:'chad', TJ:'tajikistan', TN:'tunisia', TZ:'tanzania', UA:'ukraine', YE:'yemen', ZM:'zambia', PK:'pakistan', LI:'liechtenstein'
   };
+  // Anglická verze: jiné názvy a přídavná jména („czech debt“). Základní název přidá seznam států.
+  const prezdivkyEn = {
+    US:'usa united states of america american america', GB:'uk great britain british england english scotland scottish wales welsh northern ireland',
+    CZ:'czech republic czech', SK:'slovak republic slovak', NL:'holland dutch the netherlands', KR:'korea korean republic of korea', KP:'dprk',
+    AE:'uae emirates', CD:'democratic republic of the congo congo drc zaire', CG:'congo congo-brazzaville', MK:'macedonia macedonian', SZ:'swaziland',
+    MM:'burma burmese', CF:'car', CI:'ivory coast cote divoire', TR:'turkey turkish', BA:'bosnia bosnian herzegovina', ZA:'rsa south african',
+    RU:'russian federation russian', DE:'german', AT:'austrian', PL:'polish', FR:'french', BE:'belgian', BG:'bulgarian', DK:'danish', EE:'estonian',
+    FI:'finnish', HR:'croatian', IE:'irish republic of ireland', IT:'italian', CY:'cypriot', LT:'lithuanian', LV:'latvian', HU:'hungarian', MT:'maltese',
+    PT:'portuguese', RO:'romanian', SI:'slovenian slovene', ES:'spanish', SE:'swedish', EL:'greek', IS:'icelandic', NO:'norwegian', CH:'swiss',
+    JP:'japanese', CA:'canadian', AU:'australian', MX:'mexican', NZ:'nz', IL:'israeli', CL:'chilean', CO:'colombian', CN:'chinese prc', IN:'indian',
+    ID:'indonesian', TH:'thai', PH:'philippine', VN:'viet nam vietnamese', MY:'malaysian', PK:'pakistani', SA:'ksa saudi', BR:'brazilian',
+    AR:'argentine argentinian', UA:'ukrainian', RS:'serbian', AL:'albanian', EG:'egyptian', NG:'nigerian', IR:'iranian', SV:'salvador', SR:'surinam', GM:'the gambia',
+    KG:'kyrgyz republic', LA:'lao', SY:'syrian', MD:'moldovan', BY:'belorussia', KZ:'kazakh'
+  };
+  const prezdivky = english ? prezdivkyEn : prezdivkyCs;
   // Běžná slova pro ukazatele, jejichž název je nemá. Přesná shoda stojí ve výsledcích nahoře.
-  const synonyma = {
+  const synonymaCs = {
     'dluh.dluh-hdp':'státní dluh, dluh státu, zadlužení, zadluženost, dluhy',
     'dluh.saldo-hdp':'schodek, deficit, přebytek, státní rozpočet, rozpočet, hospodaření státu',
     'dluh.prijmy-hdp':'státní příjmy', 'dluh.vydaje-hdp':'státní výdaje', 'dluh.danova-kvota':'daně, zdanění, daňové zatížení',
@@ -57,6 +73,41 @@
     'spr_exp_ffa.CASH_P_MNTCHB':'mateřská', 'spr_exp_ffa.CASH_P_PARL':'rodičovská, rodičák', 'spr_exp_ffa.CASH_P_FAM_ALL':'přídavky na děti, dětské přídavky',
     'spr_exp_fun.CASH_P_UNE_FULL':'podpora v nezaměstnanosti', 'ucel.GF02':'armáda', 'ucel.GF0301':'policie', 'ucel.GF09':'školství'
   };
+  const synonymaEn = {
+    'dluh.dluh-hdp':'debt, public debt, national debt, government debt, sovereign debt, state debt, indebtedness, debt to gdp, debt-to-gdp ratio',
+    'dluh.saldo-hdp':'deficit, surplus, budget, budget deficit, budget balance, budget surplus, government deficit, fiscal balance, net lending',
+    'dluh.prijmy-hdp':'government revenue, public revenues, state revenue', 'dluh.vydaje-hdp':'government spending, public spending, state spending, government expenditure',
+    'dluh.uroky-prijmy':'interest, interest payments, debt service', 'dluh.danova-kvota':'tax, taxes, taxation, tax burden, tax revenue',
+    'ekonomika.hdp':'gdp, gross domestic product, size of the economy, nominal gdp',
+    'ekonomika.hdp-obyvatele':'gdp per person, gdp per head, standard of living, living standards, wealth, income per person, purchasing power parity',
+    'ekonomika.rust-hdp':'economic growth, gdp growth, growth, recession',
+    'ekonomika.inflace':'consumer price inflation, cpi, rising prices, prices, cost of living',
+    'prace.nezamestnanost':'unemployment, unemployed, jobless, joblessness, jobless rate, out of work',
+    'prace.zamestnanost':'employment, employment rate, jobs', 'prace.nezamestnanost-mladych':'youth unemployment, young unemployed',
+    'ekonomika.investice':'investment, gross fixed capital formation, gross capital formation', 'ekonomika.vyvoz':'export, exports', 'ekonomika.dovoz':'import, imports',
+    'ekonomika.vyroba':'industry, manufacturing', 'ekonomika.bezny-ucet':'current account, balance of payments', 'ekonomika.uspory':'savings, saving',
+    'ekonomika.mzda-cista':'wage, wages, average wage, net wage, salary, salaries, average salary, pay, take-home pay, earnings',
+    'ekonomika.ceny-bydleni':'house prices, housing prices, property prices, real estate, home prices, flats',
+    'demografie.obyvatele':'population, people, number of people, inhabitants', 'demografie.seniori':'elderly, seniors, pensioners, ageing, aging, old people, over 65',
+    'demografie.deti':'children, under 15', 'demografie.plodnost':'fertility, fertility rate, total fertility rate, births per woman',
+    'demografie.median-vek':'average age', 'demografie.migrace':'immigration, migration, migrants, emigration',
+    'demografie.porodnost':'births, birth rate', 'demografie.umrtnost':'deaths, death rate, mortality',
+    'zdravi.doziti':'life expectancy, lifespan, longevity, average lifespan', 'zdravi.vydaje-zdravi':'health spending, healthcare spending, healthcare',
+    'zdravi.ockovani':'vaccination, vaccines', 'podminky.pitna-voda':'clean water, safe water, at least basic drinking water services',
+    'podminky.elektrina':'electricity', 'podminky.internet':'internet, online', 'prace.nahradovy-pomer':'pension replacement ratio, aggregate replacement ratio, pension level',
+    'prace.hodiny':'working time, working hours, working week', 'prace.aktivita':'participation rate, labor force participation',
+    'vzdelavani.vydaje-vzdelavani':'education, education spending, schools', 'vzdelavani.vyzkum':'research, science, r&d, r and d',
+    'vzdelavani.zapis-stredni':'secondary schools, high school', 'vzdelavani.zapis-terciarni':'universities, university, college, higher education, students',
+    'vzdelavani.dokonceni-primarni':'primary schools, elementary school', 'vzdelavani.gramotnost':'literacy',
+    'prostredi.co2':'emissions, carbon emissions, climate, carbon footprint, co2, greenhouse gases', 'prostredi.pm25':'air pollution, air quality, smog, pollution',
+    'prostredi.obnovitelne':'renewables, renewable energy, green energy', 'prostredi.lesy':'forests, deforestation',
+    'spolecnost.hdi':'hdi', 'spolecnost.vrazdy':'murder, murders, homicide, homicides, homicide rate, murder rate, crime', 'spolecnost.gini':'inequality, income inequality, gini index',
+    'spolecnost.chudoba':'poverty', 'spolecnost.vojenske-vydaje':'army, defence, defense, defence spending, defense spending, military, military spending, arms',
+    'vydaje.D62PAY_GF1002':'pension, pensions, old-age pensions, retirement', 'spr_exp_fol.CASH_P_OLD_PEN':'pension, pensions, old-age pensions, retirement',
+    'spr_exp_ffa.CASH_P_MNTCHB':'maternity, maternity pay, maternity leave', 'spr_exp_ffa.CASH_P_PARL':'parental leave, parental allowance', 'spr_exp_ffa.CASH_P_FAM_ALL':'child benefit, child benefits, child allowance',
+    'spr_exp_fun.CASH_P_UNE_FULL':'unemployment benefit, unemployment benefits', 'ucel.GF02':'army', 'ucel.GF0301':'police', 'ucel.GF09':'schools'
+  };
+  const synonyma = english ? synonymaEn : synonymaCs;
   const bezMetodiky = (name) => name.replace(/\s*\((?:COFOG|ESSPROS)\)/g, '');
   const NEJVIC = 12;
   let pocitadlo = 0;
@@ -70,7 +121,7 @@
       if (section.country || section.profile) continue;
       const rows = section.rows.filter((row) => row.parent);
       const tema = bezMetodiky(section.name);
-      const skupina = section.indicatorTopic ? '' : section.source?.startsWith('spr_') ? 'sociální dávky' : 'rozpočet';
+      const skupina = section.indicatorTopic ? '' : section.source?.startsWith('spr_') ? L('sociální dávky', 'social benefits') : L('rozpočet', 'budget');
       const kde = skupina ? tema + ' (' + skupina + ')' : tema;
       for (const row of rows) {
         const dvojnik = rows.some((o) => o.code !== row.code && o.name === row.name);
@@ -127,7 +178,9 @@
   }
 
   // „inflace v Německu“: část dotazu, která je názvem státu (i skloňovaným), a zbytek pro ukazatel.
-  const predlozky = new Set(['v', 've', 'na', 'u', 'z', 'ze', 'do', 'a', 'pro', 'za']);
+  const predlozky = new Set(english ? ['in', 'of', 'for', 'and', 'the', 'at', 'on', 'from', 'by', 'to', 'is', 'a', 's'] : ['v', 've', 'na', 'u', 'z', 'ze', 'do', 'a', 'pro', 'za']);
+  // Samotné obecné slovo z názvu není stát („republic“, „united“).
+  const obecna = new Set(english ? ['republic', 'united', 'states', 'south', 'north', 'northern', 'new', 'central', 'democratic', 'federation'] : ['republika']);
   function oddelStat(seznam, q) {
     const slova = q.split(' '), staty = seznam.filter((p) => p.druh === 'stat');
     const presne = (p, cast) => p.text === cast || (cast.length > 1 && (' ' + p.okoli + ' ').includes(' ' + cast + ' '));
@@ -138,7 +191,7 @@
         for (let i = slova.length - delka; i >= 0; i--) {
           const cast = slova.slice(i, i + delka).join(' ');
           const zbytek = slova.filter((w, j) => (j < i || j >= i + delka) && !predlozky.has(w)).join(' ');
-          const stat = zbytek && !predlozky.has(cast) && cast !== 'republika' && staty.find((p) => shoda(p, cast));
+          const stat = zbytek && !predlozky.has(cast) && !obecna.has(cast) && staty.find((p) => shoda(p, cast));
           if (stat) return {stat, zbytek};
         }
       }
@@ -147,9 +200,10 @@
   }
 
   function hledej(seznam, dotaz) {
-    const cely = bezDiakritiky(dotaz).trim().replace(/\s+/g, ' ');
+    let cely = bezDiakritiky(dotaz).trim().replace(/\s+/g, ' ');
+    if (english) cely = cely.replace(/'s(?= |$)/g, '').replace(/ ?\?$/, '');
     // „inflace 2022“: rok v názvu žádné položky není, hledá se zbytek dotazu.
-    const q = cely.replace(/(^| )((v |za )?(roce|rok) )?20\d\d(?= |$)/g, '').trim() || cely;
+    const q = cely.replace(english ? /(^| )((in|for) )?(the )?(year )?20\d\d(?= |$)/g : /(^| )((v |za )?(roce|rok) )?20\d\d(?= |$)/g, '').trim() || cely;
     if (!q) return [];
     const presne = shody(seznam, q);
     if (presne.length) return presne;
@@ -225,7 +279,7 @@
       const s = await data();
       if (dotaz !== input.value) return;
       if (!s) {
-        stav.textContent = 'Seznam ukazatelů a států se nepodařilo načíst.';
+        stav.textContent = L('Seznam ukazatelů a států se nepodařilo načíst.', 'The list of indicators and countries could not be loaded.');
         return zavri();
       }
       const vse = hledej(s, dotaz);
@@ -239,9 +293,9 @@
         return li;
       }));
       if (!dotaz.trim()) stav.textContent = '';
-      else if (!vse.length) stav.textContent = 'Nic nenalezeno. Zkus jiné slovo nebo kratší část názvu.';
-      else stav.textContent = vse.length > NEJVIC ? 'Zobrazeno ' + NEJVIC + ' z ' + vse.length + ' výsledků, upřesni hledání.' :
-        vse.length === 1 ? '1 výsledek' : vse.length + (vse.length < 5 ? ' výsledky' : ' výsledků');
+      else if (!vse.length) stav.textContent = L('Nic nenalezeno. Zkus jiné slovo nebo kratší část názvu.', 'Nothing found. Try another word or a shorter part of the name.');
+      else stav.textContent = vse.length > NEJVIC ? L('Zobrazeno ' + NEJVIC + ' z ' + vse.length + ' výsledků, upřesni hledání.', 'Showing ' + NEJVIC + ' of ' + vse.length + ' results. Add another word to narrow the search.') :
+        vse.length + ' ' + mnozne(vse.length, ['výsledek', 'výsledky', 'výsledků'], ['result', 'results']);
       const otevrit = vysledky.length > 0;
       list.hidden = !otevrit;
       input.setAttribute('aria-expanded', String(otevrit));
@@ -301,23 +355,23 @@
 
   // ---------- Úvod ----------
   function uvod(misto) {
-    const base = new URL('data/v1/', document.baseURI);
+    const base = new URL('data/v1/', StatJazyk.koren);
     async function nacti() {
       const shared = window.statistikyIndex ||= fetch(new URL('index.json', base), {cache:'no-cache'})
         .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
       const index = await shared.catch((e) => { window.statistikyIndex = null; throw e; });
       const odpoved = await fetch(new URL(index.catalog, base));
       if (!odpoved.ok) throw new Error('HTTP ' + odpoved.status);
-      const katalog = await odpoved.json();
+      const katalog = StatJazyk.data(await odpoved.json());
       const temata = Object.entries(katalog.indicators?.topics || {}).map(([id, name]) => ({id, name, indicatorTopic:true,
         rows:katalog.indicators.items.filter((i) => i.topic === id).map((i) => ({...i, parent:'ukazatele'}))}));
-      const kryti = {id:'kryti', name:'Rozpočtová bilance', source:'gov_10a_main',
-        rows:[{code:'TE', parent:null, name:'Výdaje celkem'}, {code:'TR', parent:'TE', name:'Krytí veřejných výdajů příjmy'}]};
-      const staty = katalog.countries.filter((c) => index.countries?.[c.code]).sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+      const kryti = {id:'kryti', name:L('Rozpočtová bilance', 'Budget balance'), source:'gov_10a_main',
+        rows:[{code:'TE', parent:null, name:L('Výdaje celkem', 'Total expenditure')}, {code:'TR', parent:'TE', name:L('Krytí veřejných výdajů příjmy', 'Public expenditure covered by revenue')}]};
+      const staty = katalog.countries.filter((c) => index.countries?.[c.code]).sort((a, b) => a.name.localeCompare(b.name, locale));
       return polozky([...katalog.sections, kryti, ...temata], staty);
     }
     misto.replaceChildren(vytvorPole({
-      popisek:'Najít ukazatel nebo stát', napoveda:'Např. nezaměstnanost, dožití, Německo', popisStatu:'Stát · karta státu', nacti,
+      popisek:L('Najít ukazatel nebo stát', 'Find an indicator or country'), napoveda:L('Např. nezaměstnanost, dožití, Německo', 'E.g. unemployment, debt, Germany'), popisStatu:L('Stát · karta státu', 'Country · profile'), nacti,
       vyber(p) {
         location.href = p.druh === 'stat' ? 'staty/#' + new URLSearchParams({stat:p.kod}) :
           'finance/#' + new URLSearchParams({zobrazeni:'srovnani', ukazatel:p.klic, ...(p.kod && {stat:p.kod})});
@@ -346,7 +400,7 @@
       if (!db) return;
       if (!pole) {
         pole = vytvorPole({
-          popisek:'Najít ukazatel nebo stát', napoveda:'Např. nezaměstnanost, dožití, Německo', popisStatu:'Vybrat stát',
+          popisek:L('Najít ukazatel nebo stát', 'Find an indicator or country'), napoveda:L('Např. nezaměstnanost, dožití, Německo', 'E.g. unemployment, debt, Germany'), popisStatu:L('Vybrat stát', 'Choose country'),
           nacti:() => polozky(db.sections, db.countries),
           vyber(p) {
             const fragment = location.hash.slice(1);

@@ -11,15 +11,20 @@
 (() => {
   const S = window.StatGrafy, M = S?.mapa;
   if (!M?.rozsir) return;
+  const {L, locale} = StatJazyk;
 
   const KLIC = 'mapa-pohled';
   const bezDiakritiky = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   // Jiné běžné názvy (bez diakritiky), aby se stát našel i pod nimi.
-  const prezdivky = {
+  const prezdivky = L({
     US:'spojene staty americke amerika', GB:'velka britanie anglie skotsko uk', CZ:'ceska republika', NL:'holandsko',
     KR:'korea', KP:'kldr', AE:'emiraty sae', CD:'kongo zair', CG:'kongo', CI:'cote d ivoire', MK:'makedonie',
     SZ:'svazijsko', MM:'barma', CF:'car', ZA:'jar', BA:'bosna', DE:'nemecko', CH:'helvetia', VA:'vatikan'
-  };
+  }, {
+    US:'usa, united states of america, america', GB:'uk, great britain, england, scotland, wales, northern ireland', CZ:'czech republic', NL:'holland, the netherlands',
+    KR:'republic of korea', KP:'dprk', AE:'uae, emirates', CD:'democratic republic of the congo, drc, congo, zaire', CG:'congo-brazzaville', CI:'ivory coast',
+    MK:'macedonia', SZ:'swaziland', MM:'burma', CF:'car', TR:'turkey', VA:'vatican', RU:'russian federation', VN:'viet nam'
+  });
   let pocitadlo = 0;
 
   // Výřez státu z obrysu: největší část a části poblíž ní (zámořská území a vzdálené ostrovy vynechá).
@@ -84,12 +89,12 @@
     // ---------- Prvky ----------
     const obal = el('div', 'mapa-hledani mapa-hledani-' + rezim);
     const pole = el('div', 'mapa-hledani-pole');
-    const stitek = el('label', 'mapa-hledani-stitek', 'Najít stát');
+    const stitek = el('label', 'mapa-hledani-stitek', L('Najít stát', 'Find a country'));
     const vstup = document.createElement('input');
     vstup.type = 'search';
     vstup.id = 'mapa-hledani-vstup-' + cislo;
     stitek.htmlFor = vstup.id;
-    vstup.placeholder = 'Najít stát…';
+    vstup.placeholder = L('Najít stát…', 'Find a country…');
     vstup.autocomplete = 'off';
     vstup.spellcheck = false;
     vstup.setAttribute('role', 'combobox');
@@ -99,15 +104,15 @@
     const seznam = el('ul', 'mapa-hledani-seznam');
     seznam.id = idListu;
     seznam.setAttribute('role', 'listbox');
-    seznam.setAttribute('aria-label', 'Nalezené státy');
+    seznam.setAttribute('aria-label', L('Nalezené státy', 'Countries found'));
     seznam.hidden = true;
     pole.append(stitek, vstup, seznam);
 
     const kopirovat = el('button', 'mapa-hledani-odkaz');
     kopirovat.type = 'button';
-    kopirovat.title = 'Kopírovat odkaz na tento pohled mapy';
-    kopirovat.append(el('span', 'mapa-hledani-ikona'), el('span', 'mapa-hledani-text', 'Kopírovat odkaz'));
-    kopirovat.setAttribute('aria-label', 'Kopírovat odkaz');
+    kopirovat.title = L('Kopírovat odkaz na tento pohled mapy', 'Copy a link to this map view');
+    kopirovat.append(el('span', 'mapa-hledani-ikona'), el('span', 'mapa-hledani-text', L('Kopírovat odkaz', 'Copy link')));
+    kopirovat.setAttribute('aria-label', L('Kopírovat odkaz', 'Copy link'));
     const hlaseni = el('span', 'mapa-hledani-stav');
     hlaseni.setAttribute('role', 'status');
     hlaseni.setAttribute('aria-live', 'polite');
@@ -136,17 +141,18 @@
         const jmeno = e?.country.name || jmenaDb.get(kod);
         if (!jmeno) continue;
         let hodnota;
-        if (!z.vybrany) hodnota = 'mimo výběr';
-        else if (!e || !Number.isFinite(e.value)) hodnota = 'bez údaje';
+        if (!z.vybrany) hodnota = L('mimo výběr', 'not in selection');
+        else if (!e || !Number.isFinite(e.value)) hodnota = L('bez údaje', 'no data');
         else hodnota = deps.chartValue(e.value, item);
-        vysledek.push({kod, jmeno, hodnota, klic:bezDiakritiky(jmeno), slova:bezDiakritiky(jmeno + ' ' + (prezdivky[kod] || '')).split(/[\s-]+/)});
+        vysledek.push({kod, jmeno, hodnota, klic:bezDiakritiky(jmeno), slova:[...bezDiakritiky(jmeno + ' ' + (prezdivky[kod] || '')).split(/[\s,-]+/),
+          ...L([], prezdivky[kod]?.split(', ') || [])]});
       }
       return vysledek;
     }
     function najdi(dotaz) {
       const q = bezDiakritiky(dotaz);
       const vse = polozky();
-      const abecedne = (a, b) => a.jmeno.localeCompare(b.jmeno, 'cs');
+      const abecedne = (a, b) => a.jmeno.localeCompare(b.jmeno, locale);
       if (!q) return vse.sort(abecedne);
       const skore = (p) => {
         if (q.length <= 3 && p.kod.toLowerCase() === q) return 0;
@@ -169,7 +175,7 @@
     function vykresli() {
       seznam.replaceChildren();
       if (!nalezene.length) {
-        const prazdno = el('li', 'mapa-hledani-prazdno', 'Žádný stát neodpovídá');
+        const prazdno = el('li', 'mapa-hledani-prazdno', L('Žádný stát neodpovídá', 'No matching country'));
         prazdno.setAttribute('role', 'option');
         prazdno.setAttribute('aria-disabled', 'true');
         seznam.append(prazdno);
@@ -270,7 +276,7 @@
         const odkaz = prvky.get(p.kod)?.odkaz;
         if (odkaz?.isConnected) odkaz.focus({preventScroll:true});
         if (typeof M.otevriDetail === 'function') M.otevriDetail(p.kod);
-        else if (!odkaz) ohlas(p.jmeno + ' je mimo výběr filtrů');
+        else if (!odkaz) ohlas(p.jmeno + L(' je mimo výběr filtrů', ' is outside the filter selection'));
       });
     }
 
@@ -325,7 +331,7 @@
 
     kopirovat.addEventListener('click', async () => {
       zapis();
-      ohlas(await zkopiruj(location.href) ? 'Zkopírováno' : 'Odkaz se nepodařilo zkopírovat');
+      ohlas(await zkopiruj(location.href) ? L('Zkopírováno', 'Copied') : L('Odkaz se nepodařilo zkopírovat', 'The link could not be copied'));
     });
 
     return () => {

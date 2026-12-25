@@ -7,6 +7,7 @@
 // Když se nevejde vedle legendy nebo detailu, grafy/mapa-rozvrzeni.js ji skryje (třída je-v-ceste).
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;
+  const {L} = StatJazyk;
   const NS = 'http://www.w3.org/2000/svg';
 
   // Obdélník obrysu v souřadnicích podkladu (cache podle prvku podkladu).
@@ -35,8 +36,8 @@
     const vlozka = S.html('div', 'mapa-vlozka');
     vlozka.tabIndex = 0;
     vlozka.setAttribute('role', 'button');
-    vlozka.setAttribute('aria-label', 'Evropa zvětšeně · kliknutím přiblížíš mapu na Evropu');
-    vlozka.title = 'Přiblížit na Evropu';
+    vlozka.setAttribute('aria-label', L('Evropa zvětšeně · kliknutím přiblížíš mapu na Evropu', 'Enlarged view of Europe · click to zoom the map to Europe'));
+    vlozka.title = L('Přiblížit na Evropu', 'Zoom to Europe');
     vlozka.style.width = sirka + 'px';
 
     const svg = document.createElementNS(NS, 'svg');
@@ -107,7 +108,7 @@
       priblizNaEvropu();
     });
 
-    vlozka.append(svg, S.html('span', 'mapa-vlozka-nazev', 'Evropa'));
+    vlozka.append(svg, S.html('span', 'mapa-vlozka-nazev', L('Evropa', 'Europe')));
     api.pridejNaMapu(vlozka, 'vlevo-nahore');
     prebarvi();
     umisteni(api.platno.t);

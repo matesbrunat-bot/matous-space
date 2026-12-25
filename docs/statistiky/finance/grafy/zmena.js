@@ -5,10 +5,11 @@
 // zm-oblast (zvýrazněná oblast), zm-tvar=cinka.
 (() => {
   const G = StatGrafy;
+  const {L, locale} = StatJazyk;
   const osa = (v) => G.popisOsy(v).replace('-', '−');
-  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
+  const cislo = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
   const procentni = (item) => !item.unit || item.unit.startsWith('%');
-  const jednotkaZmeny = (item) => procentni(item) ? 'p. b.' : item.unit;
+  const jednotkaZmeny = (item) => procentni(item) ? L('p. b.', 'pp') : item.unit;
   const znamenko = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + cislo.format(Math.abs(v));
   const zkrat = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
   const oblasti = [['eu', 'EU27'], ...Object.entries(G.oblastiNazvy)];
@@ -44,8 +45,8 @@
     const W = sirkaPanelu(panel, 'zmena'), narrow = W < 540;
     const roky = (ctx.years || []).filter((y) => y < year && series?.get(y)?.available.length);
     if (!series || !roky.length) {
-      ctx.heading('Změna', item.name);
-      panel.append(G.html('p', '', 'Pro rok ' + year + ' není dřívější rok s údaji. Zvol pozdější rok.'));
+      ctx.heading(L('Změna', 'Change'), item.name);
+      panel.append(G.html('p', '', L('Pro rok ' + year + ' není dřívější rok s údaji. Zvol pozdější rok.', 'There is no year with data before ' + year + '. Choose a later year.')));
       return;
     }
     const vychozi = vychoziRok(ctx, roky);
@@ -81,7 +82,7 @@
       staty = vse.filter((d) => vybrane.has(d));
     }
     if (razeni === 'pokles') staty = [...staty].reverse();
-    if (razeni === 'abeceda') staty = [...staty].sort((a, b) => a.country.name.localeCompare(b.country.name, 'cs'));
+    if (razeni === 'abeceda') staty = [...staty].sort((a, b) => a.country.name.localeCompare(b.country.name, locale));
     // Na telefonu prvních 20 států a tlačítko pro zbytek (bez vnitřního posuvu).
     const M = G.mobilVypis, klicVypisu = ['zmena', item.code, year, od, relativni, vyber, n, razeni].join('.');
     const celkemStatu = staty.length;
@@ -90,19 +91,19 @@
     staty = vypis.polozky;
 
     const jednotka = relativni ? '%' : jednotkaZmeny(item);
-    const zmenaText = (v) => znamenko(v) + ' ' + jednotka;
-    ctx.heading('Změna', [item.name, od + ' → ' + year, 'Státy · ' + celkemStatu].join(' · '));
+    const zmenaText = (v) => znamenko(v) + (relativni ? L(' ', '') : ' ') + jednotka;
+    ctx.heading(L('Změna', 'Change'), [item.name, od + ' → ' + year, L('Státy · ', 'Countries · ') + celkemStatu].join(' · '));
     const ovladani = [
-      G.vyber('Výchozí rok', 'zm-od', roky.map((y) => [y === vychozi ? null : y, y]), od === vychozi ? null : od, deps.href),
-      G.prepinac('Změna', 'zm-mira', [[null, procentni(item) ? 'v p. b.' : 'v jednotce'], ['procenta', 'v %']], relativni ? 'procenta' : null, deps.href),
-      G.prepinac('Tvar', 'zm-tvar', [[null, 'Pruhy'], ['cinka', 'Činky']], cinka ? 'cinka' : null, deps.href),
-      G.prepinac('Řadit', 'zm-razeni', [[null, 'Růst'], ['pokles', 'Pokles'], ['abeceda', 'Abeceda']], razeni, deps.href),
-      G.prepinac('Ukázat', 'zm-vyber', [[null, 'Vše'], ['rust', 'Nejvíc rostoucí'], ['pokles', 'Nejvíc klesající'], ['krajni', 'Oba konce']], vyber, deps.href),
-      vyber && G.prepinac('Počet', 'zm-n', [['5', '5'], [null, '10'], ['20', '20']], n === 10 ? null : String(n), deps.href),
-      G.vyber('Zvýraznit oblast', 'zm-oblast', [[null, 'Žádná'], ...oblasti], oblast, deps.href)];
+      G.vyber(L('Výchozí rok', 'Base year'), 'zm-od', roky.map((y) => [y === vychozi ? null : y, y]), od === vychozi ? null : od, deps.href),
+      G.prepinac(L('Změna', 'Change'), 'zm-mira', [[null, procentni(item) ? L('v p. b.', 'in pp') : L('v jednotce', 'in units')], ['procenta', L('v %', 'in %')]], relativni ? 'procenta' : null, deps.href),
+      G.prepinac(L('Tvar', 'Shape'), 'zm-tvar', [[null, L('Pruhy', 'Bars')], ['cinka', L('Činky', 'Dumbbells')]], cinka ? 'cinka' : null, deps.href),
+      G.prepinac(L('Řadit', 'Sort by'), 'zm-razeni', [[null, L('Růst', 'Increase')], ['pokles', L('Pokles', 'Decrease')], ['abeceda', L('Abeceda', 'Name')]], razeni, deps.href),
+      G.prepinac(L('Ukázat', 'Show'), 'zm-vyber', [[null, L('Vše', 'All')], ['rust', L('Nejvíc rostoucí', 'Largest increases')], ['pokles', L('Nejvíc klesající', 'Largest decreases')], ['krajni', L('Oba konce', 'Both ends')]], vyber, deps.href),
+      vyber && G.prepinac(L('Počet', 'Number'), 'zm-n', [['5', '5'], [null, '10'], ['20', '20']], n === 10 ? null : String(n), deps.href),
+      G.vyber(L('Zvýraznit oblast', 'Highlight region'), 'zm-oblast', [[null, L('Žádná', 'None')], ...oblasti], oblast, deps.href)];
     panel.append(G.lista(...ovladani));
     if (!staty.length) {
-      panel.append(G.html('p', '', 'Mezi roky ' + od + ' a ' + year + ' nemá žádný stát ve výběru údaj v obou letech.'));
+      panel.append(G.html('p', '', L('Mezi roky ' + od + ' a ' + year + ' nemá žádný stát ve výběru údaj v obou letech.', 'No country in the selection has data for both ' + od + ' and ' + year + '.')));
       return;
     }
 
@@ -124,7 +125,8 @@
     const hodnoty = cinka ? staty.flatMap((d) => [d.v0, d.v1]) : staty.map((d) => d.zmena);
     const x = G.linearni(Math.min(...hodnoty), Math.max(...hodnoty), [x0, x1], {nula:!cinka, pocet:narrow ? 3 : 6});
     const svg = G.svg('svg', {class:'graf-hlavni zm-svg', viewBox:'0 0 ' + W + ' ' + vyskaSvg, width:W, height:vyskaSvg, role:'group',
-      'aria-label':(cinka ? 'Činkový graf' : 'Pruhový graf změny') + ' ' + item.name + ' mezi roky ' + od + ' a ' + year});
+      'aria-label':L((cinka ? 'Činkový graf' : 'Pruhový graf změny') + ' ' + item.name + ' mezi roky ' + od + ' a ' + year,
+        (cinka ? 'Dumbbell chart of ' : 'Bar chart of the change in ') + item.name + ' between ' + od + ' and ' + year)});
     posuv.append(svg);
     const posouva = posuv.style.maxHeight !== 'none';
 
@@ -156,8 +158,8 @@
     const obsah = (d) => [G.html('strong', '', d.country.name),
       G.html('span', 'mono', od + ': ' + deps.chartValue(d.v0, item)), G.html('br'),
       G.html('span', 'mono', year + ': ' + deps.chartValue(d.v1, item)), G.html('br'),
-      G.html('small', '', [znamenko(d.abs) + ' ' + jednotkaZmeny(item), d.pct == null ? '' : znamenko(d.pct) + ' %',
-        d.poradi + '. z ' + vse.length, d.zlom ? 'zlom v řadě' : ''].filter(Boolean).join(' · '))];
+      G.html('small', '', [znamenko(d.abs) + ' ' + jednotkaZmeny(item), d.pct == null ? '' : znamenko(d.pct) + L(' %', '%'),
+        L(d.poradi + '. z ', 'rank ' + d.poradi + ' of ') + vse.length, d.zlom ? L('zlom v řadě', 'break in series') : ''].filter(Boolean).join(' · '))];
     const radky = G.svg('g', {class:'zm-radky'});
     staty.forEach((d, i) => {
       const y = osaV + i * rh, stred = y + rh / 2, kod = d.country.code;
@@ -187,7 +189,7 @@
       a.append(znacky);
       if (zvyraznene.has(kod) && !tlumeny) {
         const vpravo = cinka ? d.v1 >= d.v0 : d.zmena >= 0;
-        a.append(G.svg('text', {x:konecX, y:stred + 4, 'text-anchor':vpravo ? 'start' : 'end', class:'zm-hodnota'}, znamenko(d.zmena) + (relativni ? ' %' : '')));
+        a.append(G.svg('text', {x:konecX, y:stred + 4, 'text-anchor':vpravo ? 'start' : 'end', class:'zm-hodnota'}, znamenko(d.zmena) + (relativni ? L(' %', '%') : '')));
       }
       a.addEventListener('pointermove', (e) => bub.ukazU(obsah(d), e));
       a.addEventListener('pointerleave', () => bub.skryj());
@@ -221,32 +223,32 @@
       legenda.append(li);
     };
     if (cinka) {
-      polozka('kruh', 'Rok ' + od);
-      polozka('bod', 'Rok ' + year + ' · pokles', barva(-1));
-      polozka('bod', 'Rok ' + year + ' · růst', barva(1));
+      polozka('kruh', L('Rok ', 'Year ') + od);
+      polozka('bod', L('Rok ', 'Year ') + year + L(' · pokles', ' · decrease'), barva(-1));
+      polozka('bod', L('Rok ', 'Year ') + year + L(' · růst', ' · increase'), barva(1));
     } else {
-      polozka('', 'Pokles', barva(-1));
-      polozka('', 'Růst', barva(1));
-      if (eu && eu.n >= 5) polozka('median', 'Medián změny států EU (' + zmenaText(eu.median) + ')');
+      polozka('', L('Pokles', 'Decrease'), barva(-1));
+      polozka('', L('Růst', 'Increase'), barva(1));
+      if (eu && eu.n >= 5) polozka('median', L('Medián změny států EU (', 'Median change in EU countries (') + zmenaText(eu.median) + ')');
     }
-    polozka('prvni', ctx.country.name + ' · první stát');
-    if (oblast) polozka('oblast', 'Zvýrazněno · ' + oblasti.find(([k]) => k === oblast)[1]);
+    polozka('prvni', ctx.country.name + L(' · první stát', ' · first country'));
+    if (oblast) polozka('oblast', L('Zvýrazněno · ', 'Highlighted · ') + oblasti.find(([k]) => k === oblast)[1]);
     panel.append(legenda);
-    panel.append(G.html('p', 'visual-unit', [cinka ? 'Hodnoty · ' + (item.unit || '% podíl') : 'Změna ' + od + ' → ' + year + ' · ' + jednotka,
-      bezZakladu ? 'Bez relativní změny (nekladný výchozí údaj) · ' + bezZakladu : '',
-      vyber ? 'Výběr ' + n + ' z ' + vse.length + ' států' : '', 'Klik nastaví porovnání'].filter(Boolean).join(' · ')));
+    panel.append(G.html('p', 'visual-unit', [cinka ? L('Hodnoty · ', 'Values · ') + (item.unit || L('% podíl', '% share')) : L('Změna ', 'Change ') + od + ' → ' + year + ' · ' + jednotka,
+      bezZakladu ? L('Bez relativní změny (nekladný výchozí údaj) · ', 'No relative change (base value not positive) · ') + bezZakladu : '',
+      vyber ? L('Výběr ' + n + ' z ' + vse.length + ' států', 'Showing ' + n + ' of ' + vse.length + ' countries') : '', L('Klik nastaví porovnání', 'Click to set the comparison')].filter(Boolean).join(' · ')));
 
-    ctx.csvButton([['Pořadí změny', 'Stát', 'Kód', 'Ukazatel', 'Jednotka', 'Hodnota ' + od, 'Hodnota ' + year, 'Změna', 'Jednotka změny', 'Změna %', 'Zlom v řadě'],
-      ...vse.map((d) => [d.poradi, d.country.name, d.country.code, item.name, item.unit || '%', d.v0, d.v1, d.abs, jednotkaZmeny(item), d.pct, d.zlom ? 'ano' : ''])],
+    ctx.csvButton([[L('Pořadí změny', 'Rank of change'), L('Stát', 'Country'), L('Kód', 'Code'), L('Ukazatel', 'Indicator'), L('Jednotka', 'Unit'), L('Hodnota ', 'Value ') + od, L('Hodnota ', 'Value ') + year, L('Změna', 'Change'), L('Jednotka změny', 'Unit of change'), L('Změna %', 'Change %'), L('Zlom v řadě', 'Break in series')],
+      ...vse.map((d) => [d.poradi, d.country.name, d.country.code, item.name, item.unit || '%', d.v0, d.v1, d.abs, jednotkaZmeny(item), d.pct, d.zlom ? L('ano', 'yes') : ''])],
       ['zmena', item.code, od, year].join('-'));
     if (ctx.focusedGeo) svg.querySelector('[data-geo="' + ctx.focusedGeo + '"]')?.focus({preventScroll:true});
   }
 
   G.registruj({
-    id:'zmena', nazev:'Změna', poradi:61, vsechnyRoky:true, filtr:true,
+    id:'zmena', nazev:L('Změna', 'Change'), poradi:61, vsechnyRoky:true, filtr:true,
     ikona:'M10 2v15 M10 4h8 M4 8h6 M10 12h5 M7 16h3',
     kdy:({section}) => section.id !== 'vek',
     kresli,
-    metoda:'Pruh ukazuje, o kolik se hodnota státu změnila mezi výchozím a zvoleným rokem: doprava (červeně) růst, doleva (modře) pokles. U procentních ukazatelů je změna v procentních bodech, volbou „v %“ ji přepočteš na relativní změnu (jen u kladného výchozího údaje). Svislá přerušovaná čára je medián změny států EU. Činky ukazují místo změny obě hodnoty: prázdný kroužek výchozí rok, plný bod zvolený rok. Přerušovaný obrys značí zlom v řadě mezi oběma roky.'
+    metoda:L('Pruh ukazuje, o kolik se hodnota státu změnila mezi výchozím a zvoleným rokem: doprava (červeně) růst, doleva (modře) pokles. U procentních ukazatelů je změna v procentních bodech, volbou „v %“ ji přepočteš na relativní změnu (jen u kladného výchozího údaje). Svislá přerušovaná čára je medián změny států EU. Činky ukazují místo změny obě hodnoty: prázdný kroužek výchozí rok, plný bod zvolený rok. Přerušovaný obrys značí zlom v řadě mezi oběma roky.', 'A bar shows how much the value of a country changed between the base year and the selected year: an increase points right (red), a decrease left (blue). For percentage indicators the change is in percentage points; the “in %” option converts it to a relative change (only where the base value is positive). The vertical dashed line is the median change in EU countries. Dumbbells show both values instead of the change: a hollow circle for the base year, a solid dot for the selected year. A dashed outline marks a break in series between the two years.')
   });
 })();

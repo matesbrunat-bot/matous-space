@@ -9,6 +9,7 @@
 // Výběr rozsahů tažením na osách (brushing) se drží jen v paměti.
 (() => {
   const G = StatGrafy;
+  const {L, mnozne} = StatJazyk;
   const MIN_OS = 3, MAX_OS = 8;
   const SIKME = ['hdp', 'obyvatele', 'hustota', 'hdp-obyvatele', 'hdp-obyvatele-usd'];
   const VYCHOZI = {
@@ -134,15 +135,15 @@
     }
 
     const rokyText = [...new Set(osy.map((o) => o.rok).filter(Boolean))];
-    ctx.heading('Paralelní souřadnice', [osy.length + ' ukazatelů', 'Rok ' + rok + (rokyText.some((y) => y !== rok) ? ' (u některých os starší)' : ''),
-      'Státy · ' + uplne.length].join(' · '));
+    ctx.heading(L('Paralelní souřadnice', 'Parallel coordinates'), [osy.length + L(' ukazatelů', ' indicators'), L('Rok ', 'Year ') + rok + (rokyText.some((y) => y !== rok) ? L(' (u některých os starší)', ' (some axes earlier)') : ''),
+      L('Státy · ', 'Countries · ') + uplne.length].join(' · '));
 
     // ---------- Ovládání ----------
     const osyHref = (seznamKodu) => href({'par-osy':seznamKodu.join(',')});
     const prepni = (mnozina, kod) => { const s = new Set(mnozina); if (s.has(kod)) s.delete(kod); else s.add(kod); return [...s]; };
     const pridat = G.html('label', 'graf-vyber par-pridat');
     const pick = G.html('span', 'pick'), select = document.createElement('select');
-    select.append(new Option(kody.length >= MAX_OS ? 'Nejvýš ' + MAX_OS + ' os' : 'Vyber ukazatel…', ''));
+    select.append(new Option(kody.length >= MAX_OS ? L('Nejvýš ' + MAX_OS + ' os', 'Up to ' + MAX_OS + ' axes') : L('Vyber ukazatel…', 'Choose an indicator…'), ''));
     select.disabled = kody.length >= MAX_OS;
     const temata = db.indicators?.topics || {};
     for (const [tema, nazev] of Object.entries(temata)) {
@@ -155,22 +156,22 @@
     }
     select.onchange = () => { if (select.value) location.hash = osyHref([...dalsi, select.value]); };
     pick.append(select);
-    pridat.append('Přidat osu ', pick);
-    const zrusit = G.html('button', 'par-zrusit', 'Zrušit výběr rozsahů');
+    pridat.append(L('Přidat osu ', 'Add an axis '), pick);
+    const zrusit = G.html('button', 'par-zrusit', L('Zrušit výběr rozsahů', 'Clear selected ranges'));
     zrusit.type = 'button';
     panel.append(G.lista(
-      G.prepinac('Zvýraznit', 'par-oblast', [[null, 'Nic'], ...Object.entries(G.oblastiNazvy), ['eu', 'EU27']], oblastVolba, href),
+      G.prepinac(L('Zvýraznit', 'Highlight'), 'par-oblast', [[null, L('Nic', 'None')], ...Object.entries(G.oblastiNazvy), ['eu', 'EU27']], oblastVolba, href),
       pridat, zrusit));
 
     // Seznam os: číslo, název, rok a tlačítka (posun, obrácení, log, odebrání).
     const seznamOs = G.html('ol', 'par-osy');
-    seznamOs.setAttribute('aria-label', 'Osy grafu');
+    seznamOs.setAttribute('aria-label', L('Osy grafu', 'Chart axes'));
     osy.forEach((o, i) => {
       const li = G.html('li', i === 0 ? 'hlavni' : '');
       li.append(G.html('span', 'par-cislo', String(i + 1)));
       const text = G.html('span', 'par-nazev');
       text.append(G.html('strong', '', o.info.name), ' ',
-        G.html('small', '', [o.info.unit, o.rok ? (o.rok === rok ? o.rok : 'rok ' + o.rok) : 'bez údajů'].filter(Boolean).join(' · ')));
+        G.html('small', '', [o.info.unit, o.rok ? (o.rok === rok ? o.rok : L('rok ', 'year ') + o.rok) : L('bez údajů', 'no data')].filter(Boolean).join(' · ')));
       li.append(text);
       const nastroje = G.html('span', 'par-tlacitka');
       const odkaz = (znak, popis, zmena, aktivni) => {
@@ -180,24 +181,25 @@
         if (aktivni) a.setAttribute('aria-pressed', 'true');
         nastroje.append(a);
       };
-      if (i > 1) { const s = [...dalsi]; [s[i - 2], s[i - 1]] = [s[i - 1], s[i - 2]]; odkaz('←', 'Posunout doleva', {'par-osy':s.join(',')}); }
-      if (i > 0 && i < osy.length - 1) { const s = [...dalsi]; [s[i - 1], s[i]] = [s[i], s[i - 1]]; odkaz('→', 'Posunout doprava', {'par-osy':s.join(',')}); }
-      odkaz('⇅', o.obracena ? 'Vrátit směr osy' : 'Obrátit osu', {'par-obr':prepni(obracene, o.kod).join(',') || null}, o.obracena);
+      if (i > 1) { const s = [...dalsi]; [s[i - 2], s[i - 1]] = [s[i - 1], s[i - 2]]; odkaz('←', L('Posunout doleva', 'Move left'), {'par-osy':s.join(',')}); }
+      if (i > 0 && i < osy.length - 1) { const s = [...dalsi]; [s[i - 1], s[i]] = [s[i], s[i - 1]]; odkaz('→', L('Posunout doprava', 'Move right'), {'par-osy':s.join(',')}); }
+      odkaz('⇅', o.obracena ? L('Vrátit směr osy', 'Restore axis direction') : L('Obrátit osu', 'Reverse axis'), {'par-obr':prepni(obracene, o.kod).join(',') || null}, o.obracena);
       if (o.lzeLog) {
         const aktualni = osy.filter((x) => x.log).map((x) => x.kod);
         const nove = prepni(aktualni, o.kod);
         const vychozi = osy.filter((x) => x.lzeLog && SIKME.includes(x.kod)).map((x) => x.kod);
         const shoda = nove.length === vychozi.length && nove.every((k) => vychozi.includes(k));
-        odkaz('log', o.log ? 'Lineární měřítko' : 'Logaritmické měřítko', {'par-log':shoda ? null : nove.join(',') || '-'}, o.log);
+        odkaz('log', o.log ? L('Lineární měřítko', 'Linear scale') : L('Logaritmické měřítko', 'Logarithmic scale'), {'par-log':shoda ? null : nove.join(',') || '-'}, o.log);
       }
-      if (i > 0 && osy.length > MIN_OS) odkaz('×', 'Odebrat osu', {'par-osy':dalsi.filter((k) => k !== o.kod).join(',')});
+      if (i > 0 && osy.length > MIN_OS) odkaz('×', L('Odebrat osu', 'Remove axis'), {'par-osy':dalsi.filter((k) => k !== o.kod).join(',')});
       li.append(nastroje);
       seznamOs.append(li);
     });
     panel.append(seznamOs);
 
     if (uplne.length < 2) {
-      panel.append(G.html('p', '', 'Pro rok ' + rok + ' nemají dost států údaje u všech zvolených ukazatelů. Odeber některou osu nebo zvol jiný rok.'));
+      panel.append(G.html('p', '', L('Pro rok ' + rok + ' nemají dost států údaje u všech zvolených ukazatelů. Odeber některou osu nebo zvol jiný rok.',
+        'Too few countries have data for all the chosen indicators in ' + rok + '. Remove an axis or choose another year.')));
       return;
     }
 
@@ -229,7 +231,7 @@
     const plocha = G.html('div', 'par-plocha');
     panel.append(plocha);
     const svg = G.svg('svg', {class:'graf-hlavni par-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Paralelní souřadnice · ' + osy.map((o) => o.info.name).join(', ') + ' · ' + uplne.length + ' států'});
+      'aria-label':L('Paralelní souřadnice · ', 'Parallel coordinates · ') + osy.map((o) => o.info.name).join(', ') + ' · ' + uplne.length + L(' států', ' countries')});
     plocha.append(svg);
     const bub = G.bublina(plocha);
 
@@ -252,7 +254,7 @@
         g.append(G.svg('text', {x, y:bottom + 26, 'text-anchor':'middle', class:'par-rok' + (o.rok !== rok ? ' starsi' : '')}, o.rok || ''));
       } else {
         popisky[i].forEach((t, r) => g.append(G.svg('text', {x, y:14 + r * 14, 'text-anchor':'middle', class:'par-popisek' + (i === 0 ? ' hlavni' : '')}, t)));
-        const doplnek = [o.log ? 'log' : '', o.obracena ? 'obráceně' : ''].filter(Boolean).join(', ');
+        const doplnek = [o.log ? 'log' : '', o.obracena ? L('obráceně', 'reversed') : ''].filter(Boolean).join(', ');
         const jednotka = zalom((o.info.unit || '') + (doplnek ? ' · ' + doplnek : ''), Math.floor((sloupec - 18) / 6.2), 1)[0] || '';
         g.append(G.svg('text', {x, y:14 + radkuNazvu * 14 + 2, 'text-anchor':'middle', class:'par-jednotka'}, jednotka));
         for (const t of o.y.znacky) {
@@ -261,7 +263,7 @@
           vrstvaZnacek.append(G.svg('text', {x:x - 6, y:yy + 3.5, 'text-anchor':'end', class:'par-znacka'}, G.popisOsy(t)));
         }
         g.append(G.svg('text', {x, y:bottom + 18, 'text-anchor':'middle', class:'par-rok' + (o.rok !== rok ? ' starsi' : '')},
-          o.rok ? (o.rok !== rok ? 'údaj ' + o.rok : o.rok) : ''));
+          o.rok ? (o.rok !== rok ? L('údaj ', 'data ') + o.rok : o.rok) : ''));
       }
       vrstvaOs.append(g);
     });
@@ -294,7 +296,7 @@
           G.html('small', '', o.info.name + (z.rok !== rok ? ' (' + z.rok + ')' : '')));
         r.push(radek);
       });
-      if (d.role !== 'prvni') r.push(G.html('small', '', 'Klikni pro srovnání'));
+      if (d.role !== 'prvni') r.push(G.html('small', '', L('Klikni pro srovnání', 'Click to compare')));
       return r;
     };
     let aktivni = null;
@@ -367,14 +369,15 @@
       });
       zrusit.hidden = !vyberRozsahu.size;
       souhrnVyberu.textContent = vyberRozsahu.size
-        ? 'Ve výběru rozsahů ' + pocet + ' z ' + uplne.length + ' států · ' + [...vyberRozsahu.keys()].map((k) => (kody.indexOf(k) + 1) + '. osa').join(', ')
-        : 'Tažením nahoru či dolů po ose vybereš rozsah hodnot · klepnutím na osu výběr zrušíš';
+        ? L('Ve výběru rozsahů ' + pocet + ' z ' + uplne.length + ' států · ', pocet + ' of ' + uplne.length + ' countries in the selected ranges · ') +
+          [...vyberRozsahu.keys()].map((k) => L((kody.indexOf(k) + 1) + '. osa', 'axis ' + (kody.indexOf(k) + 1))).join(', ')
+        : L('Tažením nahoru či dolů po ose vybereš rozsah hodnot · klepnutím na osu výběr zrušíš', 'Drag up or down along an axis to select a range of values · click an axis to clear its range');
     }
     zrusit.onclick = () => { vyberRozsahu.clear(); pouzijVyber(); };
     osy.forEach((o, i) => {
       const sirka = Math.min(26, sloupec * .45);
       const pas = G.svg('rect', {x:xOsy(i) - sirka / 2, y:top - 4, width:sirka, height:bottom - top + 8, class:'par-pas'});
-      pas.append(G.svg('title', {}, 'Tažením vyber rozsah: ' + o.info.name));
+      pas.append(G.svg('title', {}, L('Tažením vyber rozsah: ', 'Drag to select a range: ') + o.info.name));
       pas.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         pas.setPointerCapture?.(e.pointerId);
@@ -415,18 +418,18 @@
     if (prvni) polozka(barva.prvni, prvni.name, 'prvni');
     if (druhy) polozka(barva.druhy, druhy.name, 'druhy');
     if (oblastVolba) polozka(VZOREK, oblastVolba === 'eu' ? 'EU27' : G.oblastiNazvy[oblastVolba]);
-    polozka(G.kontext, 'Ostatní státy');
+    polozka(G.kontext, L('Ostatní státy', 'Other countries'));
     panel.append(legenda);
     const chybiVybrane = [ctx.country, ctx.peer].filter((c) => c && !uplne.some((u) => u.code === c.code));
     const pozn = [
-      chybi ? 'Bez údajů u všech os: ' + chybi + ' ' + (chybi === 1 ? 'stát' : chybi < 5 ? 'státy' : 'států') + ' (vynechány)' : '',
-      chybiVybrane.length ? chybiVybrane.map((c) => c.name).join(' a ') + ' nemá údaje u všech os' : '',
-      osy.some((o) => o.rok && o.rok !== rok) ? 'U os bez údajů za ' + rok + ' je použit nejbližší starší rok (uveden u osy)' : ''
+      chybi ? L('Bez údajů u všech os: ', 'Missing data on at least one axis: ') + chybi + ' ' + mnozne(chybi, ['stát', 'státy', 'států'], ['country', 'countries']) + L(' (vynechány)', ' (left out)') : '',
+      chybiVybrane.length ? chybiVybrane.map((c) => c.name).join(L(' a ', ' and ')) + L(' nemá údaje u všech os', mnozne(chybiVybrane.length, [], [' has', ' have']) + ' no data on some axes') : '',
+      osy.some((o) => o.rok && o.rok !== rok) ? L('U os bez údajů za ' + rok + ' je použit nejbližší starší rok (uveden u osy)', 'Axes without data for ' + rok + ' use the nearest earlier year (shown at the axis)') : ''
     ].filter(Boolean);
     if (pozn.length) panel.append(G.html('p', 'visual-unit', pozn.join(' · ')));
     panel.append(souhrnVyberu);
 
-    ctx.csvButton([['Stát', 'Kód', ...osy.flatMap((o) => [o.info.name + ' (' + (o.info.unit || '%') + ')', 'Rok · ' + o.info.name])],
+    ctx.csvButton([[L('Stát', 'Country'), L('Kód', 'Code'), ...osy.flatMap((o) => [o.info.name + ' (' + (o.info.unit || '%') + ')', L('Rok · ', 'Year · ') + o.info.name])],
       ...uplne.map((c) => [c.name, c.code, ...osy.flatMap((o) => { const z = o.hodnoty.get(c.code); return [z.v, z.rok]; })])],
     ['paralelni', ...kody, rok].join('-'));
 
@@ -434,13 +437,13 @@
   }
 
   G.registruj({
-    id:'paralelni', nazev:'Paralelní souřadnice', poradi:72, filtr:true,
+    id:'paralelni', nazev:L('Paralelní souřadnice', 'Parallel coordinates'), poradi:72, filtr:true,
     ikona:'M3 2v15 M11 2v15 M19 2v15 M3 5l8 7 8-8 M3 13l8-6 8 9',
     kdy:({section, row, time}) => !time && Boolean(section.indicatorTopic) && Boolean(row?.unit) && section.id !== 'vek',
     // Bez katalogu nelze ověřit kódy z adresy, proto se načte i výchozí sada (pro doplnění os).
     klice:(params, row) => [...new Set([...kodyOs(params, row, null), ...(VYCHOZI[row.topic] || []), ...OBECNE])],
     kresli,
-    metoda:'Každá svislá osa je jeden ukazatel a každá lomená čára jeden stát: protíná osy ve výšce svých hodnot. Barevně je vybraný a porovnávaný stát, ostatní jsou šedé. ' +
-      'Tažením po ose vybereš rozsah hodnot (lze na více osách) a zůstanou jen státy, které jím projdou. Osy lze přidávat, posouvat i obrátit; graf ukazuje jen státy s údaji u všech os.'
+    metoda:L('Každá svislá osa je jeden ukazatel a každá lomená čára jeden stát: protíná osy ve výšce svých hodnot. Barevně je vybraný a porovnávaný stát, ostatní jsou šedé. ', 'Each vertical axis is one indicator and each broken line one country, crossing the axes at the height of its values. The selected and comparison countries are in colour, the others are grey. ') +
+      L('Tažením po ose vybereš rozsah hodnot (lze na více osách) a zůstanou jen státy, které jím projdou. Osy lze přidávat, posouvat i obrátit; graf ukazuje jen státy s údaji u všech os.', 'Drag along an axis to select a range of values (on several axes if you like) and only the countries that pass through it remain. Axes can be added, moved and reversed; the chart shows only countries with data on all axes.')
   });
 })();

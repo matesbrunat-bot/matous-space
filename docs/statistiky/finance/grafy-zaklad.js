@@ -5,6 +5,7 @@
 // (celá obrazovka, výška, uložení PNG a SVG). Každý typ grafu může žít ve
 // vlastním souboru grafy/<typ>.js a přihlásí se přes StatGrafy.registruj().
 const StatGrafy = (() => {
+  const {L, locale} = StatJazyk;
   const SVG = 'http://www.w3.org/2000/svg';
   const typy = new Map();
 
@@ -22,7 +23,7 @@ const StatGrafy = (() => {
   //   metoda   text do „Jak číst graf“
   //   rodina   'mapa' = typ se nabízí i v hlavním pohledu Mapa (#mapa)
   function registruj(def) {
-    if (!def?.id || typeof def.kresli !== 'function') throw new Error('Graf potřebuje id a kresli()');
+    if (!def?.id || typeof def.kresli !== 'function') throw new Error(L('Graf potřebuje id a kresli()', 'A chart needs id and kresli()'));
     typy.set(def.id, {poradi:50, rada:false, kdy:() => true, ...def});
   }
   const typ = (id) => typy.get(id);
@@ -37,7 +38,7 @@ const StatGrafy = (() => {
     amerika:'AR BO BR BZ CA CL CO CR EC GT GY HN MX NI PA PE PY SR SV US UY VE',
     oceanie:'AU NZ'
   };
-  const oblastiNazvy = {evropa:'Evropa', asie:'Asie', afrika:'Afrika', amerika:'Amerika', oceanie:'Oceánie'};
+  const oblastiNazvy = {evropa:L('Evropa', 'Europe'), asie:L('Asie', 'Asia'), afrika:L('Afrika', 'Africa'), amerika:L('Amerika', 'Americas'), oceanie:L('Oceánie', 'Oceania')};
   const oblastStatu = new Map(Object.entries(oblastiStaty).flatMap(([o, s]) => s.split(' ').map((c) => [c, o])));
   const oblast = (kod) => oblastStatu.get(kod) || 'jine';
 
@@ -228,7 +229,7 @@ const StatGrafy = (() => {
   }
 
   // ---------- Výška grafu ----------
-  const vysky = [['kompaktni', 'Nízký', .72], ['standard', 'Střední', 1], ['vysoka', 'Vysoký', 1.4], ['velka', 'Velmi vysoký', 1.9]];
+  const vysky = [['kompaktni', L('Nízký', 'Low'), .72], ['standard', L('Střední', 'Medium'), 1], ['vysoka', L('Vysoký', 'High'), 1.4], ['velka', L('Velmi vysoký', 'Very high'), 1.9]];
   let vyskaIndex = Math.max(0, vysky.findIndex(([k]) => k === (localStorage.getItem('stat-vyska') || 'standard')));
   // Výška kreslicí plochy: zaklad (px) × zvolený násobek; na celé obrazovce se roztáhne do okna.
   function vyska(zaklad, prvek) {
@@ -325,11 +326,11 @@ const StatGrafy = (() => {
   // ---------- Nástroje grafu ----------
   // Připojí k rámu grafu lištu: celá obrazovka, nižší / vyšší graf, PNG, SVG.
   // svgGrafu: () => hlavní <svg> grafu nebo null (pak se export nenabízí).
-  function nastroje(ram, {nazev = 'graf', soubor = 'graf', svgGrafu = () => ram.querySelector('svg.graf-hlavni:not(.zeb-pripnute svg)') || null} = {}) {
+  function nastroje(ram, {nazev = L('graf', 'chart'), soubor = L('graf', 'chart'), svgGrafu = () => ram.querySelector('svg.graf-hlavni:not(.zeb-pripnute svg)') || null} = {}) {
     ram.querySelector(':scope > .graf-nastroje')?.remove();
     const bar = html('div', 'graf-nastroje');
     bar.setAttribute('role', 'toolbar');
-    bar.setAttribute('aria-label', 'Nástroje grafu');
+    bar.setAttribute('aria-label', L('Nástroje grafu', 'Chart tools'));
     const tlacitko = (text, titulek, akce) => {
       const b = html('button', '', text);
       b.type = 'button'; b.title = titulek; b.setAttribute('aria-label', titulek);
@@ -339,13 +340,13 @@ const StatGrafy = (() => {
     };
     const cela = () => document.fullscreenElement === ram;
     if (document.fullscreenEnabled) {
-      const fs = tlacitko(cela() ? 'Zavřít' : 'Celá obrazovka', cela() ? 'Ukončit celou obrazovku' : 'Zobrazit graf na celou obrazovku', () => {
+      const fs = tlacitko(cela() ? L('Zavřít', 'Close') : L('Celá obrazovka', 'Full screen'), cela() ? L('Ukončit celou obrazovku', 'Exit full screen') : L('Zobrazit graf na celou obrazovku', 'Show the chart in full screen'), () => {
         if (cela()) document.exitFullscreen(); else { posunPredCelou = scrollY; ram.requestFullscreen?.().catch(() => {}); }
       });
       fs.classList.add('graf-cela');
     }
-    const nizsi = tlacitko('−', 'Nižší graf', () => zmenVysku(-1));
-    const vyssi = tlacitko('+', 'Vyšší graf', () => zmenVysku(1));
+    const nizsi = tlacitko('−', L('Nižší graf', 'Shorter chart'), () => zmenVysku(-1));
+    const vyssi = tlacitko('+', L('Vyšší graf', 'Taller chart'), () => zmenVysku(1));
     nizsi.disabled = vyskaIndex === 0; vyssi.disabled = vyskaIndex === vysky.length - 1;
     const stav = html('span', 'graf-vyska', vysky[vyskaIndex][1]);
     stav.setAttribute('aria-live', 'polite');
@@ -358,11 +359,11 @@ const StatGrafy = (() => {
         if (vlastni) vlastni(format, s, {ram, soubor, nazev});
         else {
           const zdroje = [...document.querySelectorAll(ram.id === 'debt-scatter' ? '#scatter-sources a' : '#compare-source a')].map((a) => a.textContent.trim());
-          (format === 'png' ? ulozPng : ulozSvg)(s, soubor, nazev, zdroje.length ? 'Zdroj: ' + [...new Set(zdroje)].join(', ') : '');
+          (format === 'png' ? ulozPng : ulozSvg)(s, soubor, nazev, zdroje.length ? L('Zdroj: ' + [...new Set(zdroje)].join(', '), 'Source: ' + [...new Set(zdroje)].join(', ')) : '');
         }
       };
-      tlacitko('PNG', 'Uložit graf jako obrázek PNG', () => uloz('png'));
-      tlacitko('SVG', 'Uložit graf jako vektorový obrázek SVG', () => uloz('svg'));
+      tlacitko('PNG', L('Uložit graf jako obrázek PNG', 'Save the chart as a PNG image'), () => uloz('png'));
+      tlacitko('SVG', L('Uložit graf jako vektorový obrázek SVG', 'Save the chart as an SVG vector image'), () => uloz('svg'));
     }
     ram.prepend(bar);
     return bar;
@@ -381,11 +382,11 @@ const StatGrafy = (() => {
     return () => clearInterval(t);
   }
 
-  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:4});
-  const kompaktni = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3, notation:'compact'});
+  const cislo = new Intl.NumberFormat(locale, {maximumSignificantDigits:4});
+  const kompaktni = new Intl.NumberFormat(locale, {maximumSignificantDigits:3, notation:'compact'});
   // Miliardy od tisíce výš se píší v bilionech.
-  const biliony = (v, jednotka) => /^mld\./.test(jednotka || '') && Math.abs(v) >= 1000;
-  const popisOsy = (v, jednotka) => (biliony(v, jednotka) ? cislo.format(v / 1000) + ' bil.' : Math.abs(v) >= 10000 ? kompaktni.format(v) : cislo.format(v)).replace(/^-/, '−');
+  const biliony = (v, jednotka) => /^mld\.|\bbn\b|\bbillion\b/.test(jednotka || '') && Math.abs(v) >= 1000;
+  const popisOsy = (v, jednotka) => (biliony(v, jednotka) ? cislo.format(v / 1000) + L(' bil.', 'tn') : Math.abs(v) >= 10000 ? kompaktni.format(v) : cislo.format(v)).replace(/^-/, '−');
 
   return {registruj, typ, nabidka, typy,
     oblast, oblastiNazvy, oblastiStaty,
@@ -432,6 +433,7 @@ window.StatGrafy = StatGrafy;
 // zvolené hodnoty; poslední volba čtenáře (otevřít, zavřít) platí pro další grafy
 // až do obnovení stránky.
 (function sbalitNastaveni() {
+  const {L} = StatJazyk;
   let otevreno = false;
   // Mapa si drží původní chování: na širokém displeji je nastavení otevřené.
   let otevrenoMapa = window.matchMedia('(min-width: 900px)').matches;
@@ -443,7 +445,7 @@ window.StatGrafy = StatGrafy;
     for (const lista of rada) for (const prvek of lista.querySelectorAll('select, nav.graf-prepinac')) {
       if (prvek.tagName === 'SELECT') {
         const text = prvek.selectedOptions[0]?.textContent.trim();
-        if (!text || text.endsWith('…') || (prvek.value === '' && /^(Nic|Žádn|Bez )/.test(text))) continue;
+        if (!text || text.endsWith('…') || (prvek.value === '' && L(/^(Nic|Žádn|Bez )/, /^(None|Nothing|No |Without )/).test(text))) continue;
         // Samotné číslo (rok) by bez názvu volby nebylo srozumitelné.
         const nazev = /^\d/.test(text) ? prvek.closest('label')?.firstChild?.textContent.trim() : '';
         casti.push((nazev ? nazev + ' ' : '') + text);
@@ -466,7 +468,7 @@ window.StatGrafy = StatGrafy;
       const mapa = jeMapa(lista);
       obal.open = mapa ? otevrenoMapa : otevreno;
       const nadpis = document.createElement('summary');
-      nadpis.textContent = 'Nastavení grafu';
+      nadpis.textContent = L('Nastavení grafu', 'Chart settings');
       const text = mapa ? '' : souhrn(rada);
       if (text) {
         const s = document.createElement('span');

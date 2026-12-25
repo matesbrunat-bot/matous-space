@@ -1,9 +1,10 @@
 'use strict';
 
 (() => {
+  const {L, locale, jednotkaCs} = StatJazyk;
   const el = (id) => document.getElementById(id);
-  const twoDigits = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:2});
-  const threeDigits = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:3});
+  const twoDigits = new Intl.NumberFormat(locale, {maximumFractionDigits:2});
+  const threeDigits = new Intl.NumberFormat(locale, {maximumFractionDigits:3});
   // Indices between 0 and 1 (human development, gender inequality) are published to three decimals.
   // Mezera tisíců jako úzká nezlomitelná mezera: ve strojopisu by plná mezera rozdělila číslo na dvě („279 974“).
   const format = {format:(v) => (Math.abs(v) < 1 && v !== 0 ? threeDigits : twoDigits).format(v).replace(/\u00a0/g, '\u202f')};
@@ -35,13 +36,13 @@
     return e;
   };
   const percentUnit = (metric) => metric.unit?.startsWith('%');
-  const zero = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0}), one = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:1});
+  const zero = new Intl.NumberFormat(locale, {maximumFractionDigits:0}), one = new Intl.NumberFormat(locale, {maximumFractionDigits:1});
   const short = (v) => (Math.abs(v) >= 1000 ? zero.format(v) : Math.abs(v) >= 100 ? one.format(v) : format.format(v)).replace(/\u00a0/g, '\u202f');
   // Přesnost podle ukazatele (katalog: decimals), jinak podle velikosti čísla.
   const exact = (v, metric) => Number.isInteger(metric?.decimals) ? countryIndicators.format(metric, v).replace(/\u00a0/g, '\u202f') : short(v);
-  const shown = (v, metric) => v == null ? '—' : exact(v, metric) + (percentUnit(metric) ? ' %' : '');
-  const withUnit = (v, metric) => v == null ? '—' : percentUnit(metric) ? exact(v, metric) + ' %' :
-    exact(v, metric) + (metric.unit && !/^(bezrozměrný|index )/.test(metric.unit) ? ' ' + metric.unit : '');
+  const shown = (v, metric) => v == null ? '—' : exact(v, metric) + (percentUnit(metric) ? L(' %', '%') : '');
+  const withUnit = (v, metric) => v == null ? '—' : percentUnit(metric) ? exact(v, metric) + L(' %', '%') :
+    exact(v, metric) + (metric.unit && !/^(bezrozměrný|index )/.test(jednotkaCs(metric)) ? ' ' + metric.unit : '');
   const metricYears = (metric) => metric.years.map(Number).sort((a, b) => a - b);
   function seriesOf(geo, metric) {
     return metricYears(metric).map((year) => {
@@ -86,7 +87,7 @@
     const last = points.at(-1);
     const min = points.reduce((a, b) => b.value < a.value ? b : a), max = points.reduce((a, b) => b.value > a.value ? b : a);
     const svg = svgNode('svg', {viewBox:'0 0 ' + w + ' ' + full, width:w, height:full, role:'img',
-      'aria-label':country.name + ' · vývoj ' + points[0].year + '–' + last.year + ': od ' + withUnit(points[0].value, metric) + ' do ' + withUnit(last.value, metric) +
+      'aria-label':country.name + L(' · vývoj ', ' · trend ') + points[0].year + '–' + last.year + L(': od ', ': from ') + withUnit(points[0].value, metric) + L(' do ', ' to ') + withUnit(last.value, metric) +
         ' · minimum ' + withUnit(min.value, metric) + ' (' + min.year + ') · maximum ' + withUnit(max.value, metric) + ' (' + max.year + ')'});
     const scale = svgNode('g', {class:'karta-spark-osa', 'aria-hidden':'true'});
     const levels = hi === lo ? [[hi, h / 2]] : [[hi, pad], [lo, h - pad]];
@@ -113,13 +114,13 @@
     const w = 132, h = 16, pad = 5;
     const x = (v) => hi === lo ? w / 2 : pad + (v - lo) / (hi - lo) * (w - 2 * pad);
     const svg = svgNode('svg', {viewBox:'0 0 ' + w + ' ' + h, width:w, height:h, role:'img',
-      'aria-label':country.name + ' ' + withUnit(value, metric) + ' · medián EU27 ' + withUnit(median, metric) + ' (' + values.length + ' z 27, ' + year + ') · rozpětí EU ' + shown(values[0], metric) + ' až ' + shown(values.at(-1), metric)});
-    svg.append(svgNode('title', {}, 'Medián EU27 ' + year + ': ' + withUnit(median, metric) + ' · rozpětí ' + shown(values[0], metric) + ' až ' + shown(values.at(-1), metric)));
+      'aria-label':country.name + ' ' + withUnit(value, metric) + L(' · medián EU27 ', ' · EU27 median ') + withUnit(median, metric) + ' (' + values.length + L(' z 27, ', ' of 27, ') + year + L(') · rozpětí EU ', ') · EU range ') + shown(values[0], metric) + L(' až ', ' to ') + shown(values.at(-1), metric)});
+    svg.append(svgNode('title', {}, L('Medián EU27 ', 'EU27 median ') + year + ': ' + withUnit(median, metric) + L(' · rozpětí ', ' · range ') + shown(values[0], metric) + L(' až ', ' to ') + shown(values.at(-1), metric)));
     svg.append(svgNode('line', {x1:x(values[0]), x2:x(values.at(-1)), y1:h / 2, y2:h / 2, class:'karta-pas-rozpeti'}));
     svg.append(svgNode('line', {x1:x(q(.25)), x2:x(q(.75)), y1:h / 2, y2:h / 2, class:'karta-pas-stred'}));
     svg.append(svgNode('line', {x1:x(median), x2:x(median), y1:2, y2:h - 2, class:'karta-pas-median'}));
     svg.append(svgNode('circle', {cx:x(value), cy:h / 2, r:4.2, fill:color, class:'karta-pas-bod'}));
-    const label = node('small', 'Medián EU27 ' + shown(median, metric));
+    const label = node('small', L('Medián EU27 ', 'EU27 median ') + shown(median, metric));
     cell.replaceChildren(svg, label);
   }
 
@@ -127,10 +128,10 @@
   function bigChart(panel, metric, countries) {
     const lines = countries.map((c, i) => ({name:c.name, color:COLORS[i], points:seriesOf(c.code, metric)}));
     const median = comparable(metric.topic) ? medianSeries(metric) : [];
-    if (median.length) lines.push({name:'Medián EU27', color:G ? G.slovnik.median : '#46536a', dash:true, points:median, median:true});
+    if (median.length) lines.push({name:L('Medián EU27', 'EU27 median'), color:G ? G.slovnik.median : '#46536a', dash:true, points:median, median:true});
     const used = lines.filter((l) => l.points.length);
     const plot = panel.querySelector('.karta-plocha');
-    if (!used.length) { plot.replaceChildren(node('p', 'Údaje chybějí.')); return; }
+    if (!used.length) { plot.replaceChildren(node('p', L('Údaje chybějí.', 'No data.'))); return; }
     const width = Math.max(260, Math.round(plot.clientWidth || 600)), compact = width < 520;
     const height = compact ? 220 : 260;
     const all = used.flatMap((l) => l.points), years = metricYears(metric);
@@ -141,7 +142,7 @@
     const left = Math.round(Math.max(...labels.map((t) => t.length)) * 7.4 + 12), right = width - 12;
     const x = (year) => y0 === y1 ? (left + right) / 2 : left + (year - y0) / (y1 - y0) * (right - left);
     const svg = svgNode('svg', {viewBox:'0 0 ' + width + ' ' + height, width, height, class:'graf-hlavni karta-velky', tabindex:'0', role:'img',
-      'aria-label':metric.name + (metric.unit ? ' (' + metric.unit + ')' : '') + ' · ' + used.map((l) => l.name).join(', ') + '. Šipkami vlevo a vpravo procházejte roky.'});
+      'aria-label':metric.name + (metric.unit ? ' (' + metric.unit + ')' : '') + ' · ' + used.map((l) => l.name).join(', ') + L('. Šipkami vlevo a vpravo procházejte roky.', '. Use the left and right arrow keys to move between years.')});
     const grid = svgNode('g', {class:'graf-mrizka', 'aria-hidden':'true'});
     y.znacky.forEach((v, i) => {
       grid.append(svgNode('line', {x1:left, x2:right, y1:y(v), y2:y(v), class:v === 0 && y.znacky[0] < 0 ? 'nula' : null}),
@@ -187,8 +188,8 @@
         const sw = node('i', '');
         sw.className = 'karta-vzorek' + (l.dash ? ' median' : '');
         sw.style.borderColor = l.color;
-        row.append(sw, l.name + (l.median && p ? ' (' + p.n + ' z 27)' : '') + ': ', node('b', p ? withUnit(p.value, metric) : 'bez údaje'));
-        if (p?.flags?.includes('b')) row.append(' · zlom řady');
+        row.append(sw, l.name + (l.median && p ? ' (' + p.n + L(' z 27)', ' of 27)') : '') + ': ', node('b', p ? withUnit(p.value, metric) : L('bez údaje', 'no data')));
+        if (p?.flags?.includes('b')) row.append(L(' · zlom řady', ' · break in series'));
         rows.push(row);
       });
       tip.ukaz(rows, x(year) * plot.clientWidth / width, (ys.length ? Math.min(...ys) : top) * plot.clientWidth / width);
@@ -232,12 +233,12 @@
     panel.className = 'karta-panel';
     const legend = node('div', ''); legend.className = 'karta-legenda'; legend.hidden = true;
     const plot = node('div', ''); plot.className = 'karta-plocha';
-    plot.append(node('p', 'Načítání…'));
+    plot.append(node('p', L('Načítání…', 'Loading…')));
     const params = new URLSearchParams({zobrazeni:'vyvoj', ukazatel:metric.topic + '.' + metric.code, stat:countries[0].code});
     if (countries[1]) params.set('porovnat', countries[1].code);
     const foot = node('p', '');
     foot.className = 'karta-pata';
-    foot.append(node('span', (metric.unit ? metric.unit + ' · ' : '') + 'Prázdné místo na čáře = chybějící údaj nebo zlom řady.'), link('Otevřít v časových řadách', '../finance/#' + params));
+    foot.append(node('span', (metric.unit ? metric.unit + ' · ' : '') + L('Prázdné místo na čáře = chybějící údaj nebo zlom řady.', 'A gap in the line = missing data or a break in series.')), link(L('Otevřít v časových řadách', 'Open in time series'), '../finance/#' + params));
     panel.append(legend, plot, foot);
     td.append(panel);
     tr.append(td);
@@ -261,7 +262,7 @@
     for (const option of el('porovnat').options) option.disabled = option.value === first.code;
     el('tema').replaceChildren(...topics.map(([id, name]) => new Option(name, id)));
     if (topic) el('tema').value = topic;
-    el('rok').options[0].text = second ? 'Poslední společný rok' : 'Poslední dostupný rok';
+    el('rok').options[0].text = second ? L('Poslední společný rok', 'Latest common year') : L('Poslední dostupný rok', 'Latest available year');
     el('rok').value = year;
     return {countries, topic, year};
   }
@@ -285,14 +286,14 @@
     series.delete('rok');
     const more = node('span', '');
     more.className = 'karta-dalsi';
-    const ranking = link('žebříček', '../finance/#' + params), trend = link('časová řada', '../finance/#' + series);
-    ranking.setAttribute('aria-label', 'Žebříček států · ' + metric.name);
-    trend.setAttribute('aria-label', 'Časová řada · ' + metric.name);
+    const ranking = link(L('žebříček', 'ranking'), '../finance/#' + params), trend = link(L('časová řada', 'time series'), '../finance/#' + series);
+    ranking.setAttribute('aria-label', L('Žebříček států · ', 'Country ranking · ') + metric.name);
+    trend.setAttribute('aria-label', L('Časová řada · ', 'Time series · ') + metric.name);
     more.append(ranking, ' · ', trend);
     if (G) {
       const toggle = node('button', '');
       toggle.type = 'button';
-      toggle.title = 'Ukázat graf vývoje';
+      toggle.title = L('Ukázat graf vývoje', 'Show trend chart');
       const icon = svgNode('svg', {viewBox:'0 0 16 12', width:16, height:12, 'aria-hidden':'true'});
       icon.append(svgNode('path', {d:'M1 10.5 L5.5 6 L8.5 8.5 L15 2', fill:'none', stroke:'currentColor', 'stroke-width':1.6, 'stroke-linejoin':'round', 'stroke-linecap':'round'}));
       toggle.append(icon);
@@ -300,7 +301,7 @@
       toggle.dataset.code = metric.code;
       toggle.setAttribute('aria-expanded', 'false');
       toggle.setAttribute('aria-controls', 'karta-detail-' + metric.code);
-      toggle.setAttribute('aria-label', 'Graf vývoje · ' + metric.name);
+      toggle.setAttribute('aria-label', L('Graf vývoje · ', 'Trend chart · ') + metric.name);
       toggle.onclick = () => {
         const p = new URLSearchParams(location.hash.slice(1));
         if (p.get('karta-graf') === metric.code) p.delete('karta-graf'); else p.set('karta-graf', metric.code);
@@ -317,7 +318,7 @@
     name.append(more);
     tr.append(name);
     const entries = year ? countries.map((c) => countryIndicators.entry(store.data, c, year, metric, observationNote)) : [];
-    if (entries.length === 2 && entries[0].period !== entries[1].period) name.append(node('small','Odlišná účetní období'));
+    if (entries.length === 2 && entries[0].period !== entries[1].period) name.append(node('small',L('Odlišná účetní období', 'Different accounting periods')));
     for (const [i] of countries.entries()) {
       const td = document.createElement('td');
       // Hodnota s rokem, malý graf vývoje a proužek EU27 stojí v řádku vedle sebe (na úzkém displeji pod sebou).
@@ -332,7 +333,7 @@
         if (details.length) value.append(node('small', details.join(' · ')));
       } else {
         const known = metric.years.some((y) => Number.isFinite(store.data.indicatorData[y]?.[countries[i].code]?.[metric.code]?.[0]));
-        value.append(node('strong','—'), node('small', known ? 'Bez společného roku' : 'Zdroj stát nepokrývá'));
+        value.append(node('strong','—'), node('small', known ? L('Bez společného roku', 'No common year') : L('Zdroj stát nepokrývá', 'Not covered by the source')));
       }
       cell.append(value, sparkline(seriesOf(countries[i].code, metric), metric, COLORS[i], countries[i]));
       td.append(cell);
@@ -363,11 +364,11 @@
         item.append(svg, text);
         return item;
       };
-      key.append(node('b', 'Proužek u hodnoty srovnává s EU27:'),
-        mark([svgNode('circle', {cx:11, cy:6, r:4.2, fill:COLORS[0], class:'karta-pas-bod'})], 'hodnota státu'),
-        mark([svgNode('line', {x1:11, x2:11, y1:0, y2:12, class:'karta-pas-median'})], 'medián EU27'),
-        mark([svgNode('line', {x1:3, x2:19, y1:6, y2:6, class:'karta-pas-stred'})], 'prostřední polovina států EU27'),
-        mark([svgNode('line', {x1:1, x2:21, y1:6, y2:6, class:'karta-pas-rozpeti'})], 'rozpětí EU27 od nejnižší po nejvyšší hodnotu'));
+      key.append(node('b', L('Proužek u hodnoty srovnává s EU27:', 'The strip next to each value compares it with the EU27:')),
+        mark([svgNode('circle', {cx:11, cy:6, r:4.2, fill:COLORS[0], class:'karta-pas-bod'})], L('hodnota státu', 'country value')),
+        mark([svgNode('line', {x1:11, x2:11, y1:0, y2:12, class:'karta-pas-median'})], L('medián EU27', 'EU27 median')),
+        mark([svgNode('line', {x1:3, x2:19, y1:6, y2:6, class:'karta-pas-stred'})], L('prostřední polovina států EU27', 'middle half of EU27 countries')),
+        mark([svgNode('line', {x1:1, x2:21, y1:6, y2:6, class:'karta-pas-rozpeti'})], L('rozpětí EU27 od nejnižší po nejvyšší hodnotu', 'EU27 range from lowest to highest value')));
       el('country-sheet').querySelector('table').before(key);
     }
     key.hidden = !show;
@@ -416,7 +417,7 @@
     for (const row of el('sheet-rows').querySelectorAll('.karta-detail')) if (row.id !== 'karta-detail-' + code) row.remove();
     for (const b of el('sheet-rows').querySelectorAll('.karta-rozbalit')) {
       b.setAttribute('aria-expanded', String(b.dataset.code === code));
-      b.title = b.dataset.code === code ? 'Skrýt graf vývoje' : 'Ukázat graf vývoje';
+      b.title = b.dataset.code === code ? L('Skrýt graf vývoje', 'Hide trend chart') : L('Ukázat graf vývoje', 'Show trend chart');
     }
     const metric = rendered.rows.find((m) => m.code === code);
     const tr = metric && el('sheet-rows').querySelector('tr[data-code="' + CSS.escape(code) + '"]');
@@ -456,8 +457,10 @@
       if (match) { if (match.code !== value) { params.set(key, match.code); changed = true; } continue; }
       params.delete(key);
       changed = true;
-      messages.push(key === 'stat' ? 'Odkaz obsahuje neznámý stát „' + value + '“, proto se zobrazuje ' + StatNavigace.vychoziStat(data.countries).name + '.' :
-        'Odkaz obsahuje neznámý stát pro porovnání „' + value + '“, karta se proto zobrazuje bez porovnání.');
+      messages.push(key === 'stat' ? L('Odkaz obsahuje neznámý stát „' + value + '“, proto se zobrazuje ' + StatNavigace.vychoziStat(data.countries).name + '.',
+        'The link contains an unknown country “' + value + '”, so ' + StatNavigace.vychoziStat(data.countries).name + ' is shown instead.') :
+        L('Odkaz obsahuje neznámý stát pro porovnání „' + value + '“, karta se proto zobrazuje bez porovnání.',
+          'The link contains an unknown comparison country “' + value + '”, so the profile is shown without a comparison.'));
     }
     const topic = params.get('tema');
     if (topic && !data.indicators.topics[topic]) {
@@ -465,7 +468,8 @@
       if (match) params.set('tema', match);
       else {
         params.delete('tema');
-        messages.push('Odkaz obsahuje neznámé téma „' + topic + '“, proto se zobrazuje první dostupné téma.');
+        messages.push(L('Odkaz obsahuje neznámé téma „' + topic + '“, proto se zobrazuje první dostupné téma.',
+          'The link contains an unknown topic “' + topic + '”, so the first available topic is shown.'));
       }
       changed = true;
     }
@@ -479,10 +483,10 @@
 
   // Název záložky, nadpis karty, zapamatovaný stát a menu se stejným výběrem.
   function describe(countries, topic, rows) {
-    const topicName = store.data.indicators.topics[topic] || 'Ukazatele';
-    const names = countries.map((c) => c.name).join(' a ');
+    const topicName = store.data.indicators.topics[topic] || L('Ukazatele', 'Indicators');
+    const names = countries.map((c) => c.name).join(L(' a ', ' and '));
     el('sheet-topic').textContent = names + ' · ' + topicName;
-    document.title = names + ' · ' + topicName + ' · Karty států · Statistiky · matous.space';
+    document.title = names + ' · ' + topicName + L(' · Karty států · Statistiky · matous.space', ' · Country profiles · Statistics · matous.space');
     StatNavigace.ulozStat(countries[0].code);
     // Odkazy do grafů vedou na naposledy zobrazený ukazatel, pokud patří do tématu karty.
     const metric = rows.find((r) => topic + '.' + r.code === StatNavigace.posledniUkazatel()) || rows[0];
@@ -503,7 +507,7 @@
     const first = el('country-sheet').hidden;
     el('country-sheet').setAttribute('aria-busy', 'true');
     el('card-status').hidden = !first;
-    el('card-status').textContent = 'Načítání datových listů…';
+    el('card-status').textContent = L('Načítání datových listů…', 'Loading data sheets…');
     el('card-status').className = 'notice stav-nacitani';
     try {
       const sheets = await Promise.all(countries.map((country) => store.profile(country.code, topic)));
@@ -514,14 +518,14 @@
       describe(countries, topic, rows);
       const year = yearOptions(sheets, wantedYear);
       el('sheet-year').hidden = !year || year === wantedYear;
-      el('sheet-year').textContent = el('sheet-year').hidden ? '' : StatNavigace.jinyRok(countries.map((c) => c.name).join(' a '), wantedYear, year);
+      el('sheet-year').textContent = el('sheet-year').hidden ? '' : StatNavigace.jinyRok(countries.map((c) => c.name).join(L(' a ', ' and ')), wantedYear, year);
       const pyramid = el('card-pyramid');
       pyramid.hidden = topic !== 'vek';
       if (!pyramid.hidden) {
         const period = year || [...store.data.years].reverse().find((y) => sheets.every((sheet) => sheet.years[y]));
         renderPopulationPyramids(pyramid, countries, store.data.indicatorData[period], period, store.data.indicators.sources.WPP_AGE5);
       }
-      el('sheet-columns').replaceChildren(...['Ukazatel', ...countries.map((c) => c.name)].map((s) => {
+      el('sheet-columns').replaceChildren(...[L('Ukazatel', 'Indicator'), ...countries.map((c) => c.name)].map((s) => {
         const th = node('th', s); th.scope = 'col'; return th;
       }));
       const sharedNote = rows.length && rows.every((m) => m.flagNote === rows[0].flagNote) ? rows[0].flagNote : '';
@@ -540,10 +544,10 @@
       const links = countries.flatMap((c) => {
         const params = new URLSearchParams({zobrazeni:'kniha', stat:c.code});
         if (year) params.set('rok', year);
-        const result = [c.hasBudget === false ? node('span', c.name + ' · historické rozpočtové souhrny nedostupné') :
-          link('Rozpočtová kniha · ' + c.name, '../finance/#' + params)];
+        const result = [c.hasBudget === false ? node('span', c.name + L(' · historické rozpočtové souhrny nedostupné', ' · historical budget aggregates not available')) :
+          link(L('Rozpočtová kniha · ', 'Budget book · ') + c.name, '../finance/#' + params)];
         const path = store.index.countries[c.code][topic];
-        if (path) result.push(link('Stáhnout data · ' + c.name + ' (JSON)', new URL(path,store.base)));
+        if (path) result.push(link(L('Stáhnout data · ', 'Download data · ') + c.name + ' (JSON)', new URL(path,store.base)));
         return result;
       });
       el('sheet-links').replaceChildren(...links);
@@ -551,7 +555,7 @@
       el('country-sheet').hidden = false;
       el('card-status').className = 'notice';
       el('card-status').hidden = rows.length > 0;
-      if (!rows.length) el('card-status').textContent = 'Pro tento výběr chybějí tematické ukazatele.';
+      if (!rows.length) el('card-status').textContent = L('Pro tento výběr chybějí tematické ukazatele.', 'There are no topic indicators for this selection.');
       el('country-sheet').removeAttribute('aria-busy');
       } finally { release(); }
       StatNavigace.vratPosun();
@@ -577,11 +581,11 @@
       if (seen.has(label)) continue;
       seen.add(label);
       const item = document.createElement('span');
-      item.append(link(label, meta.url), meta.updated ? ', vydání ' + countryIndicators.date(meta.updated) : '');
+      item.append(link(label, meta.url), meta.updated ? L(', vydání ', ', released ') + countryIndicators.date(meta.updated) : '');
       parts.push(item);
     }
-    box.replaceChildren(...(parts.length ? ['Zdroje: '] : []), ...parts.flatMap((p, i) => i ? ['; ', p] : [p]),
-      store.data.generated ? (parts.length ? '. ' : '') + 'Data sestavena ' + countryIndicators.date(store.data.generated) + '.' : '');
+    box.replaceChildren(...(parts.length ? [L('Zdroje: ', 'Sources: ')] : []), ...parts.flatMap((p, i) => i ? ['; ', p] : [p]),
+      store.data.generated ? (parts.length ? '. ' : '') + L('Data sestavena ', 'Data compiled ') + countryIndicators.date(store.data.generated) + '.' : '');
     box.hidden = !box.childNodes.length;
   }
 
@@ -589,21 +593,21 @@
     console.error(error);
     el('country-sheet').hidden = true;
     el('card-status').hidden = false;
-    const retry = node('button', 'Zkusit znovu');
+    const retry = node('button', L('Zkusit znovu', 'Try again'));
     retry.type = 'button';
     retry.className = 'stav-tlacitko';
     retry.onclick = () => location.reload();
     el('card-status').className = 'notice stav-chyba';
-    el('card-status').replaceChildren('Data se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu. ', retry);
+    el('card-status').replaceChildren(L('Data se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu. ', 'The data could not be loaded. Check your internet connection and try again. '), retry);
   }
 
   async function init() {
     store = await CountryDataStore.open();
-    const countries = [...store.data.countries].sort((a,b) => a.name.localeCompare(b.name, 'cs'));
+    const countries = [...store.data.countries].sort((a,b) => a.name.localeCompare(b.name, locale));
     for (const name of ['stat','porovnat']) {
       el(name).replaceChildren(...countries.map((c) => new Option(c.name,c.code)));
     }
-    el('porovnat').prepend(new Option('Samostatná karta',''));
+    el('porovnat').prepend(new Option(L('Samostatná karta', 'No comparison'),''));
     el('rok').replaceChildren(new Option('', ''), ...[...store.data.years].reverse().map((y) => new Option(y,y)));
     el('card-controls').hidden = false;
     el('sheet-share').replaceChildren(StatNavigace.odkazTlacitko());

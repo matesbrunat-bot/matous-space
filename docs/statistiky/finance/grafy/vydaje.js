@@ -5,6 +5,8 @@
 // Volby grafu jsou v adrese s prefixem vyd-.
 (() => {
   const S = StatGrafy;
+  const {L, locale} = StatJazyk;
+  const PROC = L(' %', '%'), MLD = L(' mld. ', ' bn ');
   const POVRCH = '#f3f8ff', INKOUST = '#102d53';
 
   // Pevné pořadí a barvy účelů COFOG ve všech grafech. Barva patří účelu, ne pořadí:
@@ -15,18 +17,18 @@
   // Šedé mají kontrast pod 3 : 1, proto mají vždy popisek, bublinu a tabulku.
   const K = S.barvyKategorii;
   const UCELY = [
-    ['GF10', 'Sociální ochrana', K[0]],
-    ['GF07', 'Zdravotnictví', K[1]],
-    ['GF09', 'Vzdělávání', K[2]],
-    ['GF01', 'Veřejné služby', K[3]],
-    ['GF04', 'Ekonomika', K[4]],
-    ['GF02', 'Obrana', '#b0b9c5'],
-    ['GF03', 'Pořádek a bezpečnost', '#6b7788'],
-    ['GF06', 'Bydlení a obce', '#d3d9e0'],
-    ['GF08', 'Kultura a rekreace', '#8793a3'],
-    ['GF05', 'Životní prostředí', '#c3cad4']
+    ['GF10', L('Sociální ochrana', 'Social protection'), K[0]],
+    ['GF07', L('Zdravotnictví', 'Health'), K[1]],
+    ['GF09', L('Vzdělávání', 'Education'), K[2]],
+    ['GF01', L('Veřejné služby', 'Public services'), K[3]],
+    ['GF04', L('Ekonomika', 'Economy'), K[4]],
+    ['GF02', L('Obrana', 'Defence'), '#b0b9c5'],
+    ['GF03', L('Pořádek a bezpečnost', 'Order and safety'), '#6b7788'],
+    ['GF06', L('Bydlení a obce', 'Housing and amenities'), '#d3d9e0'],
+    ['GF08', L('Kultura a rekreace', 'Culture and recreation'), '#8793a3'],
+    ['GF05', L('Životní prostředí', 'Environment'), '#c3cad4']
   ].map(([code, kratce, barva]) => ({code, kratce, barva}));
-  const OSTATNI = {code:'OSTATNI', kratce:'Ostatní účely', barva:'#e6e9ee', obrys:'#8f9bab'};
+  const OSTATNI = {code:'OSTATNI', kratce:L('Ostatní účely', 'Other functions'), barva:'#e6e9ee', obrys:'#8f9bab'};
   const ucel = Object.fromEntries(UCELY.map((u) => [u.code, u]));
 
   const jas = (hex) => {
@@ -36,10 +38,10 @@
   };
   // Barva textu uvnitř výplně: bílá na tmavé, inkoust na světlé (vyšší kontrast vyhrává).
   const textNa = (hex) => (1.05 / (jas(hex) + .05) >= (jas(hex) + .05) / (jas(INKOUST) + .05) ? '#ffffff' : INKOUST);
-  const mena = (country) => country.currency === 'CZK' ? 'Kč' : country.currency;
-  const procenta1 = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:1, minimumFractionDigits:1});
-  const kratke = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
-  const desetiny = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:1});
+  const mena = (country) => country.currency === 'CZK' ? L('Kč', 'CZK') : country.currency;
+  const procenta1 = new Intl.NumberFormat(locale, {maximumFractionDigits:1, minimumFractionDigits:1});
+  const kratke = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
+  const desetiny = new Intl.NumberFormat(locale, {maximumFractionDigits:1});
   const median = (hodnoty) => S.souhrn(hodnoty)?.median ?? null;
 
   // ---------- Data ----------
@@ -141,10 +143,10 @@
       if (ctx.peer) {
         const B = slozeni(section, ctx.accounts(year, ctx.peer, section));
         if (B) panelB = {...B, country:ctx.peer, year, nazev:ctx.peer.name, kratce:ctx.peer.code + ' · ' + year};
-        else poznamky.push(ctx.peer.name + ' · v roce ' + year + ' chybí úplný rozpis deseti účelů.');
+        else poznamky.push(ctx.peer.name + L(' · v roce ' + year + ' chybí úplný rozpis deseti účelů.', ' · no complete breakdown into the ten functions for ' + year + '.'));
       } else {
         const M = medianEU(ctx, year);
-        if (M) panelB = {...M, median:true, year, nazev:'Medián EU27', kratce:'Medián EU27 · ' + year};
+        if (M) panelB = {...M, median:true, year, nazev:L('Medián EU27', 'EU27 median'), kratce:L('Medián EU27 · ', 'EU27 median · ') + year};
       }
     } else if (srovnat === 'rok') {
       rokyB = (ctx.years || []).filter((y) => y !== year && slozeni(section, ctx.accounts(y, country, section)));
@@ -156,34 +158,34 @@
     // Jednotka: částky v národní měně jen při shodné měně, jinak EUR; medián má jen podíly.
     if (hodnota === 'castka' && panelB?.country && panelB.country.currency !== country.currency) {
       hodnota = 'eur';
-      poznamky.push('Státy mají různou měnu, částky jsou proto v eurech.');
+      poznamky.push(L('Státy mají různou měnu, částky jsou proto v eurech.', 'The countries use different currencies, so amounts are in euros.'));
     }
     if (hodnota === 'eur' && [panelA, panelB].some((p) => p && !p.median && !p.eurOk)) {
       hodnota = 'podil';
-      poznamky.push('Částky v eurech pro tento výběr chybějí, graf ukazuje podíly.');
+      poznamky.push(L('Částky v eurech pro tento výběr chybějí, graf ukazuje podíly.', 'Amounts in euros are not available for this selection, the chart shows shares.'));
     }
-    if (hodnota !== 'podil' && panelB?.median) poznamky.push('Medián EU27 nemá souhrnné částky, proto je vyjádřen podíly.');
+    if (hodnota !== 'podil' && panelB?.median) poznamky.push(L('Medián EU27 nemá souhrnné částky, proto je vyjádřen podíly.', 'The EU27 median has no total amounts, so it is shown as shares.'));
 
-    const cap = [country.name, panelB && srovnat === 'rok' ? year + ' a ' + panelB.year : year,
-      panelB && srovnat === 'stat' ? 'srovnání · ' + panelB.nazev : null, 'COFOG'].filter(Boolean).join(' · ');
-    ctx.heading('Složení veřejných výdajů', cap);
+    const cap = [country.name, panelB && srovnat === 'rok' ? year + L(' a ', ' and ') + panelB.year : year,
+      panelB && srovnat === 'stat' ? L('srovnání · ', 'compared with ') + panelB.nazev : null, 'COFOG'].filter(Boolean).join(' · ');
+    ctx.heading(L('Složení veřejných výdajů', 'Composition of public expenditure'), cap);
 
     // Ovládání
     const ucelNazev = zvyrazneny ? ucel[zvyrazneny].kratce : '';
     const lista = S.lista(
-      S.prepinac('Forma', 'vyd-forma', [[null, 'Prstenec'], ['dlazdice', 'Dlaždice'], ['pruh', 'Pruhy']], forma === 'prstenec' ? null : forma, href),
-      forma !== 'dlazdice' && S.prepinac('Samostatně', 'vyd-pocet', [['4', '4 účely'], [null, '6'], ['10', 'všech 10']], pocet === 6 ? null : String(pocet), href),
-      S.prepinac('Hodnota', 'vyd-hodnota', [[null, 'Podíl'], ['castka', 'Částka · ' + mena(country)], ['eur', 'EUR']],
+      S.prepinac(L('Forma', 'Form'), 'vyd-forma', [[null, L('Prstenec', 'Ring')], ['dlazdice', L('Dlaždice', 'Tiles')], ['pruh', L('Pruhy', 'Bars')]], forma === 'prstenec' ? null : forma, href),
+      forma !== 'dlazdice' && S.prepinac(L('Samostatně', 'Shown separately'), 'vyd-pocet', [['4', L('4 účely', '4 functions')], [null, '6'], ['10', L('všech 10', 'all 10')]], pocet === 6 ? null : String(pocet), href),
+      S.prepinac(L('Hodnota', 'Value'), 'vyd-hodnota', [[null, L('Podíl', 'Share')], ['castka', L('Částka · ', 'Amount · ') + mena(country)], ['eur', 'EUR']],
         params.get('vyd-hodnota') === 'castka' || params.get('vyd-hodnota') === 'eur' ? params.get('vyd-hodnota') : null, href),
-      S.prepinac('Srovnat s', 'vyd-srovnat', [[null, ctx.peer ? ctx.peer.name : 'Medián EU27'], ['rok', 'Jiný rok'], ['ne', 'Bez srovnání']], srovnat === 'stat' ? null : srovnat, href),
-      srovnat === 'rok' && rokyB.length && S.vyber('Rok srovnání', 'vyd-rok2', rokyB.map((y) => [y === rokyB[0] ? null : y, y]),
+      S.prepinac(L('Srovnat s', 'Compare with'), 'vyd-srovnat', [[null, ctx.peer ? ctx.peer.name : L('Medián EU27', 'EU27 median')], ['rok', L('Jiný rok', 'Another year')], ['ne', L('Bez srovnání', 'No comparison')]], srovnat === 'stat' ? null : srovnat, href),
+      srovnat === 'rok' && rokyB.length && S.vyber(L('Rok srovnání', 'Comparison year'), 'vyd-rok2', rokyB.map((y) => [y === rokyB[0] ? null : y, y]),
         rokyB.includes(params.get('vyd-rok2')) && params.get('vyd-rok2') !== rokyB[0] ? params.get('vyd-rok2') : null, href),
-      forma === 'dlazdice' && zvyrazneny && S.prepinac('Podskupiny', 'vyd-rozpis', [[null, 'Skrýt'], ['ano', 'Rozbalit · ' + ucelNazev]], rozpis ? 'ano' : null, href)
+      forma === 'dlazdice' && zvyrazneny && S.prepinac(L('Podskupiny', 'Subgroups'), 'vyd-rozpis', [[null, L('Skrýt', 'Hide')], ['ano', L('Rozbalit · ', 'Expand · ') + ucelNazev]], rozpis ? 'ano' : null, href)
     );
     panel.append(lista);
 
     if (!panelA) {
-      panel.append(S.html('p', '', 'Pro tento stát a rok chybí úplný, součtově ověřený rozpis deseti účelů.'));
+      panel.append(S.html('p', '', L('Pro tento stát a rok chybí úplný, součtově ověřený rozpis deseti účelů.', 'For this country and year there is no complete breakdown into the ten functions that adds up to the total.')));
       return;
     }
     const panely = [panelA, panelB].filter(Boolean);
@@ -193,8 +195,8 @@
     const hodnotaV = (p, g) => jednotka(p) === 'podil' ? g.podil : jednotka(p) === 'eur' ? g.eur : g.castka;
     const celekV = (p) => jednotka(p) === 'podil' ? p.skupiny.reduce((s, g) => s + g.podil, 0) : jednotka(p) === 'eur' ? p.celekEur : p.celek;
     const menaP = (p) => jednotka(p) === 'eur' ? 'EUR' : mena(p.country);
-    const plne = (p, v) => v == null ? '—' : jednotka(p) === 'podil' ? deps.chartPercent(v) : deps.number(v / 1000) + ' mld. ' + menaP(p);
-    const vnitrni = (p, v) => jednotka(p) === 'podil' ? procenta1.format(v) + ' %' : kratke.format(v / 1000);
+    const plne = (p, v) => v == null ? '—' : jednotka(p) === 'podil' ? deps.chartPercent(v) : deps.number(v / 1000) + MLD + menaP(p);
+    const vnitrni = (p, v) => jednotka(p) === 'podil' ? procenta1.format(v) + PROC : kratke.format(v / 1000);
 
     // Samostatné účely: největší podle prvního státu + zvýrazněný; zbytek do „Ostatní“.
     const podleVelikosti = [...panelA.skupiny].sort((a, b) => b.podil - a.podil).map((g) => g.code);
@@ -203,20 +205,20 @@
     const casti = (p) => {
       const vlastni = p.skupiny.filter((g) => samostatne.has(g.code)).map((g) => ({...g, hodnota:hodnotaV(p, g)}));
       const zbytek = p.skupiny.filter((g) => !samostatne.has(g.code));
-      if (zbytek.length) vlastni.push({...OSTATNI, name:'Ostatní účely', clenove:zbytek, podil:zbytek.reduce((s, g) => s + g.podil, 0),
+      if (zbytek.length) vlastni.push({...OSTATNI, name:L('Ostatní účely', 'Other functions'), clenove:zbytek, podil:zbytek.reduce((s, g) => s + g.podil, 0),
         hodnota:zbytek.reduce((s, g) => s + hodnotaV(p, g), 0)});
       return vlastni;
     };
 
     const obsahBubliny = (g, p) => () => {
-      const out = [S.html('strong', '', g.code === 'OSTATNI' ? 'Ostatní účely' : g.name)];
+      const out = [S.html('strong', '', g.code === 'OSTATNI' ? L('Ostatní účely', 'Other functions') : g.name)];
       for (const q of panely) {
         const h = q === p ? g : g.code === 'OSTATNI' ? casti(q).find((x) => x.code === 'OSTATNI') : {...q.skupiny.find((x) => x.code === g.code)};
         if (!h) continue;
         const v = g.code === 'OSTATNI' ? h.hodnota : hodnotaV(q, h);
         const dil = [q.kratce, plne(q, v)];
         if (jednotka(q) !== 'podil') dil.push(deps.chartPercent(h.podil));
-        if (q.median) dil.push('medián podílů');
+        if (q.median) dil.push(L('medián podílů', 'median of shares'));
         out.push(radek(dil.join(' · '), q === p ? '' : 'mono'));
       }
       if (g.clenove) out.push(S.html('small', '', g.clenove.map((c) => c.kratce).join(', ')));
@@ -226,10 +228,10 @@
 
     const obal = plocha(panel), bublina = S.bublina(obal);
     const W = Math.max(280, panel.clientWidth - 2), vedle = panely.length === 2 && W >= 560;
-    const svg = el('svg', {class:'graf-hlavni vyd-slozeni', role:'group', 'aria-label':'Složení veřejných výdajů · ' + cap});
+    const svg = el('svg', {class:'graf-hlavni vyd-slozeni', role:'group', 'aria-label':L('Složení veřejných výdajů · ', 'Composition of public expenditure · ') + cap});
     const znacka = (g, p, uvnitr, popis) => {
       const a = el('a', {href:odkazUcelu(g.code) || '#vyd-ostatni', class:'vyd-znacka' + (g.code === zvyrazneny ? ' je-zvyrazneny' : ''),
-        'aria-label':popis || [p.nazev, g.code === 'OSTATNI' ? 'Ostatní účely' : g.name, plne(p, g.hodnota ?? hodnotaV(p, g))].join(' · ')});
+        'aria-label':popis || [p.nazev, g.code === 'OSTATNI' ? L('Ostatní účely', 'Other functions') : g.name, plne(p, g.hodnota ?? hodnotaV(p, g))].join(' · ')});
       if (g.code === 'OSTATNI') a.addEventListener('click', (e) => e.preventDefault());
       a.append(...uvnitr);
       napojBublinu(a, bublina, obal, obsahBubliny(g, p));
@@ -243,7 +245,7 @@
       panely.forEach((p, i) => {
         const bw = vedle ? W / 2 : W, x0 = vedle ? i * bw : 0, y0 = vedle ? 0 : i * bunkaH;
         const cx = x0 + bw / 2, R = Math.max(60, Math.min(bw / 2 - 12, (bunkaH - 34) / 2 - 8)), cy = y0 + 30 + R + 4, r0 = R * .6;
-        svg.append(textSvg(cx, y0 + 16, p.nazev + (p.median ? ' · ' + p.n + ' států' : ''), {kotva:'middle', barva:INKOUST, velikost:13, tucne:true}));
+        svg.append(textSvg(cx, y0 + 16, p.nazev + (p.median ? ' · ' + p.n + L(' států', ' countries') : ''), {kotva:'middle', barva:INKOUST, velikost:13, tucne:true}));
         const seznam = casti(p), soucet = seznam.reduce((s, g) => s + g.hodnota, 0);
         let uhel = 0;
         for (const g of seznam) {
@@ -268,8 +270,8 @@
         if (z && r0 > 40) {
           svg.append(textSvg(cx, cy - 2, vnitrni(p, z.hodnota), {kotva:'middle', barva:'#173981', velikost:Math.min(28, r0 * .42), trida:'vyd-stred'}));
           svg.append(textSvg(cx, cy + 16, zkrat(z.kratce, r0 * 1.7, 6.6), {kotva:'middle', velikost:11}));
-          const celek = p.median ? 'medián podílů' : jednotka(p) === 'podil' ? 'z ' + kratke.format(p.celek / 1000) + ' mld. ' + mena(p.country) :
-            'z ' + kratke.format(celekV(p) / 1000) + ' mld. ' + menaP(p);
+          const celek = p.median ? L('medián podílů', 'median of shares') : jednotka(p) === 'podil' ? L('z ', 'of ') + kratke.format(p.celek / 1000) + MLD + mena(p.country) :
+            L('z ', 'of ') + kratke.format(celekV(p) / 1000) + MLD + menaP(p);
           svg.append(textSvg(cx, cy + 32, zkrat(celek, r0 * 1.8, 6.6), {kotva:'middle', velikost:11}));
         }
       });
@@ -282,8 +284,8 @@
         const bw = vedle ? W / 2 - 6 : W, x0 = vedle ? i * (W / 2 + 6) : 0, y0 = vedle ? 0 : i * bunkaH;
         const meritko = stejnaJednotka && panely.length === 2 ? Math.sqrt(celekV(p) / maxCelek) : 1;
         const tw = bw * meritko, th = (bunkaH - 30) * meritko;
-        svg.append(textSvg(x0, y0 + 16, p.nazev + (p.median ? ' · ' + p.n + ' států' : '') +
-          (jednotka(p) !== 'podil' ? ' · ' + kratke.format(celekV(p) / 1000) + ' mld. ' + menaP(p) : ''), {barva:INKOUST, velikost:13, tucne:true}));
+        svg.append(textSvg(x0, y0 + 16, p.nazev + (p.median ? ' · ' + p.n + L(' států', ' countries') : '') +
+          (jednotka(p) !== 'podil' ? ' · ' + kratke.format(celekV(p) / 1000) + MLD + menaP(p) : ''), {barva:INKOUST, velikost:13, tucne:true}));
         const polozky = p.skupiny.map((g) => ({...g, hodnota:hodnotaV(p, g), v:hodnotaV(p, g)})).filter((g) => g.v > 0).sort((a, b) => b.v - a.v);
         for (const t of ctverce(polozky, x0, y0 + 26, tw, th)) {
           const uvnitr = [el('rect', {x:t.x, y:t.y, width:Math.max(0, t.w), height:Math.max(0, t.h), fill:t.barva, stroke:POVRCH, 'stroke-width':2})];
@@ -303,7 +305,7 @@
               a.append(g);
               napojBublinu(a, bublina, obal, () => [S.html('strong', '', d.name), radek(t.name),
                 radek(p.kratce + ' · ' + plne(p, jednotka(p) === 'podil' ? d.castka / p.celek * 100 : d.v)),
-                S.html('small', '', deps.chartPercent(d.castka / t.castka * 100) + ' účelu')]);
+                S.html('small', '', deps.chartPercent(d.castka / t.castka * 100) + L(' účelu', ' of the function'))]);
               svg.append(a);
             });
             svg.append(el('rect', {x:t.x + 1, y:t.y + 1, width:t.w - 2, height:t.h - 2, fill:'none', stroke:INKOUST, 'stroke-width':2, 'pointer-events':'none'}));
@@ -313,7 +315,7 @@
         }
       });
       const bezRozpisu = panely.filter((p) => !p.skupiny.find((g) => g.code === zvyrazneny)?.deti).map((p) => p.nazev);
-      if (rozpis && bezRozpisu.length) poznamky.push(bezRozpisu.join(', ') + ' · pro účel „' + ucelNazev + '“ chybí úplný rozpis podskupin.');
+      if (rozpis && bezRozpisu.length) poznamky.push(bezRozpisu.join(', ') + L(' · pro účel „' + ucelNazev + '“ chybí úplný rozpis podskupin.', ' · no complete breakdown into subgroups for “' + ucelNazev + '”.'));
     } else {
       // Skládané pruhy: jeden pruh na stát nebo rok.
       const vyskaPruhu = Math.round(S.vyska(44, panel)), krok = vyskaPruhu + 44;
@@ -324,8 +326,8 @@
       H = panely.length * krok + 30;
       panely.forEach((p, i) => {
         const y = i * krok + 24;
-        svg.append(textSvg(0, y - 8, p.nazev + (p.median ? ' · ' + p.n + ' států' : '') +
-          (jednotka(p) !== 'podil' ? ' · ' + kratke.format(celekV(p) / 1000) + ' mld. ' + menaP(p) : ''), {barva:INKOUST, velikost:13, tucne:true}));
+        svg.append(textSvg(0, y - 8, p.nazev + (p.median ? ' · ' + p.n + L(' států', ' countries') : '') +
+          (jednotka(p) !== 'podil' ? ' · ' + kratke.format(celekV(p) / 1000) + MLD + menaP(p) : ''), {barva:INKOUST, velikost:13, tucne:true}));
         const seznam = casti(p), soucet = seznam.reduce((s, g) => s + g.hodnota, 0);
         const sirka = castky ? osa(celekV(p)) - x0 : x1 - x0;
         let x = x0;
@@ -347,10 +349,10 @@
       for (const v of znacky) {
         const x = castky ? osa(v) : x0 + v / 100 * (x1 - x0);
         osaG.append(el('line', {x1:x, x2:x, y1:yOsy - 4, y2:yOsy}),
-          textSvg(Math.min(Math.max(x, 14), W - 20), yOsy + 15, castky ? S.popisOsy(v / 1000) : v + ' %', {kotva:'middle', velikost:11}));
+          textSvg(Math.min(Math.max(x, 14), W - 20), yOsy + 15, castky ? S.popisOsy(v / 1000) : v + PROC, {kotva:'middle', velikost:11}));
       }
       osaG.append(el('line', {x1:x0, x2:x1, y1:yOsy - 4, y2:yOsy - 4}));
-      if (castky) osaG.append(textSvg(x1, yOsy + 28, 'mld. ' + menaP(panelA), {kotva:'end', velikost:11}));
+      if (castky) osaG.append(textSvg(x1, yOsy + 28, L('mld. ', 'bn ') + menaP(panelA), {kotva:'end', velikost:11}));
       svg.append(osaG);
       if (castky) H += 14;
     }
@@ -362,12 +364,13 @@
     if (poznamky.length) panel.append(S.html('p', 'vyd-poznamka', poznamky.join(' ')));
     panel.append(legenda(panely, {zvyrazneny, samostatne, hodnotaV, plne, jednotka, href, chartPercent:deps.chartPercent}));
 
-    const csv = [['Rok', 'Stát', 'Kód COFOG', 'Účel', 'Měna', 'Částka (mil. národní měny)', 'Částka (mil. EUR)', 'Podíl (%)']];
+    const csv = [L(['Rok', 'Stát', 'Kód COFOG', 'Účel', 'Měna', 'Částka (mil. národní měny)', 'Částka (mil. EUR)', 'Podíl (%)'],
+      ['Year', 'Country', 'COFOG code', 'Function', 'Currency', 'Amount (million, national currency)', 'Amount (million EUR)', 'Share (%)'])];
     for (const p of panely) for (const g of p.skupiny) {
       csv.push([p.year, p.nazev, g.code, g.name, p.median ? '' : p.country.currency, g.castka, g.eur, g.podil]);
       if (!p.median && g.deti) for (const d of g.deti) csv.push([p.year, p.nazev, d.code, d.name, p.country.currency, d.castka, d.eur, d.castka / p.celek * 100]);
     }
-    ctx.csvButton(csv, 'slozeni-vydaju-' + country.code + '-' + year);
+    ctx.csvButton(csv, L('slozeni-vydaju-', 'spending-composition-') + country.code + '-' + year);
   }
 
   function popiskyDlazdice(t, p, vnitrni, znak = 7) {
@@ -390,7 +393,7 @@
     const wrap = S.html('div', 'vyd-legenda');
     const t = S.html('table', 'vyd-tabulka');
     const hlava = S.html('tr');
-    hlava.append(S.html('th', '', 'Účel'), ...panely.map((p) => S.html('th', 'cislo', p.kratce)));
+    hlava.append(S.html('th', '', L('Účel', 'Function')), ...panely.map((p) => S.html('th', 'cislo', p.kratce)));
     const thead = S.html('thead'); thead.append(hlava);
     const tbody = S.html('tbody');
     for (const u of UCELY) {
@@ -403,7 +406,7 @@
       a.append(S.html('span', 'vyd-dlouhy', g0?.name || u.kratce), S.html('span', 'vyd-kratky', u.kratce));
       a.href = href({ukazatel:'ucel.' + u.code});
       if (u.code === zvyrazneny) a.setAttribute('aria-current', 'true');
-      a.title = 'Zvýraznit účel ' + (g0?.name || u.kratce);
+      a.title = L('Zvýraznit účel ', 'Highlight ') + (g0?.name || u.kratce);
       const vnitrek = S.html('span', 'vyd-nazev-in');
       vnitrek.append(klic, a);
       td.append(vnitrek);
@@ -418,7 +421,7 @@
     }
     t.append(thead, tbody);
     wrap.append(t);
-    if (samostatne && samostatne.size < 10) wrap.append(S.html('p', 'vyd-poznamka', 'Šedě podložené účely jsou v grafu sečtené jako „Ostatní účely“.'));
+    if (samostatne && samostatne.size < 10) wrap.append(S.html('p', 'vyd-poznamka', L('Šedě podložené účely jsou v grafu sečtené jako „Ostatní účely“.', 'Functions on a grey background are added together in the chart as “Other functions”.')));
     return wrap;
   }
 
@@ -467,17 +470,24 @@
   }
 
   S.registruj({
-    id:'prstenec', nazev:'Složení výdajů', vsechnyRoky:true, poradi:5,
+    id:'prstenec', nazev:L('Složení výdajů', 'Spending composition'), vsechnyRoky:true, poradi:5,
     ikona:'M10 2a7.5 7.5 0 1 0 .1 0 M10 6a3.5 3.5 0 1 0 .1 0 M10 2v4 M14 10h3.5',
     kdy:({section}) => section.id === 'ucel',
     kresli:poSirce(kresliSlozeni),
-    metoda:'Graf rozkládá veřejné výdaje prvního státu na deset účelů COFOG. Barva patří vždy stejnému účelu, ' +
+    metoda:L('Graf rozkládá veřejné výdaje prvního státu na deset účelů COFOG. Barva patří vždy stejnému účelu, ' +
       'modré odstíny mají čtyři obvykle největší účely, šedé ostatní. Zvolíš formu (prstenec, dlaždice, pruhy), ' +
       'počet samostatných účelů (zbylé se sečtou do „Ostatních účelů“) a podíl nebo částku. Srovnání se týká ' +
       'porovnávaného státu, mediánu EU27 nebo jiného roku. Medián EU27 se počítá pro každý účel zvlášť, ' +
       'proto se jeho podíly nemusí sečíst na 100 % a nemá částky. Dlaždice mají plochu úměrnou hodnotě, ' +
       'při částkách ve stejné měně i velikost celé mapy. Výběr účelu ho zvýrazní; u dlaždic lze rozbalit jeho podskupiny. ' +
-      'Graf vyžaduje úplný a součtově ověřený rozpis všech deseti účelů.'
+      'Graf vyžaduje úplný a součtově ověřený rozpis všech deseti účelů.',
+      'The chart splits the public expenditure of the first country into the ten COFOG functions. Each function always keeps its colour: ' +
+      'the five that are usually largest have distinct colours, the others are grey. You can choose the form (ring, tiles, bars), ' +
+      'the number of functions shown separately (the rest are added up as “Other functions”) and a share or an amount. The comparison is with ' +
+      'the other country, the EU27 median or another year. The EU27 median is calculated for each function separately, ' +
+      'so its shares need not add up to 100% and it has no amounts. The area of each tile is proportional to its value, ' +
+      'and for amounts in the same currency so is the size of the whole chart. Selecting a function highlights it, and with tiles its subgroups can be expanded. ' +
+      'The chart needs a complete breakdown into all ten functions that adds up to the total.')
   });
 
   // ---------- Složení v čase ----------
@@ -493,19 +503,19 @@
     const chybi = obdobi.filter((y) => !data.get(y));
     // Osa začíná prvním a končí posledním rokem s úplným rozpisem; mezery uvnitř zůstanou.
     const roky = platne.length ? obdobi.slice(obdobi.indexOf(platne[0]), obdobi.indexOf(platne.at(-1)) + 1) : obdobi;
-    const jednotka = mira === 'podil' ? '%' : 'mld. ' + (mira === 'eur' ? 'EUR' : mena(country));
+    const jednotka = mira === 'podil' ? '%' : L('mld. ', 'bn ') + (mira === 'eur' ? 'EUR' : mena(country));
     const hodnota = (g) => mira === 'podil' ? g.podil : (mira === 'eur' ? g.eur : g.castka) / 1000;
     const plne = (v) => v == null ? '—' : mira === 'podil' ? deps.chartPercent(v) : deps.number(v) + ' ' + jednotka;
 
-    ctx.heading('Složení výdajů v čase', [country.name, roky.length ? roky[0] + '–' + roky.at(-1) : '', 'COFOG'].filter(Boolean).join(' · '));
+    ctx.heading(L('Složení výdajů v čase', 'Composition of expenditure over time'), [country.name, roky.length ? roky[0] + '–' + roky.at(-1) : '', 'COFOG'].filter(Boolean).join(' · '));
     panel.append(S.lista(
-      S.prepinac('Forma', 'vyd-tvar', [[null, 'Plocha'], ['sloupce', 'Sloupce']], tvar === 'plocha' ? null : tvar, href),
-      S.prepinac('Hodnota', 'vyd-mira', [[null, 'Podíl 100 %'], ['castka', 'Částka · ' + mena(country)], ['eur', 'EUR']], mira === 'podil' ? null : mira, href),
-      S.vyber('Zvýraznit účel', 'ukazatel', UCELY.map((u) => ['ucel.' + u.code, u.kratce]),
+      S.prepinac(L('Forma', 'Form'), 'vyd-tvar', [[null, L('Plocha', 'Area')], ['sloupce', L('Sloupce', 'Columns')]], tvar === 'plocha' ? null : tvar, href),
+      S.prepinac(L('Hodnota', 'Value'), 'vyd-mira', [[null, L('Podíl 100 %', 'Share 100%')], ['castka', L('Částka · ', 'Amount · ') + mena(country)], ['eur', 'EUR']], mira === 'podil' ? null : mira, href),
+      S.vyber(L('Zvýraznit účel', 'Highlight function'), 'ukazatel', UCELY.map((u) => ['ucel.' + u.code, u.kratce]),
         'ucel.' + (zvyrazneny || 'GF07'), (z) => href({ukazatel:z.ukazatel || 'ucel.GF07'}))
     ));
     if (!platne.length) {
-      panel.append(S.html('p', '', country.name + ' · v tomto období chybí úplný, součtově ověřený rozpis deseti účelů.'));
+      panel.append(S.html('p', '', country.name + L(' · v tomto období chybí úplný, součtově ověřený rozpis deseti účelů.', ' · in this period there is no complete breakdown into the ten functions that adds up to the total.')));
       return;
     }
 
@@ -520,14 +530,14 @@
     const pasmo = (x1 - x0) / n;
     const xRok = (i) => tvar === 'sloupce' ? x0 + (i + .5) * pasmo : n === 1 ? (x0 + x1) / 2 : x0 + i * (x1 - x0) / (n - 1);
     const svg = el('svg', {class:'graf-hlavni vyd-cas', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Složení veřejných výdajů v čase · ' + country.name});
+      'aria-label':L('Složení veřejných výdajů v čase · ', 'Composition of public expenditure over time · ') + country.name});
 
     // Mřížka a osy
     const mrizka = el('g', {class:'graf-mrizka'});
     for (const v of ys.znacky) {
       if (v > ys.domena[1] + 1e-9) continue;
       mrizka.append(el('line', {x1:x0, x2:x1, y1:ys(v), y2:ys(v), class:v === 0 ? 'nula' : null}),
-        textSvg(x0 - 6, ys(v) + 4, S.popisOsy(v) + (mira === 'podil' ? ' %' : ''), {kotva:'end', velikost:11}));
+        textSvg(x0 - 6, ys(v) + 4, S.popisOsy(v) + (mira === 'podil' ? PROC : ''), {kotva:'end', velikost:11}));
     }
     svg.append(mrizka);
     const krokPopisu = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((x1 - x0) / 46))));
@@ -622,7 +632,7 @@
         // Zvýrazněný účel má popisek vždy, sousední mu případně ustoupí.
         if (u !== hlavni && (ys(a) - ys(b) < 13 || (hlavni && Math.abs(ym - stred(hlavni)) < 13))) continue;
         svg.append(el('line', {x1:xl - 6, x2:xl - 2, y1:ym, y2:ym, stroke:'#8fa6c4'}),
-          textSvg(xl, ym + 4, zkrat(u.kratce, 108, 6.6) + ' ' + (mira === 'podil' ? procenta1.format(v) : kratke.format(v)),
+          textSvg(xl, ym + 4, zkrat(u.kratce, L(108, 118), 6.6) + ' ' + (mira === 'podil' ? procenta1.format(v) : kratke.format(v)),
             {velikost:11, barva:u.code === zvyrazneny ? INKOUST : null, tucne:u.code === zvyrazneny}));
       }
     }
@@ -633,23 +643,23 @@
     const zasahy = el('g');
     const obsah = (y) => {
       const h = hranice.get(y);
-      if (!h) return [S.html('strong', '', y), radek('Chybí úplný rozpis účelů')];
+      if (!h) return [S.html('strong', '', y), radek(L('Chybí úplný rozpis účelů', 'No complete breakdown by function'))];
       const out = [S.html('strong', '', country.name + ' · ' + y)];
       for (const u of [...UCELY].reverse()) {
         const [, , v, g] = h[u.code];
-        const r = radek(u.kratce + ' · ' + plne(v) + (mira !== 'podil' ? ' · ' + procenta1.format(g.podil) + ' %' : ''), 'mono');
+        const r = radek(u.kratce + ' · ' + plne(v) + (mira !== 'podil' ? ' · ' + procenta1.format(g.podil) + PROC : ''), 'mono');
         if (u.code === zvyrazneny) r.style.fontWeight = '700';
         out.push(r);
       }
       const d = data.get(y);
-      out.push(S.html('small', '', 'Celkem ' + deps.number((mira === 'eur' ? d.celekEur : d.celek) / 1000) + ' mld. ' + (mira === 'eur' ? 'EUR' : mena(country))));
+      out.push(S.html('small', '', L('Celkem ', 'Total ') + deps.number((mira === 'eur' ? d.celekEur : d.celek) / 1000) + MLD + (mira === 'eur' ? 'EUR' : mena(country))));
       return out;
     };
     roky.forEach((y, i) => {
       const xa = tvar === 'sloupce' ? x0 + i * pasmo : i === 0 ? x0 - 4 : (xRok(i - 1) + xRok(i)) / 2;
       const xb = tvar === 'sloupce' ? x0 + (i + 1) * pasmo : i === n - 1 ? x1 + 4 : (xRok(i) + xRok(i + 1)) / 2;
       const r = el('rect', {x:xa, y:yt, width:Math.max(1, xb - xa), height:yb - yt, fill:'transparent', tabindex:0, class:'vyd-rok',
-        role:'img', 'aria-label':y + ' · ' + (hranice.get(y) ? UCELY.map((u) => u.kratce + ' ' + plne(hranice.get(y)[u.code][2])).join(', ') : 'chybí úplný rozpis')});
+        role:'img', 'aria-label':y + ' · ' + (hranice.get(y) ? UCELY.map((u) => u.kratce + ' ' + plne(hranice.get(y)[u.code][2])).join(', ') : L('chybí úplný rozpis', 'no complete breakdown'))});
       const ukaz = () => { voditko.setAttribute('x1', xRok(i)); voditko.setAttribute('x2', xRok(i)); voditko.setAttribute('visibility', 'visible'); };
       r.addEventListener('pointerenter', (e) => { ukaz(); bublina.ukazU(obsah(y), e); });
       r.addEventListener('pointermove', (e) => bublina.ukazU(obsah(y), e));
@@ -673,13 +683,13 @@
     obal.append(svg);
 
     const pozn = [];
-    if (chybi.length) pozn.push('Bez úplného rozpisu' + (mira === 'eur' ? ' v eurech' : '') + ': ' + chybi.join(', ') + '.');
-    if (mira !== 'podil') pozn.push('Částky jsou v běžných cenách, bez očištění o inflaci.');
+    if (chybi.length) pozn.push(L('Bez úplného rozpisu', 'No complete breakdown') + (mira === 'eur' ? L(' v eurech', ' in euros') : '') + ': ' + chybi.join(', ') + '.');
+    if (mira !== 'podil') pozn.push(L('Částky jsou v běžných cenách, bez očištění o inflaci.', 'Amounts are in current prices, not adjusted for inflation.'));
     if (pozn.length) panel.append(S.html('p', 'vyd-poznamka', pozn.join(' ')));
 
     // Legenda a tabulka: barva → účel, kliknutí zvýrazní účel.
     const leg = S.html('nav', 'vyd-klice');
-    leg.setAttribute('aria-label', 'Účely výdajů');
+    leg.setAttribute('aria-label', L('Účely výdajů', 'Expenditure functions'));
     for (const u of UCELY) {
       const a = S.html('a', 'vyd-klic-odkaz');
       a.href = href({ukazatel:'ucel.' + u.code});
@@ -691,20 +701,25 @@
       leg.append(a);
     }
     panel.append(leg);
-    const csv = [['Stát', 'Rok', 'Kód COFOG', 'Účel', 'Měna', 'Částka (mil. národní měny)', 'Částka (mil. EUR)', 'Podíl (%)']];
+    const csv = [L(['Stát', 'Rok', 'Kód COFOG', 'Účel', 'Měna', 'Částka (mil. národní měny)', 'Částka (mil. EUR)', 'Podíl (%)'],
+      ['Country', 'Year', 'COFOG code', 'Function', 'Currency', 'Amount (million, national currency)', 'Amount (million EUR)', 'Share (%)'])];
     for (const y of platne) for (const g of data.get(y).skupiny) csv.push([country.name, y, g.code, g.name, country.currency, g.castka, g.eur, g.podil]);
-    ctx.csvButton(csv, 'slozeni-vydaju-v-case-' + country.code);
+    ctx.csvButton(csv, L('slozeni-vydaju-v-case-', 'composition-over-time-') + country.code);
   }
 
   S.registruj({
-    id:'skladba-cas', nazev:'Složení v čase', rada:true, poradi:30,
+    id:'skladba-cas', nazev:L('Složení v čase', 'Composition over time'), rada:true, poradi:30,
     ikona:'M2 16h18 M2 16l5-4 5 1 8-5v8z M2 11l5-4 5 1 8-5',
     kdy:({section, time}) => time && section.id === 'ucel',
     kresli:poSirce(kresliCas),
-    metoda:'Každý pás je jeden účel COFOG prvního státu; pásy jsou vždy ve stejném pořadí a barvě, ' +
+    metoda:L('Každý pás je jeden účel COFOG prvního státu; pásy jsou vždy ve stejném pořadí a barvě, ' +
       'sociální ochrana leží dole. Při podílech má každý rok výšku 100 %, při částkách výška ukazuje celkové výdaje ' +
       'v běžných cenách. Zvýrazněný účel má obrys, ostatní jsou utlumené. Rok bez úplného, součtově ověřeného rozpisu ' +
-      'plochu přeruší. Najetím nebo šipkami po rocích zobrazíš hodnoty všech účelů.'
+      'plochu přeruší. Najetím nebo šipkami po rocích zobrazíš hodnoty všech účelů.',
+      'Each band is one COFOG function of the first country. The bands always keep the same order and colour, ' +
+      'with social protection at the bottom. With shares every year is 100% high, with amounts the height shows total expenditure ' +
+      'in current prices. The highlighted function is outlined and the others are muted. A year without a complete breakdown that adds up ' +
+      'to the total leaves a gap. Hover over the years or move between them with the arrow keys to see the values of all functions.')
   });
 
   // ---------- Saldo jako vodopád ----------
@@ -728,25 +743,25 @@
       }
       polozky.sort((a, b) => b.v - a.v);
       const rozepsano = polozky.reduce((s, p) => s + p.v, 0), zbytek = celek - rozepsano;
-      if (polozky.length && Math.abs(zbytek) > Math.abs(celek) * .005) polozky.push({code:'-', name:'Nerozepsáno ve zdroji', v:zbytek, nerozepsano:true});
+      if (polozky.length && Math.abs(zbytek) > Math.abs(celek) * .005) polozky.push({code:'-', name:L('Nerozepsáno ve zdroji', 'Not itemised in the source'), v:zbytek, nerozepsano:true});
       const limit = vse ? Infinity : 6;
       if (polozky.length > limit) {
         const hlavni = polozky.filter((p) => !p.nerozepsano).slice(0, limit - 1);
         const ostatni = polozky.filter((p) => !hlavni.includes(p));
-        polozky = [...hlavni, {code:'+', name:(id === 'prijmy' ? 'Další příjmy' : 'Další výdaje') + ' (' + ostatni.length + ')', v:ostatni.reduce((s, p) => s + p.v, 0), clenove:ostatni}];
+        polozky = [...hlavni, {code:'+', name:(id === 'prijmy' ? L('Další příjmy', 'Other revenue') : L('Další výdaje', 'Other expenditure')) + ' (' + ostatni.length + ')', v:ostatni.reduce((s, p) => s + p.v, 0), clenove:ostatni}];
       }
       return {celek, polozky, sec, cells};
     };
     const P = strana('prijmy', 'TR'), V = strana('vydaje', 'TE');
     const menaT = eur ? 'EUR' : mena(country);
-    ctx.heading('Saldo jako vodopád', country.name + ' · ' + year + ' · mld. ' + menaT);
+    ctx.heading(L('Saldo jako vodopád', 'Balance waterfall'), country.name + ' · ' + year + L(' · mld. ', ' · bn ') + menaT);
     panel.append(S.lista(
-      S.prepinac('Měna', 'vyd-mena', [[null, mena(country)], ['eur', 'EUR']], eur ? 'eur' : null, href),
-      S.prepinac('Položky', 'vyd-polozky', [[null, 'Hlavní'], ['vse', 'Všechny']], vse ? 'vse' : null, href)
+      S.prepinac(L('Měna', 'Currency'), 'vyd-mena', [[null, mena(country)], ['eur', 'EUR']], eur ? 'eur' : null, href),
+      S.prepinac(L('Položky', 'Items'), 'vyd-polozky', [[null, L('Hlavní', 'Main')], ['vse', L('Všechny', 'All')]], vse ? 'vse' : null, href)
     ));
     if (!P || !V) {
-      panel.append(S.html('p', '', 'Pro ' + country.name + ' v roce ' + year + ' chybí ' + (!P && !V ? 'celkové příjmy i výdaje' : !P ? 'celkové příjmy' : 'celkové výdaje') +
-        (eur ? ' v eurech.' : '.')));
+      panel.append(S.html('p', '', L('Pro ' + country.name + ' v roce ' + year + ' chybí ' + (!P && !V ? 'celkové příjmy i výdaje' : !P ? 'celkové příjmy' : 'celkové výdaje'),
+        country.name + ' has no data on ' + (!P && !V ? 'total revenue and expenditure' : !P ? 'total revenue' : 'total expenditure') + ' for ' + year) + (eur ? L(' v eurech.', ' in euros.') : '.')));
       return;
     }
     const saldo = P.celek - V.celek;
@@ -754,11 +769,11 @@
     const kroky = [];
     let hladina = 0;
     for (const p of P.polozky) { kroky.push({...p, typ:'prijem', a:hladina, b:hladina + p.v}); hladina += p.v; }
-    kroky.push({code:'TR', name:'Příjmy celkem', v:P.celek, typ:'soucet', a:0, b:P.celek});
+    kroky.push({code:'TR', name:L('Příjmy celkem', 'Total revenue'), v:P.celek, typ:'soucet', a:0, b:P.celek});
     hladina = P.celek;
     for (const p of V.polozky) { kroky.push({...p, typ:'vydaj', a:hladina, b:hladina - p.v}); hladina -= p.v; }
-    kroky.push({code:'TE', name:'Výdaje celkem', v:V.celek, typ:'soucet-vydaje', a:0, b:V.celek, jenPopis:true});
-    kroky.push({code:'SALDO', name:saldo >= 0 ? 'Přebytek' : 'Schodek', v:saldo, typ:'saldo', a:0, b:saldo});
+    kroky.push({code:'TE', name:L('Výdaje celkem', 'Total expenditure'), v:V.celek, typ:'soucet-vydaje', a:0, b:V.celek, jenPopis:true});
+    kroky.push({code:'SALDO', name:saldo >= 0 ? L('Přebytek', 'Surplus') : L('Schodek', 'Deficit'), v:saldo, typ:'saldo', a:0, b:saldo});
 
     const obal = plocha(panel), bublina = S.bublina(obal);
     const W = Math.max(280, panel.clientWidth - 2), uzke = W < 560;
@@ -770,7 +785,7 @@
     const xs = S.linearni(lo / 1000, hi / 1000, [x0, x1], {nula:true});
     const X = (v) => xs(v / 1000);
     const svg = el('svg', {class:'graf-hlavni vyd-vodopad', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Saldo jako vodopád · ' + country.name + ' · ' + year});
+      'aria-label':L('Saldo jako vodopád · ', 'Balance waterfall · ') + country.name + ' · ' + year});
     const mrizka = el('g', {class:'graf-mrizka'});
     for (const v of xs.znacky) {
       mrizka.append(el('line', {x1:xs(v), x2:xs(v), y1:4, y2:H - 26, class:v === 0 ? 'nula' : null}),
@@ -798,35 +813,39 @@
       g.append(uzke ? textSvg(W - 4, y + 12, hodnota, {kotva:'end', velikost:11.5, barva:INKOUST}) :
         textSvg(vpravo, yBar + vys / 2 + 4, hodnota, {velikost:11.5, barva:INKOUST}));
       const zaklad = k.typ === 'prijem' ? P.celek : k.typ === 'vydaj' ? V.celek : null;
-      const popis = [k.name, desetiny.format(k.v / 1000) + ' mld. ' + menaT, zaklad ? deps.chartPercent(k.v / zaklad * 100) + (k.typ === 'prijem' ? ' příjmů' : ' výdajů') : null]
+      const popis = [k.name, desetiny.format(k.v / 1000) + MLD + menaT, zaklad ? deps.chartPercent(k.v / zaklad * 100) + (k.typ === 'prijem' ? L(' příjmů', ' of revenue') : L(' výdajů', ' of expenditure')) : null]
         .filter(Boolean).join(' · ');
       const a = el('a', {href:k.sec && !['+', '-'].includes(k.code) ? href({ukazatel:k.sec.id + '.' + k.code, typ:null}) : '#vyd-vodopad', class:'vyd-znacka', 'aria-label':popis});
       if (!k.sec || ['+', '-'].includes(k.code)) a.addEventListener('click', (e) => e.preventDefault());
       a.append(g);
       napojBublinu(a, bublina, obal, () => {
-        const out = [S.html('strong', '', k.name), radek(desetiny.format(k.v / 1000) + ' mld. ' + menaT, 'mono')];
-        if (zaklad) out.push(radek(deps.chartPercent(k.v / zaklad * 100) + (k.typ === 'prijem' ? ' celkových příjmů' : ' celkových výdajů')));
-        if (k.typ === 'saldo') out.push(radek(deps.chartPercent(saldo / V.celek * 100) + ' výdajů'));
+        const out = [S.html('strong', '', k.name), radek(desetiny.format(k.v / 1000) + MLD + menaT, 'mono')];
+        if (zaklad) out.push(radek(deps.chartPercent(k.v / zaklad * 100) + (k.typ === 'prijem' ? L(' celkových příjmů', ' of total revenue') : L(' celkových výdajů', ' of total expenditure'))));
+        if (k.typ === 'saldo') out.push(radek(deps.chartPercent(saldo / V.celek * 100) + L(' výdajů', ' of expenditure')));
         if (k.clenove) out.push(S.html('small', '', k.clenove.map((c) => c.name).join(', ')));
         return out;
       });
       svg.append(a);
     });
     obal.append(svg);
-    panel.append(S.html('p', 'vyd-poznamka', 'Saldo = příjmy celkem − výdaje celkem ze stejných tabulek. Může se lišit od salda EDP v souhrnu státu.'));
-    const csv = [['Stát', 'Rok', 'Krok', 'Kód', 'Položka', 'Částka (mil. ' + (eur ? 'EUR' : country.currency) + ')']];
-    for (const k of kroky) csv.push([country.name, year, k.typ, k.code, k.name, k.v]);
-    ctx.csvButton(csv, 'vodopad-salda-' + country.code + '-' + year);
+    panel.append(S.html('p', 'vyd-poznamka', L('Saldo = příjmy celkem − výdaje celkem ze stejných tabulek. Může se lišit od salda EDP v souhrnu státu.', 'Balance = total revenue − total expenditure from the same tables. It may differ from the EDP balance in the country summary.')));
+    const csv = [[...L(['Stát', 'Rok', 'Krok', 'Kód', 'Položka'], ['Country', 'Year', 'Step', 'Code', 'Item']), L('Částka (mil. ', 'Amount (million ') + (eur ? 'EUR' : country.currency) + ')']];
+    for (const k of kroky) csv.push([country.name, year, L(k.typ, {prijem:'revenue', soucet:'total revenue', vydaj:'expenditure', 'soucet-vydaje':'total expenditure', saldo:'balance'}[k.typ]), k.code, k.name, k.v]);
+    ctx.csvButton(csv, L('vodopad-salda-', 'balance-waterfall-') + country.code + '-' + year);
   }
 
   S.registruj({
-    id:'vodopad', nazev:'Saldo jako vodopád', poradi:60,
+    id:'vodopad', nazev:L('Saldo jako vodopád', 'Balance waterfall'), poradi:60,
     ikona:'M2 16h18 M3 15V11h3v4 M7 11V6h3v5 M11 6h3v6 M15 12h3v3',
     kdy:({section, time}) => !time && STRANY.includes(section.id),
     kresli:poSirce(kresliVodopad),
-    metoda:'Vodopád začíná na nule. Modré pruhy přidávají hlavní druhy příjmů prvního státu až k celkovým příjmům, ' +
+    metoda:L('Vodopád začíná na nule. Modré pruhy přidávají hlavní druhy příjmů prvního státu až k celkovým příjmům, ' +
       'oranžové pruhy odečítají druhy výdajů. Poslední pruh je saldo: přebytek míří doprava, schodek doleva od nuly. ' +
       'Položky jsou seřazené podle velikosti; drobné se sečtou do „Dalších příjmů“ a „Dalších výdajů“. Rozdíl mezi celkem a součtem položek ' +
-      'je přerušovaně jako „Nerozepsáno ve zdroji“. Částky jsou v miliardách národní měny nebo eur.'
+      'je přerušovaně jako „Nerozepsáno ve zdroji“. Částky jsou v miliardách národní měny nebo eur.',
+      'The waterfall starts at zero. Blue bars add the main types of revenue of the first country up to total revenue, ' +
+      'red bars subtract the types of expenditure. The last bar is the balance: a surplus points right from zero, a deficit left. ' +
+      'Items are sorted by size and small ones are added up as “Other revenue” and “Other expenditure”. The difference between the total and the sum of items ' +
+      'is shown with a dashed outline as “Not itemised in the source”. Amounts are in billions of national currency or euros.')
   });
 })();

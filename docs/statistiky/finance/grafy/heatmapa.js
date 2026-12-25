@@ -4,11 +4,12 @@
 // Volby v adrese: tep-razeni, tep-staty, tep-barva, tep-skala, tep-stred.
 (() => {
   const G = StatGrafy;
+  const {L, locale, mnozne} = StatJazyk;
   const TRIDY = 5;
   const poradiOblasti = ['evropa', 'asie', 'afrika', 'amerika', 'oceanie', 'jine'];
-  const nazevOblasti = (o) => G.oblastiNazvy[o] || 'Ostatní';
-  const abeceda = new Intl.Collator('cs');
-  const kratke = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
+  const nazevOblasti = (o) => G.oblastiNazvy[o] || L('Ostatní', 'Other');
+  const abeceda = new Intl.Collator(locale);
+  const kratke = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
 
   // Barevná škála pro hodnoty měřené veličiny: sekvenční, nebo divergentní kolem nuly.
   function skala(hodnoty, divergentni, obratit) {
@@ -57,7 +58,7 @@
     const {params, period, series, item, primary, peer, deps} = ctx;
     const href = deps.href, roky = period.filter((y) => series.has(y));
     const hodnota = (v) => deps.chartValue(v, item);
-    const jednotkaZmeny = !item.unit || item.unit.startsWith('%') ? 'p. b.' : item.unit;
+    const jednotkaZmeny = !item.unit || item.unit.startsWith('%') ? L('p. b.', 'pp') : item.unit;
     const prvni = primary?.country?.code, druhy = peer?.code;
 
     // ---------- Volby ----------
@@ -130,17 +131,17 @@
     radky = vypis.polozky;
 
     // ---------- Ovládání ----------
-    const vyberVolby = [['', 'Všechny státy'], ['eu', 'EU27'], ...Object.entries(G.oblastiNazvy), ['prvnich10', 'Prvních 10'], ['prvnich20', 'Prvních 20'], ['prvnich40', 'Prvních 40']];
+    const vyberVolby = [['', L('Všechny státy', 'All countries')], ['eu', 'EU27'], ...Object.entries(G.oblastiNazvy), ['prvnich10', L('Prvních 10', 'Top 10')], ['prvnich20', L('Prvních 20', 'Top 20')], ['prvnich40', L('Prvních 40', 'Top 40')]];
     panel.append(G.lista(
-      G.vyber('Státy', 'tep-staty', vyberVolby, vyberStatu === 'vse' ? '' : vyberStatu, href),
-      G.vyber('Řadit podle', 'tep-razeni', [['', 'Poslední hodnoty'], ['prumer', 'Průměru za období'], ['zmena', 'Změny za období'], ['abeceda', 'Abecedy'], ['oblast', 'Oblasti světa']], razeni === 'posledni' ? '' : razeni, href),
-      G.prepinac('Barva', 'tep-barva', [[null, 'Hodnota'], ['zmena', 'Meziroční změna'], ['poradi', 'Pořadí v roce']], rezim === 'hodnota' ? null : rezim, href),
-      G.prepinac('Škála', 'tep-skala', [[null, 'Pětiny'], ['spojita', 'Spojitá']], kvantily ? null : 'spojita', href),
-      rezim === 'hodnota' ? G.prepinac('Střed', 'tep-stred', [[null, 'Nula'], ['median', 'Medián EU27']], stredMedian ? 'median' : null, href) : null
+      G.vyber(L('Státy', 'Countries'), 'tep-staty', vyberVolby, vyberStatu === 'vse' ? '' : vyberStatu, href),
+      G.vyber(L('Řadit podle', 'Sort by'), 'tep-razeni', [['', L('Poslední hodnoty', 'Latest value')], ['prumer', L('Průměru za období', 'Average over the period')], ['zmena', L('Změny za období', 'Change over the period')], ['abeceda', L('Abecedy', 'Name')], ['oblast', L('Oblasti světa', 'World region')]], razeni === 'posledni' ? '' : razeni, href),
+      G.prepinac(L('Barva', 'Colour'), 'tep-barva', [[null, L('Hodnota', 'Value')], ['zmena', L('Meziroční změna', 'Year-on-year change')], ['poradi', L('Pořadí v roce', 'Rank in the year')]], rezim === 'hodnota' ? null : rezim, href),
+      G.prepinac(L('Škála', 'Scale'), 'tep-skala', [[null, L('Pětiny', 'Fifths')], ['spojita', L('Spojitá', 'Continuous')]], kvantily ? null : 'spojita', href),
+      rezim === 'hodnota' ? G.prepinac(L('Střed', 'Midpoint'), 'tep-stred', [[null, L('Nula', 'Zero')], ['median', L('Medián EU27', 'EU27 median')]], stredMedian ? 'median' : null, href) : null
     ));
-    const popisBarvy = {hodnota:stredMedian ? 'barva = odchylka od mediánu EU27' : 'barva = hodnota', zmena:'barva = změna proti předchozímu roku', poradi:'barva = pořadí ve výběru'}[rezim];
-    ctx.heading('Teplotní mapa', [celkemStatu + ' států', roky[0] + '–' + roky.at(-1), popisBarvy].join(' · '));
-    if (!radky.length || !barva) { panel.append(deps.node('p', 'Ve zvoleném období a výběru nejsou žádné hodnoty.')); return; }
+    const popisBarvy = {hodnota:stredMedian ? L('barva = odchylka od mediánu EU27', 'colour = deviation from the EU27 median') : L('barva = hodnota', 'colour = value'), zmena:L('barva = změna proti předchozímu roku', 'colour = change from the previous year'), poradi:L('barva = pořadí ve výběru', 'colour = rank in the selection')}[rezim];
+    ctx.heading(L('Teplotní mapa', 'Heatmap'), [celkemStatu + mnozne(celkemStatu, [' států', ' států', ' států'], [' country', ' countries']), roky[0] + '–' + roky.at(-1), popisBarvy].join(' · '));
+    if (!radky.length || !barva) { panel.append(deps.node('p', L('Ve zvoleném období a výběru nejsou žádné hodnoty.', 'There are no values for this period and selection.'))); return; }
 
     // ---------- Rozměry ----------
     const sirka = Math.max(280, sirkaPanelu(panel));
@@ -151,6 +152,8 @@
     const radekH = 18;
     const oddily = razeni === 'oblast' ? new Set(radky.filter((s, i) => !i || radky[i - 1].oblast !== s.oblast).map((s) => s.country.code)) : new Set();
     const oddilH = 20;
+    // Anglické názvy některých států jsou delší než sloupec i na širokém displeji.
+    const maxJmeno = uzky ? 13 : L(Infinity, 25);
     let y = hlava + 4;
     const pozice = radky.map((s) => { if (oddily.has(s.country.code)) y += oddilH; const p = y; y += radekH; return p; });
     const H = y + 6;
@@ -161,7 +164,7 @@
     if (!M?.bezPosuvu()) posuv.style.maxHeight = G.vyska(540, panel) + 'px';
     posuv.tabIndex = -1;
     const svg = G.svg('svg', {class:'graf-hlavni tep-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Teplotní mapa · ' + item.name + ' · ' + roky[0] + '–' + roky.at(-1)});
+      'aria-label':L('Teplotní mapa · ', 'Heatmap · ') + item.name + ' · ' + roky[0] + '–' + roky.at(-1)});
     const vzor = G.svg('pattern', {id:'tep-sraf', width:5, height:5, patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)'});
     vzor.append(G.svg('rect', {width:5, height:5, fill:'#eef3f9'}), G.svg('line', {x1:0, y1:0, x2:0, y2:5, stroke:'#a9bad0', 'stroke-width':1.6}));
     const defs = G.svg('defs'); defs.append(vzor); svg.append(defs);
@@ -174,7 +177,7 @@
         if ((roky.length - 1 - i) % krokPopisku) return;
         g.append(G.svg('text', {x:levy + (i + .5) * bunkaW, y:hlava - 10, 'text-anchor':'middle'}, r));
       });
-      if (!uzky) g.append(G.svg('text', {x:levy + roky.length * bunkaW + 6, y:hlava - 10}, 'Poslední'));
+      if (!uzky) g.append(G.svg('text', {x:levy + roky.length * bunkaW + 6, y:hlava - 10}, L('Poslední', 'Latest')));
       cil.append(g);
     };
     hlavicka(svg);
@@ -185,14 +188,14 @@
     const obsahBubliny = (s, i) => {
       const r = s.bunky.get(roky[i]), v = r?.value;
       const out = [G.html('strong', '', s.country.name + ' · ' + roky[i])];
-      if (v == null) { out.push(G.html('span', '', 'Bez údaje' + (r?.note ? ' · ' + r.note : ''))); return out; }
+      if (v == null) { out.push(G.html('span', '', L('Bez údaje', 'No data') + (r?.note ? ' · ' + r.note : ''))); return out; }
       out.push(G.html('span', '', hodnota(v)));
       const p = poradi.get(roky[i]);
-      const radek = [p.mapa.get(s.country.code) + '. z ' + p.n + ' ve výběru'];
+      const radek = [L(p.mapa.get(s.country.code) + '. z ' + p.n + ' ve výběru', 'rank ' + p.mapa.get(s.country.code) + ' of ' + p.n + ' in the selection')];
       const d = predchozi(s, i);
-      if (d != null) radek.push((d > 0 ? '+' : d < 0 ? '−' : '±') + kratke.format(Math.abs(d)) + ' ' + jednotkaZmeny + ' za rok');
-      if (stredMedian && rezim === 'hodnota' && medianRoku.get(roky[i]) != null) radek.push('medián EU27 ' + hodnota(medianRoku.get(roky[i])));
-      if (r.breakBefore) radek.push('zlom řady');
+      if (d != null) radek.push((d > 0 ? '+' : d < 0 ? '−' : '±') + kratke.format(Math.abs(d)) + ' ' + jednotkaZmeny + L(' za rok', ' in a year'));
+      if (stredMedian && rezim === 'hodnota' && medianRoku.get(roky[i]) != null) radek.push(L('medián EU27 ', 'EU27 median ') + hodnota(medianRoku.get(roky[i])));
+      if (r.breakBefore) radek.push(L('zlom řady', 'break in series'));
       out.push(G.html('small', '', radek.join(' · ')));
       return out;
     };
@@ -203,11 +206,11 @@
       if (oddily.has(kod)) svg.append(G.svg('text', {class:'tep-oddil', x:4, y:ry - 6}, nazevOblasti(s.oblast)));
       const zmeny = {stat:kod, ...(kod === druhy ? {porovnat:null} : {})};
       const a = G.svg('a', {href:href(zmeny), class:'tep-radek' + (kod === prvni ? ' je-prvni' : kod === druhy ? ' je-druhy' : ''),
-        'data-geo':kod, 'aria-label':s.country.name + ' · poslední hodnota ' + hodnota(s.posledni) + ' · vybrat stát'});
+        'data-geo':kod, 'aria-label':s.country.name + L(' · poslední hodnota ', ' · latest value ') + hodnota(s.posledni) + L(' · vybrat stát', ' · select country')});
       a.append(G.svg('rect', {class:'tep-zasah', x:0, y:ry, width:W, height:radekH}));
       if (kod === prvni || kod === druhy) a.append(G.svg('rect', {x:0, y:ry + 2, width:4, height:radekH - 4, fill:G.barvyRad[kod === prvni ? 0 : 1]}));
       a.append(G.svg('text', {class:'tep-nazev', x:levy - 6, y:ry + radekH / 2 + 4, 'text-anchor':'end'},
-        uzky && s.country.name.length > 13 ? s.country.name.slice(0, 12) + '…' : s.country.name));
+        s.country.name.length > maxJmeno ? s.country.name.slice(0, maxJmeno - 1) + '…' : s.country.name));
       roky.forEach((r, i) => {
         const m = mira(s, i), b = s.bunky.get(r);
         const x = levy + i * bunkaW;
@@ -269,20 +272,20 @@
     // ---------- Legenda ----------
     const leg = G.html('div', 'tep-legenda');
     const popisMiry = (v) => {
-      if (rezim === 'poradi') return v >= .5 ? (v === 1 ? '1. místo' : 'vyšší') : (v === 0 ? 'poslední' : 'nižší');
+      if (rezim === 'poradi') return v >= .5 ? (v === 1 ? L('1. místo', '1st place') : L('vyšší', 'higher')) : (v === 0 ? L('poslední', 'last') : L('nižší', 'lower'));
       const t = G.popisOsy(Number(v.toPrecision(3)));
       return (divergentni && v > 0 ? '+' : '') + t;
     };
-    const nazevLegendy = rezim === 'zmena' ? 'Meziroční změna (' + jednotkaZmeny + ')' : rezim === 'poradi' ? 'Pořadí v roce' :
-      stredMedian ? 'Odchylka od mediánu EU27 (' + jednotkaZmeny + ')' : item.unit || '%';
+    const nazevLegendy = rezim === 'zmena' ? L('Meziroční změna (', 'Year-on-year change (') + jednotkaZmeny + ')' : rezim === 'poradi' ? L('Pořadí v roce', 'Rank in the year') :
+      stredMedian ? L('Odchylka od mediánu EU27 (', 'Deviation from the EU27 median (') + jednotkaZmeny + ')' : item.unit || '%';
     leg.append(G.html('span', 'tep-legenda-nazev', nazevLegendy));
     if (barva.tridy) {
       const s = spojita.serazene, meze = [s[0], ...barva.hranice, s.at(-1)];
       barva.barvy.forEach((c, i) => {
         const pol = G.html('span', 'tep-trida');
         const vzorek = G.html('i'); vzorek.style.background = c;
-        pol.append(vzorek, rezim === 'poradi' ? (i === TRIDY - 1 ? 'nejvyšší pětina' : i === 0 ? 'nejnižší pětina' : '') :
-          popisMiry(meze[i]) + ' až ' + popisMiry(meze[i + 1]));
+        pol.append(vzorek, rezim === 'poradi' ? (i === TRIDY - 1 ? L('nejvyšší pětina', 'highest fifth') : i === 0 ? L('nejnižší pětina', 'lowest fifth') : '') :
+          popisMiry(meze[i]) + L(' až ', ' to ') + popisMiry(meze[i + 1]));
         leg.append(pol);
       });
     } else {
@@ -290,15 +293,15 @@
       const kroky = [...Array(11)].map((_, i) => spojita(spojita.min + (spojita.max - spojita.min) * i / 10));
       pruh.style.background = 'linear-gradient(90deg,' + kroky.join(',') + ')';
       const meze = G.html('span', 'tep-meze');
-      if (rezim === 'poradi') meze.append(G.html('span', '', 'poslední'), G.html('span', '', '1. místo'));
+      if (rezim === 'poradi') meze.append(G.html('span', '', L('poslední', 'last')), G.html('span', '', L('1. místo', '1st place')));
       else meze.append(G.html('span', '', '≤ ' + popisMiry(spojita.min)), G.html('span', '', divergentni ? '0' : ''), G.html('span', '', '≥ ' + popisMiry(spojita.max)));
       const obal = G.html('span', 'tep-spojita'); obal.append(pruh, meze);
       leg.append(obal);
     }
-    if (rezim === 'zmena') { const z = G.html('span', 'tep-trida'); z.append(G.html('i', 'tep-bez-srovnani'), 'Bez předchozího roku'); leg.append(z); }
-    const chybi = G.html('span', 'tep-trida'); const sraf = G.html('i', 'tep-sraf-vzorek'); chybi.append(sraf, 'Bez údaje'); leg.append(chybi);
+    if (rezim === 'zmena') { const z = G.html('span', 'tep-trida'); z.append(G.html('i', 'tep-bez-srovnani'), L('Bez předchozího roku', 'No previous year')); leg.append(z); }
+    const chybi = G.html('span', 'tep-trida'); const sraf = G.html('i', 'tep-sraf-vzorek'); chybi.append(sraf, L('Bez údaje', 'No data')); leg.append(chybi);
     if (radky.some((s) => roky.some((r) => s.bunky.get(r)?.breakBefore))) {
-      const z = G.html('span', 'tep-trida'); z.append(G.html('i', 'tep-zlom-vzorek'), 'Zlom řady'); leg.append(z);
+      const z = G.html('span', 'tep-trida'); z.append(G.html('i', 'tep-zlom-vzorek'), L('Zlom řady', 'Break in series')); leg.append(z);
     }
     for (const [kod, i] of [[prvni, 0], [druhy, 1]]) {
       const s = kod && radky.find((r) => r.country.code === kod);
@@ -308,20 +311,20 @@
     }
     panel.append(leg);
     const pozn = [];
-    if (bezUdaju) pozn.push(bezUdaju + ' států bez údaje v období není zobrazeno');
-    if (top) pozn.push('vybraný a porovnávaný stát se zobrazí vždy');
-    pozn.push(matchMedia('(pointer: coarse)').matches ? 'klepnutím na řádek vybereš stát' : 'šipkami ← → procházíš roky, ↑ ↓ státy');
+    if (bezUdaju) pozn.push(L(bezUdaju + ' států bez údaje v období není zobrazeno', bezUdaju + mnozne(bezUdaju, [], [' country', ' countries']) + ' with no data in this period not shown'));
+    if (top) pozn.push(L('vybraný a porovnávaný stát se zobrazí vždy', 'the selected and comparison countries are always shown'));
+    pozn.push(matchMedia('(pointer: coarse)').matches ? L('klepnutím na řádek vybereš stát', 'tap a row to select the country') : L('šipkami ← → procházíš roky, ↑ ↓ státy', 'use ← → to move between years, ↑ ↓ between countries'));
     panel.append(G.html('p', 'tep-poznamka', pozn.join(' · ')));
 
-    ctx.csvButton([['Stát', 'Kód', ...roky], ...radky.map((s) => [s.country.name, s.country.code, ...roky.map((r) => s.bunky.get(r)?.value ?? null)])],
+    ctx.csvButton([[L('Stát', 'Country'), L('Kód', 'Code'), ...roky], ...radky.map((s) => [s.country.name, s.country.code, ...roky.map((r) => s.bunky.get(r)?.value ?? null)])],
       'teplotni-mapa-' + item.code + '-' + roky[0] + '-' + roky.at(-1));
   }
 
   G.registruj({
-    id:'teplo', nazev:'Teplotní mapa', rada:true, poradi:30,
+    id:'teplo', nazev:L('Teplotní mapa', 'Heatmap'), rada:true, poradi:30,
     ikona:'M2 2h5v4H2z M8 2h5v4H8z M14 2h5v4h-5z M2 7h5v4H2z M8 7h5v4H8z M14 7h5v4h-5z M2 12h5v4H2z M8 12h5v4H8z M14 12h5v4h-5z',
     kdy:({section}) => section.id !== 'vek',
     kresli,
-    metoda:'Každý řádek je jeden stát, každý sloupec jeden rok. Barva buňky udává hodnotu: u veličin, které mohou být záporné, nebo při středu v mediánu EU27 se škála dělí na dva odstíny kolem šedého středu. Barvu lze přepnout na meziroční změnu nebo pořadí státu ve výběru. Výchozí pětiny rozdělí buňky do pěti stejně početných tříd, takže jsou vidět rozdíly i tam, kde je většina států blízko sebe. Spojitá škála ořezává krajních 5 % hodnot na každé straně. Šrafovaná buňka nemá údaj, svislá tmavá čárka označuje zlom řady. Kliknutím na řádek stát vybereš.'
+    metoda:L('Každý řádek je jeden stát, každý sloupec jeden rok. Barva buňky udává hodnotu: u veličin, které mohou být záporné, nebo při středu v mediánu EU27 se škála dělí na dva odstíny kolem šedého středu. Barvu lze přepnout na meziroční změnu nebo pořadí státu ve výběru. Výchozí pětiny rozdělí buňky do pěti stejně početných tříd, takže jsou vidět rozdíly i tam, kde je většina států blízko sebe. Spojitá škála ořezává krajních 5 % hodnot na každé straně. Šrafovaná buňka nemá údaj, svislá tmavá čárka označuje zlom řady. Kliknutím na řádek stát vybereš.', 'Each row is one country and each column one year. The colour of a cell shows the value: for measures that can be negative, or with the EU27 median as the midpoint, the scale splits into two hues around a grey middle. The colour can also show the year-on-year change or the rank of the country in the selection. By default the cells are split into five equally large classes, so differences are visible even where most countries lie close together. The continuous scale cuts off the outer 5% of values at each end. A hatched cell has no data and a dark vertical line marks a break in series. Click a row to select the country.')
   });
 })();

@@ -160,6 +160,7 @@ svg.graf-hlavni .zeb-hodnota:not(.je-uvnitr) { paint-order: stroke; stroke: #f3f
 [data-page="vyvoj"] #trend-states > span:first-child { display: none; }
 [data-page="vyvoj"] #trend-states > .pick { position: relative; align-self: start; min-width: 0; }
 [data-page="vyvoj"] #trend-states > .pick::before { content: "Další státy" / ""; position: absolute; z-index: 1; top: .4rem; left: .6rem; color: var(--quiet); font: .68rem/1 var(--mono); pointer-events: none; }
+[data-page="vyvoj"]:lang(en) #trend-states > .pick::before { content: "More countries" / ""; }
 [data-page="vyvoj"] #trend-states > .trend-chips { grid-column: 1 / -1; justify-content: flex-end; }
 @media (min-width: 68.76rem) {
   [data-page="vyvoj"] .comparison-filters:has(> #trend-states:not([hidden])) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.3fr) repeat(3, minmax(0, .9fr)); }

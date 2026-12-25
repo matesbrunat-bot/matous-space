@@ -5,6 +5,7 @@
 // Volby v adrese: biv-druhy (kód druhého ukazatele), biv-vyrez (výřez mapy).
 (() => {
   const S = StatGrafy;
+  const {L, locale, mnozne} = StatJazyk;
 
   const M = StatGrafy.mapa;
   // Nabízené výřezy (tabulka sdílená s grafy/mapa.js v grafy/mapa-zaklad.js).
@@ -20,7 +21,8 @@
     '#e3aa91', '#8c7292', '#413586',
     '#d16631', '#7f3846', '#380342'
   ];
-  const TRIDY = ['nízká', 'střední', 'vysoká'];
+  const TRIDY = L(['nízká', 'střední', 'vysoká'], ['low', 'medium', 'high']);
+  const tretina = (i) => L(TRIDY[i] + ' třetina', ['lowest', 'middle', 'highest'][i] + ' third');
 
   // Výchozí druhý ukazatel podle tématu (jako u bodového grafu).
   const vychozi = {dluh:'dluh-hdp', ekonomika:'doziti', demografie:'hdp-obyvatele', zdravi:'hdp-obyvatele',
@@ -34,15 +36,15 @@
   // Úklid předchozí mapy v témže panelu (sledování šířky).
   const zniceniPanelu = new WeakMap();
 
-  const kratke = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
-  const kompaktni = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3, notation:'compact'});
+  const kratke = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
+  const kompaktni = new Intl.NumberFormat(locale, {maximumSignificantDigits:3, notation:'compact'});
   const cislo = (v) => (Math.abs(v) >= 10000 ? kompaktni.format(v) : kratke.format(v)).replace(/^-/, '−');
   const svetla = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
       .map((c) => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
     return .2126 * r + .7152 * g + .0722 * b > .25;
   };
-  const statu = (n) => n + (n === 1 ? ' stát' : n >= 2 && n <= 4 ? ' státy' : ' států');
+  const statu = (n) => n + ' ' + mnozne(n, ['stát', 'státy', 'států'], ['country', 'countries']);
   // Zalomí text na řádky podle přibližné šířky znaků.
   function zalom(text, sirka, znak = 6.6) {
     const max = Math.max(8, Math.floor(sirka / znak)), radky = [];
@@ -65,17 +67,17 @@
     const vyrez = VYREZY.includes(params.get('biv-vyrez')) ? params.get('biv-vyrez') : M.vychoziVyrez(ctx);
     const prvni = ctx.primary?.country?.code || ctx.country?.code, porovnavany = ctx.peer?.code;
 
-    ctx.heading('Mapa dvou ukazatelů', [item.name, druhy?.name].filter(Boolean).join(' × '));
+    ctx.heading(L('Mapa dvou ukazatelů', 'Two-indicator map'), [item.name, druhy?.name].filter(Boolean).join(' × '));
 
     // --- Ovládání ---
     const temata = db.indicators.topics || {};
     const volbyDruheho = katalog.filter((i) => i.code !== item.code && i.topic !== 'vek')
       .map((i) => [i.code, i.name + (temata[i.topic] && i.topic !== item.topic ? ' · ' + temata[i.topic] : ''), i.topic])
       .sort((a, b) => (a[2] === item.topic ? 0 : 1) - (b[2] === item.topic ? 0 : 1));
-    const vyberDruheho = S.vyber('Druhý ukazatel', 'biv-druhy', volbyDruheho, druhy?.code, href);
-    const vyrezNav = S.prepinac('Výřez', 'biv-vyrez', VYREZY.map((k) => [k, vyrezy[k].nazev]), vyrez, href);
+    const vyberDruheho = S.vyber(L('Druhý ukazatel', 'Second indicator'), 'biv-druhy', volbyDruheho, druhy?.code, href);
+    const vyrezNav = S.prepinac(L('Výřez', 'Area'), 'biv-vyrez', VYREZY.map((k) => [k, vyrezy[k].nazev]), vyrez, href);
     panel.append(S.lista(vyberDruheho, vyrezNav));
-    if (!druhy) { panel.append(el('p', 'biv-prazdno', 'Druhý ukazatel není k dispozici.')); return; }
+    if (!druhy) { panel.append(el('p', 'biv-prazdno', L('Druhý ukazatel není k dispozici.', 'The second indicator is not available.'))); return; }
 
     // --- Data ---
     const rok = ctx.year;
@@ -108,27 +110,28 @@
     const chybi = zaznamy.size - uplne.length;
 
     const popisek = el('p', 'biv-popis');
-    popisek.textContent = !rok2 ? 'Druhý ukazatel nemá údaje za rok ' + rok + ' ani dřívější.' :
-      'Rok ' + rok + (rok2 !== rok ? ' · druhý ukazatel z roku ' + rok2 + ' (nejbližší dostupný)' : '') +
-      ' · obě hodnoty má ' + statu(uplne.length) + (chybi ? ', u ' + chybi + ' chybí aspoň jedna' : '') + '.';
+    popisek.textContent = !rok2 ? L('Druhý ukazatel nemá údaje za rok ' + rok + ' ani dřívější.', 'The second indicator has no data for ' + rok + ' or earlier.') :
+      L('Rok ', '') + rok + (rok2 !== rok ? L(' · druhý ukazatel z roku ' + rok2 + ' (nejbližší dostupný)', ' · second indicator from ' + rok2 + ' (nearest available)') : '') +
+      L(' · obě hodnoty má ', ' · both values available for ') + statu(uplne.length) +
+      (chybi ? L(', u ' + chybi + ' chybí aspoň jedna', ', at least one missing for ' + chybi) : '') + '.';
     panel.append(popisek);
 
     const plocha = el('div', 'biv-plocha');
     panel.append(plocha);
-    plocha.textContent = 'Načítání mapy…';
+    plocha.textContent = L('Načítání mapy…', 'Loading map…');
     let data;
     try { data = await M.nactiPodklad(); }
     catch {
       if (!plocha.isConnected) return;
-      const znovu = el('button', 'visual-download', 'Načíst znovu');
+      const znovu = el('button', 'visual-download', L('Načíst znovu', 'Try again'));
       znovu.type = 'button';
       znovu.onclick = () => { panel.replaceChildren(); kresli(panel, ctx).then(() => S.nastroje(panel)); };
-      plocha.replaceChildren(el('p', '', 'Mapový podklad se nepodařilo načíst.'), znovu);
+      plocha.replaceChildren(el('p', '', L('Mapový podklad se nepodařilo načíst.', 'The base map could not be loaded.')), znovu);
       return;
     }
     if (!plocha.isConnected) return;
     M.doplnVyrezy(data);
-    if (uplne.length < 3) { plocha.replaceChildren(el('p', 'biv-prazdno', 'Na rozdělení do třetin je málo států s oběma údaji.')); return; }
+    if (uplne.length < 3) { plocha.replaceChildren(el('p', 'biv-prazdno', L('Na rozdělení do třetin je málo států s oběma údaji.', 'Too few countries have both values to divide them into thirds.'))); return; }
 
     // --- Rozměry ---
     const W = Math.max(280, plocha.clientWidth || panel.clientWidth || 600);
@@ -142,16 +145,16 @@
     const lx = Math.max(uzka ? 40 : 56, 16 + Math.max(...[y1, y2].map((v) => cislo(v).length)) * 6.9);
     const nazevY = druhy.name + ' (' + druhy.unit + (rok2 ? ', ' + rok2 : '') + ')';
     const nazevX = item.name + ' (' + (item.unit || '%') + ', ' + rok + ')';
-    const radkyY = zalom('↑ vyšší: ' + nazevY, W - 16);
+    const radkyY = zalom(L('↑ vyšší: ', '↑ higher: ') + nazevY, W - 16);
     const prostorVpravo = W - (lx + 3 * c) - 28;
     const vysvetlivky = prostorVpravo >= 230;
-    const radkyX = zalom('vyšší → ' + nazevX, Math.max(200, W - 16));
+    const radkyX = zalom(L('vyšší → ', 'higher → ') + nazevX, Math.max(200, W - 16));
     const ly0 = Hm + 18 + radkyY.length * 15;   // horní hrana čtverce
     const H = ly0 + 3 * c + 24 + radkyX.length * 15 + 8;
 
     // Statické plátno (bez přiblížení); mapová část je oříznutá, legenda je pod ní v témže svg.
     const platno = M.platno({W, H:Hm, vyskaSvg:H, box, svet:data.world, predpona:'biv', priblizeni:false,
-      popis:item.name + ' × ' + druhy.name + ' · ' + rok + ' · mapa ' + vyrezy[vyrez].nazev,
+      popis:item.name + ' × ' + druhy.name + ' · ' + rok + L(' · mapa ', ' · map: ') + vyrezy[vyrez].nazev,
       srafa:{pozadi:'#f1f3f6', cara:'#8697ad', tloustka:.4}});
     const {svg, defs, zeme, body:tecky, geoNaObraz} = platno;
     const obrysy = S.svg('g', {class:'biv-obrysy', 'aria-hidden':'true', transform:zeme.getAttribute('transform')});
@@ -164,8 +167,8 @@
 
     const odkaz = (kod) => href({porovnat:kod === prvni ? porovnavany || null : kod});
     const popisStatu = (z) => [z.country.name,
-      item.name + ' ' + (z.x == null ? 'bez údaje' : deps.chartValue(z.x, item) + (z.uplny ? ' (' + TRIDY[z.tx] + ' třetina)' : '')),
-      druhy.name + ' ' + (z.y == null ? 'bez údaje' : deps.chartValue(z.y, druhy) + (z.uplny ? ' (' + TRIDY[z.ty] + ' třetina)' : ''))].join(' · ');
+      item.name + ' ' + (z.x == null ? L('bez údaje', 'no data') : deps.chartValue(z.x, item) + (z.uplny ? ' (' + tretina(z.tx) + ')' : '')),
+      druhy.name + ' ' + (z.y == null ? L('bez údaje', 'no data') : deps.chartValue(z.y, druhy) + (z.uplny ? ' (' + tretina(z.ty) + ')' : ''))].join(' · ');
     const prvky = [];   // {kod, a, bunka}
     const barva = (z) => z.uplny ? PALETA[z.bunka] : platno.bezUdaje;
     for (const f of data.features) {
@@ -206,7 +209,7 @@
     for (let ty2 = 0; ty2 < 3; ty2++) for (let tx2 = 0; tx2 < 3; tx2++) {
       const i = ty2 * 3 + tx2, x = lx + tx2 * c, y = ly0 + (2 - ty2) * c;
       const g = S.svg('g', {class:'biv-bunka', tabindex:0, role:'button', 'data-bunka':i,
-        'aria-label':item.name + ': ' + TRIDY[tx2] + ' třetina, ' + druhy.name + ': ' + TRIDY[ty2] + ' třetina · států ' + pocty[i]});
+        'aria-label':item.name + ': ' + tretina(tx2) + ', ' + druhy.name + ': ' + tretina(ty2) + L(' · států ', ' · countries: ') + pocty[i]});
       g.append(S.svg('rect', {x:x + 1, y:y + 1, width:c - 2, height:c - 2, fill:PALETA[i]}));
       g.append(S.svg('text', {class:'biv-pocet' + (svetla(PALETA[i]) ? '' : ' je-tmava'), x:x + c / 2, y:y + c / 2 + 4, 'text-anchor':'middle'}, String(pocty[i])));
       legenda.append(g);
@@ -226,11 +229,11 @@
     if (vysvetlivky) {
       const vx = lx + 3 * c + 28, vy = ly0 + 6, sirkaTextu = Math.min(420, W - vx - 8);
       const radky = [
-        ['#3363d2', 'Modrá: vysoká hodnota – ' + item.name],
-        ['#d16631', 'Oranžová: vysoká hodnota – ' + druhy.name],
-        ['#380342', 'Tmavá: obojí vysoké'],
-        [PALETA[0], 'Žlutá: obojí nízké'],
-        ['url(#' + platno.id('legenda-srafa') + ')', 'Šrafa: chybí údaj']
+        ['#3363d2', L('Modrá: vysoká hodnota – ', 'Blue: high value – ') + item.name],
+        ['#d16631', L('Oranžová: vysoká hodnota – ', 'Orange: high value – ') + druhy.name],
+        ['#380342', L('Tmavá: obojí vysoké', 'Dark: both high')],
+        [PALETA[0], L('Žlutá: obojí nízké', 'Yellow: both low')],
+        ['url(#' + platno.id('legenda-srafa') + ')', L('Šrafa: chybí údaj', 'Hatched: data missing')]
       ];
       const srafa2 = S.svg('pattern', {id:platno.id('legenda-srafa'), width:4, height:4, patternUnits:'userSpaceOnUse', patternTransform:'rotate(40)'});
       srafa2.append(S.svg('rect', {width:4, height:4, fill:'#f1f3f6'}), S.svg('path', {d:'M0 0V4', stroke:'#8697ad', 'stroke-width':1.6}));
@@ -246,11 +249,11 @@
 
     const obal = platno.obal;
     const pata = el('div', 'biv-pata');
-    pata.append(el('span', 'biv-klic-chybi', 'Bez údaje'), el('span', 'biv-klic-mimo', 'Mimo výběr'),
-      el('span', 'biv-klic-vybrany', 'Vybraný stát'));
+    pata.append(el('span', 'biv-klic-chybi', L('Bez údaje', 'No data')), el('span', 'biv-klic-mimo', L('Mimo výběr', 'Not in selection')),
+      el('span', 'biv-klic-vybrany', L('Vybraný stát', 'Selected country')));
     const ne = document.createElement('a');
     ne.href = 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/';
-    ne.textContent = 'Podklad · Natural Earth';
+    ne.textContent = L('Podklad · Natural Earth', 'Base map · Natural Earth');
     pata.append(ne);
     plocha.replaceChildren(obal, pata);
     const bublina = S.bublina(plocha);
@@ -269,9 +272,9 @@
         const ox = i % 3, oy = Math.floor(i / 3);
         const meze = (t, a, b, lo, hi) => [[lo, a], [a, b], [b, hi]][t].map(cislo).join(' – ');
         const d = document.createElement('div');
-        d.append(el('strong', '', 'Států: ' + pocty[i]),
-          el('span', '', item.name + ': ' + TRIDY[ox] + ' (' + meze(ox, x1, x2, xMin, xMax) + ' ' + (item.unit || '%') + ')'), document.createElement('br'),
-          el('span', '', druhy.name + ': ' + TRIDY[oy] + ' (' + meze(oy, y1, y2, yMin, yMax) + ' ' + druhy.unit + ')'));
+        d.append(el('strong', '', L('Států: ', 'Countries: ') + pocty[i]),
+          el('span', '', item.name + ': ' + TRIDY[ox] + ' (' + M.sJednotkou(meze(ox, x1, x2, xMin, xMax), item.unit || '%') + ')'), document.createElement('br'),
+          el('span', '', druhy.name + ': ' + TRIDY[oy] + ' (' + M.sJednotkou(meze(oy, y1, y2, yMin, yMax), druhy.unit) + ')'));
         const bx = g.getBoundingClientRect(), pb = plocha.getBoundingClientRect();
         bublina.ukaz(d, bx.left - pb.left + bx.width / 2, bx.top - pb.top);
       };
@@ -291,8 +294,8 @@
       d.append(el('strong', '', z.country.name));
       const radek = (nazev, v, t, ukazatel, r) => {
         const blok = el('div', 'biv-bublina-radek');
-        blok.append(el('span', '', nazev + ': '), el('span', 'mono', v == null ? 'bez údaje' : deps.chartValue(v, ukazatel)), document.createElement('br'),
-          el('small', '', [z.uplny ? TRIDY[t] + ' třetina' : null, r].filter(Boolean).join(' · ')));
+        blok.append(el('span', '', nazev + ': '), el('span', 'mono', v == null ? L('bez údaje', 'no data') : deps.chartValue(v, ukazatel)), document.createElement('br'),
+          el('small', '', [z.uplny ? tretina(t) : null, r].filter(Boolean).join(' · ')));
         d.append(blok);
       };
       radek(item.name, z.x, z.tx, item, String(rok));
@@ -329,12 +332,13 @@
     });
 
     // --- CSV ---
-    const csv = [['Kód státu', 'Stát', item.name, 'Jednotka', 'Rok', 'Třetina', druhy.name, 'Jednotka', 'Rok', 'Třetina', 'Kombinace (hlavní/druhý)']];
+    const csv = [L(['Kód státu', 'Stát', item.name, 'Jednotka', 'Rok', 'Třetina', druhy.name, 'Jednotka', 'Rok', 'Třetina', 'Kombinace (hlavní/druhý)'],
+      ['Country code', 'Country', item.name, 'Unit', 'Year', 'Third', druhy.name, 'Unit', 'Year', 'Third', 'Combination (main/second)'])];
     for (const z of zaznamy.values()) {
       csv.push([z.country.code, z.country.name, z.x ?? '', item.unit || '%', rok, z.uplny ? z.tx + 1 : '',
         z.y ?? '', druhy.unit, rok2 ?? '', z.uplny ? z.ty + 1 : '', z.uplny ? (z.tx + 1) + '/' + (z.ty + 1) : '']);
     }
-    ctx.csvButton(csv, ['bivariat', item.code, druhy.code, rok].join('-'));
+    ctx.csvButton(csv, [L('bivariat', 'two-indicators'), item.code, druhy.code, rok].join('-'));
 
     M.putovniFokus(obal, svg, {vychozi:ctx.focusedGeo || prvni});
     if (ctx.focusedGeo) svg.querySelector('a[data-geo="' + ctx.focusedGeo + '"]')?.focus({preventScroll:true});
@@ -350,12 +354,12 @@
   }
 
   S.registruj({
-    id:'bivariat', rodina:'mapa', nazev:'Mapa dvou ukazatelů', poradi:62, filtr:true,
+    id:'bivariat', rodina:'mapa', nazev:L('Mapa dvou ukazatelů', 'Two-indicator map'), poradi:62, filtr:true,
     ikona:'M2 3h5v5H2z M8 3h5v5H8z M14 3h5v5h-5z M2 9h5v5H2z M8 9h5v5H8z M14 9h5v5h-5z',
     kdy:({section, row, time}) => !time && Boolean(section.indicatorTopic) && Boolean(row?.unit) && section.id !== 'vek',
     klice:(params, row) => [kodDruheho(params, row)].filter(Boolean),
     kresli,
-    metoda:'Barva státu spojuje dva ukazatele. Každý je rozdělen na třetiny států: nízká, střední a vysoká. Modrá znamená vysoký hlavní ukazatel, oranžová vysoký druhý ukazatel, tmavá obojí vysoké a žlutá obojí nízké. ' +
-      'Najetím na políčko legendy zvýrazníš státy této kombinace, kliknutím je ponecháš zvýrazněné. Šrafa znamená, že chybí aspoň jeden údaj. Kliknutím na stát ho vybereš ke srovnání.'
+    metoda:L('Barva státu spojuje dva ukazatele. Každý je rozdělen na třetiny států: nízká, střední a vysoká. Modrá znamená vysoký hlavní ukazatel, oranžová vysoký druhý ukazatel, tmavá obojí vysoké a žlutá obojí nízké. ', 'The colour of a country combines two indicators. Each is divided into thirds of countries: low, medium and high. Blue means a high main indicator, orange a high second indicator, dark both high and yellow both low. ') +
+      L('Najetím na políčko legendy zvýrazníš státy této kombinace, kliknutím je ponecháš zvýrazněné. Šrafa znamená, že chybí aspoň jeden údaj. Kliknutím na stát ho vybereš ke srovnání.', 'Hover over a square in the legend to highlight the countries with that combination, click to keep them highlighted. Hatching means that at least one value is missing. Click a country to select it for comparison.')
   });
 })();

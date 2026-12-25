@@ -9,6 +9,12 @@ Kromě kořenového CLAUDE.md platí:
 - **Jen prohlížeč statistik.** Žádné příběhy, zajímavosti, prohlídky ani jiné články.
 - **Červená znamená víc, modrá méně.** Platí pro vyšší a nižší hodnotu i růst a pokles ve všech grafech, mapách a legendách. Příjmy (modře) a výdaje (červeně) v rozpočtu jsou druhy položek, ne stupnice.
 - **Změna nastavení nesmí posunout stránku.** Každé překreslení obal do `StatNavigace.drzPosun` (`navigace.js`).
+- **Každý nový text píš česky i anglicky.** Anglická verze je v `docs/en/statistiky` nad stejnými skripty, styly a daty:
+  - text ve skriptu: `StatJazyk.L('český', 'English')` z `finance/jazyk.js` (počty `mnozne`, čísla a data `locale`, procenta `procento`),
+  - text z importu (název, definice, jednotka, stát): překlad do `finance/preklad-dat-en.js`; podle jednotky se kód rozhoduje přes `jednotkaCs(row)`,
+  - pojem ve slovníku: `finance/pojmy.js` a `finance/pojmy-en.js`,
+  - HTML: každou změnu udělej v české i anglické stránce, `id`, `data-*` a skripty musí být shodné; text v CSS `content:` má variantu `:lang(en)`.
+  Shodu a zbylou češtinu hlídá `test/jazyk.test.cjs`.
 
 Před prací se seznam s existujícími podklady:
 
@@ -16,7 +22,7 @@ Před prací se seznam s existujícími podklady:
 - Metodika jednotlivých zdrojů a výpočtů: [README.md](README.md).
 - Denní obnovu dat spouští úloha [eurostat.yml](../.github/workflows/eurostat.yml) v 11.37 pražského času a commituje do `main`. Proto před prací spusť `git pull`.
 - Jeden selhaný zdroj nesmí zastavit denní obnovu. Nový zdroj nebo řadu napoj přes zálohu v [zaloha.py](zaloha.py) (převzetí z předchozího `finance-eu.json`, `RangeCheck` pro věrohodný rozsah), viz [Výpadek zdroje](STRUKTURA_DAT.md#výpadek-zdroje).
-- Testy: [test](../test/) (`test_svetove_zdroje.py`, `test_wdi_osn.py`, `test_uloziste.py`, `test_zaloha.py` pro zálohu zdrojů při výpadku, `finance-tabulky.test.cjs`, `navigace.test.cjs`, `browser.test.cjs`).
+- Testy: [test](../test/) (`test_svetove_zdroje.py`, `test_wdi_osn.py`, `test_uloziste.py`, `test_zaloha.py` pro zálohu zdrojů při výpadku, `finance-tabulky.test.cjs`, `navigace.test.cjs`, `jazyk.test.cjs` pro obě jazykové verze, `browser.test.cjs`).
 
 ## Zdroje dat
 

@@ -1,29 +1,34 @@
 'use strict';
 
 (() => {
+  const {L, locale, jednotkaCs, english} = StatJazyk;
+  // Anglický počet států („1 country“, „5 countries“); české věty mají vlastní tvary.
+  const countriesEn = (n) => n + (n === 1 ? ' country' : ' countries');
+  // Část názvu stahovaného souboru: česky kód, anglicky čitelný název.
+  const fileSlug = (code, name) => english ? String(name || code).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : code;
   const el = (id) => document.getElementById(id);
   const main = 'gov_10a_main';
   const edp = 'gov_10dd_edpt1';
-  const medianName = 'Medián EU27';
-  const sourceNames = {gov_10a_main:'Národní účty', gov_10dd_edpt1:'Saldo EDP',
-    gov_10a_taxag:'Daně', gov_10a_exp:'COFOG', DF_TABLE12_REV:'Příjmy', DF_TABLE12_EXP:'Výdaje',
-    DF_TABLE12_BAL:'Saldo', DF_TABLE10:'Daně', DF_TABLE11:'COFOG', statcan_10100005:'CCOFOG',
-    GFS_SOO:'Vládní operace', GFS_COFOG:'COFOG', GFS_SSUC:'Hotovostní výkaz', WEO:'World Economic Outlook'};
-  const coverageSection = {id:'kryti', name:'Rozpočtová bilance', source:main, root:'TE', chartOnly:true,
-    rows:[{code:'TE', parent:null, name:'Výdaje celkem'}, {code:'TR', parent:'TE', name:'Krytí veřejných výdajů příjmy'}]};
-  const money = new Intl.NumberFormat('cs-CZ', { maximumFractionDigits: 2 });
+  const medianName = L('Medián EU27', 'EU27 median');
+  const sourceNames = {gov_10a_main:L('Národní účty', 'National accounts'), gov_10dd_edpt1:L('Saldo EDP', 'EDP balance'),
+    gov_10a_taxag:L('Daně', 'Taxes'), gov_10a_exp:'COFOG', DF_TABLE12_REV:L('Příjmy', 'Revenue'), DF_TABLE12_EXP:L('Výdaje', 'Expenditure'),
+    DF_TABLE12_BAL:L('Saldo', 'Balance'), DF_TABLE10:L('Daně', 'Taxes'), DF_TABLE11:'COFOG', statcan_10100005:'CCOFOG',
+    GFS_SOO:L('Vládní operace', 'Government operations'), GFS_COFOG:'COFOG', GFS_SSUC:L('Hotovostní výkaz', 'Cash statement'), WEO:'World Economic Outlook'};
+  const coverageSection = {id:'kryti', name:L('Rozpočtová bilance', 'Budget balance'), source:main, root:'TE', chartOnly:true,
+    rows:[{code:'TE', parent:null, name:L('Výdaje celkem', 'Total expenditure')}, {code:'TR', parent:'TE', name:L('Krytí veřejných výdajů příjmy', 'Public expenditure covered by revenue')}]};
+  const money = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   // Částky v souhrnné tabulce mají vždy dvě desetinná místa, aby se sloupec dal číst pod sebou.
-  const billionsFixed = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const share = new Intl.NumberFormat('cs-CZ', { style: 'percent', maximumFractionDigits: 2 });
-  const tenths = new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const billionsFixed = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 });
+  const tenths = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const narrowScale = window.matchMedia('(max-width: 40rem)');
   const descriptions = {
-    prijmy: 'Příjmy vládních institucí podle druhu transakce. Základem podílu jsou celkové veřejné příjmy.',
-    vydaje: 'Výdaje podle druhu transakce, například mzdy, nákupy, úroky nebo investice. Základem podílu jsou celkové veřejné výdaje v hlavních účtech.',
-    dane: 'Daňové příjmy a sociální příspěvky. Základ zahrnuje i imputované příspěvky a odečítá předepsané, pravděpodobně nedobytné částky.',
-    ucel: 'Účel veřejných výdajů podle klasifikace COFOG. Podíly vycházejí z celku ve stejném vydání tabulky COFOG.',
+    prijmy: L('Příjmy vládních institucí podle druhu transakce. Základem podílu jsou celkové veřejné příjmy.', 'General government revenue by type of transaction. Shares are based on total public revenue.'),
+    vydaje: L('Výdaje podle druhu transakce, například mzdy, nákupy, úroky nebo investice. Základem podílu jsou celkové veřejné výdaje v hlavních účtech.', 'Expenditure by type of transaction, such as wages, purchases, interest or investment. Shares are based on total public expenditure in the main accounts.'),
+    dane: L('Daňové příjmy a sociální příspěvky. Základ zahrnuje i imputované příspěvky a odečítá předepsané, pravděpodobně nedobytné částky.', 'Tax revenue and social contributions. The base also includes imputed contributions and deducts amounts assessed but unlikely to be collected.'),
+    ucel: L('Účel veřejných výdajů podle klasifikace COFOG. Podíly vycházejí z celku ve stejném vydání tabulky COFOG.', 'The purpose of public expenditure under the COFOG classification. Shares are based on the total in the same release of the COFOG table.'),
   };
-  const socialDefinition = 'Dávky a služby podle ESSPROS zahrnují i některé nestátní systémy. Základem podílu jsou všechny dávky dané oblasti ve stejné zemi a roce.';
+  const socialDefinition = L('Dávky a služby podle ESSPROS zahrnují i některé nestátní systémy. Základem podílu jsou všechny dávky dané oblasti ve stejné zemi a roce.', 'Benefits and services under ESSPROS also include some non-government schemes. Shares are based on all benefits in the given area in the same country and year.');
   let db;
   let store;
   let requestNumber = 0;
@@ -38,11 +43,11 @@
   // První rok a výchozí konec zobrazené časové řady (pro výběry Od a Do).
   let trendYears = {};
   let activeView;
-  const rankList = new FinanceTable({id:'rank', prefix:'poradi', order:'poradi', availability:['S dostupným údajem', 'Bez údaje']}, changeList);
-  const summaryList = new FinanceTable({id:'summary', prefix:'souhrn', order:'nazev', availability:['Úplné souhrny', 'Neúplné souhrny']}, changeList);
-  const detailList = new FinanceTable({id:'detail', prefix:'rozpis', items:true, availability:['S dostupnou částkou', 'Bez částky ve zvolené měně']}, changeList);
+  const rankList = new FinanceTable({id:'rank', prefix:'poradi', order:'poradi', availability:[L('S dostupným údajem', 'With data'), L('Bez údaje', 'No data')]}, changeList);
+  const summaryList = new FinanceTable({id:'summary', prefix:'souhrn', order:'nazev', availability:[L('Úplné souhrny', 'Complete totals'), L('Neúplné souhrny', 'Incomplete totals')]}, changeList);
+  const detailList = new FinanceTable({id:'detail', prefix:'rozpis', items:true, availability:[L('S dostupnou částkou', 'Amount available'), L('Bez částky ve zvolené měně', 'No amount in the selected currency')]}, changeList);
   // Filtr „Jen srovnatelné“: stejný zdroj jako u vybraného státu a ne jen ústřední vláda.
-  rankList.fields.uzemi.options[2].after(new Option('Jen srovnatelné (stejný zdroj a rozsah)', 'srovnatelne'));
+  rankList.fields.uzemi.options[2].after(new Option(L('Jen srovnatelné (stejný zdroj a rozsah)', 'Comparable only (same source and coverage)'), 'srovnatelne'));
   // Doplnění chybějícího údaje poslední hodnotou nejvýše o tolik let starší (parametr doplnit=2).
   const fillLimit = 2;
   let fillBack = 0;
@@ -102,8 +107,8 @@
 
   function percentage(value) {
     if (value == null) return '—';
-    if (value > 0 && value < 0.0001) return '< 0,01 %';
-    if (value < 0 && value > -0.0001) return '> −0,01 %';
+    if (value > 0 && value < 0.0001) return L('< 0,01 %', '< 0.01%');
+    if (value < 0 && value > -0.0001) return L('> −0,01 %', '> −0.01%');
     return share.format(value).replace('-', '−');
   }
 
@@ -199,7 +204,7 @@
     return countryIndicators.period(country.fiscalPeriod, year);
   }
 
-  const basisNames = {AC:'akruálně', CA:'hotovostně'};
+  const basisNames = {AC:L('akruálně', 'accrual basis'), CA:L('hotovostně', 'cash basis')};
   function reportingNotes(year, countries) {
     const box = el('gfs-note');
     box.replaceChildren();
@@ -207,23 +212,23 @@
       if (box.childNodes.length) box.append(node('br'));
       if (country.profile === 'weo') {
         if (country.hasBudget === false) {
-          box.append(node('span', country.name + ' · MMF pro tento stát dosud nezveřejnil historické rozpočtové souhrny. '),
-            link(db.sources.WEO.url, 'MMF · WEO'));
+          box.append(node('span', country.name + L(' · MMF pro tento stát dosud nezveřejnil historické rozpočtové souhrny. ', ' · The IMF has not yet published historical budget totals for this country. ')),
+            link(db.sources.WEO.url, L('MMF · WEO', 'IMF · WEO')));
           continue;
         }
         const line = node('span', country.name + ' · ' + periodName(country, year) + ' · ' + country.scope + '. ');
-        if (country.code === 'IN') line.append('Souhrn sestavuje MMF odhadem z účtů ústřední vlády a indických států. ');
-        if (activeView === 'tabulky') line.append('WEO zveřejňuje souhrny bez položkového rozpisu. ');
-        line.append(link(db.sources.WEO.url, 'MMF · WEO'));
+        if (country.code === 'IN') line.append(L('Souhrn sestavuje MMF odhadem z účtů ústřední vlády a indických států. ', 'The IMF estimates the total from the accounts of the central government and the Indian states. '));
+        if (activeView === 'tabulky') line.append(L('WEO zveřejňuje souhrny bez položkového rozpisu. ', 'The WEO publishes totals without a breakdown by item. '));
+        line.append(link(db.sources.WEO.url, L('MMF · WEO', 'IMF · WEO')));
         box.append(line);
         continue;
       }
       const basis = country.accountingBasis?.[year] || {};
-      const parts = [['TR', 'Příjmy'], ['TE', 'Výdaje'], ['TOTAL', 'COFOG']]
+      const parts = [['TR', L('Příjmy', 'Revenue')], ['TE', L('Výdaje', 'Expenditure')], ['TOTAL', 'COFOG']]
         .filter(([code]) => basisNames[basis[code]]);
-      const entries = parts.map(([code, name]) => name + ' ' + basisNames[basis[code]]);
+      const entries = parts.map(([code, name]) => name + L(' ', ': ') + basisNames[basis[code]]);
       const line = node('span', country.name + ' · ' + year + ' · GFSM 2014' + (entries.length ? ' · ' + entries.join(', ') : ''));
-      if (country.coverageNote) line.append('. ', country.coverageNote, ' ', link(country.coverageUrl, 'Rozsah vykazování'));
+      if (country.coverageNote) line.append('. ', country.coverageNote, ' ', link(country.coverageUrl, L('Rozsah vykazování', 'Reporting coverage')));
       box.append(line);
     }
     box.hidden = !box.childNodes.length;
@@ -236,9 +241,9 @@
       if (container.childNodes.length) container.append(' · ');
       const meta = db.sources[key];
       container.append(link(meta.url, (meta.provider || 'Eurostat') + ' · ' + (meta.shortName || sourceNames[key] || 'ESSPROS')));
-      if (meta.updated) container.append(', vydání ' + countryIndicators.date(meta.updated));
+      if (meta.updated) container.append(L(', vydání ', ', released ') + countryIndicators.date(meta.updated));
     }
-    if (db.generated && container.childNodes.length) container.append(' · Data sestavena ' + countryIndicators.date(db.generated));
+    if (db.generated && container.childNodes.length) container.append(L(' · Data sestavena ', ' · Data compiled ') + countryIndicators.date(db.generated));
   }
 
   function sourceLine(section, country) {
@@ -246,11 +251,11 @@
     const box = el('source');
     box.replaceChildren();
     if (!meta) return;
-    if (meta.updated) box.append('Aktualizace zdroje ' + meta.updated.slice(0, 10).split('-').reverse().join('. ') + ' · ');
-    box.append(link(meta.url, meta.provider || 'Eurostat'), ' · ', link(meta.metadata, 'Metodika'), ' · ', link(meta.query, 'Zdrojová data'));
+    if (meta.updated) box.append(L('Aktualizace zdroje ' + meta.updated.slice(0, 10).split('-').reverse().join('. '), 'Source updated ' + countryIndicators.date(meta.updated)) + ' · ');
+    box.append(link(meta.url, meta.provider || 'Eurostat'), ' · ', link(meta.metadata, L('Metodika', 'Methodology')), ' · ', link(meta.query, L('Zdrojová data', 'Source data')));
   }
 
-  const shortNames = { TR:'Příjmy', TE:'Výdaje', P2:'Mezispotřeba', P11_P12_P131:'Produkce a platby za netržní produkci' };
+  const shortNames = { TR:L('Příjmy', 'Revenue'), TE:L('Výdaje', 'Expenditure'), P2:L('Mezispotřeba', 'Intermediate consumption'), P11_P12_P131:L('Produkce a platby za netržní produkci', 'Output and payments for non-market output') };
   const shortName = (row) => shortNames[row.code] || row.name;
   const decimal = (n) => n == null ? '—' : tenths.format(n).replace('-', '−');
   const billions = (n) => n == null ? '—' : decimal(n / 1000);
@@ -263,22 +268,22 @@
 
   const defaultIndicators = { prijmy:'D211REC', vydaje:'D1PAY', gfs_prijmy:'G11_T', gfs_vydaje:'G27_T', ucel:'GF07', dane:'D211' };
   const chartBases = {
-    kryti:'Příjmy v procentech celkových výdajů',
-    prijmy:'Podíl na celkových veřejných příjmech (pro velikost vůči ekonomice zvol Procento HDP)',
-    vydaje:'Podíl na celkových veřejných výdajích (pro velikost vůči ekonomice zvol Procento HDP)',
-    ucel:'Podíl na celkových veřejných výdajích podle účelu (pro velikost vůči ekonomice zvol Procento HDP)',
-    dane:'Podíl na všech daních a sociálních příspěvcích, nejde o daňovou zátěž (tu ukáže volba Procento HDP)'
+    kryti:L('Příjmy v procentech celkových výdajů', 'Revenue as a percentage of total expenditure'),
+    prijmy:L('Podíl na celkových veřejných příjmech (pro velikost vůči ekonomice zvol Procento HDP)', 'Share of total public revenue (for size relative to the economy, choose % of GDP)'),
+    vydaje:L('Podíl na celkových veřejných výdajích (pro velikost vůči ekonomice zvol Procento HDP)', 'Share of total public expenditure (for size relative to the economy, choose % of GDP)'),
+    ucel:L('Podíl na celkových veřejných výdajích podle účelu (pro velikost vůči ekonomice zvol Procento HDP)', 'Share of total public expenditure by function (for size relative to the economy, choose % of GDP)'),
+    dane:L('Podíl na všech daních a sociálních příspěvcích, nejde o daňovou zátěž (tu ukáže volba Procento HDP)', 'Share of all taxes and social contributions. This is not the tax burden, which you can see by choosing % of GDP')
   };
   const chartPercent = (value) => value == null ? '—' : percentage(value / 100);
   const percentUnit = (row) => !row.unit || row.unit.startsWith('%');
-  const gapUnit = (row) => percentUnit(row) ? 'p. b.' : row.unit;
+  const gapUnit = (row) => percentUnit(row) ? L('p. b.', 'pp') : row.unit;
   const chartValue = (value, row) => value == null ? '—' : Number.isInteger(row?.decimals) ? countryIndicators.withUnit(row, value) :
     percentUnit(row) ? chartPercent(value) :
-    number(value) + (/^(bezrozměrný|index )/.test(row.unit || '') ? '' : ' ' + row.unit);
+    number(value) + (/^(bezrozměrný|index )/.test(jednotkaCs(row) || '') ? '' : ' ' + row.unit);
   const axisValue = (value, row) => StatGrafy.biliony(value, row.unit) ? StatGrafy.popisOsy(value, row.unit) :
-    scaleNumber.format(value) + (percentUnit(row) ? ' %' : '');
-  const smallDifference = new Intl.NumberFormat('cs-CZ', { maximumSignificantDigits: 2 });
-  const scaleNumber = new Intl.NumberFormat('cs-CZ', { maximumSignificantDigits: 5 });
+    scaleNumber.format(value) + (percentUnit(row) ? L(' %', '%') : '');
+  const smallDifference = new Intl.NumberFormat(locale, { maximumSignificantDigits: 2 });
+  const scaleNumber = new Intl.NumberFormat(locale, { maximumSignificantDigits: 5 });
   const charts = createFinanceCharts({el,node,styled,svgNode,link,href,chartValue,chartPercent,number,tickStep,download:downloadRows,firstPlaces});
 
   // Kolik států se v posledním dobře pokrytém roce dělí o první místo (graf Pořadí v čase).
@@ -335,13 +340,13 @@
   function gdpScale(year, country, section, total) {
     const key = gdpBasis(section);
     const level = db.indicatorData[year]?.[country.code]?.[key]?.[0];
-    if (!Number.isFinite(level)) return [null, 'Chybí ' + (key === 'vydaje-hdp' ? 'výdaje' : 'příjmy') + ' v % HDP'];
+    if (!Number.isFinite(level)) return [null, L('Chybí ' + (key === 'vydaje-hdp' ? 'výdaje' : 'příjmy') + ' v % HDP', (key === 'vydaje-hdp' ? 'Expenditure' : 'Revenue') + ' as % of GDP missing')];
     if ((section.bookSide || section.id) !== 'dane') return [level / 100, ''];
     // Daně a příspěvky se nejdřív převedou na podíl celkových příjmů stejné země a roku.
     const taxes = total?.[1];
     const revenue = accounts(year, country, {id:'prijmy', source:main}).TR?.[1];
     const toRevenue = ratio(taxes, revenue);
-    return toRevenue == null ? [null, 'Chybí celkové příjmy'] : [toRevenue * level / 100, ''];
+    return toRevenue == null ? [null, L('Chybí celkové příjmy', 'Total revenue missing')] : [toRevenue * level / 100, ''];
   }
 
   function countryShares(year, section, item) {
@@ -352,14 +357,14 @@
         const older = entry.value == null && fillBack ? countryIndicators.fallback(db, country, year, item, fillBack) : null;
         if (older) {
           const own = Array.from(older.flags).filter((c) => !(item.commonFlags || '').includes(c)).join('');
-          Object.assign(entry, {value:older.value, fromYear:older.year, note:['Údaj za ' + older.year, flag(own)].filter(Boolean).join(' · ')});
+          Object.assign(entry, {value:older.value, fromYear:older.year, note:[L('Údaj za ' + older.year, older.year + ' value'), flag(own)].filter(Boolean).join(' · ')});
         }
         return entry;
       }
       const cells = accounts(year, country, comparableSection(country, section, item.code));
       const part = cells[item.code], total = cells[section.root];
       let fraction = nationalRatio(part, total);
-      let reason = part?.[1] == null ? 'Chybí částka položky' : total?.[1] == null ? 'Chybí celková částka' : total[1] === 0 ? 'Nulový základ' : '';
+      let reason = part?.[1] == null ? L('Chybí částka položky', 'Item amount missing') : total?.[1] == null ? L('Chybí celková částka', 'Total amount missing') : total[1] === 0 ? L('Nulový základ', 'Zero base') : '';
       if (perGdp && fraction != null) {
         const [scale, missing] = gdpScale(year, country, section, total);
         fraction = scale == null ? null : fraction * scale;
@@ -383,7 +388,7 @@
     const median = n ? (members[Math.floor(n / 2)].value + members[Math.floor((n - 1) / 2)].value) / 2 : null;
     const primary = rows.find((entry) => entry.country.code === country.code);
     const reference = peer ? rows.find((entry) => entry.country.code === peer.code) :
-      {value:median, note:n + ' z 27 států EU'};
+      {value:median, note:L(n + ' z 27 států EU', n + ' of 27 EU countries')};
     return { year, rows, available, members, median, memberCount:n, primary, reference };
   }
 
@@ -481,22 +486,22 @@
         srovnatelne:value != null && !central && keys.join('+') === primaryKeys};
     });
     const selected = rankList.select(records, params, [
-      {key:'poradi', label:'Celkové pořadí', numeric:true, first:'asc'}, {key:'nazev', label:'Stát'},
-      {key:'podil', label:item.unit ? 'Hodnota' : gdpShare(section) ? 'Procento HDP' : 'Podíl', numeric:true,
-        range:item.unit ? 'Hodnota (' + item.unit + ')' : gdpShare(section) ? 'Procento HDP (%)' : 'Podíl (%)'}, {key:'zdroj', label:'Zdroj'}, {key:'stav', label:'Stav údajů'}
+      {key:'poradi', label:L('Celkové pořadí', 'Overall rank'), numeric:true, first:'asc'}, {key:'nazev', label:L('Stát', 'Country')},
+      {key:'podil', label:item.unit ? L('Hodnota', 'Value') : gdpShare(section) ? L('Procento HDP', '% of GDP') : L('Podíl', 'Share'), numeric:true,
+        range:item.unit ? L('Hodnota (', 'Value (') + item.unit + ')' : gdpShare(section) ? L('Procento HDP (%)', '% of GDP') : L('Podíl (%)', 'Share (%)')}, {key:'zdroj', label:L('Zdroj', 'Source')}, {key:'stav', label:L('Stav údajů', 'Data status')}
     ]);
-    exportName = ['srovnani', section.id, item.code, year].join('-');
-    exportRows = [['Rok','Kód státu','Stát','Pořadí','Ukazatel','Hodnota','Jednotka','Stav','Zdroj','Rozsah vlády','Rok hodnoty'],
+    exportName = [L('srovnani', 'comparison'), fileSlug(section.id, section.name), fileSlug(item.code, item.name), year].join('-');
+    exportRows = [[L('Rok', 'Year'),L('Kód státu', 'Country code'),L('Stát', 'Country'),L('Pořadí', 'Rank'),L('Ukazatel', 'Indicator'),L('Hodnota', 'Value'),L('Jednotka', 'Unit'),L('Stav', 'Status'),L('Zdroj', 'Source'),L('Rozsah vlády', 'Government coverage'),L('Rok hodnoty', 'Year of value')],
       ...selected.map((r) => [year,r.code,r.nazev,r.poradi,item.name,r.podil,item.unit || '%',r.stav,
         sourcesFor(r.country, section, item.code).filter(Boolean).join(' + '),r.rozsah,r.fromYear || (r.podil == null ? null : year)])];
-    if (gdpShare(section)) for (const line of exportRows.slice(1)) line[6] = '% HDP';
+    if (gdpShare(section)) for (const line of exportRows.slice(1)) line[6] = L('% HDP', '% of GDP');
     el('chart-csv').disabled = !selected.length;
     // Státy bez údaje (kromě vybraného a porovnávaného) se na konci sloučí do jednoho řádku.
     const missingRows = selected.filter((r) => r.podil == null && r.code !== primaryCode && r.code !== peerCode);
     const merged = new Set(missingRows);
     const rankSummary = el('year-ranking').querySelector('summary');
     const withData = selected.filter((r) => r.podil != null).length;
-    rankSummary.textContent = 'Pořadí států (' + withData + ' s údajem' + (selected.length > withData ? ', ' + (selected.length - withData) + ' bez údaje' : '') + ')';
+    rankSummary.textContent = L('Pořadí států (' + withData + ' s údajem' + (selected.length > withData ? ', ' + (selected.length - withData) + ' bez údaje' : '') + ')', 'Country ranking (' + withData + ' with data' + (selected.length > withData ? ', ' + (selected.length - withData) + ' without' : '') + ')');
     el('chart-csv').hidden = false;
     const flagsShown = new Set();
     for (const {country, podil, poradi, stav, zdroj, rozsah, central, fromYear} of selected.filter((r) => !merged.has(r))) {
@@ -517,22 +522,22 @@
         const id = 'rank-' + country.code;
         const compare = viewLink({ porovnat:country.code }, country.name, id);
         compare.id = id;
-        compare.setAttribute('aria-label', 'Porovnat s vybraným státem · ' + country.name);
+        compare.setAttribute('aria-label', L('Porovnat s vybraným státem · ', 'Compare with the selected country · ') + country.name);
         state.append(compare);
       }
       const valueCell = node('td', chartValue(podil, item));
       if (fromYear) {
         valueCell.append(' ', styled('small', 'rank-older', '(' + fromYear + ')'));
-        valueCell.title = 'Za rok ' + year + ' údaj chybí, zobrazena hodnota za rok ' + fromYear + '.';
+        valueCell.title = L('Za rok ' + year + ' údaj chybí, zobrazena hodnota za rok ' + fromYear + '.', 'No data for ' + year + ', showing the ' + fromYear + ' value.');
       }
       const sourceCell = node('td', zdroj);
       if (central) {
-        const tag = styled('small', 'rank-scope', 'jen ústřední vláda');
-        tag.title = 'Zdroj pokrývá jen ústřední vládu (' + rozsah + '). Dluh a saldo bez krajů, obcí a fondů sociálního zabezpečení nejsou s ostatními státy plně srovnatelné.';
+        const tag = styled('small', 'rank-scope', L('jen ústřední vláda', 'central government only'));
+        tag.title = L('Zdroj pokrývá jen ústřední vládu (' + rozsah + '). Dluh a saldo bez krajů, obcí a fondů sociálního zabezpečení nejsou s ostatními státy plně srovnatelné.', 'The source covers central government only (' + rozsah + '). Debt and balance without regional and local government and social security funds are not fully comparable with other countries.');
         sourceCell.append(' ', tag);
-      } else if (rozsah) sourceCell.title = 'Rozsah vlády: ' + rozsah;
+      } else if (rozsah) sourceCell.title = L('Rozsah vlády: ', 'Government coverage: ') + rozsah;
       for (const [code, text] of Object.entries(observationFlags)) if (observationFlagHelp[code] && stav?.includes(text)) flagsShown.add(code);
-      tr.append(node('td', poradi == null ? '—' : poradi + '.'), state, valueCell, sourceCell, node('td', stav));
+      tr.append(node('td', poradi == null ? '—' : poradi + L('.', '')), state, valueCell, sourceCell, node('td', stav));
       body.append(tr);
     }
     if (merged.size) {
@@ -540,7 +545,7 @@
       const tr = node('tr'), state = node('th');
       tr.className = 'rank-missing';
       state.scope = 'row';
-      state.append(node('strong', 'Bez údaje (' + merged.size + '): '));
+      state.append(node('strong', L('Bez údaje (', 'No data (') + merged.size + '): '));
       [...merged].forEach((r, i) => {
         const name = node('span', r.nazev + (i < merged.size - 1 ? ', ' : ''));
         if (r.stav) name.title = r.stav;
@@ -569,9 +574,9 @@
       el('compare-ranking').closest('.scroll').after(box);
     }
     const lines = [...flagsShown].map((code) => observationFlagHelp[code]);
-    if (fillBack) lines.push('Rok v závorce: za zvolený rok údaj chybí, použita je poslední hodnota nejvýše o ' + fillBack + ' roky starší.');
-    lines.push('Chybějící údaj: „Zatím nezveřejněno“ znamená, že zdroj údaj ještě nevydal. „Zdroj stát nepokrývá“ znamená, že řada pro stát neexistuje. „V tomto roce se neměřilo“ znamená, že šetření v daném roce neproběhlo.');
-    if (item.flagNote) lines.unshift('Všechny hodnoty ukazatele: ' + item.flagNote + ' Proto „odhad“ neopakujeme u jednotlivých států.');
+    if (fillBack) lines.push(L('Rok v závorce: za zvolený rok údaj chybí, použita je poslední hodnota nejvýše o ' + fillBack + ' roky starší.', 'Year in brackets: there is no data for the selected year, so the latest value up to ' + fillBack + ' years older is used.'));
+    lines.push(L('Chybějící údaj: „Zatím nezveřejněno“ znamená, že zdroj údaj ještě nevydal. „Zdroj stát nepokrývá“ znamená, že řada pro stát neexistuje. „V tomto roce se neměřilo“ znamená, že šetření v daném roce neproběhlo.', 'Missing data: the status column says whether the source has not published the value yet, does not cover the country at all, or did not run the survey in that year.'));
+    if (item.flagNote) lines.unshift(L('Všechny hodnoty ukazatele: ' + item.flagNote + ' Proto „odhad“ neopakujeme u jednotlivých států.', 'All values of this indicator: ' + item.flagNote + ' We therefore do not repeat “estimate” for each country.'));
     box.replaceChildren(...lines.map((text) => node('p', text)));
   }
 
@@ -586,9 +591,9 @@
   // Volby grafu v adrese: cas-staty (až 2 další státy), cas-pozadi (ostatní státy šedě),
   // cas-pasmo (rozptyl EU27 / světa), cas-meritko (nula / log), cas-prepocet (index / změna od vybraného roku).
   const trendKeys = {staty:'cas-staty', pozadi:'cas-pozadi', pasmo:'cas-pasmo', meritko:'cas-meritko', prepocet:'cas-prepocet'};
-  const trendScopes = {eu:'EU27', svet:'světa'};
+  const trendScopes = {eu:'EU27', svet:L('světa', 'world')};
   const trendUi = {pointer:false, hover:null, tap:null, bound:false, bubble:null};
-  const indexNumber = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:1, maximumFractionDigits:1});
+  const indexNumber = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1});
   const trendEmpty = {value:null, note:'', breakBefore:false};
 
   function trendOptions(params, country, peer) {
@@ -608,7 +613,7 @@
 
   // Hodnota pojmenované řady v jednom roce (stát nebo medián EU27).
   function trendEntry(series, point) {
-    if (series.kind === 'median') return {value:point.median, note:point.memberCount + ' z 27 států EU', breakBefore:false};
+    if (series.kind === 'median') return {value:point.median, note:L(point.memberCount + ' z 27 států EU', point.memberCount + ' of 27 EU countries'), breakBefore:false};
     return point.byCode.get(series.code) || trendEmpty;
   }
 
@@ -689,7 +694,7 @@
   }
 
   function trendBubble(point) {
-    const rows = [styled('strong', '', point.year + (trend.opts.prepocet && point === trend.base ? ' · základ' : ''))];
+    const rows = [styled('strong', '', point.year + (trend.opts.prepocet && point === trend.base ? L(' · základ', ' · base year') : ''))];
     const row = (color, name, value, kind) => {
       const line = styled('span', 'trend-tip-row');
       const key = styled('i', 'trend-swatch');
@@ -702,9 +707,10 @@
     if (hovered) rows.push(row('#415a7d', hovered.country.name, trendFormat(hovered.track.get(point.year)?.value), 'context'));
     for (const s of trend.series) rows.push(row(s.color, s.name, trendFormat(s.track.get(point.year).value), s.kind));
     const band = trend.band.get(point.year);
-    if (band) rows.push(styled('small', '', (trend.opts.pasmo === 'eu' ? 'EU27' : 'Svět') + ' · Q1–Q3 ' + trendFormat(band.q1) + ' až ' +
-      trendFormat(band.q3) + ' · ' + band.n + ' států'));
-    if (hovered && trend.opts.extras.length < 2) rows.push(styled('small', '', 'Klepnutím přidáš stát do grafu'));
+    if (band) rows.push(styled('small', '', (trend.opts.pasmo === 'eu' ? 'EU27' : L('Svět', 'World')) + L(' · Q1–Q3 ' + trendFormat(band.q1) + ' až ' +
+      trendFormat(band.q3) + ' · ' + band.n + ' států', ' · Q1–Q3 ' + trendFormat(band.q1) + ' to ' +
+      trendFormat(band.q3) + ' · ' + countriesEn(band.n))));
+    if (hovered && trend.opts.extras.length < 2) rows.push(styled('small', '', L('Klepnutím přidáš stát do grafu', 'Click to add the country to the chart')));
     return rows;
   }
 
@@ -957,9 +963,9 @@
   }
 
   const viewLeads = {
-    kniha:'Rozpočet vládních institucí jednoho státu: vlevo příjmy, vpravo výdaje. Klepnutím na položku ji rozpadneš na části.',
-    tabulky:'Příjmy, výdaje a saldo všech států v jedné tabulce. Po výběru státu uvidíš rozpis všech položek.',
-    ukazatele:'Hodnoty vybraného ukazatele pro všechny státy v tabulce, se stažením do CSV.'
+    kniha:L('Rozpočet vládních institucí jednoho státu: vlevo příjmy, vpravo výdaje. Klepnutím na položku ji rozpadneš na části.', 'The general government budget of one country, with revenue on the left and expenditure on the right. Click an item to break it down.'),
+    tabulky:L('Příjmy, výdaje a saldo všech států v jedné tabulce. Po výběru státu uvidíš rozpis všech položek.', 'Revenue, expenditure and balance of all countries in one table. Choose a country to see every item.'),
+    ukazatele:L('Hodnoty vybraného ukazatele pro všechny státy v tabulce, se stažením do CSV.', 'Values of the selected indicator for all countries in a table you can download as CSV.')
   };
 
   function trendRange(params, years = db.years, end = years.at(-1)) {
@@ -1015,7 +1021,7 @@
     opts.extras.forEach((c, i) => {
       const chip = link(href({[trendKeys.staty]:codes.filter((code) => code !== c.code).join(',') || null}), '');
       chip.className = 'trend-chip';
-      chip.setAttribute('aria-label', 'Odebrat stát ' + c.name);
+      chip.setAttribute('aria-label', L('Odebrat stát ', 'Remove country ') + c.name);
       const key = styled('i', 'trend-swatch');
       key.style.setProperty('--c', StatGrafy.barvyRad[2 + i]);
       if (columns) key.dataset.kind = 'bar';
@@ -1025,16 +1031,16 @@
       chips.append(chip);
     });
     const select = styled('select', 'trend-add'), full = opts.extras.length >= 2;
-    select.setAttribute('aria-label', 'Přidat stát do grafu');
-    select.append(option('', full ? 'Nejvýše 4 řady' : 'Přidat stát…'));
+    select.setAttribute('aria-label', L('Přidat stát do grafu', 'Add a country to the chart'));
+    select.append(option('', full ? L('Nejvýše 4 řady', 'Up to 4 series') : L('Přidat stát…', 'Add a country…')));
     select.disabled = full;
     if (!full) {
       const taken = new Set([country.code, peer?.code, ...codes]);
-      for (const [label, eu] of [['EU27', true], ['Ostatní státy', false]]) {
+      for (const [label, eu] of [['EU27', true], [L('Ostatní státy', 'Other countries'), false]]) {
         const group = node('optgroup');
         group.label = label;
         group.append(...db.countries.filter((c) => (c.eu !== false) === eu && !taken.has(c.code))
-          .sort((a, b) => a.name.localeCompare(b.name, 'cs')).map((c) => option(c.code, c.name)));
+          .sort((a, b) => a.name.localeCompare(b.name, locale)).map((c) => option(c.code, c.name)));
         select.append(group);
       }
       select.onchange = () => {
@@ -1043,16 +1049,16 @@
     }
     const pick = styled('span', 'pick');
     pick.append(select);
-    el('trend-states').replaceChildren(node('span', 'Další státy'), pick, ...(codes.length ? [chips] : []));
+    el('trend-states').replaceChildren(node('span', L('Další státy', 'More countries')), pick, ...(codes.length ? [chips] : []));
   }
 
   function trendControls(opts, columns) {
     const base = trend.base.year;
     return StatGrafy.lista(
-      columns ? null : StatGrafy.prepinac('Ostatní státy', trendKeys.pozadi, [[null, 'Skrýt'], ['eu', 'EU27'], ['svet', 'Svět']], opts.pozadi, href),
-      columns ? null : StatGrafy.prepinac('Pásmo rozptylu', trendKeys.pasmo, [[null, 'Žádné'], ['eu', 'EU27'], ['svet', 'Svět']], opts.pasmo, href),
-      columns ? null : StatGrafy.prepinac('Měřítko', trendKeys.meritko, [[null, 'Přizpůsobit'], ['nula', 'Od nuly'], ['log', 'Logaritmické']], opts.meritko, href),
-      StatGrafy.prepinac('Hodnoty', trendKeys.prepocet, [[null, 'Skutečné'], ['index', 'Index (' + base + ' = 100)'], ['zmena', 'Změna od ' + base]], opts.prepocet, href));
+      columns ? null : StatGrafy.prepinac(L('Ostatní státy', 'Other countries'), trendKeys.pozadi, [[null, L('Skrýt', 'Hide')], ['eu', 'EU27'], ['svet', L('Svět', 'World')]], opts.pozadi, href),
+      columns ? null : StatGrafy.prepinac(L('Pásmo rozptylu', 'Spread band'), trendKeys.pasmo, [[null, L('Žádné', 'None')], ['eu', 'EU27'], ['svet', L('Svět', 'World')]], opts.pasmo, href),
+      columns ? null : StatGrafy.prepinac(L('Měřítko', 'Scale'), trendKeys.meritko, [[null, L('Přizpůsobit', 'Fit to data')], ['nula', L('Od nuly', 'From zero')], ['log', L('Logaritmické', 'Logarithmic')]], opts.meritko, href),
+      StatGrafy.prepinac(L('Hodnoty', 'Values'), trendKeys.prepocet, [[null, L('Skutečné', 'Actual')], ['index', 'Index (' + base + ' = 100)'], ['zmena', L('Změna od ', 'Change since ') + base]], opts.prepocet, href));
   }
 
   function trendLegend() {
@@ -1064,11 +1070,12 @@
     };
     if (trend.band.size) {
       const scope = trendScopes[trend.opts.pasmo];
-      item('inner', 'Prostřední polovina států ' + scope + ' (Q1–Q3)');
-      item('outer', 'Rozpětí min–max ' + scope);
+      item('inner', L('Prostřední polovina států ' + scope + ' (Q1–Q3)', 'Middle half of countries, ' + scope + ' (Q1–Q3)'));
+      item('outer', L('Rozpětí min–max ' + scope, 'Min–max range, ' + scope));
     }
-    if (trend.context.length) item('context', 'Ostatní státy ' + (trend.opts.pozadi === 'eu' ? 'EU27' : 'světa') + ' · ' +
-      (trend.opts.extras.length < 2 ? 'najetím zobrazíš název, klepnutím stát přidáš' : 'najetím zobrazíš název'));
+    if (trend.context.length) item('context', L('Ostatní státy ' + (trend.opts.pozadi === 'eu' ? 'EU27' : 'světa') + ' · ' +
+      (trend.opts.extras.length < 2 ? 'najetím zobrazíš název, klepnutím stát přidáš' : 'najetím zobrazíš název'), 'Other countries, ' + (trend.opts.pozadi === 'eu' ? 'EU27' : 'world') + ' · ' +
+      (trend.opts.extras.length < 2 ? 'hover to see the name, click to add the country' : 'hover to see the name')));
     el('trend-legend').replaceChildren(...items);
     el('trend-legend').hidden = !items.length;
   }
@@ -1077,13 +1084,13 @@
     const {series, band, context, opts, points} = trend;
     const scope = trendScopes[opts.pasmo];
     const reference = series[1];
-    header('trend-columns', ['Rok', ...series.map((s) => s.name), 'Rozdíl (' + gapUnit(row) + ')',
-      ...(band.size ? ['Pásmo ' + scope + ' · Q1–Q3', 'Min–max ' + scope] : [])]);
-    const mode = opts.prepocet === 'index' ? ' · index (' + trend.base.year + ' = 100)' : opts.prepocet === 'zmena' ? ' · změna od ' + trend.base.year : '';
-    const head = ['Rok', 'Ukazatel', 'Jednotka'];
-    for (const s of series) head.push(s.name, ...(mode ? [s.name + mode] : []), s.name + ' · stav', s.name + ' · zdroj');
-    head.push('Rozdíl ' + series[0].name + ' − ' + reference.name, 'Jednotka rozdílu');
-    if (band.size) head.push(...['min', 'Q1', 'medián', 'Q3', 'max', 'počet států'].map((k) => 'Pásmo ' + scope + mode + ' · ' + k));
+    header('trend-columns', [L('Rok', 'Year'), ...series.map((s) => s.name), L('Rozdíl (', 'Difference (') + gapUnit(row) + ')',
+      ...(band.size ? [L('Pásmo ' + scope, 'Band, ' + scope) + ' · Q1–Q3', L('Min–max ', 'Min–max, ') + scope] : [])]);
+    const mode = opts.prepocet === 'index' ? ' · index (' + trend.base.year + ' = 100)' : opts.prepocet === 'zmena' ? L(' · změna od ' + trend.base.year, ' · change since ' + trend.base.year) : '';
+    const head = [L('Rok', 'Year'), L('Ukazatel', 'Indicator'), L('Jednotka', 'Unit')];
+    for (const s of series) head.push(s.name, ...(mode ? [s.name + mode] : []), s.name + L(' · stav', ' · status'), s.name + L(' · zdroj', ' · source'));
+    head.push(L('Rozdíl ', 'Difference ') + series[0].name + ' − ' + reference.name, L('Jednotka rozdílu', 'Unit of difference'));
+    if (band.size) head.push(...['min', 'Q1', L('medián', 'median'), 'Q3', 'max', L('počet států', 'number of countries')].map((k) => L('Pásmo ', 'Band, ') + scope + mode + ' · ' + k));
     head.push(...context.map((c) => c.country.name + mode));
     exportRows = [head];
     const body = document.createDocumentFragment();
@@ -1107,8 +1114,8 @@
       line.push(first == null || second == null ? null : first - second, gapUnit(row));
       const summary = band.get(point.year);
       if (band.size) {
-        tr.append(node('td', summary ? trendFormat(summary.q1) + ' až ' + trendFormat(summary.q3) : '—'),
-          node('td', summary ? trendFormat(summary.min) + ' až ' + trendFormat(summary.max) : '—'));
+        tr.append(node('td', summary ? trendFormat(summary.q1) + L(' až ', ' to ') + trendFormat(summary.q3) : '—'),
+          node('td', summary ? trendFormat(summary.min) + L(' až ', ' to ') + trendFormat(summary.max) : '—'));
         line.push(...(summary ? [summary.min, summary.q1, summary.median, summary.q3, summary.max, summary.n] : [null, null, null, null, null, 0]));
       }
       line.push(...context.map((c) => c.track.get(point.year)?.value ?? null));
@@ -1116,7 +1123,7 @@
       body.append(tr);
     }
     el('trend-rows').replaceChildren(body);
-    el('trend-table-note').textContent = context.length ? 'Hodnoty šedých čar ostatních států obsahuje soubor CSV.' : '';
+    el('trend-table-note').textContent = context.length ? L('Hodnoty šedých čar ostatních států obsahuje soubor CSV.', 'The CSV file contains the values behind the grey lines of other countries.') : '';
     el('trend-table-note').hidden = !context.length;
   }
 
@@ -1148,20 +1155,21 @@
     const notes = [];
     // Logaritmické měřítko jen pro kladné hodnoty (ne pro změnu oproti roku a ne pro sloupce).
     if (opts.meritko === 'log' && !columns) {
-      if (opts.prepocet === 'zmena') notes.push('Logaritmické měřítko nelze použít pro změnu oproti roku, graf má lineární osu.');
+      if (opts.prepocet === 'zmena') notes.push(L('Logaritmické měřítko nelze použít pro změnu oproti roku, graf má lineární osu.', 'A logarithmic scale cannot be used for change since a year, so the chart has a linear axis.'));
       else {
         const scope = [opts.pozadi, opts.pasmo].includes('svet') ? db.countries : opts.pozadi || opts.pasmo ? db.countries.filter((c) => c.eu !== false) : [];
         const all = [...series.flatMap((s) => points.map((p) => trendEntry(s, p).value)),
           ...scope.flatMap((c) => points.map((p) => p.byCode.get(c.code)?.value))].filter((v) => v != null);
         trend.logScale = all.length > 0 && all.every((v) => v > 0);
-        if (!trend.logScale) notes.push('Logaritmické měřítko vyžaduje jen kladné hodnoty, graf má proto lineární osu.');
+        if (!trend.logScale) notes.push(L('Logaritmické měřítko vyžaduje jen kladné hodnoty, graf má proto lineární osu.', 'A logarithmic scale needs positive values only, so the chart has a linear axis.'));
       }
     }
     for (const s of series) s.track = trendTrack(s);
     if (opts.prepocet) {
       const missing = series.filter((s) => s.track.base == null || (opts.prepocet === 'index' && !(s.track.base > 0)));
-      if (missing.length) notes.push((opts.prepocet === 'index' ? 'Index' : 'Změnu') + ' nelze spočítat pro ' + missing.map((s) => s.name).join(', ') +
-        ' · ' + (opts.prepocet === 'index' ? 'v roce ' + base.year + ' chybí kladná hodnota.' : 'v roce ' + base.year + ' chybí údaj.') + ' Zvol jiný počáteční rok.');
+      if (missing.length) notes.push(L((opts.prepocet === 'index' ? 'Index' : 'Změnu') + ' nelze spočítat pro ' + missing.map((s) => s.name).join(', ') +
+        ' · ' + (opts.prepocet === 'index' ? 'v roce ' + base.year + ' chybí kladná hodnota.' : 'v roce ' + base.year + ' chybí údaj.') + ' Zvol jiný počáteční rok.', (opts.prepocet === 'index' ? 'The index' : 'The change') + ' cannot be calculated for ' + missing.map((s) => s.name).join(', ') +
+        ' · ' + (opts.prepocet === 'index' ? 'there is no positive value in ' : 'there is no data in ') + base.year + '. Choose a different start year.'));
     }
     const named = new Set(series.map((s) => s.code));
     const inScope = (scope) => (c) => scope === 'svet' || c.eu !== false;
@@ -1203,7 +1211,7 @@
     }));
     const gapBox = styled('div', 'trend-stat trend-gap'), gapLabel = styled('span', 'trend-label');
     gapLabel.id = 'trend-gap-label';
-    gapLabel.append(termButton('Rozdíl', 'graf', 'ROZDIL'));
+    gapLabel.append(termButton(L('Rozdíl', 'Difference'), 'graf', 'ROZDIL'));
     const gapValue = node('strong');
     gapValue.id = 'trend-gap-value';
     gapBox.title = series[0].name + ' − ' + peerName;
@@ -1212,7 +1220,7 @@
     gapBox.hidden = Boolean(opts.prepocet);
     stats.append(gapBox);
     el('trend-title').textContent = [indicatorName(section, row), series.map((s) => s.name).join(', '), start === end ? start : start + '–' + end].join(' · ');
-    exportName = ['vyvoj', section.id, row.code, country.code, peer?.code || 'EU27-median', ...opts.extras.map((c) => c.code), start, end].join('-');
+    exportName = [L('vyvoj', 'time-series'), fileSlug(section.id, section.name), fileSlug(row.code, row.name), country.code, peer?.code || 'EU27-median', ...opts.extras.map((c) => c.code), start, end].join('-');
     el('chart-csv').disabled = false;
     el('chart-csv').hidden = false;
     trendTable(row, section, columns);
@@ -1221,12 +1229,17 @@
     el('trend-empty').hidden = shown;
     el('trend-note').textContent = notes.join(' ');
     el('trend-note').hidden = !notes.length;
-    el('method-trend').textContent = (columns ?
+    el('method-trend').textContent = L((columns ?
       'Skupina sloupců patří jednomu roku, každý stát má vlastní barvu a všechny sloupce mají společnou nulovou základnu.' :
       'Každá barevná čára je jeden stát nebo medián EU27, popisek je na jejím konci. Šedé čáry ukazují ostatní státy, modré pásmo prostřední polovinu států (Q1–Q3) a světlejší pásmo rozpětí od minima po maximum.') +
       ' Ukázáním na graf zobrazíš hodnoty všech řad v daném roce, kliknutím nebo klávesou Enter rok vybereš. Na klávesnici mění rok šipky, Home a End. ' +
       'Index přepočítá každou řadu tak, aby první rok období měl hodnotu 100. Změna ukazuje rozdíl oproti prvnímu roku období. Logaritmické měřítko zobrazí stejné relativní změny stejně velké. ' +
-      'Čára se přeruší při chybějícím údaji a u státu také při zlomu řady označeném zdrojem.';
+      'Čára se přeruší při chybějícím údaji a u státu také při zlomu řady označeném zdrojem.', (columns ?
+      'Each group of columns belongs to one year. Every country has its own colour and all columns start from the same zero line.' :
+      'Each coloured line is one country or the EU27 median, labelled at its end. Grey lines show other countries, the blue band shows the middle half of countries (Q1–Q3) and the lighter band the full range from minimum to maximum.') +
+      ' Point at the chart to see the values of all series in that year. Click or press Enter to select the year. On the keyboard, the arrow keys, Home and End change the year. ' +
+      'The index rescales each series so that the first year of the period equals 100. Change shows the difference from the first year of the period. On a logarithmic scale, equal relative changes look equally large. ' +
+      'A line is interrupted where data is missing and, for a country, also at a break in series flagged by the source.');
     const plotHeight = narrowScale.matches ? 270 : Math.min(500, Math.max(290, innerHeight * .42));
     el('trend-plot').style.height = StatGrafy.vyska(plotHeight, el('trend-plot')) + 'px';
     StatGrafy.nastroje(el('trend-panel'), {nazev:el('trend-title').textContent, soubor:exportName});
@@ -1318,15 +1331,15 @@
     };
     const parts = [];
     if (axes.worldwide) {
-      parts.push(group('Zvýraznit', 'bod-oblast', [[null,'Nic'], ...Object.entries(StatGrafy.oblastiNazvy), ['eu','EU27']], axes.region));
-      if (axes.region) parts.push(group('Ostatní státy', 'bod-jen', [[null,'Tlumeně'], ['1','Skrýt']], axes.only ? '1' : null));
+      parts.push(group(L('Zvýraznit', 'Highlight'), 'bod-oblast', [[null,L('Nic', 'None')], ...Object.entries(StatGrafy.oblastiNazvy), ['eu','EU27']], axes.region));
+      if (axes.region) parts.push(group(L('Ostatní státy', 'Other countries'), 'bod-jen', [[null,L('Tlumeně', 'Dimmed')], ['1',L('Skrýt', 'Hide')]], axes.only ? '1' : null));
     }
-    const logs = [[null,'Lineární'], possible.x && ['x','Log x'], possible.y && ['y','Log y'], possible.x && possible.y && ['xy','Log obě']].filter(Boolean);
-    if (logs.length > 1) parts.push(group('Měřítko', 'bod-log', logs, (axes.logX ? 'x' : '') + (axes.logY ? 'y' : '') || null));
-    parts.push(group('Popisky', 'bod-popisky', [[null,'Vybrané'], ...(axes.sizeMetric ? [['nejvetsi','Největší']] : []),
-      ['odlehle','Odlehlé'], ['zadne','Žádné']], axes.labels === 'vybrane' ? null : axes.labels));
-    parts.push(group('Pomocné čáry', 'bod-cary', [[null,'Žádné'], ['regrese','Regrese'], ['mediany','Mediány'], ['obe','Obojí']], axes.lines || null));
-    parts.push(group('Dráhy', 'bod-drahy', [[null,'Vybrané státy'], ['ne','Bez drah']], axes.trails ? null : 'ne'));
+    const logs = [[null,L('Lineární', 'Linear')], possible.x && ['x','Log x'], possible.y && ['y','Log y'], possible.x && possible.y && ['xy',L('Log obě', 'Log both')]].filter(Boolean);
+    if (logs.length > 1) parts.push(group(L('Měřítko', 'Scale'), 'bod-log', logs, (axes.logX ? 'x' : '') + (axes.logY ? 'y' : '') || null));
+    parts.push(group(L('Popisky', 'Labels'), 'bod-popisky', [[null,L('Vybrané', 'Selected')], ...(axes.sizeMetric ? [['nejvetsi',L('Největší', 'Largest')]] : []),
+      ['odlehle',L('Odlehlé', 'Outliers')], ['zadne',L('Žádné', 'None')]], axes.labels === 'vybrane' ? null : axes.labels));
+    parts.push(group(L('Pomocné čáry', 'Guide lines'), 'bod-cary', [[null,L('Žádné', 'None')], ['regrese',L('Regrese', 'Regression')], ['mediany',L('Mediány', 'Medians')], ['obe',L('Obojí', 'Both')]], axes.lines || null));
+    parts.push(group(L('Dráhy', 'Paths'), 'bod-drahy', [[null,L('Vybrané státy', 'Selected countries')], ['ne',L('Bez drah', 'No paths')]], axes.trails ? null : 'ne'));
     box.replaceChildren(...parts);
   }
 
@@ -1382,23 +1395,23 @@
     metricOptions(el('scatter-item'), yMetric.code, xMetric.code, []);
     el('scatter-item').onchange = () => go({'osa-y':el('scatter-item').value});
     const common = node('optgroup');
-    common.label = 'Časté';
+    common.label = L('Časté', 'Common choices');
     common.append(...['obyvatele','hdp'].map((code) => catalog.find((m) => m.code === code)).filter(Boolean).map((m) => option(m.code, m.name)));
-    metricOptions(el('scatter-size'), sizeMetric?.code || '', null, [option('', 'Bez velikosti'), common]);
+    metricOptions(el('scatter-size'), sizeMetric?.code || '', null, [option('', L('Bez velikosti', 'No size')), common]);
     el('scatter-size').onchange = () => go({'bod-velikost':el('scatter-size').value || null});
-    metricOptions(el('scatter-color'), colorBy || colorMetric?.code || '', null, [option('', 'Bez barvy'), option('oblasti', 'Kontinent')]);
+    metricOptions(el('scatter-color'), colorBy || colorMetric?.code || '', null, [option('', L('Bez barvy', 'No colour')), option('oblasti', L('Kontinent', 'Continent'))]);
     el('scatter-color').onchange = () => go({'bod-barva':el('scatter-color').value || null});
     const swap = el('scatter-swap');
-    swap.title = 'Na vodorovnou osu dát ' + yMetric.name + ', na svislou ' + xMetric.name;
-    swap.setAttribute('aria-label', 'Prohodit osy · ' + swap.title);
+    swap.title = L('Na vodorovnou osu dát ' + yMetric.name + ', na svislou ' + xMetric.name, 'Put ' + yMetric.name + ' on the horizontal axis and ' + xMetric.name + ' on the vertical one');
+    swap.setAttribute('aria-label', L('Prohodit osy · ', 'Swap axes · ') + swap.title);
     swap.onclick = () => { scatterState.refocus = 'scatter-swap'; go({ukazatel:yMetric.topic + '.' + yMetric.code, 'osa-y':xMetric.code,
       'bod-log':axes.logX === axes.logY ? (axes.logX ? 'xy' : null) : axes.logX ? 'y' : 'x'}); };
     const selector = el('scatter-scope');
     selector.value = worldwide ? 'svet' : 'eu';
     selector.onchange = () => go({body:selector.value});
     el('scatter-scope-note').hidden = !worldwide || !hasBudget;
-    el('scatter-scope-note').textContent = 'U veřejných financí mimo EU se může lišit vykazované období i rozsah institucí. Bod spojuje hodnoty označené stejným rokem.';
-    el('scatter-heading').textContent = debtPair ? 'Dluh a úrokové výdaje' : 'Vztah dvou ukazatelů';
+    el('scatter-scope-note').textContent = L('U veřejných financí mimo EU se může lišit vykazované období i rozsah institucí. Bod spojuje hodnoty označené stejným rokem.', 'For public finances outside the EU, the reporting period and the institutions covered may differ. Each point pairs values labelled with the same year.');
+    el('scatter-heading').textContent = debtPair ? L('Dluh a úrokové výdaje', 'Debt and interest expenditure') : L('Vztah dvou ukazatelů', 'How two indicators relate');
 
     // Data všech let pro státy v rozsahu a ve výběru tabulky.
     const scopeMembers = db.countries.filter((c) => (worldwide || c.eu) && visible.has(c.code));
@@ -1421,25 +1434,25 @@
     let current = frames.has(year) ? year : frameYears.findLast((y) => y <= year) || frameYears[0];
     const unit = (m) => m.name + ' (' + m.unit + ')';
     const describe = (p) => [p.country.name, p.year, xMetric.name + ' ' + chartValue(p.x, xMetric), yMetric.name + ' ' + chartValue(p.y, yMetric),
-      ...(sizeMetric ? [sizeMetric.name + ' ' + (p.s == null ? 'bez údaje' : chartValue(p.s, sizeMetric))] : []),
-      ...(colorMetric ? [colorMetric.name + ' ' + (p.k == null ? 'bez údaje' : chartValue(p.k, colorMetric))] : [])].join(' · ');
+      ...(sizeMetric ? [sizeMetric.name + ' ' + (p.s == null ? L('bez údaje', 'no data') : chartValue(p.s, sizeMetric))] : []),
+      ...(colorMetric ? [colorMetric.name + ' ' + (p.k == null ? L('bez údaje', 'no data') : chartValue(p.k, colorMetric))] : [])].join(' · ');
 
     // Popisy, zdroje a tabulka hodnot.
     el('scatter-method').textContent = [xMetric, yMetric, sizeMetric, colorMetric].filter(Boolean).map((m) => m.definition).join(' ');
     const credits = el('scatter-sources');
     credits.replaceChildren();
-    for (const [label, metric] of [['Vodorovná osa', xMetric], ['Svislá osa', yMetric], ['Velikost bodu', sizeMetric], ['Barva bodu', colorMetric]]) {
+    for (const [label, metric] of [[L('Vodorovná osa', 'Horizontal axis'), xMetric], [L('Svislá osa', 'Vertical axis'), yMetric], [L('Velikost bodu', 'Point size'), sizeMetric], [L('Barva bodu', 'Point colour'), colorMetric]]) {
       if (!metric) continue;
       const axisSection = db.sections.find((s) => s.id === metric.topic), sources = node('span');
       sourceLinks(sources, members.flatMap((c) => sourcesFor(c, axisSection, metric.code)));
       credits.append(label + ' · ', termButton(metric.name, metric.topic, metric.code), ' · ', sources, node('br'));
     }
-    const captions = ['Stát', unit(xMetric), unit(yMetric), ...(sizeMetric ? [unit(sizeMetric)] : []), ...(colorMetric ? [unit(colorMetric)] : [])];
+    const captions = [L('Stát', 'Country'), unit(xMetric), unit(yMetric), ...(sizeMetric ? [unit(sizeMetric)] : []), ...(colorMetric ? [unit(colorMetric)] : [])];
     header('scatter-columns', captions);
     el('scatter-csv').disabled = !all.length;
-    el('scatter-csv').onclick = () => downloadRows([['Rok', 'Kód', ...captions, 'Oblast'], ...(frames.get(current) || []).map((p) =>
+    el('scatter-csv').onclick = () => downloadRows([[L('Rok', 'Year'), L('Kód', 'Code'), ...captions, L('Oblast', 'Region')], ...(frames.get(current) || []).map((p) =>
       [current, p.country.code, p.country.name, p.x, p.y, ...(sizeMetric ? [p.s] : []), ...(colorMetric ? [p.k] : []), StatGrafy.oblastiNazvy[StatGrafy.oblast(p.country.code)] || '']),
-    ], 'body-' + xMetric.code + '-' + yMetric.code + (sizeMetric ? '-' + sizeMetric.code : '') + (colorMetric ? '-' + colorMetric.code : '') + '-' + current);
+    ], [L('body', 'bubble-chart'), ...[xMetric, yMetric, sizeMetric, colorMetric].filter(Boolean).map((m) => fileSlug(m.code, m.name)), current].join('-'));
 
     // Ovládání času a přiblížení.
     const range = el('scatter-year-range'), play = el('scatter-play'), unzoom = el('scatter-unzoom');
@@ -1457,9 +1470,9 @@
     stage.querySelector(':scope > .graf-bublina')?.remove();
     plot.toggleAttribute('hidden', !all.length);
     StatGrafy.nastroje(el('debt-scatter'), {nazev:xMetric.name + ' × ' + yMetric.name + ' · ' + current,
-      soubor:'body-' + xMetric.code + '-' + yMetric.code + '-' + current});
+      soubor:[L('body', 'bubble-chart'), fileSlug(xMetric.code, xMetric.name), fileSlug(yMetric.code, yMetric.name), current].join('-')});
     if (!all.length) {
-      el('scatter-count').textContent = year + ' · pro zvolené státy chybějí dvojice údajů';
+      el('scatter-count').textContent = L(year + ' · pro zvolené státy chybějí dvojice údajů', year + ' · no pairs of values for the selected countries');
       el('scatter-readout').textContent = '';
       el('scatter-rows').replaceChildren();
       return;
@@ -1534,12 +1547,12 @@
     if (peer && members.includes(peer)) keys.push(['bod-porovnani', peer.name]);
     if (!colorBy) {
       if (region) keys.push(['bod-oblast', regionName]);
-      if (!only && (region || !colorMetric)) keys.push([region ? 'bod-tlumeny' : 'bod-ostatni', region ? 'ostatní státy' : 'další státy']);
+      if (!only && (region || !colorMetric)) keys.push([region ? 'bod-tlumeny' : 'bod-ostatni', region ? L('ostatní státy', 'other countries') : L('další státy', 'other countries')]);
     }
     // Kontinenty v legendě: odkaz zvýrazní oblast (znovu = zruší), ostatní se ztlumí.
     if (colorBy) {
       const present = new Set(all.map((p) => StatGrafy.oblast(p.country.code)));
-      for (const [code, name] of [...Object.entries(StatGrafy.oblastiNazvy), ['jine', 'ostatní']]) if (present.has(code)) keys.push(['kontinent', name, code]);
+      for (const [code, name] of [...Object.entries(StatGrafy.oblastiNazvy), ['jine', L('ostatní', 'other')]]) if (present.has(code)) keys.push(['kontinent', name, code]);
     }
     if (keys.length > 1 || colorBy) {
       for (const [cls, text, code] of keys) {
@@ -1550,7 +1563,7 @@
           const g = svgNode(clickable ? 'a' : 'g', {class:'scatter-kontinent' + (region && region !== code ? ' ztlumeny' : '') + (region === code ? ' zvoleny' : '')});
           if (clickable) {
             g.setAttribute('href', href({typ:'body', 'bod-oblast':region === code ? null : code, 'bod-jen':null}));
-            g.setAttribute('aria-label', (region === code ? 'Zrušit zvýraznění: ' : 'Zvýraznit: ') + text);
+            g.setAttribute('aria-label', (region === code ? L('Zrušit zvýraznění: ', 'Remove highlight: ') : L('Zvýraznit: ', 'Highlight: ')) + text);
             g.id = 'scatter-kontinent-' + code;
             g.dataset.focus = g.id;
             g.append(svgNode('rect', {class:'scatter-kontinent-zasah', x:lx - 3, y:ly - 14, width:w - 8, height:19}));
@@ -1571,7 +1584,7 @@
     // Sekvenční škála barvy s hodnotami na koncích a uprostřed.
     if (colorMetric && kValues.length) {
       ly += 12;
-      legend.append(svgNode('text', {x:left, y:ly}, fit('Barva bodu · ' + colorMetric.name + ' (' + colorMetric.unit + ')' + (kLog ? ' · log' : ''), right - left)));
+      legend.append(svgNode('text', {x:left, y:ly}, fit(L('Barva bodu · ', 'Point colour · ') + colorMetric.name + ' (' + colorMetric.unit + ')' + (kLog ? ' · log' : ''), right - left)));
       const gradient = svgNode('linearGradient', {id:'scatter-barva-skala'});
       for (const t of [0, .25, .5, .75, 1]) gradient.append(svgNode('stop', {offset:t, 'stop-color':shade(t)}));
       defs.append(gradient);
@@ -1585,7 +1598,7 @@
       });
       if (missing) {
         const mx = left + barW + 22;
-        legend.append(svgNode('circle', {class:'scatter-bez-barvy', cx:mx, cy:by + 5, r:5}), svgNode('text', {x:mx + 10, y:by + 9}, 'bez údaje'));
+        legend.append(svgNode('circle', {class:'scatter-bez-barvy', cx:mx, cy:by + 5, r:5}), svgNode('text', {x:mx + 10, y:by + 9}, L('bez údaje', 'no data')));
       }
       ly = by + 36;
     }
@@ -1593,7 +1606,7 @@
       const nice = (v) => { const e = 10 ** Math.floor(Math.log10(v)); return Math.floor(v / e) * e; };
       const values = [...new Set([nice(sMax), nice(sMax / 4), nice(sMax / 16)])].filter((v) => v > 0);
       ly += 12;
-      legend.append(svgNode('text', {x:left, y:ly}, fit('Plocha bodu · ' + sizeMetric.name + ' (' + sizeMetric.unit + ')', right - left)));
+      legend.append(svgNode('text', {x:left, y:ly}, fit(L('Plocha bodu · ', 'Point area · ') + sizeMetric.name + ' (' + sizeMetric.unit + ')', right - left)));
       let sx = left;
       const cy = ly + 8 + rMax;
       for (const v of values) {
@@ -1609,8 +1622,8 @@
     plot.style.height = height + 'px';
     plot.classList.toggle('ma-velikost', Boolean(rMax));
     plot.classList.toggle('ma-barvu', colored);
-    el('scatter-title').textContent = xMetric.name + ' × ' + yMetric.name + (sizeMetric ? ' · velikost ' + sizeMetric.name : '') +
-      (colorBy ? ' · barva kontinent' : colorMetric ? ' · barva ' + colorMetric.name : '') + ' · ' + current;
+    el('scatter-title').textContent = xMetric.name + ' × ' + yMetric.name + (sizeMetric ? L(' · velikost ', ' · size ') + sizeMetric.name : '') +
+      (colorBy ? L(' · barva kontinent', ' · colour by continent') : colorMetric ? L(' · barva ', ' · colour ') + colorMetric.name : '') + ' · ' + current;
 
     // Vrstvy dat.
     const background = svgNode('rect', {class:'scatter-pozadi', x:left, y:top, width:right - left, height:plotHeight});
@@ -1654,9 +1667,9 @@
       const lines = [node('strong', p.country.name),
         node('div', p.year + (StatGrafy.oblastiNazvy[StatGrafy.oblast(p.country.code)] ? ' · ' + StatGrafy.oblastiNazvy[StatGrafy.oblast(p.country.code)] : '') + (p.country.eu ? ' · EU' : '')),
         node('div', xMetric.name + ': ' + chartValue(p.x, xMetric)), node('div', yMetric.name + ': ' + chartValue(p.y, yMetric))];
-      if (sizeMetric) lines.push(node('div', sizeMetric.name + ': ' + (p.s == null ? 'bez údaje' : chartValue(p.s, sizeMetric))));
-      if (colorMetric) lines.push(node('div', colorMetric.name + ': ' + (p.k == null ? 'bez údaje' : chartValue(p.k, colorMetric))));
-      if (p.breakBefore) lines.push(node('small', 'Zlom v řadě'));
+      if (sizeMetric) lines.push(node('div', sizeMetric.name + ': ' + (p.s == null ? L('bez údaje', 'no data') : chartValue(p.s, sizeMetric))));
+      if (colorMetric) lines.push(node('div', colorMetric.name + ': ' + (p.k == null ? L('bez údaje', 'no data') : chartValue(p.k, colorMetric))));
+      if (p.breakBefore) lines.push(node('small', L('Zlom v řadě', 'Break in series')));
       return lines;
     }
     function linkFor(c) {
@@ -1709,7 +1722,7 @@
 
     const defaultText = () => {
       const p = frame.find((q) => q.country === country);
-      return p ? describe(p) : country.name + ' · ' + current + ' · bez bodu ve zvoleném výběru';
+      return p ? describe(p) : country.name + ' · ' + current + L(' · bez bodu ve zvoleném výběru', ' · no point in the current selection');
     };
 
     function place(c, pos, opacity) {
@@ -1738,15 +1751,15 @@
           const [d0, d1] = xAxis.d;
           helpers.append(svgNode('line', {class:'scatter-regrese', x1:xAxis.fromT(d0), x2:xAxis.fromT(d1),
             y1:yAxis.fromT(fit.a + fit.b * d0), y2:yAxis.fromT(fit.a + fit.b * d1)}));
-          notes.push('r = ' + fit.r.toLocaleString('cs-CZ', {minimumFractionDigits:2, maximumFractionDigits:2}).replace('-', '−') + ' · ' + fit.n + ' států' + (logX || logY ? ' · log' : ''));
-        } else notes.push('Regrese potřebuje aspoň 3 státy');
+          notes.push('r = ' + fit.r.toLocaleString(locale, {minimumFractionDigits:2, maximumFractionDigits:2}).replace('-', '−') + ' · ' + L(fit.n + ' států', countriesEn(fit.n)) + (logX || logY ? ' · log' : ''));
+        } else notes.push(L('Regrese potřebuje aspoň 3 státy', 'Regression needs at least 3 countries'));
       }
       if (['mediany','obe'].includes(axes.lines) && points.length) {
         const mx = StatGrafy.souhrn(points.map((p) => p.x)).median, my = StatGrafy.souhrn(points.map((p) => p.y)).median;
         helpers.append(svgNode('line', {class:'scatter-median', x1:xAxis(mx), x2:xAxis(mx), y1:top, y2:plotBottom}),
           svgNode('line', {class:'scatter-median', x1:left, x2:right, y1:yAxis(my), y2:yAxis(my)}),
-          svgNode('text', {class:'scatter-median-text', x:xAxis(mx) + 4, y:plotBottom - 5}, 'medián ' + StatGrafy.popisOsy(mx)),
-          svgNode('text', {class:'scatter-median-text', x:right - 4, y:yAxis(my) - 5, 'text-anchor':'end'}, 'medián ' + StatGrafy.popisOsy(my)));
+          svgNode('text', {class:'scatter-median-text', x:xAxis(mx) + 4, y:plotBottom - 5}, L('medián ', 'median ') + StatGrafy.popisOsy(mx)),
+          svgNode('text', {class:'scatter-median-text', x:right - 4, y:yAxis(my) - 5, 'text-anchor':'end'}, L('medián ', 'median ') + StatGrafy.popisOsy(my)));
       }
       notes.forEach((text, i) => note.append(svgNode('text', {class:'scatter-popisek', x:left + 8, y:top + 14 + i * 15}, text)));
       // Dráhy vybraných států.
@@ -1792,13 +1805,13 @@
         return tr;
       }));
       const trail = trailPoints(country, current);
-      el('scatter-count').textContent = [current + (current !== year ? ' (pro rok ' + year + ' chybí dvojice údajů)' : ''),
-        'státy s oběma údaji ' + points.length + ' / ' + members.length,
-        colorMetric && points.some((p) => p.k == null) ? 'bez údaje pro barvu ' + points.filter((p) => p.k == null).length : '',
-        region ? 'zvýrazněno ' + regionName : '', trail.length > 1 ? country.name + ' ' + trail[0].year + '–' + trail.at(-1).year : ''
+      el('scatter-count').textContent = [current + (current !== year ? L(' (pro rok ' + year + ' chybí dvojice údajů)', ' (no pairs of values for ' + year + ')') : ''),
+        L('státy s oběma údaji ' + points.length + ' / ' + members.length, points.length + ' of ' + countriesEn(members.length) + ' with both values'),
+        colorMetric && points.some((p) => p.k == null) ? L('bez údaje pro barvu ' + points.filter((p) => p.k == null).length, 'no colour value for ' + points.filter((p) => p.k == null).length) : '',
+        region ? L('zvýrazněno ', 'highlighted: ') + regionName : '', trail.length > 1 ? country.name + ' ' + trail[0].year + '–' + trail.at(-1).year : ''
       ].filter(Boolean).join(' · ');
-      el('scatter-title').textContent = xMetric.name + ' × ' + yMetric.name + (sizeMetric ? ' · velikost ' + sizeMetric.name : '') +
-      (colorBy ? ' · barva kontinent' : colorMetric ? ' · barva ' + colorMetric.name : '') + ' · ' + current;
+      el('scatter-title').textContent = xMetric.name + ' × ' + yMetric.name + (sizeMetric ? L(' · velikost ', ' · size ') + sizeMetric.name : '') +
+      (colorBy ? L(' · barva kontinent', ' · colour by continent') : colorMetric ? L(' · barva ', ' · colour ') + colorMetric.name : '') + ' · ' + current;
       range.value = frameYears.indexOf(current);
       range.setAttribute('aria-valuetext', current);
       el('scatter-year-value').textContent = current;
@@ -1841,15 +1854,15 @@
     const stopPlay = (navigate) => {
       scatterState.stop?.();
       scatterState.stop = null;
-      play.textContent = '▶ Přehrát';
+      play.textContent = L('▶ Přehrát', '▶ Play');
       play.setAttribute('aria-pressed', 'false');
       if (navigate) { scatterState.refocus = 'scatter-play'; go({rok:current}); }
     };
-    play.textContent = '▶ Přehrát';
+    play.textContent = L('▶ Přehrát', '▶ Play');
     play.setAttribute('aria-pressed', 'false');
     play.onclick = () => {
       if (scatterState.stop) { stopPlay(true); return; }
-      play.textContent = '❚❚ Zastavit';
+      play.textContent = L('❚❚ Zastavit', '❚❚ Stop');
       play.setAttribute('aria-pressed', 'true');
       let first = true;
       const stop = StatGrafy.prehravej(frameYears, current, reduced ? 1200 : 1000, (y) => {
@@ -1921,7 +1934,7 @@
   }
 
   function selectYears(id, years, counts) {
-    const label = (y) => counts ? y + ' (' + counts[y] + ' ' + (counts[y] === 1 ? 'stát' : counts[y] > 1 && counts[y] < 5 ? 'státy' : 'států') + ')' : y;
+    const label = (y) => counts ? L(y + ' (' + counts[y] + ' ' + (counts[y] === 1 ? 'stát' : counts[y] > 1 && counts[y] < 5 ? 'státy' : 'států') + ')', y + ' (' + countriesEn(counts[y]) + ')') : y;
     const select = el(id), key = years.map(label).join(',');
     if (select.dataset.years !== key) {
       select.replaceChildren(...years.map((y) => option(y, label(y))));
@@ -1933,7 +1946,7 @@
   function indicatorReading(row) {
     if (typeof StatHranice !== 'object') return [];
     const limits = StatHranice.pro(row.code).map((h) => h.kratce);
-    return [StatHranice.smerText(row.code), limits.length ? 'Hranice: ' + limits.join(', ') : ''];
+    return [StatHranice.smerText(row.code), limits.length ? L('Hranice: ', 'Reference lines: ') + limits.join(', ') : ''];
   }
 
   function renderComparison(year, country, params, timeSeries, tableMode) {
@@ -2013,15 +2026,16 @@
     el('compare-meaning').textContent = explanation(section, row.code)[0];
     el('basis-label').hidden = !gdpBasis(section);
     el('compare-basis').value = shareBasis;
-    el('compare-unit').textContent = row.unit ? ['Jednotka · ' + row.unit, row.unitNote, ...indicatorReading(row)].filter(Boolean).join(' · ') : gdpShare(section) ?
-      'Procento HDP · ' + (gdpBasis(section) === 'vydaje-hdp' ? 'podíl na celkových výdajích × výdaje vládních institucí v % HDP' :
-        'podíl na celkových příjmech × příjmy vládních institucí v % HDP') :
-      chartBases[section.bookSide || section.id] || 'Podíl na všech dávkách a službách v oblasti „' + section.name + '“ (ESSPROS)';
+    el('compare-unit').textContent = row.unit ? [L('Jednotka · ', 'Unit · ') + row.unit, row.unitNote, ...indicatorReading(row)].filter(Boolean).join(' · ') : gdpShare(section) ?
+      L('Procento HDP · ' + (gdpBasis(section) === 'vydaje-hdp' ? 'podíl na celkových výdajích × výdaje vládních institucí v % HDP' :
+        'podíl na celkových příjmech × příjmy vládních institucí v % HDP'), '% of GDP · ' + (gdpBasis(section) === 'vydaje-hdp' ? 'share of total expenditure × general government expenditure as % of GDP' :
+        'share of total revenue × general government revenue as % of GDP')) :
+      chartBases[section.bookSide || section.id] || L('Podíl na všech dávkách a službách v oblasti „' + section.name + '“ (ESSPROS)', 'Share of all benefits and services in “' + section.name + '” (ESSPROS)');
     if (row.flagNote) el('compare-unit').append(styled('span', 'compare-flag-note', ' · ' + row.flagNote));
     el('method-metric').textContent = row.unit ? row.detail :
-      'Podíl se počítá z částek v národní měně za stejné období. U rozpisů je základem celek ze stejné tabulky. U krytí výdajů dělíme příjmy země jejími výdaji.';
+      L('Podíl se počítá z částek v národní měně za stejné období. U rozpisů je základem celek ze stejné tabulky. U krytí výdajů dělíme příjmy země jejími výdaji.', 'Shares are calculated from amounts in national currency for the same period. For breakdowns, the base is the total from the same table. For expenditure covered by revenue, we divide the country’s revenue by its expenditure.');
     const standard = section.indicatorTopic ? section.name : section.id === 'ucel' ? 'COFOG' : section.profile === 'gfs' ? 'GFSM 2014' :
-      section.source.startsWith('spr_') ? 'ESSPROS' : 'Veřejné finance';
+      section.source.startsWith('spr_') ? 'ESSPROS' : L('Veřejné finance', 'Public finances');
     const [start, end] = timeSeries ? trendRange(params, years, denseEnd(years, section, row, params, year)) : [year, year];
     el('edition').textContent = standard + ' · ' + (start === end ? start : start + '–' + end);
     if (mapView && ownYearMaps.includes(type)) el('edition').textContent = standard;
@@ -2068,7 +2082,7 @@
     el('compare-peer-value').textContent = chartValue(reference.value, row);
     el('compare-primary-value').title = primary.note;
     el('compare-peer-value').title = reference.note;
-    el('compare-difference-label').replaceChildren(termButton(country.name + ' − ' + (peer ? referenceName : 'medián EU27'), 'graf', 'ROZDIL'));
+    el('compare-difference-label').replaceChildren(termButton(country.name + ' − ' + (peer ? referenceName : L('medián EU27', 'EU27 median')), 'graf', 'ROZDIL'));
     const gap = el('compare-difference');
     const delta = shownDifference(row, primary.value, reference.value);
     if (delta == null) {
@@ -2085,11 +2099,12 @@
     // Počet platí pro právě vybrané státy, stejně jako graf pod ním.
     const inSelection = rankList.filtered ? available.filter((entry) => visible.has(entry.country.code)) : available;
     const older = inSelection.filter((entry) => entry.fromYear).length;
-    el('compare-coverage').textContent = 'Údaje za ' + inSelection.length + ' z ' + (rankList.filtered ? visible.size : rows.length) + ' států' +
-      (older ? ', z toho ' + older + ' starší hodnotou' : '');
+    el('compare-coverage').textContent = L('Údaje za ' + inSelection.length + ' z ' + (rankList.filtered ? visible.size : rows.length) + ' států' +
+      (older ? ', z toho ' + older + ' starší hodnotou' : ''), 'Data for ' + inSelection.length + ' of ' + countriesEn(rankList.filtered ? visible.size : rows.length) +
+      (older ? ', ' + older + ' of them with an older value' : ''));
     charts.render(type,{db,params,year,section,item:row,primary,peer,rows,available,visible,accounts,country,rezim:mapView ? 'pohled' : 'graf',
       years, series:charts.needsAllYears(type) ? new Map(years.map((y) => [y, annualComparison(y, section, row, country, peer)])) : null});
-    el('distribution-label').textContent = rankList.filtered ? 'Státy ve výběru' : 'Všechny státy';
+    el('distribution-label').textContent = rankList.filtered ? L('Státy ve výběru', 'Selected countries') : L('Všechny státy', 'All countries');
     if (axes) renderScatter(year, country, visible,axes);
     if (n && type === 'osa') drawScale(available, primary, reference.value, peer?.code, median, visible, row);
     else {
@@ -2099,7 +2114,7 @@
     const note = el('compare-note');
     const missing = [primary, reference].filter((entry) => entry.country && entry.value == null);
     note.textContent = n ? missing.map((entry) => entry.country.name + ' · ' + entry.note).join(' / ') :
-      'Pro tuto položku v roce ' + year + ' chybějí údaje.';
+      L('Pro tuto položku v roce ' + year + ' chybějí údaje.', 'There is no data for this item in ' + year + '.');
     note.hidden = tableMode || !note.textContent;
     if (tableMode) {
       el('year-gap').hidden = el('method-year').hidden = true;
@@ -2109,13 +2124,13 @@
 
   function formatShare(fraction) {
     if (fraction == null) return '—';
-    if (fraction > 0 && fraction < .001) return '< 0,1 %';
-    if (fraction < 0 && fraction > -.001) return '> −0,1 %';
-    return decimal(100 * fraction) + ' %';
+    if (fraction > 0 && fraction < .001) return L('< 0,1 %', '< 0.1%');
+    if (fraction < 0 && fraction > -.001) return L('> −0,1 %', '> −0.1%');
+    return decimal(100 * fraction) + L(' %', '%');
   }
 
   function reportAmount(obs, currency) {
-    const amount = obs?.[1] == null ? 'Údaj nedostupný' : number(obs[1]) + ' mil. ' + currency;
+    const amount = obs?.[1] == null ? L('Údaj nedostupný', 'No data') : number(obs[1]) + L(' mil. ', ' million ') + currency;
     return [amount, flag(obs?.[3])].filter(Boolean).join(' · ');
   }
 
@@ -2139,7 +2154,7 @@
     button.dataset.termSection = section;
     button.dataset.termCode = code;
     if (geo) button.dataset.geo = geo;
-    button.title = 'Vysvětlit ukazatel · ' + label;
+    button.title = L('Vysvětlit ukazatel · ', 'Explain this indicator · ') + label;
     button.setAttribute('aria-haspopup', 'dialog');
     const mark = styled('span', 'term-mark', 'i');
     mark.setAttribute('aria-hidden', 'true');
@@ -2155,16 +2170,17 @@
     if (section.id === 'kryti') return financeGlossary.get('bilance', 'KRYTI');
     if (section.profile === 'gfs') {
       const row = section.rows.find((item) => item.code === code);
-      return [row.definition, 'MMF vykazuje tuto položku v členění GFSM 2014 pod kódem ' + row.sourceCode +
-        '. Podíl z celku používá ' + (section.root === 'TR' ? 'celkové příjmy' : 'celkové výdaje') + ' téže země a roku.'];
+      return [row.definition, L('MMF vykazuje tuto položku v členění GFSM 2014 pod kódem ' + row.sourceCode +
+        '. Podíl z celku používá ' + (section.root === 'TR' ? 'celkové příjmy' : 'celkové výdaje') + ' téže země a roku.', 'The IMF reports this item in the GFSM 2014 classification under code ' + row.sourceCode +
+        '. The share of the total uses ' + (section.root === 'TR' ? 'total revenue' : 'total expenditure') + ' of the same country and year.')];
     }
     if (section.id === 'ca_ucel') {
       const name = section.rows.find((row) => row.code === code)?.name || section.name;
-      return [name + ' v kanadském členění výdajů vládních institucí.', section.description];
+      return [L(name + ' v kanadském členění výdajů vládních institucí.', name + ' in the Canadian classification of general government expenditure.'), section.description];
     }
     return financeGlossary.get(section.id, code) || [
-      'Položka v členění „' + section.name + '“.',
-      'Vymezení této položky najdeš v přiložené metodice.'
+      L('Položka v členění „' + section.name + '“.', 'An item in the breakdown “' + section.name + '”.'),
+      L('Vymezení této položky najdeš v přiložené metodice.', 'See the linked methodology for the definition of this item.')
     ];
   }
 
@@ -2177,28 +2193,28 @@
       const row = indicator(section, code);
       const obs = countryIndicators.entry(db, country, year, row, flag);
       fact(list, row.name, chartValue(obs.value, row));
-      fact(list, 'Jednotka', row.unit);
-      fact(list, 'Referenční období', obs.period);
-      if (obs.scope) fact(list, 'Zahrnuté instituce', obs.scope);
-      if (row.code === 'uroky-prijmy' && country.coverageNote) fact(list, 'Rozsah vykazování', country.coverageNote);
-      if (obs.note && obs.note !== obs.period) fact(list, 'Poznámka k údaji', obs.note);
+      fact(list, L('Jednotka', 'Unit'), row.unit);
+      fact(list, L('Referenční období', 'Reference period'), obs.period);
+      if (obs.scope) fact(list, L('Zahrnuté instituce', 'Institutions covered'), obs.scope);
+      if (row.code === 'uroky-prijmy' && country.coverageNote) fact(list, L('Rozsah vykazování', 'Reporting coverage'), country.coverageNote);
+      if (obs.note && obs.note !== obs.period) fact(list, L('Poznámka k údaji', 'Note on the value'), obs.note);
       box.append(list);
       return box;
     }
     const cells = accounts(year, country, code === 'KRYTI' ? coverageSection : section);
-    const currency = unit === 0 ? 'EUR' : country.currency === 'CZK' ? 'Kč' : country.currency;
+    const currency = unit === 0 ? 'EUR' : country.currency === 'CZK' ? L('Kč', 'CZK') : country.currency;
     function amount(key) {
       const obs = cells[key];
-      const value = obs?.[unit] == null ? 'Údaj nedostupný' : number(obs[unit]) + ' mil.\u00a0' + currency;
+      const value = obs?.[unit] == null ? L('Údaj nedostupný', 'No data') : number(obs[unit]) + L(' mil.\u00a0', ' million\u00a0') + currency;
       return [value, flag(obs?.[unit + 2])].filter(Boolean).join(' · ');
     }
     if (code === 'KRYTI' || section.id === 'kryti') {
       const coverage = nationalRatio(cells.TR, cells.TE);
-      fact(list, 'Příjmy celkem', amount('TR'));
-      fact(list, 'Výdaje celkem', amount('TE'));
-      fact(list, 'Příjmy na 100 ' + currency + ' výdajů', coverage == null ? '—' : number(100 * coverage) + ' ' + currency);
+      fact(list, L('Příjmy celkem', 'Total revenue'), amount('TR'));
+      fact(list, L('Výdaje celkem', 'Total expenditure'), amount('TE'));
+      fact(list, L('Příjmy na 100 ' + currency + ' výdajů', 'Revenue per 100 ' + currency + ' of expenditure'), coverage == null ? '—' : number(100 * coverage) + ' ' + currency);
     } else {
-      fact(list, code === 'B9' ? balanceName(country) : 'Částka položky', amount(code));
+      fact(list, code === 'B9' ? balanceName(country) : L('Částka položky', 'Item amount'), amount(code));
       const row = section.rows.find((item) => item.code === code);
       if (row?.parent) {
         function addBase(baseCode, label) {
@@ -2206,11 +2222,11 @@
           fact(list, label + ' · ' + base.name, amount(baseCode));
           const denominator = cells[baseCode]?.[1];
           const fraction = nationalRatio(cells[code], cells[baseCode]);
-          fact(list, label === 'Celek' ? 'Podíl z celku' : 'Podíl z nadřazené položky',
-            denominator === 0 ? 'Nelze určit při nulovém základu' : percentage(fraction));
+          fact(list, baseCode === section.root ? L('Podíl z celku', 'Share of total') : L('Podíl z nadřazené položky', 'Share of parent item'),
+            denominator === 0 ? L('Nelze určit při nulovém základu', 'Cannot be calculated from a zero base') : percentage(fraction));
         }
-        addBase(section.root, 'Celek');
-        if (row.parent !== section.root) addBase(row.parent, 'Nadřazená položka');
+        addBase(section.root, L('Celek', 'Total'));
+        if (row.parent !== section.root) addBase(row.parent, L('Nadřazená položka', 'Parent item'));
       }
     }
     box.append(list);
@@ -2218,8 +2234,8 @@
   }
 
   const graphTerms = {
-    MEDIAN: [medianName, 'Prostřední hodnota mezi současnými členy EU, za které v daném roce známe údaj.', 'Seřadíme dostupné hodnoty členů EU. Při lichém počtu vezmeme prostřední hodnotu, při sudém průměr dvou prostředních. Každý stát má stejnou váhu. Počet dostupných údajů se může mezi roky měnit.'],
-    ROZDIL: ['Rozdíl hodnot', 'Od hodnoty prvního státu odečteme hodnotu druhého státu nebo medián EU27.', 'U procent vyjadřujeme rozdíl v procentních bodech. Například 12 % a 9 % se liší o 3 procentní body. U ostatních ukazatelů zachováváme jejich jednotku.']
+    MEDIAN: [medianName, L('Prostřední hodnota mezi současnými členy EU, za které v daném roce známe údaj.', 'The middle value among current EU members with data for the year.'), L('Seřadíme dostupné hodnoty členů EU. Při lichém počtu vezmeme prostřední hodnotu, při sudém průměr dvou prostředních. Každý stát má stejnou váhu. Počet dostupných údajů se může mezi roky měnit.', 'We sort the available values of EU members. With an odd number of values we take the middle one, with an even number the average of the two middle ones. Every country has the same weight. The number of available values may differ between years.')],
+    ROZDIL: [L('Rozdíl hodnot', 'Difference between values'), L('Od hodnoty prvního státu odečteme hodnotu druhého státu nebo medián EU27.', 'The value of the first country minus the value of the second country or the EU27 median.'), L('U procent vyjadřujeme rozdíl v procentních bodech. Například 12 % a 9 % se liší o 3 procentní body. U ostatních ukazatelů zachováváme jejich jednotku.', 'For percentages, the difference is in percentage points. For example, 12% and 9% differ by 3 percentage points. Other indicators keep their own unit.')]
   };
 
   function graphFacts(code, point, row, country, peer) {
@@ -2227,24 +2243,24 @@
     box.append(node('h3', row.name + ' · ' + point.year));
     const list = node('dl');
     if (code === 'MEDIAN') {
-      fact(list, 'Členové EU s dostupným údajem', point.memberCount + ' z 27');
+      fact(list, L('Členové EU s dostupným údajem', 'EU members with data'), L(point.memberCount + ' z 27', point.memberCount + ' of 27'));
       fact(list, medianName, chartValue(point.median, row));
     } else {
       fact(list, country.name, chartValue(point.primary.value, row));
       fact(list, peer?.name || medianName, chartValue(point.reference.value, row));
       const gap = shownDifference(row, point.primary.value, point.reference.value);
-      fact(list, 'Rozdíl', gap == null ? '—' : gap + ' ' + gapUnit(row));
+      fact(list, L('Rozdíl', 'Difference'), gap == null ? '—' : gap + ' ' + gapUnit(row));
     }
     box.append(list);
     return box;
   }
 
   function balanceName(country) {
-    if (!country) return 'Saldo vládních institucí';
-    if (country.balanceSource === 'GFS_SSUC') return 'Saldo hotovostního výkazu';
-    if (country.profile === 'weo') return 'Saldo podle WEO';
-    if (country.profile === 'gfs') return 'Saldo podle GFSM';
-    return (country.balanceSource || edp) === edp ? 'Saldo EDP' : 'Saldo národních účtů';
+    if (!country) return L('Saldo vládních institucí', 'General government balance');
+    if (country.balanceSource === 'GFS_SSUC') return L('Saldo hotovostního výkazu', 'Cash statement balance');
+    if (country.profile === 'weo') return L('Saldo podle WEO', 'WEO balance');
+    if (country.profile === 'gfs') return L('Saldo podle GFSM', 'GFSM balance');
+    return (country.balanceSource || edp) === edp ? L('Saldo EDP', 'EDP balance') : L('Saldo národních účtů', 'National accounts balance');
   }
 
   function openDefinition(button) {
@@ -2256,7 +2272,7 @@
     const country = db.countries.find((c) => c.code === (button.dataset.geo || el('country').value));
     const peer = comparison && db.countries.find((c) => c.code === el('compare-peer').value);
     const calculated = group === 'graf';
-    let section = group === 'bilance' ? {id:group, name:'Bilance vládních institucí', rows:[], source:code === 'B9' ? edp : main} :
+    let section = group === 'bilance' ? {id:group, name:L('Bilance vládních institucí', 'General government accounts'), rows:[], source:code === 'B9' ? edp : main} :
       db.sections.find((s) => s.id === (calculated ? el('compare-section').value : group));
     if (!calculated && country?.profile === 'gfs' && ['prijmy','vydaje'].includes(group)) {
       const native = bookSection(country, group);
@@ -2264,21 +2280,23 @@
     }
     const row = section.rows.find((item) => item.code === (calculated ? el('compare-item').value : code));
     const [title, brief, detail] = calculated ? graphTerms[code] :
-      [row?.name || (code === 'B9' ? balanceName(country) : 'Krytí veřejných výdajů příjmy'), ...explanation(section, code)];
+      [row?.name || (code === 'B9' ? balanceName(country) : L('Krytí veřejných výdajů příjmy', 'Public expenditure covered by revenue')), ...explanation(section, code)];
     el('term-section').textContent = section.name;
     el('term-title').textContent = title;
     el('term-brief').textContent = brief;
     let meaning = detail;
     if (code === 'B9' && country?.balanceSource === 'GFS_SSUC') {
-      meaning = 'Od hotovostních příjmů odečítáme hotovostní výdaje v čínském výkazu MMF za tentýž rok. Kladné saldo znamená přebytek.';
+      meaning = L('Od hotovostních příjmů odečítáme hotovostní výdaje v čínském výkazu MMF za tentýž rok. Kladné saldo znamená přebytek.', 'Cash revenue minus cash expenditure in the IMF statement for China in the same year. A positive balance is a surplus.');
     } else if (country?.profile === 'weo' && ['prijmy','vydaje','bilance'].includes(group) && ['TR','TE','B9'].includes(code)) {
-      meaning = 'MMF uvádí částku za období ' + periodName(country, year) + '. Zahrnuté instituce jsou ' + country.scope +
+      meaning = L('MMF uvádí částku za období ' + periodName(country, year) + '. Zahrnuté instituce jsou ' + country.scope +
         '. ' + (country.code === 'IN' ? 'Indický souhrn obsahuje odhady MMF z údajů ústřední vlády a indických států.' :
-        'V tabulce jsou historická období určená zdrojem.');
+        'V tabulce jsou historická období určená zdrojem.'), 'The IMF gives the amount for the period ' + periodName(country, year) + '. Institutions covered: ' + country.scope +
+        '. ' + (country.code === 'IN' ? 'The total for India contains IMF estimates based on data from the central government and the Indian states.' :
+        'The table shows historical periods as defined by the source.'));
     }
     el('term-detail').textContent = meaning;
     const wages = ['D1PAY', 'D11PAY', 'D12PAY'].includes(code) && [country, peer].some((c) => c?.profile === 'gfs');
-    const scope = wages ? 'U zemí s údaji MMF tato částka vynechává práci na investicích vytvářených vlastní činností. Národní účty ji zahrnují.' :
+    const scope = wages ? L('U zemí s údaji MMF tato částka vynechává práci na investicích vytvářených vlastní činností. Národní účty ji zahrnují.', 'For countries with IMF data, this amount excludes labour used on investment produced in-house. National accounts include it.') :
       section.source.startsWith('spr_') ? socialDefinition : '';
     el('term-scope').textContent = scope;
     el('term-scope').hidden = !scope;
@@ -2295,15 +2313,15 @@
     }
     const sourceKeys = participants.flatMap((c) => sourcesFor(c, section, row?.code || code));
     sourceLinks(el('term-source'), sourceKeys);
-    el('term-code').textContent = code === 'KRYTI' || (!calculated && section.id === 'kryti') ? 'Výpočet z TR a TE' :
-      code === 'B9' && country?.balanceSource === 'GFS_SSUC' ? 'Výpočet z hotovostních příjmů a výdajů' : calculated ? 'Výpočet z položky ' + row.code :
-      section.indicatorTopic ? 'Řada · ' + (row.topic === 'dluh' && country?.eu && ['dluh-hdp','saldo-hdp','prijmy-hdp','vydaje-hdp'].includes(row.code) ?
+    el('term-code').textContent = code === 'KRYTI' || (!calculated && section.id === 'kryti') ? L('Výpočet z TR a TE', 'Calculated from TR and TE') :
+      code === 'B9' && country?.balanceSource === 'GFS_SSUC' ? L('Výpočet z hotovostních příjmů a výdajů', 'Calculated from cash revenue and expenditure') : calculated ? L('Výpočet z položky ', 'Calculated from item ') + row.code :
+      section.indicatorTopic ? L('Řada · ', 'Series · ') + (row.topic === 'dluh' && country?.eu && ['dluh-hdp','saldo-hdp','prijmy-hdp','vydaje-hdp'].includes(row.code) ?
         ({'dluh-hdp':'GD','saldo-hdp':'B9','prijmy-hdp':'TR','vydaje-hdp':'TE'})[row.code] + ' / PC_GDP' : row.sourceCode) :
-      row?.sourceCode ? 'Kód MMF · ' + row.sourceCode : 'Kód v knize · ' + code;
+      row?.sourceCode ? L('Kód MMF · ', 'IMF code · ') + row.sourceCode : L('Kód v knize · ', 'Code in the book · ') + code;
     const meta = db.sources[sourceKeys.find((key) => db.sources[key])] || db.sources[section.source];
     const provider = meta?.provider || 'Eurostat';
     const useSourceGuide = meta && (section.indicatorTopic || provider !== 'Eurostat' || (code === 'B9' && sourceKeys[0] !== edp));
-    const [label, url] = useSourceGuide ? ['Metodika · ' + provider, meta.metadata] : financeGlossary.guide(section.id, row?.code || code);
+    const [label, url] = useSourceGuide ? [L('Metodika · ', 'Methodology · ') + provider, meta.metadata] : financeGlossary.guide(section.id, row?.code || code);
     el('term-guide').textContent = label;
     el('term-guide').href = url;
     el('term-dialog').showModal();
@@ -2312,9 +2330,9 @@
 
   // ---------- Měřítko knihy: mld. v národní měně, % HDP, na obyvatele ----------
   const bookMeasureKey = 'kniha-meritko';
-  const perPerson = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0});
-  const roughly = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
-  const hundredths = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:2, maximumFractionDigits:2});
+  const perPerson = new Intl.NumberFormat(locale, {maximumFractionDigits:0});
+  const roughly = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
+  const hundredths = new Intl.NumberFormat(locale, {minimumFractionDigits:2, maximumFractionDigits:2});
   const bookMeasure = (params) => ['hdp', 'obyvatel', 'eur'].includes(params.get(bookMeasureKey)) ? params.get(bookMeasureKey) : null;
   // Jedno HDP v národní měně pro celý stát a rok, aby příjmy − výdaje v % HDP daly saldo v % HDP.
   // Souhrny MMF (WEO) mají HDP za účetní období přímo. U Eurostatu se HDP odvodí z celkových příjmů
@@ -2348,8 +2366,10 @@
     const root = cells?.[section?.root] || accounts(year, country, bookSection(country, 'prijmy')).TR;
     return {gdp:bookGdp(year, country), people, peopleYear, eur:root?.[0] && root?.[1] ? root[0] / root[1] : null};
   }
+  // Mezera mezi číslem a jednotkou; anglické procento stojí hned za číslem („5.2% of GDP“).
+  const unitGap = (measure) => english && measure === 'hdp' ? '' : ' ';
   function measureUnit(measure, currency) {
-    return measure === 'hdp' ? '% HDP' : measure === 'obyvatel' ? currency + ' na obyvatele' : measure === 'eur' ? 'mld. EUR' : 'mld. ' + currency;
+    return measure === 'hdp' ? L('% HDP', '% of GDP') : measure === 'obyvatel' ? currency + L(' na obyvatele', ' per person') : measure === 'eur' ? L('mld. EUR', 'bn EUR') : L('mld. ', 'bn ') + currency;
   }
   function measured(amount, measure, bases) {
     if (amount == null) return '—';
@@ -2366,10 +2386,10 @@
   function otherMeasures(amount, measure, bases, currency) {
     if (amount == null) return '';
     const parts = [];
-    if (measure !== null) parts.push(billions(amount) + ' mld. ' + currency);
-    if (measure !== 'hdp' && bases.gdp) parts.push(measured(amount, 'hdp', bases) + ' % HDP');
-    if (measure !== 'obyvatel' && bases.people) parts.push('asi ' + roughly.format(amount / bases.people).replace('-', '−') + ' ' + currency + ' na obyvatele');
-    if (measure !== 'eur' && currency !== 'EUR' && bases.eur) parts.push(billions(amount * bases.eur) + ' mld. EUR');
+    if (measure !== null) parts.push(billions(amount) + L(' mld. ', ' bn ') + currency);
+    if (measure !== 'hdp' && bases.gdp) parts.push(measured(amount, 'hdp', bases) + L(' % HDP', '% of GDP'));
+    if (measure !== 'obyvatel' && bases.people) parts.push(L('asi ' + roughly.format(amount / bases.people).replace('-', '−') + ' ' + currency + ' na obyvatele', 'about ' + roughly.format(amount / bases.people).replace('-', '−') + ' ' + currency + ' per person'));
+    if (measure !== 'eur' && currency !== 'EUR' && bases.eur) parts.push(billions(amount * bases.eur) + L(' mld. EUR', ' bn EUR'));
     return parts.join(' · ');
   }
 
@@ -2383,13 +2403,13 @@
 
   // Krátké lidské názvy pro nejčastější položky národních účtů (název v číselníku zůstává v nápovědě).
   const friendlyNames = {
-    D61REC:'Sociální pojistné', D2REC:'Daně ze spotřeby a výroby', D5REC:'Daně z příjmů a majetku', D211REC:'DPH',
-    P11_P12_P131:'Tržby a poplatky', D4REC:'Příjmy z majetku (úroky, dividendy)', D7REC:'Ostatní přijaté transfery',
-    D9REC:'Přijaté kapitálové transfery (např. z EU)', D39REC:'Přijaté dotace', D62PAY:'Sociální dávky v penězích',
-    D632PAY:'Zdravotní péče a služby hrazené státem', D62_D632PAY:'Sociální dávky a věcná plnění', D1PAY:'Platy a odvody zaměstnanců státu',
-    P2:'Nákupy zboží a služeb', P5:'Investice', P51G:'Investice do budov, silnic a strojů', D41PAY:'Úroky z dluhu', D4PAY:'Úroky a jiné platby z majetku',
-    D3PAY:'Dotace podnikům', D7PAY:'Ostatní běžné transfery', D9PAY:'Kapitálové transfery', D5PAY:'Daně placené státem',
-    D8:'Úprava nároků na důchod', OP5ANP:'Investice a nákup pozemků'
+    D61REC:L('Sociální pojistné', 'Social insurance contributions'), D2REC:L('Daně ze spotřeby a výroby', 'Taxes on consumption and production'), D5REC:L('Daně z příjmů a majetku', 'Taxes on income and wealth'), D211REC:L('DPH', 'VAT'),
+    P11_P12_P131:L('Tržby a poplatky', 'Sales and fees'), D4REC:L('Příjmy z majetku (úroky, dividendy)', 'Property income (interest, dividends)'), D7REC:L('Ostatní přijaté transfery', 'Other transfers received'),
+    D9REC:L('Přijaté kapitálové transfery (např. z EU)', 'Capital transfers received (e.g. from the EU)'), D39REC:L('Přijaté dotace', 'Subsidies received'), D62PAY:L('Sociální dávky v penězích', 'Cash social benefits'),
+    D632PAY:L('Zdravotní péče a služby hrazené státem', 'Health care and services paid for by the state'), D62_D632PAY:L('Sociální dávky a věcná plnění', 'Social benefits in cash and in kind'), D1PAY:L('Platy a odvody zaměstnanců státu', 'Pay and contributions for government employees'),
+    P2:L('Nákupy zboží a služeb', 'Purchases of goods and services'), P5:L('Investice', 'Investment'), P51G:L('Investice do budov, silnic a strojů', 'Investment in buildings, roads and machinery'), D41PAY:L('Úroky z dluhu', 'Interest on debt'), D4PAY:L('Úroky a jiné platby z majetku', 'Interest and other property payments'),
+    D3PAY:L('Dotace podnikům', 'Subsidies to businesses'), D7PAY:L('Ostatní běžné transfery', 'Other current transfers'), D9PAY:L('Kapitálové transfery', 'Capital transfers'), D5PAY:L('Daně placené státem', 'Taxes paid by the government'),
+    D8:L('Úprava nároků na důchod', 'Pension entitlement adjustment'), OP5ANP:L('Investice a nákup pozemků', 'Investment and land purchases')
   };
   function bookName(row) {
     return friendlyNames[row.code] || shortName(row);
@@ -2420,19 +2440,19 @@
     const trendLine = extra.trend?.(section, current.code, amount, prev[current.code]?.[1]);
     if (totalsOnly) {
       leaf.replaceChildren(heading, total, ...(trendLine ? [trendLine] : []),
-        styled('p', 'book-group-note', 'Rozpis ' + (sideRoot === 'TR' ? 'příjmů' : 'výdajů') + ' MMF pro tento stát nezveřejňuje.'));
+        styled('p', 'book-group-note', L('Rozpis ' + (sideRoot === 'TR' ? 'příjmů' : 'výdajů') + ' MMF pro tento stát nezveřejňuje.', 'The IMF does not publish a breakdown of ' + (sideRoot === 'TR' ? 'revenue' : 'expenditure') + ' for this country.')));
       return;
     }
     const head = styled('div', 'branch-head');
     if (current.parent) {
       // Celá cesta od celku k otevřené položce; poslední odkaz vede o úroveň výš.
       const path = styled('nav', 'book-path');
-      path.setAttribute('aria-label', 'Cesta v knize');
+      path.setAttribute('aria-label', L('Cesta v knize', 'Path in the book'));
       const chain = [];
       for (let row = section.rows.find((r) => r.code === current.parent); row; row = section.rows.find((r) => r.code === row.parent)) chain.unshift(row);
       chain.forEach((row, index) => {
         const step = viewLink({ [key]:row.code === section.root ? null : row.code, ukazatel:chartKey(section, row.code) },
-          index === chain.length - 1 ? 'Zpět · ' + (row.parent ? bookName(row) : row.name) : (row.parent ? bookName(row) : row.name),
+          index === chain.length - 1 ? L('Zpět · ', 'Back · ') + (row.parent ? bookName(row) : row.name) : (row.parent ? bookName(row) : row.name),
           'item-' + (chain[index + 1]?.code || current.code));
         if (index === chain.length - 1) step.id = 'back-' + sideRoot;
         path.append(step, styled('span', 'book-path-sep', ' › '));
@@ -2440,17 +2460,17 @@
       path.append(styled('span', 'book-path-here', bookName(current)));
       head.append(path);
     } else {
-      head.append(node('span', 'Položka · podíl z celku'));
+      head.append(node('span', L('Položka · podíl z celku', 'Item · share of total')));
     }
-    head.append(node('span', children.length ? measureUnit(measure, currency) : 'Detail položky'));
+    head.append(node('span', children.length ? measureUnit(measure, currency) : L('Detail položky', 'Item detail')));
     const rows = styled('div', 'book-rows');
     // Záporný nebo nulový celek: podíly nedávají smysl, ukazují se jen částky.
     const sharesValid = amount != null && amount > 0;
     const signed = sharesValid && children.some((r) => accounts[r.code]?.[1] < 0);
     rows.classList.toggle('signed', signed);
-    if (groups.length && children.length) rows.append(styled('p', 'book-group mono', groups[0].typeName || 'Podle druhu'));
+    if (groups.length && children.length) rows.append(styled('p', 'book-group mono', groups[0].typeName || L('Podle druhu', 'By type')));
     if (amount != null && amount <= 0 && children.length) {
-      rows.append(styled('p', 'book-group-note', 'Celek je ' + (amount < 0 ? 'záporný' : 'nulový') + ', proto se podíly nepočítají. Řádky ukazují jen částky.'));
+      rows.append(styled('p', 'book-group-note', L('Celek je ' + (amount < 0 ? 'záporný' : 'nulový') + ', proto se podíly nepočítají. Řádky ukazují jen částky.', 'The total is ' + (amount < 0 ? 'negative' : 'zero') + ', so shares are not calculated. The rows show amounts only.')));
     }
     const expanded = params.get(expandKey) === '1';
     let expandToggle = null;
@@ -2480,8 +2500,8 @@
       const change = childAmount != null && before ? (childAmount - before) / Math.abs(before) : null;
       if (change != null && Number.isFinite(change)) {
         const delta = styled('span', 'row-change mono' + (change > 0 ? ' up' : change < 0 ? ' down' : ''),
-          (change > 0 ? '+' : '') + decimal(change * 100).replace('-', '−') + ' %');
-        delta.title = 'Změna proti předchozímu roku';
+          (change > 0 ? '+' : '') + decimal(change * 100).replace('-', '−') + L(' %', '%'));
+        delta.title = L('Změna proti předchozímu roku', 'Change from the previous year');
         part.append(delta);
       }
       left.append(styled('span', 'row-name', bookName(child)));
@@ -2490,13 +2510,13 @@
       left.append(part);
       // Příznak m nebo z: zdroj položku za stát nevykazuje, pomlčka tedy neznamená nulu.
       if (childAmount == null && /[mz]/.test(childObs?.[3] || '')) {
-        left.append(styled('span', 'row-unreported', (db.sources[source]?.provider || db.sources[section.source]?.provider || 'Zdroj') + ' za tento stát nevykazuje'));
+        left.append(styled('span', 'row-unreported', L((db.sources[source]?.provider || db.sources[section.source]?.provider || 'Zdroj') + ' za tento stát nevykazuje', 'Not reported for this country by ' + (db.sources[source]?.provider || db.sources[section.source]?.provider || 'the source'))));
       }
       row.append(left, styled('span', 'row-value mono', measured(childAmount, measure, bases)));
-      const shown = childAmount != null ? measured(childAmount, measure, bases) + ' ' + measureUnit(measure, currency) : 'údaj nedostupný';
-      row.setAttribute('aria-label', bookName(child) + ' · ' + shown + (fraction != null ? ' · podíl ' + formatShare(fraction) : '') +
-        (change != null && Number.isFinite(change) ? ' · proti loňsku ' + (change > 0 ? '+' : '') + decimal(change * 100) + ' %' : ''));
-      if (empty) { row.removeAttribute('aria-label'); row.title = child.name + ' · údaj nedostupný'; }
+      const shown = childAmount != null ? measured(childAmount, measure, bases) + unitGap(measure) + measureUnit(measure, currency) : L('údaj nedostupný', 'no data');
+      row.setAttribute('aria-label', bookName(child) + ' · ' + shown + (fraction != null ? L(' · podíl ', ' · share ') + formatShare(fraction) : '') +
+        (change != null && Number.isFinite(change) ? L(' · proti loňsku ', ' · change from the previous year ') + (change > 0 ? '+' : '') + decimal(change * 100) + L(' %', '%') : ''));
+      if (empty) { row.removeAttribute('aria-label'); row.title = child.name + L(' · údaj nedostupný', ' · no data'); }
       return {row, empty, grandchildren, childAmount};
     };
     const addRows = (list, whole) => {
@@ -2524,8 +2544,8 @@
       const rest = styled('div', 'ledger-row ledger-rest');
       rest.id = 'item-ostatni';
       const left = styled('span', 'row-main');
-      left.append(styled('span', 'row-name', 'Ostatní, bez rozpisu'),
-        styled('span', 'row-hint', 'Zdroj tuto část položky dál nerozepisuje. Je to rozdíl mezi celkem a součtem řádků výše.'));
+      left.append(styled('span', 'row-name', L('Ostatní, bez rozpisu', 'Other, no breakdown')),
+        styled('span', 'row-hint', L('Zdroj tuto část položky dál nerozepisuje. Je to rozdíl mezi celkem a součtem řádků výše.', 'The source does not break this part down any further. It is the difference between the total and the sum of the rows above.')));
       const fraction = sharesValid ? gap / amount : null;
       const part = styled('span', 'row-share');
       const track = styled('span', 'mini-rule');
@@ -2537,10 +2557,10 @@
       part.append(track, formatShare(fraction));
       left.append(part);
       rest.append(left, styled('span', 'row-value mono', measured(gap, measure, bases)));
-      rest.setAttribute('aria-label', 'Ostatní, bez rozpisu · ' + measured(gap, measure, bases) + ' ' + measureUnit(measure, currency) + (fraction != null ? ' · podíl ' + formatShare(fraction) : ''));
+      rest.setAttribute('aria-label', L('Ostatní, bez rozpisu · ', 'Other, no breakdown · ') + measured(gap, measure, bases) + unitGap(measure) + measureUnit(measure, currency) + (fraction != null ? L(' · podíl ', ' · share ') + formatShare(fraction) : ''));
       rows.append(rest);
     }
-    if (silent.length) rows.append(styled('p', 'book-group-note', 'Bez údaje: ' + silent.join(', ') + '.'));
+    if (silent.length) rows.append(styled('p', 'book-group-note', L('Bez údaje: ', 'No data: ') + silent.join(', ') + '.'));
     for (const group of groups) {
       const all = sortedChildren(section, current.code, accounts).filter((row) => row.group === group.id);
       // Nulové řádky souběžného členění jen vyjmenovat, aby nepřekryly nenulové.
@@ -2550,34 +2570,35 @@
       const title = styled('p', 'book-group mono', group.name);
       const meta = db.sources[group.sources?.[source] || group.source];
       if (whole != null && meta) {
-        title.append(styled('span', 'book-group-source', ' · ' + (meta.provider || 'Eurostat') + ' COFOG, součet ' +
-          measured(whole, measure, bases) + ' ' + measureUnit(measure, currency)));
+        title.append(styled('span', 'book-group-source', ' · ' + (meta.provider || 'Eurostat') + L(' COFOG, součet ', ' COFOG, total ') +
+          measured(whole, measure, bases) + unitGap(measure) + measureUnit(measure, currency)));
       }
       rows.append(title);
       if (whole == null) {
         const later = extra.country?.eu || ['IS', 'NO', 'CH'].includes(extra.country?.code);
         rows.append(styled('p', 'book-group-note', later ?
-          'Rozpad podle účelu za tento rok zatím nevyšel. Eurostat ho zveřejňuje asi o rok později než souhrnné údaje, zkus předchozí rok.' :
-          'Za tento stát a rok rozpad podle účelu není. Eurostat ho zveřejňuje pro státy EU, Island, Norsko a Švýcarsko, OECD pro Spojené království, Japonsko, Izrael, Kolumbii, Kostariku a za rok 2022 Austrálii. Vychází asi o rok později než souhrnné údaje.'));
+          L('Rozpad podle účelu za tento rok zatím nevyšel. Eurostat ho zveřejňuje asi o rok později než souhrnné údaje, zkus předchozí rok.', 'The breakdown by function for this year is not out yet. Eurostat publishes it about a year after the totals, so try the previous year.') :
+          L('Za tento stát a rok rozpad podle účelu není. Eurostat ho zveřejňuje pro státy EU, Island, Norsko a Švýcarsko, OECD pro Spojené království, Japonsko, Izrael, Kolumbii, Kostariku a za rok 2022 Austrálii. Vychází asi o rok později než souhrnné údaje.', 'There is no breakdown by function for this country and year. Eurostat publishes it for EU countries, Iceland, Norway and Switzerland, and the OECD for the United Kingdom, Japan, Israel, Colombia, Costa Rica and, for 2022, Australia. It comes out about a year after the totals.')));
       } else {
         if (amount != null && Math.abs(whole - amount) > Math.max(1, Math.abs(amount) * .0005)) {
-          rows.append(styled('p', 'book-group-note', 'Rozpad pochází z tabulky výdajů podle účelu, kterou ' + (meta?.provider || 'Eurostat') + ' aktualizuje zvlášť. Její součet se od částky nahoře liší o ' +
-            measured(Math.abs(whole - amount), measure, bases) + ' ' + measureUnit(measure, currency) + '. Procenta jsou z tohoto součtu.'));
+          rows.append(styled('p', 'book-group-note', L('Rozpad pochází z tabulky výdajů podle účelu, kterou ' + (meta?.provider || 'Eurostat') + ' aktualizuje zvlášť. Její součet se od částky nahoře liší o ' +
+            measured(Math.abs(whole - amount), measure, bases) + unitGap(measure) + measureUnit(measure, currency) + '. Procenta jsou z tohoto součtu.', 'This breakdown comes from the table of expenditure by function, which ' + (meta?.provider || 'Eurostat') + ' updates separately. Its total differs from the amount above by ' +
+            measured(Math.abs(whole - amount), measure, bases) + unitGap(measure) + measureUnit(measure, currency) + '. Percentages are based on that total.')));
         }
         addRows(list, whole);
-        if (zero.length) rows.append(styled('p', 'book-group-note', 'Nulové: ' + zero.map(bookName).join(', ') + '.'));
+        if (zero.length) rows.append(styled('p', 'book-group-note', L('Nulové: ', 'Zero: ') + zero.map(bookName).join(', ') + '.'));
       }
     }
     if (!children.length && !groups.length) {
       const facts = styled('dl', 'facts');
-      if (current.name !== bookName(current)) fact(facts, 'Položka', current.name);
-      fact(facts, 'Vykázaná částka', amount == null ? 'Údaj nedostupný' : measured(amount, null, bases) + ' mld. ' + currency);
-      fact(facts, 'Podíl z nadřazené položky', formatShare(accounts[current.parent]?.[1] > 0 ? ratio(amount, accounts[current.parent]?.[1]) : null));
-      fact(facts, section.root === 'TR' ? 'Podíl ze všech příjmů' : 'Podíl ze všech výdajů', formatShare(ratio(amount, accounts[section.root]?.[1])));
+      if (current.name !== bookName(current)) fact(facts, L('Položka', 'Item'), current.name);
+      fact(facts, L('Vykázaná částka', 'Reported amount'), amount == null ? L('Údaj nedostupný', 'No data') : measured(amount, null, bases) + L(' mld. ', ' bn ') + currency);
+      fact(facts, L('Podíl z nadřazené položky', 'Share of parent item'), formatShare(accounts[current.parent]?.[1] > 0 ? ratio(amount, accounts[current.parent]?.[1]) : null));
+      fact(facts, section.root === 'TR' ? L('Podíl ze všech příjmů', 'Share of total revenue') : L('Podíl ze všech výdajů', 'Share of total expenditure'), formatShare(ratio(amount, accounts[section.root]?.[1])));
       rows.append(facts);
     } else if (children.some((child) => sortedChildren(section, child.code, accounts).some((r) => accounts[r.code]?.[1] != null))) {
       // Přepínač rozbalení: podřízené položky všech řádků najednou.
-      const toggle = viewLink({ [expandKey]:expanded ? null : '1' }, expanded ? 'Sbalit podpoložky' : 'Rozbalit podpoložky', 'expand-' + sideRoot);
+      const toggle = viewLink({ [expandKey]:expanded ? null : '1' }, expanded ? L('Sbalit podpoložky', 'Collapse sub-items') : L('Rozbalit podpoložky', 'Expand sub-items'), 'expand-' + sideRoot);
       toggle.className = 'book-expand';
       toggle.id = 'expand-' + sideRoot;
       toggle.setAttribute('aria-pressed', String(expanded));
@@ -2620,7 +2641,7 @@
   }
 
   function bookView(year, country, params) {
-    const currency = country.currency === 'CZK' ? 'Kč' : country.currency;
+    const currency = country.currency === 'CZK' ? L('Kč', 'CZK') : country.currency;
     const purposeSection = db.sections.find((s) => s.id === 'ucel');
     const chart = el('book-chart');
     // Účel výdajů (COFOG) vychází později než souhrny: pro nejnovější rok nabídnout poslední rok s členěním.
@@ -2629,13 +2650,13 @@
     chart.hidden = !purposeYear;
     if (!chart.hidden) {
       chart.href = href({zobrazeni:'srovnani',typ:'prstenec',ukazatel:'ucel.GF07',stat:country.code,rok:purposeYear});
-      chart.textContent = purposeYear === year ? 'Složení výdajů podle účelu ve Srovnání států →' :
-        'Složení výdajů podle účelu za rok ' + purposeYear + ' (za rok ' + year + ' členění ještě nevyšlo) →';
+      chart.textContent = purposeYear === year ? L('Složení výdajů podle účelu ve Srovnání států →', 'Expenditure by function in Compare countries →') :
+        L('Složení výdajů podle účelu za rok ' + purposeYear + ' (za rok ' + year + ' členění ještě nevyšlo) →', 'Expenditure by function in ' + purposeYear + ' (the ' + year + ' breakdown is not out yet) →');
     }
     const measure = bookMeasure(params);
-    const choices = [[null, 'mld. ' + currency], ['hdp', '% HDP'], ['obyvatel', 'Na obyvatele']];
-    if (country.currency !== 'EUR') choices.push(['eur', 'mld. EUR']);
-    const measureSwitch = StatGrafy.prepinac('Měřítko', bookMeasureKey, choices, measure, href);
+    const choices = [[null, L('mld. ', 'bn ') + currency], ['hdp', L('% HDP', '% of GDP')], ['obyvatel', L('Na obyvatele', 'Per person')]];
+    if (country.currency !== 'EUR') choices.push(['eur', L('mld. EUR', 'bn EUR')]);
+    const measureSwitch = StatGrafy.prepinac(L('Měřítko', 'Scale'), bookMeasureKey, choices, measure, href);
     measureSwitch.id = 'book-measure';
     measureSwitch.classList.add('book-measure');
     if (el('book-measure')) el('book-measure').replaceWith(measureSwitch);
@@ -2643,7 +2664,7 @@
     // Roky bez údajů pro tento stát: ve výběru roku vynechat (kde prohlížeč skrytí neumí, aspoň označit).
     for (const option of el('year').options) {
       option.hidden = option.disabled = !hasTotals(option.value, country);
-      option.textContent = option.value + (option.hidden ? ' (bez dat)' : '');
+      option.textContent = option.value + (option.hidden ? L(' (bez dat)', ' (no data)') : '');
     }
     let empty = el('book-empty');
     if (!empty) {
@@ -2655,7 +2676,7 @@
     const wantedYear = params.get('rok') || year, noData = !hasTotals(year, country);
     empty.hidden = wantedYear === year && !noData;
     el('ledger').classList.toggle('bez-dat', noData);
-    empty.textContent = noData ? country.name + ': údaje o příjmech a výdajích nejsou, vyber jiný stát.' : StatNavigace.jinyRok(country.name, wantedYear, year);
+    empty.textContent = noData ? L(country.name + ': údaje o příjmech a výdajích nejsou, vyber jiný stát.', country.name + ': no revenue and expenditure data. Choose another country.') : StatNavigace.jinyRok(country.name, wantedYear, year);
     const bases = bookBases(year, country, bookSection(country, 'prijmy'), accounts(year, country, bookSection(country, 'prijmy')));
     const previousYear = db.years[db.years.indexOf(year) - 1];
     const basesByYear = new Map();
@@ -2670,10 +2691,10 @@
       const text = styled('p', 'leaf-trend-text mono');
       if (before) {
         const change = (amount - before) / Math.abs(before);
-        text.append('Proti roku ' + previousYear + ': ' + (change > 0 ? '+' : '') + decimal(change * 100) + ' %');
+        text.append(L('Proti roku ' + previousYear + ': ', 'Compared with ' + previousYear + ': ') + (change > 0 ? '+' : '') + decimal(change * 100) + L(' %', '%'));
         if (Number.isFinite(inflation) && before > 0 && amount > 0) {
           const real = (1 + change) / (1 + inflation / 100) - 1;
-          text.append(' · po odečtení inflace (' + decimal(inflation) + ' %) ' + (real > 0 ? '+' : '') + decimal(real * 100) + ' %');
+          text.append(L(' · po odečtení inflace (' + decimal(inflation) + ' %) ', ' · adjusted for inflation (' + decimal(inflation) + '%) ') + (real > 0 ? '+' : '') + decimal(real * 100) + L(' %', '%'));
         }
       }
       const points = db.years.filter((y) => y <= year).map((y) => {
@@ -2683,13 +2704,13 @@
           measure === 'obyvatel' ? (b.people ? value / b.people : null) : measure === 'eur' ? (b.eur ? value * b.eur / 1000 : null) : value / 1000];
       });
       const known = points.filter(([, v]) => v != null);
-      const spark = sparkline(points, 'Vývoj ' + known[0]?.[0] + ' až ' + year + ': ' + known.map(([y, v]) => y + ' ' + decimal(v)).join(', '));
+      const spark = sparkline(points, L('Vývoj ' + known[0]?.[0] + ' až ' + year + ': ', 'Trend from ' + known[0]?.[0] + ' to ' + year + ': ') + known.map(([y, v]) => y + ' ' + decimal(v)).join(', '));
       if (spark) {
         const wrap = styled('span', 'leaf-spark');
         wrap.append(spark, styled('small', 'mono', known[0][0] + '–' + year));
         box.append(wrap);
         // Odkaz do Časových řad na stejnou položku.
-        const more = link(href({zobrazeni:'vyvoj', ukazatel:chartKey(section, code), stat:country.code}), 'Časová řada →');
+        const more = link(href({zobrazeni:'vyvoj', ukazatel:chartKey(section, code), stat:country.code}), L('Časová řada →', 'Time series →'));
         more.className = 'leaf-trend-link';
         box.append(more);
       }
@@ -2736,25 +2757,29 @@
       tops.push(top);
       for (const bar of bars) bar.style.width = Math.min(1, Number(bar.dataset.share) / top) * (bar.closest('.signed') ? 50 : 100) + '%';
       const head = el(root).querySelector('.branch-head');
-      if (head) head.children[0].after(styled('span', 'bar-scale mono', '· proužek do ' + Math.round(top * 100) + ' %'));
+      if (head) head.children[0].after(styled('span', 'bar-scale mono', L('· proužek do ' + Math.round(top * 100) + ' %', '· bar scale up to ' + Math.round(top * 100) + '%')));
     }
-    el('unit-explanation').textContent = (tops.length ? 'Procento a proužek u řádku ukazují podíl na právě otevřené položce, číslo za ním změnu proti předchozímu roku. Každá strana knihy má vlastní měřítko proužků, ' +
+    el('unit-explanation').textContent = L((tops.length ? 'Procento a proužek u řádku ukazují podíl na právě otevřené položce, číslo za ním změnu proti předchozímu roku. Každá strana knihy má vlastní měřítko proužků, ' +
       'jeho rozsah je uvedený v záhlaví seznamu. ' : '') + (measure === 'hdp' ? 'Procento HDP: obě strany i saldo se dělí stejným HDP státu za daný rok. ' :
       measure === 'obyvatel' ? 'Částka na obyvatele je částka v národní měně vydělená počtem obyvatel státu' + (bases.peopleYear !== year ? ' (počet obyvatel za rok ' + bases.peopleYear + ', novější zatím není). ' : ' ve stejném roce. ') :
       measure === 'eur' ? 'Částky v eurech jsou přepočtené průměrným ročním kurzem Eurostatu. ' : '') +
-      'Pomlčka označuje chybějící údaj.';
+      'Pomlčka označuje chybějící údaj.', (tops.length ? 'The percentage and bar in each row show the share of the item currently open, and the next number shows the change from the previous year. Each side of the book has its own bar scale, ' +
+      'stated at the top of the list. ' : '') + (measure === 'hdp' ? '% of GDP: both sides and the balance are divided by the same GDP of the country in that year. ' :
+      measure === 'obyvatel' ? 'The amount per person is the amount in national currency divided by the country’s population' + (bases.peopleYear !== year ? ' (population in ' + bases.peopleYear + ', the latest available). ' : ' in the same year. ') :
+      measure === 'eur' ? 'Amounts in euros are converted at Eurostat’s average annual exchange rate. ' : '') +
+      'A dash marks missing data.');
     const balanceObs = accounts(year, country, {id:'bilance'}).B9, balance = balanceObs?.[1];
     const name = balanceName(country);
-    const prefix = balance > 0 ? 'Přebytek' : balance < 0 ? 'Schodek' : '';
-    const balanceLabel = prefix ? prefix + ' · s' + name.slice(1) : name;
+    const prefix = balance > 0 ? L('Přebytek', 'Surplus') : balance < 0 ? L('Schodek', 'Deficit') : '';
+    const balanceLabel = prefix ? prefix + ' · ' + L('s' + name.slice(1), name) : name;
     el('balance-label').replaceChildren(termButton(balanceLabel, 'bilance', 'B9'));
     el('balance-amount').textContent = (balance > 0 ? '+' : '') + measured(balance, measure, bases);
     el('balance-amount').title = reportAmount(balanceObs, currency).replace('-', '−');
     el('balance-unit').textContent = measureUnit(measure, currency);
     const coverage = ratio(accounts(year, country, {id:'prijmy',source:main}).TR?.[1],
                            accounts(year, country, {id:'vydaje',source:main}).TE?.[1]);
-    el('coverage-label').replaceChildren(termButton('Příjmy na 100 ' + currency + ' výdajů', 'bilance', 'KRYTI'));
-    el('coverage-amount').textContent = coverage == null ? 'Údaj nedostupný' : decimal(coverage * 100) + ' ' + currency;
+    el('coverage-label').replaceChildren(termButton(L('Příjmy na 100 ' + currency + ' výdajů', 'Revenue per 100 ' + currency + ' of expenditure'), 'bilance', 'KRYTI'));
+    el('coverage-amount').textContent = coverage == null ? L('Údaj nedostupný', 'No data') : decimal(coverage * 100) + ' ' + currency;
     el('gauge').hidden = el('gauge-labels').hidden = coverage == null;
     if (coverage != null) {
       const value = coverage * 100;
@@ -2770,19 +2795,22 @@
   function summary(year, country, unit, params) {
     const countries = country ? [country] : db.countries;
     const currency = country && unit === 1 ? country.currency : 'EUR';
-    el('heading').textContent = (country ? country.name : 'Přehled ' + db.countries.length + ' států') + ' · ' + year;
+    el('heading').textContent = (country ? country.name : L('Přehled ' + db.countries.length + ' států', 'Overview of ' + countriesEn(db.countries.length))) + ' · ' + year;
     const wantedYear = params.get('rok'), yearNote = el('summary-year');
     yearNote.hidden = !country || !wantedYear || wantedYear === year;
     yearNote.textContent = yearNote.hidden ? '' : StatNavigace.jinyRok(country.name, wantedYear, year);
     const population = db.populationCoverage?.years[year], popNote = el('population-coverage');
     popNote.hidden = !!country || !population;
     if (!popNote.hidden) {
-      popNote.replaceChildren('V ' + db.countries.length + ' sledovaných státech žilo v roce ' + year + ' celkem ' +
+      popNote.replaceChildren(L('V ' + db.countries.length + ' sledovaných státech žilo v roce ' + year + ' celkem ' +
         number(population.catalogue, 1e9) + ' mld. lidí (' + percentage(population.catalogue / population.world) +
         ' světové populace). Příjmy, výdaje i saldo v národní měně za tento rok mají státy s ' +
-        percentage(population.reporting / population.world) + ' světové populace. ', link(db.populationCoverage.url, 'Světová banka'));
+        percentage(population.reporting / population.world) + ' světové populace. ',
+        'The ' + db.countries.length + ' countries covered here had a total population of ' + number(population.catalogue, 1e9) + ' billion in ' + year +
+        ' (' + percentage(population.catalogue / population.world) + ' of the world population). Countries with ' +
+        percentage(population.reporting / population.world) + ' of the world population report revenue, expenditure and balance in national currency for that year. '), link(db.populationCoverage.url, L('Světová banka', 'World Bank')));
     }
-    const columns = [['Příjmy', 'prijmy', 'TR'], ['Výdaje', 'vydaje', 'TE'], [balanceName(country), 'bilance', 'B9']];
+    const columns = [[L('Příjmy', 'Revenue'), 'prijmy', 'TR'], [L('Výdaje', 'Expenditure'), 'vydaje', 'TE'], [balanceName(country), 'bilance', 'B9']];
     const records = countries.map((c) => {
       const record = db.data[year][c.code];
       const sources = columns.map(([,id]) => sourceKey(c, {id, source:main}));
@@ -2794,20 +2822,20 @@
     let selected = records;
     summaryList.tools.hidden = !!country;
     if (country) {
-      header('summary-head', ['Stát', ...columns.map(([label, section, code]) => termButton(label + ' (mld. ' + currency + ')', section, code))]);
+      header('summary-head', [L('Stát', 'Country'), ...columns.map(([label, section, code]) => termButton(label + L(' (mld. ', ' (bn ') + currency + ')', section, code))]);
     } else {
       const metrics = columns.map(([label, section, code]) => {
         const info = termButton('', section, code);
-        info.title = 'Vysvětlit ukazatel · ' + label;
+        info.title = L('Vysvětlit ukazatel · ', 'Explain this indicator · ') + label;
         info.setAttribute('aria-label', info.title);
-        const name = code === 'B9' ? 'Saldo' : label;
-        const unitLabel = 'mld. ' + currency;
+        const name = code === 'B9' ? L('Saldo', 'Balance') : label;
+        const unitLabel = L('mld. ', 'bn ') + currency;
         return {key:code === 'B9' ? 'saldo' : section, label:name, numeric:true, range:name + ' (' + unitLabel + ')', unit:unitLabel, info};
       });
-      selected = summaryList.select(records, params, [{key:'nazev', label:'Stát'}, ...metrics]);
+      selected = summaryList.select(records, params, [{key:'nazev', label:L('Stát', 'Country')}, ...metrics]);
     }
     const body = document.createDocumentFragment();
-    exportRows = [['Stát', 'Kód státu', 'Rok', 'Měna', 'Příjmy (mil.)', 'Výdaje (mil.)', 'Saldo (mil.)', 'Stav příjmů', 'Stav výdajů', 'Stav salda', 'Zdroj příjmů', 'Zdroj výdajů', 'Zdroj salda']];
+    exportRows = [[L('Stát', 'Country'), L('Kód státu', 'Country code'), L('Rok', 'Year'), L('Měna', 'Currency'), L('Příjmy (mil.)', 'Revenue (million)'), L('Výdaje (mil.)', 'Expenditure (million)'), L('Saldo (mil.)', 'Balance (million)'), L('Stav příjmů', 'Revenue status'), L('Stav výdajů', 'Expenditure status'), L('Stav salda', 'Balance status'), L('Zdroj příjmů', 'Revenue source'), L('Zdroj výdajů', 'Expenditure source'), L('Zdroj salda', 'Balance source')]];
     for (const {country:c, sources, observations} of selected) {
       const row = node('tr');
       const th = node('th');
@@ -2819,7 +2847,7 @@
         const [label, section, code] = columns[index];
         // Hodnota je prostý text, ne tlačítko: definici nabízí „i“ v záhlaví sloupce (méně zastávek klávesy Tab).
         const td = node('td', value == null ? '—' : billionsFixed.format(value / 1000).replace('-', '−'));
-        if (value == null) td.title = 'Údaj nedostupný';
+        if (value == null) td.title = L('Údaj nedostupný', 'No data');
         if (value != null && obs?.[unit + 2]) {
           td.append(node('small', ' (' + flag(obs[unit + 2]) + ')'));
         }
@@ -2830,8 +2858,8 @@
         ...observations.map((v) => v?.[unit + 2]), ...sources]);
     }
     summaryList.showRows(el('summary-body'), body, 4);
-    exportName = ['verejne-finance', country?.code, year].filter(Boolean).join('-');
-    el('csv').textContent = 'Stáhnout souhrn (CSV)';
+    exportName = [L('verejne-finance', 'public-finances'), country?.code, year].filter(Boolean).join('-');
+    el('csv').textContent = L('Stáhnout souhrn (CSV)', 'Download totals (CSV)');
   }
 
   function sourceNotes(year, country, unit) {
@@ -2847,14 +2875,14 @@
     const rows = section.rows;
     const groups = rows.filter((r) => r.parent === section.root);
     const group = groups.find((r) => r.code === params.get('skupina'))?.code || '';
-    el('group').replaceChildren(option('', 'Všechny skupiny'), ...groups.map((r) => option(r.code, r.name)));
+    el('group').replaceChildren(option('', L('Všechny skupiny', 'All groups')), ...groups.map((r) => option(r.code, r.name)));
     el('group').value = group;
     el('group-label').hidden = groups.length < 2;
     el('detail-heading').textContent = section.name;
-    el('definition').textContent = (section.description || descriptions[section.id] || socialDefinition) + ' Nadřazená položka už obsahuje své podpoložky.';
+    el('definition').textContent = (section.description || descriptions[section.id] || socialDefinition) + L(' Nadřazená položka už obsahuje své podpoložky.', ' A parent item already includes its sub-items.');
     sourceLine(section, country);
     const currency = unit === 1 ? country.currency : 'EUR';
-    const detailRows = [['Stát', 'Země (kód)', 'Rok', 'Datová sada', 'Položka (kód)', 'Nadřazený kód', 'Položka', 'Měna', 'Částka (mil.)', 'Podíl z celku (%)', 'Podíl ze skupiny (%)', 'Stav částky', 'Stav celku v národní měně', 'Stav nadřazené položky v národní měně', 'Stav položky v národní měně']];
+    const detailRows = [[L('Stát', 'Country'), L('Země (kód)', 'Country (code)'), L('Rok', 'Year'), L('Datová sada', 'Dataset'), L('Položka (kód)', 'Item (code)'), L('Nadřazený kód', 'Parent code'), L('Položka', 'Item'), L('Měna', 'Currency'), L('Částka (mil.)', 'Amount (million)'), L('Podíl z celku (%)', 'Share of total (%)'), L('Podíl ze skupiny (%)', 'Share of group (%)'), L('Stav částky', 'Amount status'), L('Stav celku v národní měně', 'Status of total in national currency'), L('Stav nadřazené položky v národní měně', 'Status of parent item in national currency'), L('Stav položky v národní měně', 'Status of item in national currency')]];
     const attrs = new Map(rows.map((r) => [r.code, r]));
     const parents = new Set(rows.map((r) => r.parent));
     const denom = cells[section.root];
@@ -2870,18 +2898,18 @@
       const ofParent = nationalRatio(obs, parentObs);
       const flags = new Set([obs?.[unit + 2], obs?.[3], ofTotal != null && denom?.[3], ofParent != null && parentObs?.[3]].filter(Boolean));
       const notes = [...flags].map(flag);
-      if (v == null) notes.unshift(obs?.[1] != null ? 'částka v ' + currency + ' nedostupná' : 'údaj nedostupný');
+      if (v == null) notes.unshift(obs?.[1] != null ? L('částka v ' + currency + ' nedostupná', 'amount in ' + currency + ' not available') : L('údaj nedostupný', 'no data'));
       records.push({r, code:r.code, nazev:r.name, castka:v, obs, parentObs, ofTotal, ofParent,
         celkem:ofTotal == null ? null : ofTotal * 100, rodic:ofParent == null ? null : ofParent * 100,
         stav:[...new Set(notes)].join(' · '), hasData:v != null, depth:ancestry.length - (group ? 1 : 0),
         path:ancestry.reverse().map((k) => attrs.get(k).name).join(' › ')});
     }
-    const amountLabel = 'Částka (mil. ' + currency + ')';
+    const amountLabel = L('Částka (mil. ', 'Amount (million ') + currency + ')';
     const selected = detailList.select(records, params, [
-      {key:'nazev', label:'Položka'}, {key:'castka', label:amountLabel, numeric:true, range:amountLabel},
-      {key:'celkem', label:'Podíl z celku', numeric:true, range:'Podíl z celku (%)'},
-      {key:'rodic', label:'Podíl z nadřazené položky', numeric:true, range:'Podíl z nadřazené položky (%)'},
-      {key:'stav', label:'Stav údajů'}
+      {key:'nazev', label:L('Položka', 'Item')}, {key:'castka', label:amountLabel, numeric:true, range:amountLabel},
+      {key:'celkem', label:L('Podíl z celku', 'Share of total'), numeric:true, range:L('Podíl z celku (%)', 'Share of total (%)')},
+      {key:'rodic', label:L('Podíl z nadřazené položky', 'Share of parent item'), numeric:true, range:L('Podíl z nadřazené položky (%)', 'Share of parent item (%)')},
+      {key:'stav', label:L('Stav údajů', 'Data status')}
     ]);
     const body = document.createDocumentFragment();
     for (const entry of selected) {
@@ -2912,18 +2940,18 @@
     notice.hidden = available;
     if (available || nationalAvailable || detailList.filtered) {
       exportRows = detailRows;
-      exportName = [country.code, year, section.id, group].filter(Boolean).join('-');
-      el('csv').textContent = 'Stáhnout rozpis (CSV)';
+      exportName = [country.code, year, fileSlug(section.id, section.name), group].filter(Boolean).join('-');
+      el('csv').textContent = L('Stáhnout rozpis (CSV)', 'Download breakdown (CSV)');
     }
     if (!available) {
       if (nationalAvailable) {
-        notice.replaceChildren('Částky v eurech chybí. ', viewLink({mena:'national'}, 'Zobrazit částky v ' + country.currency));
+        notice.replaceChildren(L('Částky v eurech chybí. ', 'Amounts in euros are missing. '), viewLink({mena:'national'}, L('Zobrazit částky v ' + country.currency, 'Show amounts in ' + country.currency)));
       } else {
-        notice.replaceChildren('Pro tento stát, rok a výběr položek nejsou dostupné částky.');
+        notice.replaceChildren(L('Pro tento stát, rok a výběr položek nejsou dostupné částky.', 'No amounts are available for this country, year and selection of items.'));
         const previous = [...db.years].reverse().find((y) => y < year && hasAmount(accounts(y, country, section), unit));
-        if (previous) notice.append(' ', viewLink({rok:previous}, 'Otevřít rok ' + previous));
+        if (previous) notice.append(' ', viewLink({rok:previous}, L('Otevřít rok ' + previous, 'Open ' + previous)));
         if (country.code === 'CA' && section.id === 'ucel') {
-          notice.append(' ', viewLink({cleneni:'ca_ucel', skupina:null}, 'Otevřít kanadské členění CCOFOG'));
+          notice.append(' ', viewLink({cleneni:'ca_ucel', skupina:null}, L('Otevřít kanadské členění CCOFOG', 'Open the Canadian CCOFOG breakdown')));
         }
       }
     }
@@ -2936,7 +2964,7 @@
     const [first, last] = financeViews.get(view);
     el('title-first').textContent = first;
     el('title-last').textContent = last;
-    document.title = first + ' ' + last + ' · Statistiky · matous.space';
+    document.title = first + ' ' + last + L(' · Statistiky · matous.space', ' · Statistics · matous.space');
     el('workspace').dataset.page = view;
     for (const entry of el('finance-nav').querySelectorAll('[data-view]')) {
       if (entry.dataset.view === view) entry.setAttribute('aria-current', 'page');
@@ -2956,8 +2984,8 @@
     const group = (label, list) => { const g = node('optgroup'); g.label = label; g.append(...options(list)); return g; };
     const offered = db.countries.filter((c) => c.hasBudget !== false || c.code === missing);
     select.replaceChildren(select.options[0], ...(inBook ? [
-      group('S rozpisem položek', offered.filter((c) => c.profile !== 'weo')),
-      group('Jen součty příjmů a výdajů', offered.filter((c) => c.profile === 'weo'))] : options(db.countries)));
+      group(L('S rozpisem položek', 'With a breakdown by item'), offered.filter((c) => c.profile !== 'weo')),
+      group(L('Jen součty příjmů a výdajů', 'Revenue and expenditure totals only'), offered.filter((c) => c.profile === 'weo'))] : options(db.countries)));
   }
 
   function budgetYear(view, params, country) {
@@ -3055,7 +3083,7 @@
       if (missing) StatGrafy.moduly.nacti([missing]).then((loaded) => {
         if (ticket !== requestNumber) return;
         if (loaded) render();
-        else el('annual-visual').querySelector('.visual-loading')?.replaceChildren('Graf se nepodařilo načíst. Zkus stránku obnovit.');
+        else el('annual-visual').querySelector('.visual-loading')?.replaceChildren(L('Graf se nepodařilo načíst. Zkus stránku obnovit.', 'The chart could not be loaded. Try refreshing the page.'));
       });
       // Nabídku „Další grafy“ doplní ostatní moduly zobrazení, stažené na pozadí.
       else if (inChart && !topicTable) StatGrafy.moduly?.doplnSkupinu(view).then((loaded) => { if (loaded) charts.refreshMenu(); });
@@ -3085,14 +3113,14 @@
     const unit = country && (!inTables || params.get('mena') !== 'eur') ? 1 : 0;
     showView(view);
     el('view-lead').textContent = viewLeads[topicTable ? 'ukazatele' : view] || '';
-    if (inBook && country?.profile === 'weo') el('view-lead').textContent = 'Souhrnný rozpočet vládních institucí jednoho státu podle MMF. Pro tento stát je jen celek příjmů, výdajů a dluhu bez rozpisu položek.';
-    else if (inBook && narrowScale.matches) el('view-lead').textContent = 'Rozpočet vládních institucí jednoho státu: příjmy a výdaje přepneš záložkami. Klepnutím na položku ji rozpadneš na části.';
+    if (inBook && country?.profile === 'weo') el('view-lead').textContent = L('Souhrnný rozpočet vládních institucí jednoho státu podle MMF. Pro tento stát je jen celek příjmů, výdajů a dluhu bez rozpisu položek.', 'The general government budget of one country according to the IMF. For this country, only total revenue, expenditure and debt are available, with no breakdown by item.');
+    else if (inBook && narrowScale.matches) el('view-lead').textContent = L('Rozpočet vládních institucí jednoho státu: příjmy a výdaje přepneš záložkami. Klepnutím na položku ji rozpadneš na části.', 'The general government budget of one country. Use the tabs to switch between revenue and expenditure. Tap an item to break it down.');
     // Tabulky nenabízejí rok bez údajů; z odkazu ho otevřou a označí. Kniha si roky označuje sama.
     const tableTotals = (y) => country ? [['prijmy', 'TR'], ['vydaje', 'TE'], ['bilance', 'B9']].some(([id, code]) =>
       accounts(y, country, {id, source:main})[code]?.[unit] != null) : !db.populationCoverage || Boolean(db.populationCoverage.years[y]);
     if (!inBook) for (const option of el('year').options) {
       const empty = inTables && !tableTotals(option.value);
-      option.textContent = option.value + (empty ? ' (bez dat)' : '');
+      option.textContent = option.value + (empty ? L(' (bez dat)', ' (no data)') : '');
       option.hidden = option.disabled = empty && option.value !== year;
     }
     el('filters').hidden = inChart;
@@ -3142,13 +3170,13 @@
     }
     contextLinks({view, params, topicTable, inChart, country, year});
     if (inBook) {
-      const standard = {oecd:'OECD / SNA', gfs:'MMF / GFSM 2014', weo:'MMF / WEO'}[country.profile] || 'ESA 2010';
-      el('edition').textContent = 'Vládní instituce · ' + standard;
+      const standard = {oecd:'OECD / SNA', gfs:L('MMF / GFSM 2014', 'IMF / GFSM 2014'), weo:L('MMF / WEO', 'IMF / WEO')}[country.profile] || 'ESA 2010';
+      el('edition').textContent = L('Vládní instituce · ', 'General government · ') + standard;
       bookView(year, country, params);
     } else if (inTables) {
       el('table-topics').querySelector('a').href = href({tabulka:'ukazatele',ukazatel:'dluh.dluh-hdp'});
-      el('edition').textContent = 'Vládní instituce · Běžné ceny';
-      el('unit-explanation').textContent = 'Podíly se počítají z částek v národní měně. Základem je celek vybraného členění nebo nejbližší nadřazená položka. Pomlčka u podílu znamená chybějící údaj nebo nulový základ.';
+      el('edition').textContent = L('Vládní instituce · Běžné ceny', 'General government · Current prices');
+      el('unit-explanation').textContent = L('Podíly se počítají z částek v národní měně. Základem je celek vybraného členění nebo nejbližší nadřazená položka. Pomlčka u podílu znamená chybějící údaj nebo nulový základ.', 'Shares are calculated from amounts in national currency. The base is the total of the selected breakdown or the nearest parent item. A dash in a share column means missing data or a zero base.');
       summary(year, country, unit, params);
       placeDownload('csv', !country ? summaryList.tools : !el('detail').hidden && detailList.tools, el('tables'));
       if (!el('detail').hidden) detail(year, country, unit, section, params);
@@ -3193,7 +3221,7 @@
     let changed = params.has('pribeh');
     params.delete('pribeh');
     const allCountries = route().view === 'tabulky' && params.get('tabulka') !== 'ukazatele';
-    const fallbackName = () => allCountries ? 'přehled všech států' : StatNavigace.vychoziStat(db.countries)?.name || 'výchozí stát';
+    const fallbackName = () => allCountries ? L('přehled všech států', 'the overview of all countries') : StatNavigace.vychoziStat(db.countries)?.name || L('výchozí stát', 'the default country');
     for (const key of ['stat', 'porovnat']) {
       const value = params.get(key);
       if (!value) continue;
@@ -3204,8 +3232,8 @@
       }
       params.delete(key);
       changed = true;
-      messages.push(key === 'stat' ? 'Odkaz obsahuje neznámý stát „' + value + '“, proto se zobrazuje ' + fallbackName() + '.' :
-        'Odkaz obsahuje neznámý stát pro porovnání „' + value + '“, porovnání se proto nezobrazuje.');
+      messages.push(key === 'stat' ? L('Odkaz obsahuje neznámý stát „' + value + '“, proto se zobrazuje ' + fallbackName() + '.', 'The link contains an unknown country “' + value + '”, so ' + fallbackName() + ' is shown instead.') :
+        L('Odkaz obsahuje neznámý stát pro porovnání „' + value + '“, porovnání se proto nezobrazuje.', 'The link contains an unknown country to compare with, “' + value + '”, so no comparison is shown.'));
     }
     const wantedView = params.get('zobrazeni');
     if (wantedView && !financeViews.has(wantedView)) {
@@ -3213,7 +3241,7 @@
       const fallbackView = ['rok', 'stat', 'mena', 'cleneni', 'skupina'].some((key) => params.has(key)) ? 'tabulky' : 'kniha';
       params = new URLSearchParams([['zobrazeni', fallbackView], ...params]);
       changed = true;
-      messages.push('Odkaz obsahuje neznámý pohled „' + wantedView + '“, proto se zobrazuje ' + (fallbackView === 'tabulky' ? 'datová tabulka.' : 'rozpočtová kniha.'));
+      messages.push(L('Odkaz obsahuje neznámý pohled „' + wantedView + '“, proto se zobrazuje ' + (fallbackView === 'tabulky' ? 'datová tabulka.' : 'rozpočtová kniha.'), 'The link contains an unknown view “' + wantedView + '”, so the ' + (fallbackView === 'tabulky' ? 'data table' : 'budget book') + ' is shown instead.'));
     }
     const view = params.get('zobrazeni') || route().view;
     const wanted = params.get('ukazatel');
@@ -3231,12 +3259,12 @@
         const fallback = indicator(section, null);
         params.set('ukazatel', section.id + '.' + fallback.code);
         changed = true;
-        if (code) messages.push('Odkaz obsahuje neznámou položku „' + code + '“ v tématu ' + plainName(section.name) + ', proto se zobrazuje ' + fallback.name + '.');
+        if (code) messages.push(L('Odkaz obsahuje neznámou položku „' + code + '“ v tématu ' + plainName(section.name) + ', proto se zobrazuje ' + fallback.name + '.', 'The link contains an unknown item “' + code + '” in the topic ' + plainName(section.name) + ', so ' + fallback.name + ' is shown instead.'));
       } else {
         params.delete('ukazatel');
         for (const key of ['strana', 'prijmy', 'vydaje']) params.delete(key);
         changed = true;
-        messages.push('Odkaz obsahuje neznámý ukazatel „' + wanted + '“, proto se zobrazuje výchozí veřejný dluh v % HDP.');
+        messages.push(L('Odkaz obsahuje neznámý ukazatel „' + wanted + '“, proto se zobrazuje výchozí veřejný dluh v % HDP.', 'The link contains an unknown indicator “' + wanted + '”, so public debt as % of GDP is shown by default.'));
       }
     }
     // Kniha: neplatný rok, strana, měřítko nebo kód položky se z adresy odstraní s upozorněním.
@@ -3245,7 +3273,7 @@
       if (year && !db.years.includes(year)) {
         params.delete('rok');
         changed = true;
-        messages.push('Rok „' + year + '“ v datech není (data začínají rokem ' + db.years[0] + '), proto se zobrazuje nejnovější rok s údaji.');
+        messages.push(L('Rok „' + year + '“ v datech není (data začínají rokem ' + db.years[0] + '), proto se zobrazuje nejnovější rok s údaji.', 'The year “' + year + '” is not in the data (which starts in ' + db.years[0] + '), so the latest year with data is shown.'));
       }
       const side = params.get('strana');
       if (side && side !== 'TE') {
@@ -3262,7 +3290,7 @@
         else if (!row) {
           params.delete(section.id);
           changed = true;
-          messages.push('Položka „' + code + '“ do části ' + plainName(section.name) + ' nepatří, proto se zobrazuje celek.');
+          messages.push(L('Položka „' + code + '“ do části ' + plainName(section.name) + ' nepatří, proto se zobrazuje celek.', 'The item “' + code + '” does not belong to ' + plainName(section.name) + ', so the total is shown.'));
         }
       }
     }
@@ -3319,12 +3347,12 @@
     const section = inChart && db.sections.find((s) => s.id === el('compare-section').value);
     const row = section && indicator(section, el('compare-item').value);
     const peer = db.countries.find((c) => c.code === params.get('porovnat') && c !== country) || null;
-    const countries = [country, peer].filter(Boolean).map((c) => c.name).join(' a ');
-    const parts = topicTable ? [row?.name, 'Tabulka ukazatele'] :
+    const countries = [country, peer].filter(Boolean).map((c) => c.name).join(L(' a ', ' and '));
+    const parts = topicTable ? [row?.name, L('Tabulka ukazatele', 'Indicator table')] :
       inChart ? [row?.name, view === 'mapa' ? !el('compare-year').closest('label').hidden && el('compare-year').value : countries, viewName] :
       view === 'kniha' ? [country && country.name + ' ' + year, viewName] :
-      [country ? country.name + ' ' + year : 'Všechny státy ' + year, viewName];
-    document.title = [...parts, 'Statistiky · matous.space'].filter(Boolean).join(' · ');
+      [country ? country.name + ' ' + year : L('Všechny státy ', 'All countries ') + year, viewName];
+    document.title = [...parts, L('Statistiky · matous.space', 'Statistics · matous.space')].filter(Boolean).join(' · ');
 
     const cards = el('cards-link');
     const cardParams = new URLSearchParams();
@@ -3341,21 +3369,21 @@
     const items = [];
     const cardLink = new URLSearchParams({stat:country.code});
     if (section.indicatorTopic) cardLink.set('tema', section.id);
-    items.push(link(cardsBase + '#' + cardLink, 'karta státu'));
-    if (country.hasBudget !== false) items.push(link(tidyLink(href({zobrazeni:'kniha', stat:country.code}), 'kniha', view), 'rozpočtová kniha'));
+    items.push(link(cardsBase + '#' + cardLink, L('karta státu', 'country profile')));
+    if (country.hasBudget !== false) items.push(link(tidyLink(href({zobrazeni:'kniha', stat:country.code}), 'kniha', view), L('rozpočtová kniha', 'budget book')));
     const indicatorKey = section.id + '.' + row.code;
-    if (view === 'vyvoj') items.push(link(tidyLink(href({zobrazeni:'srovnani', ukazatel:indicatorKey}), 'srovnani', view), 'srovnání států v tomto ukazateli'));
-    else items.push(link(tidyLink(href({zobrazeni:'vyvoj', ukazatel:indicatorKey, rok:null}), 'vyvoj', view), 'časová řada tohoto ukazatele'));
+    if (view === 'vyvoj') items.push(link(tidyLink(href({zobrazeni:'srovnani', ukazatel:indicatorKey}), 'srovnani', view), L('srovnání států v tomto ukazateli', 'compare countries on this indicator')));
+    else items.push(link(tidyLink(href({zobrazeni:'vyvoj', ukazatel:indicatorKey, rok:null}), 'vyvoj', view), L('časová řada tohoto ukazatele', 'time series of this indicator')));
     next.replaceChildren(node('strong', country.name + ':'), ' ', ...items.flatMap((a, i) => i ? [sep(), a] : [a]));
   }
 
   function downloadRows(rows, name) {
     const csvCell = (v) => {
       if (v == null) return '';
-      if (typeof v === 'number') return String(Math.round(v * 1e8) / 1e8).replace('.', ',');
+      if (typeof v === 'number') return String(Math.round(v * 1e8) / 1e8).replace('.', L(',', '.'));
       return '"' + String(v).replaceAll('"', '""') + '"';
     };
-    const text = '\uFEFF' + rows.map((row) => row.map(csvCell).join(';')).join('\r\n') + '\r\n';
+    const text = '\uFEFF' + rows.map((row) => row.map(csvCell).join(L(';', ','))).join('\r\n') + '\r\n';
     const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
     const a = link(url, '');
     a.download = name + '.csv';
@@ -3378,9 +3406,9 @@
     const benefits = node('optgroup');
     const topics = node('optgroup');
     const budget = node('optgroup');
-    topics.label = 'Ukazatele států';
-    budget.label = 'Veřejné rozpočty';
-    benefits.label = 'Sociální dávky a služby';
+    topics.label = L('Ukazatele států', 'Country indicators');
+    budget.label = L('Veřejné rozpočty', 'Public budgets');
+    benefits.label = L('Sociální dávky a služby', 'Social benefits and services');
     select.replaceChildren();
     for (const section of db.sections) {
       if (select.id === 'compare-section' ? section.country : !tableSection(country, section)) continue;
@@ -3402,24 +3430,24 @@
     for (const box of document.querySelectorAll('.scroll')) {
       if (box.hasAttribute('tabindex')) continue;
       const table = box.querySelector('table');
-      const name = table?.getAttribute('aria-label') || (table?.getAttribute('aria-labelledby') && el(table.getAttribute('aria-labelledby'))?.textContent) || 'Tabulka';
+      const name = table?.getAttribute('aria-label') || (table?.getAttribute('aria-labelledby') && el(table.getAttribute('aria-labelledby'))?.textContent) || L('Tabulka', 'Table');
       box.tabIndex = 0;
       box.setAttribute('role', 'region');
-      box.setAttribute('aria-label', name.trim() + ' (posuvná)');
+      box.setAttribute('aria-label', name.trim() + L(' (posuvná)', ' (scrollable)'));
     }
   }
 
   function init(data, dataStore = null) {
-    if (data.schemaVersion !== 1 || !data.data?.[data.defaultYear]) throw new Error('Neplatný soubor dat');
+    if (data.schemaVersion !== 1 || !data.data?.[data.defaultYear]) throw new Error(L('Neplatný soubor dat', 'Invalid data file'));
     const topics = countryIndicators.sections(data);
     scrollRegions();
     store = dataStore;
     db = {...data, sections:[...data.sections, coverageSection, ...topics], sources:{...data.sources,...data.indicators?.sources}};
     el('table-topics').hidden = !topics.length;
-    db.countries.sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+    db.countries.sort((a, b) => a.name.localeCompare(b.name, locale));
     el('year').replaceChildren(...[...db.years].reverse().map((y) => option(y, y)));
     delete el('country').dataset.kind;
-    el('country').replaceChildren(option('', 'Všechny státy'), ...db.countries.map((c) => option(c.code, c.name)));
+    el('country').replaceChildren(option('', L('Všechny státy', 'All countries')), ...db.countries.map((c) => option(c.code, c.name)));
     delete el('compare-section').dataset.group;
     delete el('compare-item').dataset.section;
     el('compare-country').replaceChildren(...db.countries.map((c) => option(c.code, c.name)));
@@ -3534,11 +3562,11 @@
     const embedded = el('snapshot');
     if (embedded) {
       // Přenosná kopie nemá sousední stránky webu: odkazy vedou na veřejný web (chybějící prvek nevadí).
-      const absolute = { brand:'https://matous.space/', home:'https://matous.space/statistiky/',
-        'overview-link':'https://matous.space/statistiky/', 'cards-link':'https://matous.space/statistiky/staty/' };
+      const site = 'https://matous.space/' + L('', 'en/');
+      const absolute = { brand:site, home:site + 'statistiky/', 'overview-link':site + 'statistiky/', 'cards-link':site + 'statistiky/staty/' };
       for (const [id, url] of Object.entries(absolute)) if (el(id)) el(id).href = url;
       el('raw').href = URL.createObjectURL(new Blob([embedded.textContent], { type:'application/json' }));
-      init(JSON.parse(embedded.textContent));
+      init(StatJazyk.data(JSON.parse(embedded.textContent)));
       return;
     }
     const dataStore = await CountryDataStore.open();
@@ -3549,7 +3577,7 @@
     console.error(error);
     el('view').hidden = true;
     el('status').hidden = false;
-    el('status').textContent = 'Data se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu.';
+    el('status').textContent = L('Data se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu.', 'The data could not be loaded. Check your internet connection and try again.');
     el('status').classList.remove('stav-nacitani');
     el('status').classList.add('stav-chyba');
     el('local-file').hidden = false;
@@ -3558,9 +3586,9 @@
       try {
         const text = await e.target.files[0].text();
         el('raw').href = URL.createObjectURL(new Blob([text], { type:'application/json' }));
-        init(JSON.parse(text));
+        init(StatJazyk.data(JSON.parse(text)));
       } catch {
-        el('status').textContent = 'Vybraný soubor nemá očekávaný formát dat.';
+        el('status').textContent = L('Vybraný soubor nemá očekávaný formát dat.', 'The selected file does not have the expected data format.');
       }
     };
   }

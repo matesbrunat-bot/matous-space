@@ -5,13 +5,14 @@
 // adresy s prefixem vek-.
 (() => {
   const G = StatGrafy;
+  const {L, locale} = StatJazyk;
   const VEKY = Array.from({length:21}, (_, i) => i * 5);            // 0, 5, … 100 (100 = 100+)
   const pasmo = (v) => v === 100 ? '100+' : v + '–' + (v + 4);
   const SKUPINY = {deti:[0, 10], produktivni:[15, 60], seniori:[65, 100]};
-  const SKUPINY_NAZVY = {deti:'0–14 let', produktivni:'15–64 let', seniori:'65 a více let'};
-  const cela = new Intl.NumberFormat('cs-CZ');
-  const des = (v, d = 1) => new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:d, maximumFractionDigits:d}).format(v);
-  const pct = (v, d = 1) => v == null || !Number.isFinite(v) ? '—' : des(v, d) + ' %';
+  const SKUPINY_NAZVY = {deti:L('0–14 let', 'Ages 0–14'), produktivni:L('15–64 let', 'Ages 15–64'), seniori:L('65 a více let', 'Ages 65 and over')};
+  const cela = new Intl.NumberFormat(locale);
+  const des = (v, d = 1) => new Intl.NumberFormat(locale, {minimumFractionDigits:d, maximumFractionDigits:d}).format(v);
+  const pct = (v, d = 1) => v == null || !Number.isFinite(v) ? '—' : des(v, d) + L(' %', '%');
   const OBRYS_ROKU = '#102d53';
 
   // Překreslí graf, když se změní šířka plochy (první vykreslení ve skrytém
@@ -80,27 +81,27 @@
       if (s) for (const radek of s.radky) vrchol = Math.max(vrchol, hodnota(radek, s, 'muzi'), hodnota(radek, s, 'zeny'));
     }
 
-    ctx.heading('Věková pyramida', '');
+    ctx.heading(L('Věková pyramida', 'Population pyramid'), '');
     const titulek = panel.querySelector('.visual-caption');
     const nastaveni = G.lista(
-      G.prepinac('Údaj', 'vek-mira', [[null, 'Podíl v %'], ['pocet', 'Počet osob']], pocty ? 'pocet' : null, href),
-      ctx.peer && G.prepinac('Dva státy', 'vek-rozlozeni', [[null, 'Vedle sebe'], ['prekryv', 'Přes sebe']], prekryv ? 'prekryv' : null, href),
-      G.prepinac('Zvýraznit', 'vek-skupina', [[null, 'Věk ukazatele'], ['deti', '0–14'], ['produktivni', '15–64'], ['seniori', '65+'], ['zadne', 'Nic']],
+      G.prepinac(L('Údaj', 'Measure'), 'vek-mira', [[null, L('Podíl v %', 'Share in %')], ['pocet', L('Počet osob', 'Number of people')]], pocty ? 'pocet' : null, href),
+      ctx.peer && G.prepinac(L('Dva státy', 'Two countries'), 'vek-rozlozeni', [[null, L('Vedle sebe', 'Side by side')], ['prekryv', L('Přes sebe', 'Overlaid')]], prekryv ? 'prekryv' : null, href),
+      G.prepinac(L('Zvýraznit', 'Highlight'), 'vek-skupina', [[null, L('Věk ukazatele', 'Indicator age')], ['deti', '0–14'], ['produktivni', '15–64'], ['seniori', '65+'], ['zadne', L('Nic', 'None')]],
         zv.klic && !SKUPINY[zv.klic] && zv.klic !== 'zadne' ? '' : zv.klic, href),
-      G.vyber('Obrys roku', 'vek-rok2', [[null, 'Žádný'], ...roky.filter((r) => r !== rok).map((r) => [r, r])], rok2, href));
+      G.vyber(L('Obrys roku', 'Outline of year'), 'vek-rok2', [[null, L('Žádný', 'None')], ...roky.filter((r) => r !== rok).map((r) => [r, r])], rok2, href));
     panel.append(nastaveni);
 
     // Posuvník roku a přehrávání.
     const casy = G.html('div', 'vek-roky');
-    const prehrat = G.html('button', 'vek-prehrat', 'Přehrát');
+    const prehrat = G.html('button', 'vek-prehrat', L('Přehrát', 'Play'));
     prehrat.type = 'button';
-    prehrat.setAttribute('aria-label', 'Přehrát vývoj pyramidy po letech');
+    prehrat.setAttribute('aria-label', L('Přehrát vývoj pyramidy po letech', 'Play the pyramid over the years'));
     const posuvnik = document.createElement('input');
     posuvnik.type = 'range'; posuvnik.min = 0; posuvnik.max = roky.length - 1; posuvnik.step = 1;
     posuvnik.value = roky.indexOf(rok);
-    posuvnik.setAttribute('aria-label', 'Rok pyramidy');
+    posuvnik.setAttribute('aria-label', L('Rok pyramidy', 'Pyramid year'));
     const vystup = G.html('output', 'vek-rok', rok);
-    const meze = G.html('span', 'vek-meze', roky[0] + '–' + roky.at(-1) + ' · ' + roky.length + ' let');
+    const meze = G.html('span', 'vek-meze', roky[0] + '–' + roky.at(-1) + ' · ' + roky.length + L(' let', ' years'));
     casy.append(prehrat, posuvnik, vystup, meze);
     if (roky.length > 1) panel.append(casy);
 
@@ -113,12 +114,12 @@
     const barvaStatu = (i) => G.barvyRad[i];
 
     function popisRadku(vek, polozky) {
-      const radky = [G.html('strong', '', pasmo(vek) + ' let')];
+      const radky = [G.html('strong', '', L(pasmo(vek) + ' let', 'Ages ' + pasmo(vek)))];
       for (const {nazev, s} of polozky) {
         if (!s) continue;
         const r = s.radky.find((x) => x.vek === vek);
-        radky.push(G.html('div', '', nazev + ' · muži ' + cela.format(r.muzi) + ' (' + pct(r.muzi / s.celkem * 100, 2) + ')' +
-          ' · ženy ' + cela.format(r.zeny) + ' (' + pct(r.zeny / s.celkem * 100, 2) + ')'));
+        radky.push(G.html('div', '', nazev + L(' · muži ', ' · men ') + cela.format(r.muzi) + ' (' + pct(r.muzi / s.celkem * 100, 2) + ')' +
+          L(' · ženy ', ' · women ') + cela.format(r.zeny) + ' (' + pct(r.zeny / s.celkem * 100, 2) + ')'));
       }
       return radky;
     }
@@ -126,7 +127,7 @@
     function nastavZvyrazneni(vek) {
       zv = {klic:String(vek), veky:new Set([vek])};
       history.replaceState(null, '', href({'vek-skupina':String(vek)}));
-      for (const a of nastaveni.querySelectorAll('.graf-prepinac[aria-label="Zvýraznit"] a')) { a.removeAttribute('aria-current'); a.setAttribute('aria-pressed', 'false'); }
+      for (const a of nastaveni.querySelectorAll('.graf-prepinac[aria-label="' + L('Zvýraznit', 'Highlight') + '"] a')) { a.removeAttribute('aria-current'); a.setAttribute('aria-pressed', 'false'); }
     }
 
     let sirkaPlochy = 0;
@@ -136,8 +137,8 @@
       const W = Math.max(300, plocha.clientWidth || panel.clientWidth || 800);
       const s = staty.map((st) => struktura(db, rok, st.code));
       const s2 = rok2 ? staty.map((st) => struktura(db, rok2, st.code)) : [];
-      titulek.textContent = staty.map((st) => st.name).join(' · ') + ' · ' + rok + (rok2 ? ' (obrys ' + rok2 + ')' : '') +
-        ' · ' + (pocty ? 'počet osob' : 'podíl na obyvatelích země');
+      titulek.textContent = staty.map((st) => st.name).join(' · ') + ' · ' + rok + (rok2 ? L(' (obrys ', ' (outline ') + rok2 + ')' : '') +
+        ' · ' + (pocty ? L('počet osob', 'number of people') : L('podíl na obyvatelích země', 'share of the country’s population'));
       vystup.textContent = rok;
       // Rozvržení
       const dve = ctx.peer && !prekryv;
@@ -147,7 +148,7 @@
       const pyramidy = dve ? [0, 1] : [0];
       const H = vedle || !dve ? vyskaP : vyskaP * 2 + 16;
       const svg = G.svg('svg', {class:'graf-hlavni vek-pyramida', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-        'aria-label':'Věková pyramida · ' + staty.map((st) => st.name).join(' a ') + ' · ' + rok});
+        'aria-label':L('Věková pyramida · ', 'Population pyramid · ') + staty.map((st) => st.name).join(L(' a ', ' and ')) + ' · ' + rok});
       pyramidy.forEach((i) => {
         const x0 = vedle ? i * (sirkaP + 28) : (W - sirkaP) / 2, y0 = vedle || !dve ? 0 : i * (vyskaP + 16);
         const g = G.svg('g', {transform:'translate(' + x0 + ',' + y0 + ')'});
@@ -158,10 +159,10 @@
         const xM = (v) => cx - cw / 2 - m(v), xZ = (v) => cx + cw / 2 + m(v);
         const yRadku = (vek) => top + (20 - vek / 5) * rh;
         const hlavni = s[i], nazev = staty[i].name;
-        g.append(G.svg('text', {x:6, y:14, class:'vek-nadpis'}, nazev + ' · ' + rok + (prekryv ? ' · obrys ' + ctx.peer.name : '')));
-        g.append(G.svg('text', {x:cx - cw / 2 - 4, y:36, 'text-anchor':'end'}, 'Muži'));
-        g.append(G.svg('text', {x:cx + cw / 2 + 4, y:36}, 'Ženy'));
-        g.append(G.svg('text', {x:cx, y:36, 'text-anchor':'middle'}, 'Věk'));
+        g.append(G.svg('text', {x:6, y:14, class:'vek-nadpis'}, nazev + ' · ' + rok + (prekryv ? L(' · obrys ', ' · outline ') + ctx.peer.name : '')));
+        g.append(G.svg('text', {x:cx - cw / 2 - 4, y:36, 'text-anchor':'end'}, L('Muži', 'Men')));
+        g.append(G.svg('text', {x:cx + cw / 2 + 4, y:36}, L('Ženy', 'Women')));
+        g.append(G.svg('text', {x:cx, y:36, 'text-anchor':'middle'}, L('Věk', 'Age')));
         // Mřížka a osa
         const mriz = G.svg('g', {class:'graf-mrizka', 'aria-hidden':'true'});
         for (const t of m.znacky) {
@@ -169,12 +170,12 @@
           for (const x of [xM(t), xZ(t)]) {
             mriz.append(G.svg('line', {x1:x, x2:x, y1:top, y2:top + plotH, class:t === 0 ? 'nula' : null}));
             if (t === 0 && x !== xM(0)) continue;
-            mriz.append(G.svg('text', {x, y:top + plotH + 16, 'text-anchor':x < 22 ? 'start' : x > sirkaP - 22 ? 'end' : 'middle'}, pocty ? G.popisOsy(t) : G.popisOsy(t) + (t ? ' %' : '')));
+            mriz.append(G.svg('text', {x, y:top + plotH + 16, 'text-anchor':x < 22 ? 'start' : x > sirkaP - 22 ? 'end' : 'middle'}, pocty ? G.popisOsy(t) : G.popisOsy(t) + (t ? L(' %', '%') : '')));
           }
         }
         g.append(mriz);
         if (!hlavni) {
-          g.append(G.svg('text', {x:cx, y:top + plotH / 2, 'text-anchor':'middle', class:'vek-chybi'}, 'Pro rok ' + rok + ' chybí úplná věková struktura.'));
+          g.append(G.svg('text', {x:cx, y:top + plotH / 2, 'text-anchor':'middle', class:'vek-chybi'}, L('Pro rok ' + rok + ' chybí úplná věková struktura.', 'No complete age structure for ' + rok + '.')));
           return;
         }
         // Zvýrazněné věkové skupiny
@@ -257,8 +258,8 @@
       // Legenda
       const klic = (text, styl) => { const k = G.html('span', 'vek-klic ' + styl.trida, text); k.style.setProperty('--barva', styl.barva); return k; };
       const polozkyLegendy = [];
-      polozkyLegendy.push(klic('Muži', {trida:'is-plocha', barva:G.slovnik.muzi}), klic('Ženy', {trida:'is-plocha', barva:G.slovnik.zeny}));
-      if (prekryv) polozkyLegendy.push(klic(staty[1].name + ' · ' + rok + ' (obrys)', {trida:'is-obrys', barva:barvaStatu(1)}));
+      polozkyLegendy.push(klic(L('Muži', 'Men'), {trida:'is-plocha', barva:G.slovnik.muzi}), klic(L('Ženy', 'Women'), {trida:'is-plocha', barva:G.slovnik.zeny}));
+      if (prekryv) polozkyLegendy.push(klic(staty[1].name + ' · ' + rok + L(' (obrys)', ' (outline)'), {trida:'is-obrys', barva:barvaStatu(1)}));
       if (rok2) polozkyLegendy.push(klic((prekryv ? staty[0].name : staty.map((st) => st.name).join(', ')) + ' · ' + rok2, {trida:'is-carkovane', barva:OBRYS_ROKU}));
       legenda.replaceChildren(...polozkyLegendy);
       legenda.hidden = polozkyLegendy.length < 2;
@@ -266,7 +267,7 @@
       // Souhrny 0–14 / 15–64 / 65+
       const tab = G.html('table', 'vek-tabulka');
       const hlava = document.createElement('tr');
-      for (const t of ['Stát · rok', '0–14', '15–64', '65+', 'Index stáří', 'Medián věku', 'Obyvatel']) {
+      for (const t of [L('Stát · rok', 'Country · year'), '0–14', '15–64', '65+', L('Index stáří', 'Ageing index'), L('Medián věku', 'Median age'), L('Obyvatel', 'Population')]) {
         const th = G.html('th', '', t); th.scope = 'col'; hlava.append(th);
       }
       const thead = document.createElement('thead'); thead.append(hlava);
@@ -279,7 +280,7 @@
         th.append(z);
         tr.append(th);
         for (const v of [pct(x.deti), pct(x.produktivni), pct(x.seniori), x.index == null ? '—' : cela.format(Math.round(x.index)),
-          x.median == null ? '—' : des(x.median) + ' let', cela.format(x.celkem)]) tr.append(G.html('td', '', v));
+          x.median == null ? '—' : des(x.median) + L(' let', ' years'), cela.format(x.celkem)]) tr.append(G.html('td', '', v));
         tbody.append(tr);
       };
       staty.forEach((st, i) => {
@@ -287,8 +288,8 @@
         if (rok2 && s2[i]) radekSouhrnu(st, s2[i], i, true);
       });
       tab.append(thead, tbody);
-      const pozn = G.html('p', 'vek-poznamka', 'Index stáří = počet lidí 65+ na 100 dětí do 14 let. Medián věku je odhad z pětiletých skupin. ');
-      if (zdroj) { const a = G.html('a', '', zdroj.provider + ' · ' + zdroj.shortName); a.href = zdroj.url; pozn.append('Zdroj · ', a); }
+      const pozn = G.html('p', 'vek-poznamka', L('Index stáří = počet lidí 65+ na 100 dětí do 14 let. Medián věku je odhad z pětiletých skupin. ', 'Ageing index = people aged 65+ per 100 children aged 0–14. Median age is estimated from five-year age groups. '));
+      if (zdroj) { const a = G.html('a', '', zdroj.provider + ' · ' + zdroj.shortName); a.href = zdroj.url; pozn.append(L('Zdroj · ', 'Source · '), a); }
       souhrn.replaceChildren(tab, pozn);
     }
     nakresli();
@@ -301,15 +302,15 @@
     posuvnik.addEventListener('change', prejdi);
     prehrat.onclick = () => {
       if (zastav) { zastav(); zastav = null; prejdi(); return; }
-      prehrat.textContent = 'Zastavit';
-      prehrat.setAttribute('aria-label', 'Zastavit přehrávání');
+      prehrat.textContent = L('Zastavit', 'Stop');
+      prehrat.setAttribute('aria-label', L('Zastavit přehrávání', 'Stop playback'));
       zastav = G.prehravej(roky, rok, 900, (r) => {
         if (!plocha.isConnected) { zastav?.(); return; }
         rok = r; posuvnik.value = roky.indexOf(r); nakresli();
       }, () => { zastav = null; if (plocha.isConnected) prejdi(); });
     };
 
-    const csv = [['Rok', 'Stát', 'Věk', 'Muži', 'Ženy', 'Muži (% obyvatel)', 'Ženy (% obyvatel)']];
+    const csv = [[L('Rok', 'Year'), L('Stát', 'Country'), L('Věk', 'Age'), L('Muži', 'Men'), L('Ženy', 'Women'), L('Muži (% obyvatel)', 'Men (% of population)'), L('Ženy (% obyvatel)', 'Women (% of population)')]];
     for (const r of [...new Set([rok, rok2].filter(Boolean))]) for (const st of staty) {
       const x = struktura(db, r, st.code);
       if (x) for (const radek of x.radky) csv.push([r, st.name, pasmo(radek.vek), radek.muzi, radek.zeny,
@@ -322,7 +323,7 @@
   const KLICE = ['deti', 'vek-15-64', 'seniori'];
   const barvySkladby = [G.mix(G.sekvencni[0], G.sekvencni[1], .08), G.mix(G.sekvencni[0], G.sekvencni[1], .55), G.mix(G.sekvencni[0], G.sekvencni[1], 1.05)];
   const textSkladby = ['#102d53', '#ffffff', '#ffffff'];
-  const NAZVY = ['0–14 let', '15–64 let', '65+ let'];
+  const NAZVY = [L('0–14 let', 'Ages 0–14'), L('15–64 let', 'Ages 15–64'), L('65+ let', 'Ages 65+')];
   const PORADI_OBLASTI = ['evropa', 'asie', 'afrika', 'amerika', 'oceanie', 'jine'];
 
   function skladba(panel, ctx) {
@@ -338,21 +339,21 @@
     const odkaz = (kod) => href({porovnat:kod === hlavni ? peer || null : kod});
     const popis = ({entry, v}) => [G.html('strong', '', entry.country.name + ' · ' + ctx.year),
       G.html('div', '', NAZVY.map((n, i) => n + ' ' + pct(v[i])).join(' · ')),
-      G.html('small', '', 'Index stáří ' + (v[0] > 0 ? cela.format(Math.round(v[2] / v[0] * 100)) : '—') + ' · ' + (G.oblastiNazvy[G.oblast(entry.country.code)] || 'Jiné'))];
+      G.html('small', '', L('Index stáří ', 'Ageing index ') + (v[0] > 0 ? cela.format(Math.round(v[2] / v[0] * 100)) : '—') + ' · ' + (G.oblastiNazvy[G.oblast(entry.country.code)] || L('Jiné', 'Other')))];
     const popisText = (g) => popis(g).map((e) => e.textContent).join(' · ');
 
-    ctx.heading('Věková skladba obyvatel', 'Státy s úplnou skladbou · ' + skupiny.length + ' · ' + ctx.year);
+    ctx.heading(L('Věková skladba obyvatel', 'Age structure of the population'), L('Státy s úplnou skladbou · ', 'Countries with complete data · ') + skupiny.length + ' · ' + ctx.year);
     panel.append(G.lista(
-      G.prepinac('Forma', 'vek-forma', [[null, 'Pruhy'], ['trojuhelnik', 'Trojúhelník']], trojuhelnik ? 'trojuhelnik' : null, href),
-      !trojuhelnik && G.vyber('Řadit', 'vek-razeni', [[null, 'Podle ukazatele'], ['deti', 'Podíl dětí'], ['produktivni', 'Podíl 15–64'],
-        ['seniori', 'Podíl seniorů'], ['abeceda', 'Abecedně'], ['oblast', 'Podle oblasti']], razeni, href),
-      G.prepinac('Zvýraznit oblast', 'vek-oblast', [[null, 'Žádná'], ...Object.entries(G.oblastiNazvy)], oblast, href),
-      trojuhelnik && G.prepinac('Rozsah', 'vek-priblizeni', [[null, 'Podle dat'], ['cely', 'Celý trojúhelník']], cely ? 'cely' : null, href)));
+      G.prepinac(L('Forma', 'Form'), 'vek-forma', [[null, L('Pruhy', 'Bars')], ['trojuhelnik', L('Trojúhelník', 'Ternary plot')]], trojuhelnik ? 'trojuhelnik' : null, href),
+      !trojuhelnik && G.vyber(L('Řadit', 'Sort by'), 'vek-razeni', [[null, L('Podle ukazatele', 'By indicator')], ['deti', L('Podíl dětí', 'Share of children')], ['produktivni', L('Podíl 15–64', 'Share aged 15–64')],
+        ['seniori', L('Podíl seniorů', 'Share aged 65+')], ['abeceda', L('Abecedně', 'Alphabetical')], ['oblast', L('Podle oblasti', 'By region')]], razeni, href),
+      G.prepinac(L('Zvýraznit oblast', 'Highlight region'), 'vek-oblast', [[null, L('Žádná', 'None')], ...Object.entries(G.oblastiNazvy)], oblast, href),
+      trojuhelnik && G.prepinac(L('Rozsah', 'Range'), 'vek-priblizeni', [[null, L('Podle dat', 'Fit to data')], ['cely', L('Celý trojúhelník', 'Whole triangle')]], cely ? 'cely' : null, href)));
     const legenda = G.html('div', 'vek-legenda');
     NAZVY.forEach((n, i) => { const k = G.html('span', 'vek-klic is-plocha', n); k.style.setProperty('--barva', barvySkladby[i]); legenda.append(k); });
-    legenda.append(G.html('span', 'vek-klic is-median', 'Medián států (hranice 0–14 a 65+)'));
+    legenda.append(G.html('span', 'vek-klic is-median', L('Medián států (hranice 0–14 a 65+)', 'Country median (limits of 0–14 and 65+)')));
     if (!trojuhelnik) panel.append(legenda);
-    if (!skupiny.length) { panel.append(G.html('p', '', 'Ve výběru chybí úplná věková skladba.')); return; }
+    if (!skupiny.length) { panel.append(G.html('p', '', L('Ve výběru chybí úplná věková skladba.', 'The selection has no complete age structure.'))); return; }
     const plocha = G.html('div', 'vek-plocha');
     panel.append(plocha);
     const bublina = G.bublina(plocha);
@@ -393,7 +394,7 @@
         return [a * A[0] + b * B[0] + c * C[0], a * A[1] + b * B[1] + c * C[1]];
       };
       const svg = G.svg('svg', {class:'graf-hlavni vek-trojuhelnik', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-        'aria-label':'Věková skladba států v trojúhelníku · ' + ctx.year});
+        'aria-label':L('Věková skladba států v trojúhelníku · ', 'Age structure of countries in a ternary plot · ') + ctx.year});
       svg.append(G.svg('path', {d:'M' + A + 'L' + B + 'L' + C + 'Z', class:'vek-troj-plocha'}));
       const mriz = G.svg('g', {class:'graf-mrizka', 'aria-hidden':'true'});
       const krok = S > 60 ? 10 : 5;
@@ -411,19 +412,19 @@
           const kde = k === 0 ? bod(p1[2] === min[2] ? p1 : p2) : k === 1 ? bod(p1[0] === min[0] ? p1 : p2) : bod(p1[1] === min[1] ? p1 : p2);
           const t = k === 0 ? {x:kde[0], y:kde[1] + 16, 'text-anchor':'middle'} : k === 1 ? {x:kde[0] + 7, y:kde[1] + 4} : {x:kde[0] - 7, y:kde[1] + 4, 'text-anchor':'end'};
           if (strana < 420 && krok === 5 && v % 10) continue;
-          okraj.push(G.svg('text', {...t, class:'vek-troj-znacka'}, v + ' %'));
+          okraj.push(G.svg('text', {...t, class:'vek-troj-znacka'}, v + L(' %', '%')));
         }
       }
       svg.append(mriz, ...okraj);
       svg.append(G.svg('path', {d:'M' + A + 'L' + B + 'L' + C + 'Z', fill:'none', class:'vek-troj-obrys'}));
       const vrchol = (text, max, [x, y], atr) => {
         const t = G.svg('text', {x, y, class:'vek-troj-vrchol', ...atr});
-        t.append(G.svg('tspan', {}, text), G.svg('tspan', {x, dy:14, class:'vek-troj-max'}, 'max. ' + max + ' %'));
+        t.append(G.svg('tspan', {}, text), G.svg('tspan', {x, dy:14, class:'vek-troj-max'}, 'max. ' + max + L(' %', '%')));
         svg.append(t);
       };
-      vrchol('Děti 0–14', min[0] + S, [A[0] + (W < 500 ? 10 : -6), A[1] + 32], {'text-anchor':W < 500 ? 'start' : 'end'});
-      vrchol('15–64 let', min[1] + S, [B[0] + (W < 500 ? -10 : 6), B[1] + 32], {'text-anchor':W < 500 ? 'end' : 'start'});
-      vrchol('Senioři 65+', min[2] + S, [C[0] + 12, C[1] - 18], {});
+      vrchol(L('Děti 0–14', 'Children 0–14'), min[0] + S, [A[0] + (W < 500 ? 10 : -6), A[1] + 32], {'text-anchor':W < 500 ? 'start' : 'end'});
+      vrchol(L('15–64 let', 'Ages 15–64'), min[1] + S, [B[0] + (W < 500 ? -10 : 6), B[1] + 32], {'text-anchor':W < 500 ? 'end' : 'start'});
+      vrchol(L('Senioři 65+', 'Older people 65+'), min[2] + S, [C[0] + 12, C[1] - 18], {});
       // Body: kontext, zvýrazněná oblast, vybrané státy nahoře.
       const vaha = (g) => g.kod === hlavni ? 3 : g.kod === peer ? 2 : oblast && G.oblast(g.kod) === oblast ? 1 : 0;
       const body = G.svg('g', {class:'vek-body'}), popisky = G.svg('g', {'aria-hidden':'true'});
@@ -445,30 +446,30 @@
         k(ctx.primary.country.name, G.barvyRad[0]);
         if (peer) k(ctx.peer.name, G.barvyRad[1]);
         if (oblast) k(G.oblastiNazvy[oblast], G.barvyRad[2]);
-        k('Ostatní státy', G.kontext);
+        k(L('Ostatní státy', 'Other countries'), G.kontext);
         if (!panel.querySelector('.vek-legenda')) plocha.before(leg);
       }
     } else {
       // 100% pruhy
       const poradi = {deti:(a, b) => b.v[0] - a.v[0], produktivni:(a, b) => b.v[1] - a.v[1], seniori:(a, b) => b.v[2] - a.v[2],
-        abeceda:(a, b) => a.entry.country.name.localeCompare(b.entry.country.name, 'cs'),
+        abeceda:(a, b) => a.entry.country.name.localeCompare(b.entry.country.name, locale),
         oblast:(a, b) => PORADI_OBLASTI.indexOf(G.oblast(a.kod)) - PORADI_OBLASTI.indexOf(G.oblast(b.kod)) || b.v[2] - a.v[2]};
       const serazene = razeni ? [...skupiny].sort(poradi[razeni]) : skupiny;
       const lw = W < 500 ? 108 : 180, bw = W - lw - 12, rh = 20, osa = 38;
       const radky = [];
       let posledni = null;
       for (const g of serazene) {
-        if (razeni === 'oblast' && G.oblast(g.kod) !== posledni) { posledni = G.oblast(g.kod); radky.push({nadpis:G.oblastiNazvy[posledni] || 'Jiné'}); }
+        if (razeni === 'oblast' && G.oblast(g.kod) !== posledni) { posledni = G.oblast(g.kod); radky.push({nadpis:G.oblastiNazvy[posledni] || L('Jiné', 'Other')}); }
         radky.push(g);
       }
       const H = osa + radky.length * rh + 6;
       const svg = G.svg('svg', {class:'graf-hlavni vek-skladba', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-        'aria-label':'Věková skladba států · ' + ctx.year});
+        'aria-label':L('Věková skladba států · ', 'Age structure of countries · ') + ctx.year});
       const x = (p) => lw + p / 100 * bw;
       const mriz = G.svg('g', {class:'graf-mrizka', 'aria-hidden':'true'});
       for (const t of bw < 320 ? [0, 50, 100] : [0, 25, 50, 75, 100]) {
         mriz.append(G.svg('line', {x1:x(t), x2:x(t), y1:18, y2:H}));
-        mriz.append(G.svg('text', {x:x(t), y:12, 'text-anchor':t === 0 ? 'start' : t === 100 ? 'end' : 'middle'}, t + ' %'));
+        mriz.append(G.svg('text', {x:x(t), y:12, 'text-anchor':t === 0 ? 'start' : t === 100 ? 'end' : 'middle'}, t + L(' %', '%')));
       }
       svg.append(mriz);
       const rady = G.svg('g');
@@ -486,7 +487,7 @@
         g.v.forEach((v, k) => {
           const x0 = x(p), sir = x(p + v) - x0;
           a.append(G.svg('rect', {x:x0, y:y + 3, width:Math.max(0, sir - (k < 2 ? 1 : 0)), height:rh - 6, fill:barvySkladby[k]}));
-          if (sir > 38) a.append(G.svg('text', {x:x0 + sir / 2, y:y + rh - 6, 'text-anchor':'middle', class:'vek-segment', fill:textSkladby[k]}, des(v, 0) + ' %'));
+          if (sir > 38) a.append(G.svg('text', {x:x0 + sir / 2, y:y + rh - 6, 'text-anchor':'middle', class:'vek-segment', fill:textSkladby[k]}, des(v, 0) + L(' %', '%')));
           p += v;
         });
         pripoj(a, g, () => vPlose(svg, x(50), y, W));
@@ -504,7 +505,7 @@
       const svitek = G.html('div', 'vek-svitek');
       svitek.tabIndex = 0;
       svitek.setAttribute('role', 'region');
-      svitek.setAttribute('aria-label', 'Podíly obyvatel podle věku');
+      svitek.setAttribute('aria-label', L('Podíly obyvatel podle věku', 'Population shares by age'));
       svitek.style.maxHeight = G.vyska(520, panel) + 'px';
       svitek.append(svg);
       platno.append(svitek);
@@ -518,27 +519,27 @@
     }
     kresliPlochu();
     sleduj(plocha, kresliPlochu, () => sirka);
-    ctx.csvButton([['Rok', 'Stát', 'Oblast', ...NAZVY.map((n) => n + ' (%)'), 'Index stáří'],
-      ...skupiny.map((g) => [ctx.year, g.entry.country.name, G.oblastiNazvy[G.oblast(g.kod)] || 'Jiné', ...g.v, g.v[0] > 0 ? g.v[2] / g.v[0] * 100 : ''])],
+    ctx.csvButton([[L('Rok', 'Year'), L('Stát', 'Country'), L('Oblast', 'Region'), ...NAZVY.map((n) => n + ' (%)'), L('Index stáří', 'Ageing index')],
+      ...skupiny.map((g) => [ctx.year, g.entry.country.name, G.oblastiNazvy[G.oblast(g.kod)] || L('Jiné', 'Other'), ...g.v, g.v[0] > 0 ? g.v[2] / g.v[0] * 100 : ''])],
     'vekove-skupiny-' + ctx.year);
   }
 
   G.registruj({
-    id:'pyramida', nazev:'Věková pyramida', ikona:'M8 3h6 M6 7h10 M4 11h14 M2 15h18 M11 2v14',
+    id:'pyramida', nazev:L('Věková pyramida', 'Population pyramid'), ikona:'M8 3h6 M6 7h10 M4 11h14 M2 15h18 M11 2v14',
     kdy:({section, time}) => !time && section.id === 'vek',
     kresli:pyramida,
-    metoda:'Délka pruhu udává podíl věkové skupiny na všech obyvatelích země (nebo počet osob). Muži vlevo, ženy vpravo, všechny roky i oba státy mají stejnou stupnici. ' +
-      'Posuvníkem nebo tlačítkem Přehrát projdeš roky. Obrys ukáže druhý stát nebo stejný stát v jiném roce. Šipkami nahoru a dolů projdeš věkové skupiny, Enter skupinu zvýrazní. ' +
-      'Tabulka pod grafem shrnuje podíly 0–14, 15–64 a 65+ let a index stáří (senioři na 100 dětí).'
+    metoda:L('Délka pruhu udává podíl věkové skupiny na všech obyvatelích země (nebo počet osob). Muži vlevo, ženy vpravo, všechny roky i oba státy mají stejnou stupnici. ', 'The length of a bar shows the share of the age group in the total population of the country (or the number of people). Men are on the left and women on the right; all years and both countries use the same scale. ') +
+      L('Posuvníkem nebo tlačítkem Přehrát projdeš roky. Obrys ukáže druhý stát nebo stejný stát v jiném roce. Šipkami nahoru a dolů projdeš věkové skupiny, Enter skupinu zvýrazní. ', 'Use the slider or the Play button to move through the years. The outline shows a second country or the same country in another year. Use the up and down arrow keys to move between age groups and Enter to highlight one. ') +
+      L('Tabulka pod grafem shrnuje podíly 0–14, 15–64 a 65+ let a index stáří (senioři na 100 dětí).', 'The table below the chart sums up the shares aged 0–14, 15–64 and 65+ and the ageing index (people aged 65+ per 100 children).')
   });
   G.registruj({
-    id:'skladba', nazev:'Věková skladba', filtr:true,
+    id:'skladba', nazev:L('Věková skladba', 'Age structure'), filtr:true,
     ikona:'M2 4h18v4H2z M7 4v4 M14 4v4 M2 11h18v4H2z M10 11v4 M16 11v4',
     kdy:({row, time}) => !time && KLICE.includes(row.code),
     klice:() => KLICE,
     kresli:skladba,
-    metoda:'Pruhy: každý řádek představuje všechny obyvatele jednoho státu, šířka části je podíl věkové skupiny. Svislé čárkované čáry ukazují medián podílu dětí a seniorů. ' +
-      'Trojúhelník: každý stát je bod; čím blíž je vrcholu, tím větší podíl té skupiny. Mřížka vede rovnoběžně s protější stranou vrcholu. ' +
-      'Graf ukazuje jen státy s údaji za všechny tři skupiny a respektuje filtr států.'
+    metoda:L('Pruhy: každý řádek představuje všechny obyvatele jednoho státu, šířka části je podíl věkové skupiny. Svislé čárkované čáry ukazují medián podílu dětí a seniorů. ', 'Bars: each row stands for the whole population of one country and the width of a segment is the share of the age group. Vertical dashed lines show the median shares of children and older people. ') +
+      L('Trojúhelník: každý stát je bod; čím blíž je vrcholu, tím větší podíl té skupiny. Mřížka vede rovnoběžně s protější stranou vrcholu. ', 'Ternary plot: each country is a dot; the closer it is to a corner, the larger the share of that group. Grid lines run parallel to the side opposite the corner. ') +
+      L('Graf ukazuje jen státy s údaji za všechny tři skupiny a respektuje filtr států.', 'The chart shows only countries with data for all three groups and follows the country filter.')
   });
 })();

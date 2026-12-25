@@ -6,7 +6,8 @@
 (function () {
   const section = document.getElementById('rychly-start');
   if (!section) return;
-  const base = new URL('data/v1/', document.baseURI);
+  const {L, locale, english} = StatJazyk;
+  const base = new URL('data/v1/', StatJazyk.koren);
   const fallback = 'CZ';
 
   function node(tag, text, className) {
@@ -25,14 +26,14 @@
   const hash = (params) => '#' + new URLSearchParams(params);
 
   // Odkazy ve stejném pořadí jako dlaždice v HTML, nebo důvod, proč pro daný stát nejsou k dispozici.
-  const bezRozpoctu = (c) => c.hasBudget === false && 'Zdroj pro tento stát nezveřejnil historické rozpočtové souhrny.';
+  const bezRozpoctu = (c) => c.hasBudget === false && L('Zdroj pro tento stát nezveřejnil historické rozpočtové souhrny.', 'The source has not published historical budget aggregates for this country.');
   const routes = [
     {missing:bezRozpoctu, href:(c) => 'finance/' + hash({zobrazeni:'kniha', stat:c.code})},
-    {missing:(c) => !c.topics.dluh && 'Pro tento stát chybí údaj o veřejném dluhu.',
+    {missing:(c) => !c.topics.dluh && L('Pro tento stát chybí údaj o veřejném dluhu.', 'There is no public debt data for this country.'),
       href:(c) => 'finance/' + hash({zobrazeni:'srovnani', ukazatel:'dluh.dluh-hdp', stat:c.code, typ:'poradi'})},
-    {missing:(c) => !c.topics.dluh && 'Pro tento stát chybí údaj o veřejném dluhu.',
+    {missing:(c) => !c.topics.dluh && L('Pro tento stát chybí údaj o veřejném dluhu.', 'There is no public debt data for this country.'),
       href:(c) => 'finance/' + hash({zobrazeni:'mapa', ukazatel:'dluh.dluh-hdp', stat:c.code})},
-    {missing:(c) => !c.topics.dluh && 'Pro tento stát chybí řada veřejného dluhu.',
+    {missing:(c) => !c.topics.dluh && L('Pro tento stát chybí řada veřejného dluhu.', 'There is no public debt series for this country.'),
       href:(c) => 'finance/' + hash({zobrazeni:'vyvoj', ukazatel:'dluh.dluh-hdp', stat:c.code})},
     {missing:bezRozpoctu, href:(c) => 'finance/' + hash({zobrazeni:'tabulky', stat:c.code})},
     {href:(c) => 'staty/' + hash({stat:c.code})}
@@ -74,7 +75,7 @@
   function showGenerated(date) {
     const [y, m, d] = String(date || '').split('-');
     const field = document.querySelector('#uvod-sestaveno dd');
-    if (field && d) field.textContent = Number(d) + '. ' + Number(m) + '. ' + y;
+    if (field && d) field.textContent = english ? new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(locale, {day:'numeric', month:'short', year:'numeric', timeZone:'UTC'}) : Number(d) + '. ' + Number(m) + '. ' + y;
   }
 
   async function init() {
@@ -84,11 +85,11 @@
     if (!index.countries || !(index.countryList || index.catalog)) throw new Error('Neplatný index dat');
     // Malý seznam států (kód, název, rozpočet); starší vydání ho nemají, pak stačí katalog.
     showGenerated(index.generated);
-    const names = index.countryList ? await json(index.countryList) : (await json(index.catalog)).countries;
+    const names = StatJazyk.data(index.countryList ? await json(index.countryList) : (await json(index.catalog)).countries);
     const countries = names
       .filter((c) => index.countries[c.code])
       .map((c) => ({...c, topics:index.countries[c.code]}))
-      .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+      .sort((a, b) => a.name.localeCompare(b.name, locale));
     if (!countries.length) throw new Error('Prázdný seznam států');
 
     select.append(...countries.map((c) => new Option(c.name, c.code)));

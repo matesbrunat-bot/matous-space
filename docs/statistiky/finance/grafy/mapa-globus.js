@@ -14,11 +14,12 @@
 // přesně průnik státu s přivrácenou polokoulí, i přes antimeridián a póly.
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;
+  const {L, locale} = StatJazyk;
   const {stupnice} = M;
   const STUPEN = Math.PI / 180;
   const VYCHOZI = {lon:15, lat:42, k:1};      // střed na Evropě (Česko v horní polovině)
   const K_MIN = .8, K_MAX = 9;
-  const PREDVOLBY = [['Evropa', 15, 48], ['Afrika', 18, 3], ['Asie', 92, 32], ['Amerika', -80, 12], ['Oceánie', 145, -22]];
+  const PREDVOLBY = [[L('Evropa', 'Europe'), 15, 48], [L('Afrika', 'Africa'), 18, 3], [L('Asie', 'Asia'), 92, 32], [L('Amerika', 'Americas'), -80, 12], [L('Oceánie', 'Oceania'), 145, -22]];
   // MIMO: stát vyřazený filtry; NESLEDOVANO: území, pro které data nejsou (světlejší, jako --mapa-* v grafy/mapa.css).
   const MIMO = '#dce4ec', NESLEDOVANO = '#ebeff4', OBRYS = 'rgba(250,252,255,.9)', TMAVY = '#183861';
   const zniceniPanelu = new WeakMap();
@@ -32,7 +33,7 @@
       // Přenosná kopie (statistiky/import_finance.py) vkládá podklad jako #globus-snapshot.
       const vlozeny = document.getElementById('globus-snapshot');
       podklad = (vlozeny ? Promise.resolve().then(() => JSON.parse(vlozeny.textContent)) :
-        fetch('mapa-globus.json?v=1').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }))
+        fetch(new URL('finance/mapa-globus.json?v=1', StatJazyk.koren)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }))
         .then(dekoduj)
         .catch((e) => { podklad = null; throw e; });
     }
@@ -190,37 +191,37 @@
     const vsechnyHodnoty = rozsahVse ? roky.flatMap((r) => (radkyRoku(r) || []).filter((e) => ctx.visible.has(e.country.code)).map((e) => e.value))
       .filter(Number.isFinite) : null;
 
-    ctx.heading('Glóbus', [item.name, jednotka].join(' · '));
+    ctx.heading(L('Glóbus', 'Globe'), [item.name, jednotka].join(' · '));
 
     // --- Ovládání ---
     const natoceni = el('nav', 'graf-prepinac globus-predvolby');
-    natoceni.setAttribute('aria-label', 'Natočit glóbus');
-    natoceni.append(el('span', 'graf-prepinac-nazev', 'Natočit na'));
+    natoceni.setAttribute('aria-label', L('Natočit glóbus', 'Rotate the globe'));
+    natoceni.append(el('span', 'graf-prepinac-nazev', L('Natočit na', 'Rotate to')));
     const hlavniLista = S.lista(natoceni);
     panel.append(hlavniLista);
 
     const volby = el('details', 'mapa-volby');
-    volby.append(el('summary', '', 'Stupnice a střed'));
+    volby.append(el('summary', '', L('Stupnice a střed', 'Scale and midpoint')));
     volby.open = ['mapa-stupnice', 'mapa-tridy', 'mapa-stred', 'mapa-smer', 'mapa-rozsah'].some((k) => params.has(k));
     const radaVoleb = [
-      S.prepinac('Stupnice', 'mapa-stupnice', [[null, 'Spojitá'], ['kvantily', 'Kvantily'], ['intervaly', 'Stejné intervaly']],
+      S.prepinac(L('Stupnice', 'Scale'), 'mapa-stupnice', [[null, L('Spojitá', 'Continuous')], ['kvantily', L('Kvantily', 'Quantiles')], ['intervaly', L('Stejné intervaly', 'Equal intervals')]],
         typStupnice === 'spojita' ? null : typStupnice, href, {'mapa-trida':null})];
-    if (typStupnice !== 'spojita') radaVoleb.push(S.prepinac('Počet tříd', 'mapa-tridy',
+    if (typStupnice !== 'spojita') radaVoleb.push(S.prepinac(L('Počet tříd', 'Number of classes'), 'mapa-tridy',
       [3, 4, 5, 6, 7].map((n) => [n === 5 ? null : String(n), String(n)]), pocetTrid === 5 ? null : String(pocetTrid), href, {'mapa-trida':null}));
-    radaVoleb.push(S.prepinac('Střed', 'mapa-stred', [[null, 'Automaticky'], ['nula', 'Nula'], ['median', 'Medián EU'], ['ne', 'Bez středu']],
+    radaVoleb.push(S.prepinac(L('Střed', 'Midpoint'), 'mapa-stred', [[null, L('Automaticky', 'Automatic')], ['nula', L('Nula', 'Zero')], ['median', L('Medián EU', 'EU median')], ['ne', L('Bez středu', 'No midpoint')]],
       rezimStredu === 'auto' ? null : rezimStredu, href, {'mapa-trida':null}));
-    radaVoleb.push(S.prepinac('Směr barev', 'mapa-smer', [[null, 'Běžný'], ['obracene', 'Obrácený']], obracene ? 'obracene' : null, href));
-    radaVoleb.push(S.prepinac('Rozsah stupnice', 'mapa-rozsah', [[null, 'Zvolený rok'], ['vse', 'Všechny roky']], rozsahVse ? 'vse' : null, href, {'mapa-trida':null}));
+    radaVoleb.push(S.prepinac(L('Směr barev', 'Colour direction'), 'mapa-smer', [[null, L('Běžný', 'Normal')], ['obracene', L('Obrácený', 'Reversed')]], obracene ? 'obracene' : null, href));
+    radaVoleb.push(S.prepinac(L('Rozsah stupnice', 'Scale range'), 'mapa-rozsah', [[null, L('Zvolený rok', 'Selected year')], ['vse', L('Všechny roky', 'All years')]], rozsahVse ? 'vse' : null, href, {'mapa-trida':null}));
     volby.append(S.lista(...radaVoleb));
     panel.append(volby);
 
     const casova = el('div', 'mapa-cas');
-    const prehrat = el('button', 'mapa-prehrat', 'Přehrát');
+    const prehrat = el('button', 'mapa-prehrat', L('Přehrát', 'Play'));
     prehrat.type = 'button';
     const posuvnik = document.createElement('input');
     posuvnik.type = 'range'; posuvnik.min = 0; posuvnik.max = Math.max(0, roky.length - 1); posuvnik.step = 1;
     posuvnik.value = Math.max(0, roky.indexOf(ctx.year));
-    posuvnik.setAttribute('aria-label', 'Rok glóbu');
+    posuvnik.setAttribute('aria-label', L('Rok glóbu', 'Globe year'));
     const rokText = el('output', 'mapa-rok', String(ctx.year));
     casova.append(prehrat, rokText, posuvnik, el('span', 'mapa-roky', roky.length > 1 ? roky[0] + '–' + roky.at(-1) : ''));
     if (roky.length > 1) panel.append(casova);
@@ -228,16 +229,16 @@
     const plocha = el('div', 'mapa-plocha globus-plocha');
     const legenda = el('div', 'mapa-legenda');
     panel.append(plocha, legenda);
-    plocha.textContent = 'Načítání glóbu…';
+    plocha.textContent = L('Načítání glóbu…', 'Loading globe…');
 
     let data;
     try { data = await nactiGlobus(); }
     catch {
       if (!plocha.isConnected) return;
-      const znovu = el('button', 'visual-download', 'Načíst znovu');
+      const znovu = el('button', 'visual-download', L('Načíst znovu', 'Try again'));
       znovu.type = 'button';
       znovu.onclick = () => { panel.replaceChildren(); kresli(panel, ctx).then(() => S.nastroje(panel)); };
-      plocha.replaceChildren(el('p', '', 'Podklad glóbu se nepodařilo načíst.'), znovu);
+      plocha.replaceChildren(el('p', '', L('Podklad glóbu se nepodařilo načíst.', 'The globe data could not be loaded.')), znovu);
       return;
     }
     if (!plocha.isConnected) return;
@@ -273,12 +274,12 @@
     obal.append(platno, ...Object.values(rohy));
     obal.tabIndex = 0;
     obal.setAttribute('role', 'group');
-    obal.setAttribute('aria-roledescription', 'glóbus');
-    const napoveda = el('p', 'globus-napoveda', 'Táhnutím glóbus otočíš, kolečkem nebo dvěma prsty přiblížíš. Na klávesnici: šipky otáčejí, + a − přibližují, 0 vrátí výchozí pohled.');
+    obal.setAttribute('aria-roledescription', L('glóbus', 'globe'));
+    const napoveda = el('p', 'globus-napoveda', L('Táhnutím glóbus otočíš, kolečkem nebo dvěma prsty přiblížíš. Na klávesnici: šipky otáčejí, + a − přibližují, 0 vrátí výchozí pohled.', 'Drag to rotate the globe, zoom with the wheel or two fingers. On the keyboard: arrow keys rotate, + and − zoom, 0 resets the view.'));
     napoveda.id = 'globus-napoveda-' + Math.random().toString(36).slice(2, 8);
     obal.setAttribute('aria-describedby', napoveda.id);
     const seznam = el('ul', 'globus-staty');
-    seznam.setAttribute('aria-label', 'Státy na glóbu podle pořadí · šipkami nahoru a dolů procházíš, Enter vybere ke srovnání');
+    seznam.setAttribute('aria-label', L('Státy na glóbu podle pořadí · šipkami nahoru a dolů procházíš, Enter vybere ke srovnání', 'Countries on the globe by rank · use the up and down arrow keys to move, Enter to select for comparison'));
     plocha.replaceChildren(obal, napoveda, seznam);
     const bublina = S.bublina(plocha);
 
@@ -470,7 +471,7 @@
       const silne = document.createElement('strong'); silne.textContent = e.country.name;
       const d = document.createElement('div');
       d.append(silne, el('span', 'mono', deps.chartValue(e.value, item)), document.createElement('br'),
-        el('small', '', [p ? 'pořadí ' + p + ' z ' + stav.pocet : 'bez údaje', String(stav.rok)].join(' · ')));
+        el('small', '', [p ? L('pořadí ' + p + ' z ' + stav.pocet, 'rank ' + p + ' of ' + stav.pocet) : L('bez údaje', 'no data'), String(stav.rok)].join(' · ')));
       if (e.note) d.append(document.createElement('br'), el('small', '', e.note));
       return d;
     };
@@ -489,7 +490,7 @@
     const odkaz = (kod) => href({porovnat:kod === prvni ? ctx.peer?.code : kod, rok:String(rok)});
     function popisStatu(e) {
       const p = stav.poradi.get(e.country.code);
-      return [e.country.name, deps.chartValue(e.value, item), p ? 'pořadí ' + p + ' z ' + stav.pocet : 'bez údaje', String(stav.rok), e.note]
+      return [e.country.name, deps.chartValue(e.value, item), p ? L('pořadí ' + p + ' z ' + stav.pocet, 'rank ' + p + ' of ' + stav.pocet) : L('bez údaje', 'no data'), String(stav.rok), e.note]
         .filter(Boolean).join(' · ');
     }
     let aktivniOdkaz = null;
@@ -522,13 +523,15 @@
       if (cil) { cil.tabIndex = 0; aktivniOdkaz = cil.dataset.geo; if (fokus) cil.focus({preventScroll:true}); }
       // souhrn pro čtečky
       const v = stav.viditelne;
-      const souhrn = !v.length ? 'Ve výběru nejsou státy s údajem.' :
-        v.length + ' států s údajem. Nejvyšší ' + v[0].country.name + ' (' + deps.chartValue(v[0].value, item) + '), nejnižší ' +
+      const souhrn = !v.length ? L('Ve výběru nejsou státy s údajem.', 'There are no countries with data in the selection.') :
+        L(v.length + ' států s údajem. Nejvyšší ', v.length + (v.length === 1 ? ' country' : ' countries') + ' with data. Highest: ') +
+        v[0].country.name + ' (' + deps.chartValue(v[0].value, item) + L('), nejnižší ', '), lowest: ') +
         v.at(-1).country.name + ' (' + deps.chartValue(v.at(-1).value, item) + ').';
-      obal.setAttribute('aria-label', 'Glóbus · ' + item.name + ' · ' + r + '. ' + souhrn);
+      obal.setAttribute('aria-label', L('Glóbus · ', 'Globe · ') + item.name + ' · ' + r + '. ' + souhrn);
       kresliLegendu();
       csvRadky.length = 0;
-      csvRadky.push(['Rok', 'Kód státu', 'Stát', item.name, 'Jednotka', 'Pořadí', 'Třída', 'Od', 'Do', 'Poznámka']);
+      csvRadky.push(L(['Rok', 'Kód státu', 'Stát', item.name, 'Jednotka', 'Pořadí', 'Třída', 'Od', 'Do', 'Poznámka'],
+        ['Year', 'Country code', 'Country', item.name, 'Unit', 'Rank', 'Class', 'From', 'To', 'Note']));
       for (const e of stav.radky.filter((x) => ctx.visible.has(x.country.code))) {
         const tr = Number.isFinite(e.value) && skala?.tridy ? skala.trida(e.value) : null;
         const t2 = tr != null ? skala.tridy[tr] : null;
@@ -545,14 +548,14 @@
       const {skala} = stav;
       const krokTrid = skala ? (skala.max - skala.min) / (skala.tridy?.length || 5) : 1;
       const mista = Math.max(0, Math.min(3, 1 - Math.floor(Math.log10(krokTrid || 1))));
-      const fmt = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:mista});
+      const fmt = new Intl.NumberFormat(locale, {maximumFractionDigits:mista});
       const cislo = (v) => fmt.format(v).replace('-', '−');
-      const stredText = skala?.divergentni ? ' · střed ' + cislo(skala.stred) + (rezimStredu === 'median' ? ' (medián EU)' : '') : '';
-      if (!skala) legenda.append(el('p', 'mapa-prazdno', 'Ve výběru nejsou státy s dostupným údajem za rok ' + rok + '.'));
+      const stredText = skala?.divergentni ? L(' · střed ', ' · midpoint ') + cislo(skala.stred) + (rezimStredu === 'median' ? L(' (medián EU)', ' (EU median)') : '') : '';
+      if (!skala) legenda.append(el('p', 'mapa-prazdno', L('Ve výběru nejsou státy s dostupným údajem za rok ' + rok + '.', 'There are no countries with data for ' + rok + ' in the selection.')));
       else if (skala.tridy) {
         const sez = el('div', 'mapa-tridy');
         sez.setAttribute('role', 'group');
-        sez.setAttribute('aria-label', 'Třídy hodnot · najetím zvýrazníš státy, kliknutím je ponecháš zvýrazněné');
+        sez.setAttribute('aria-label', L('Třídy hodnot · najetím zvýrazníš státy, kliknutím je ponecháš zvýrazněné', 'Value classes · hover to highlight countries, click to keep them highlighted'));
         const pocty = skala.tridy.map(() => 0);
         for (const e of stav.viditelne) pocty[skala.trida(e.value)] += 1;
         skala.tridy.forEach((tr, i) => {
@@ -566,8 +569,8 @@
           const vzor = el('i', 'mapa-vzor'); vzor.style.background = tr.barva;
           const text = cislo(tr.od) + ' – ' + cislo(tr.do);
           a.append(vzor, el('span', '', text), el('small', '', pocty[i] + '×'));
-          a.title = text + ' ' + jednotka + ' · států ' + pocty[i];
-          a.setAttribute('aria-label', a.title + (zapnuta ? ' · zvýrazněno' : ''));
+          a.title = M.sJednotkou(text, jednotka) + L(' · států ', ' · countries: ') + pocty[i];
+          a.setAttribute('aria-label', a.title + (zapnuta ? L(' · zvýrazněno', ' · highlighted') : ''));
           const ukaz = () => zvyrazni((kod) => tridy.get(kod) === i);
           a.addEventListener('pointerenter', ukaz); a.addEventListener('focus', ukaz);
           a.addEventListener('pointerleave', () => zvyrazni(null)); a.addEventListener('blur', () => zvyrazni(null));
@@ -575,10 +578,10 @@
         });
         if (vybraneTridy.size) {
           const zrus = document.createElement('a');
-          zrus.className = 'mapa-trida-zrus'; zrus.href = href({'mapa-trida':null}); zrus.textContent = 'Zrušit zvýraznění';
+          zrus.className = 'mapa-trida-zrus'; zrus.href = href({'mapa-trida':null}); zrus.textContent = L('Zrušit zvýraznění', 'Clear highlighting');
           sez.append(zrus);
         }
-        legenda.append(el('span', 'mapa-klic-nazev', (typStupnice === 'kvantily' ? 'Kvantilové třídy' : 'Stejně široké třídy') + ' · ' + jednotka + stredText), sez);
+        legenda.append(el('span', 'mapa-klic-nazev', (typStupnice === 'kvantily' ? L('Kvantilové třídy', 'Quantile classes') : L('Stejně široké třídy', 'Equal-width classes')) + ' · ' + jednotka + stredText), sez);
       } else {
         const klic = el('div', 'mapa-spojita'), pruh = el('div', 'mapa-pruh');
         const {vzorky} = skala;
@@ -598,19 +601,19 @@
           ukazatel.hidden = false; ukazatel.style.left = p * 100 + '%';
           const uvnitr = (e) => e && Number.isFinite(e.value) && e.value >= v0 && e.value <= v1;
           zvyrazni((kod) => uvnitr(stav.podleKodu.get(kod)));
-          stitek.textContent = (zaDole ? '≤ ' + cislo(v1) : zaNahore ? '≥ ' + cislo(v0) : cislo(v0) + ' – ' + cislo(v1)) + ' ' + jednotka + ' · států ' + stav.viditelne.filter(uvnitr).length;
+          stitek.textContent = M.sJednotkou(zaDole ? '≤ ' + cislo(v1) : zaNahore ? '≥ ' + cislo(v0) : cislo(v0) + ' – ' + cislo(v1), jednotka) + L(' · států ', ' · countries: ') + stav.viditelne.filter(uvnitr).length;
         });
         pruh.addEventListener('pointerleave', () => { ukazatel.hidden = true; stitek.textContent = ''; zvyrazni(null); });
-        klic.append(el('span', 'mapa-klic-nazev', 'Spojitá stupnice · ' + jednotka + stredText), pruh, znacky, stitek);
+        klic.append(el('span', 'mapa-klic-nazev', L('Spojitá stupnice · ', 'Continuous scale · ') + jednotka + stredText), pruh, znacky, stitek);
         legenda.append(klic);
       }
       const pata = el('div', 'mapa-pata');
-      pata.append(el('span', 'mapa-klic-chybi', 'Bez údaje'));
-      if (jeMimo) pata.append(el('span', 'mapa-klic-mimo globus-klic-mimo', 'Mimo výběr'));
-      if (jeNesledovano) pata.append(el('span', 'mapa-klic-nesledovano globus-klic-nesledovano', 'Nesledovaný stát'));
+      pata.append(el('span', 'mapa-klic-chybi', L('Bez údaje', 'No data')));
+      if (jeMimo) pata.append(el('span', 'mapa-klic-mimo globus-klic-mimo', L('Mimo výběr', 'Not in selection')));
+      if (jeNesledovano) pata.append(el('span', 'mapa-klic-nesledovano globus-klic-nesledovano', L('Nesledovaný stát', 'Not covered')));
       const ne = document.createElement('a');
       ne.href = 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/';
-      ne.textContent = 'Podklad · Natural Earth';
+      ne.textContent = L('Podklad · Natural Earth', 'Base map · Natural Earth');
       pata.append(ne);
       legenda.append(pata);
     }
@@ -638,14 +641,14 @@
 
     const ovladani = el('div', 'mapa-zoom');
     ovladani.setAttribute('role', 'toolbar');
-    ovladani.setAttribute('aria-label', 'Přiblížení glóbu');
+    ovladani.setAttribute('aria-label', L('Přiblížení glóbu', 'Globe zoom'));
     const tlacitko = (text, popisek, akce) => {
       const b = el('button', '', text); b.type = 'button'; b.title = popisek; b.setAttribute('aria-label', popisek);
       b.onclick = akce; ovladani.append(b); return b;
     };
-    const plus = tlacitko('+', 'Přiblížit', () => priblizNa(pohled.k * 1.5));
-    const minus = tlacitko('−', 'Oddálit', () => priblizNa(pohled.k / 1.5));
-    tlacitko('⟲', 'Výchozí pohled', () => natoc(VYCHOZI.lon, VYCHOZI.lat, VYCHOZI.k).then(aktualizujOvladani));
+    const plus = tlacitko('+', L('Přiblížit', 'Zoom in'), () => priblizNa(pohled.k * 1.5));
+    const minus = tlacitko('−', L('Oddálit', 'Zoom out'), () => priblizNa(pohled.k / 1.5));
+    tlacitko('⟲', L('Výchozí pohled', 'Reset view'), () => natoc(VYCHOZI.lon, VYCHOZI.lat, VYCHOZI.k).then(aktualizujOvladani));
     rohy['vpravo-nahore'].append(ovladani);
     function aktualizujOvladani() {
       plus.disabled = pohled.k >= K_MAX - 1e-6; minus.disabled = pohled.k <= K_MIN + 1e-6;
@@ -801,16 +804,16 @@
     function zastav(zapsat) {
       if (!zastavPrehravani) return;
       zastavPrehravani(); zastavPrehravani = null;
-      prehrat.textContent = 'Přehrát'; prehrat.removeAttribute('aria-pressed');
+      prehrat.textContent = L('Přehrát', 'Play'); prehrat.removeAttribute('aria-pressed');
       if (zapsat) zapisRok();
     }
     prehrat.onclick = () => {
       if (zastavPrehravani) { zastav(true); return; }
-      prehrat.textContent = 'Zastavit'; prehrat.setAttribute('aria-pressed', 'true');
+      prehrat.textContent = L('Zastavit', 'Stop'); prehrat.setAttribute('aria-pressed', 'true');
       zastavPrehravani = S.prehravej(roky, rok, 900, (r) => {
         if (!platno.isConnected) { znic(); return; }
         obarvi(r);
-      }, () => { zastavPrehravani = null; if (platno.isConnected) { prehrat.textContent = 'Přehrát'; prehrat.removeAttribute('aria-pressed'); zapisRok(); } });
+      }, () => { zastavPrehravani = null; if (platno.isConnected) { prehrat.textContent = L('Přehrát', 'Play'); prehrat.removeAttribute('aria-pressed'); zapisRok(); } });
     };
 
     // --- Zničení ---
@@ -830,15 +833,15 @@
     aktualizujOvladani();
     obarvi(ctx.year);
     snimek();
-    ctx.csvButton(csvRadky, ['globus', item.code, ctx.year].join('-'));
-    const png = el('button', 'visual-download', 'PNG glóbu');
+    ctx.csvButton(csvRadky, [L('globus', 'globe'), item.code, ctx.year].join('-'));
+    const png = el('button', 'visual-download', L('PNG glóbu', 'Globe PNG'));
     png.type = 'button';
     png.onclick = () => {
       snimek();
       platno.toBlob((b) => {
         if (!b) return;
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(b); a.download = ['globus', item.code, rok].join('-') + '.png';
+        a.href = URL.createObjectURL(b); a.download = [L('globus', 'globe'), item.code, rok].join('-') + '.png';
         document.body.append(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       }, 'image/png');
@@ -858,11 +861,11 @@
   }
 
   S.registruj({
-    id:'mapa-globus', rodina:'mapa', nazev:'Glóbus', poradi:30, filtr:true, vsechnyRoky:true, kresli,
+    id:'mapa-globus', rodina:'mapa', nazev:L('Glóbus', 'Globe'), poradi:30, filtr:true, vsechnyRoky:true, kresli,
     ikona:'M11 1.5a8 8 0 1 0 .01 0 M3 9.5h16 M11 1.5c-3 2.4-3 13.6 0 16 M11 1.5c3 2.4 3 13.6 0 16',
-    metoda:'Glóbus ukazuje Zemi v ortografické projekci, tedy tak, jak ji vidíme z velké dálky: plochy u okraje jsou zkrácené, uprostřed nezkreslené. ' +
-      'Barva státu odpovídá hodnotě na stejné stupnici jako mapa hodnot (spojitá, kvantilové nebo stejně široké třídy, volitelný střed v nule nebo mediánu EU27). ' +
-      'Tažením glóbus otočíš, kolečkem nebo dvěma prsty přiblížíš, na klávesnici otáčejí šipky. Najetím zobrazíš hodnotu a pořadí, kliknutím stát vybereš ke srovnání. ' +
-      'Šrafování znamená chybějící údaj, šedá stát mimo výběr filtrů. Posuvník a tlačítko Přehrát ukazují jiné roky. Hranice: Natural Earth 1:50m, zjednodušené na zhruba 8 km.'
+    metoda:L('Glóbus ukazuje Zemi v ortografické projekci, tedy tak, jak ji vidíme z velké dálky: plochy u okraje jsou zkrácené, uprostřed nezkreslené. ', 'The globe shows the Earth in an orthographic projection, as seen from a great distance: areas near the edge are foreshortened, areas in the centre are not distorted. ') +
+      L('Barva státu odpovídá hodnotě na stejné stupnici jako mapa hodnot (spojitá, kvantilové nebo stejně široké třídy, volitelný střed v nule nebo mediánu EU27). ', 'The colour of a country shows its value on the same scale as the map of values (continuous, quantile or equal-width classes, with an optional midpoint at zero or the EU27 median). ') +
+      L('Tažením glóbus otočíš, kolečkem nebo dvěma prsty přiblížíš, na klávesnici otáčejí šipky. Najetím zobrazíš hodnotu a pořadí, kliknutím stát vybereš ke srovnání. ', 'Drag to rotate the globe, zoom with the wheel or two fingers, or rotate with the arrow keys. Hover to see the value and rank, click a country to select it for comparison. ') +
+      L('Šrafování znamená chybějící údaj, šedá stát mimo výběr filtrů. Posuvník a tlačítko Přehrát ukazují jiné roky. Hranice: Natural Earth 1:50m, zjednodušené na zhruba 8 km.', 'Hatching means missing data, grey means a country outside the filter selection. The slider and the Play button show other years. Borders: Natural Earth 1:50m, simplified to about 8 km.')
   });
 })();

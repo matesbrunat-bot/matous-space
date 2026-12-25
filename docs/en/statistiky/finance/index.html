@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103085">
+  <meta name="description" content="Budgets, economy, health, living conditions, labour and age structure of the world’s countries. Charts, time series and tables with definitions and sources.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="matous.space">
+  <meta property="og:title" content="World country statistics · charts, map and time series">
+  <meta property="og:description" content="Budgets, economy, health, living conditions, labour and age structure of 156 countries since 2015. Compare them in charts, on a world map and in time series.">
+  <meta property="og:image" content="https://matous.space/en/statistiky/nahled.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="World map coloured by public debt as a percentage of GDP.">
+  <title>Budget book · Statistics · matous.space</title>
+  <link rel="alternate" hreflang="cs" href="https://matous.space/statistiky/finance/">
+  <link rel="alternate" hreflang="en" href="https://matous.space/en/statistiky/finance/">
+  <link rel="alternate" hreflang="x-default" href="https://matous.space/statistiky/finance/">
+  <link rel="stylesheet" href="../../../statistiky/finance/pohledy.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/barvy.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/finance.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/kniha.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/grafy/kniha-grafy.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/grafy.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/grafy-zaklad.css?v=en-1">
+  <meta name="grafy-styly">
+  <link rel="stylesheet" href="../../../statistiky/finance/grafy/rozdeleni.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/nad-grafem.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/mobil-vypis.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/grafy-jednotne.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/mapa-pohled.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/navigace.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/pristupnost.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/data-popisy.css?v=en-1">
+  <link rel="stylesheet" href="../../../assets/site-menu.css?v=en-1">
+  <script src="../../../assets/site-menu.js?v=6" defer></script>
+</head>
+<body class="finance-layout">
+  <a class="skip-link" href="#workspace">Skip to content</a>
+  <aside class="nav-rail" id="nav-rail">
+    <div class="rail-inner">
+      <div class="rail-head">
+        <div class="rail-brand"><a class="site-logo" id="brand" href="../../" data-sekce="statistiky" aria-label="matous.space: home and sections"><span>matous<span class="tecka">.</span>space</span></a><a id="home" href="../">Statistics</a></div>
+        <nav class="lang-switch" aria-label="Language"><a href="../../../statistiky/finance/" lang="cs" hreflang="cs">CZ</a><a href="./" lang="en" hreflang="en" aria-current="page">EN</a></nav>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
+      </div>
+      <nav class="finance-nav" id="finance-nav" aria-label="Ways to explore the statistics">
+        <div class="view-links mode-links">
+          <a href="../" id="overview-link"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Overview</a>
+          <a href="#kniha" data-view="kniha" aria-current="page"><span class="view-symbol" aria-hidden="true"></span>Budget book</a>
+          <a href="#srovnani" data-view="srovnani"><span class="view-symbol" aria-hidden="true"></span>Compare countries</a>
+          <a href="#mapa" data-view="mapa"><span class="view-symbol" aria-hidden="true"></span>World map</a>
+          <a href="#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Time series</a>
+          <a href="#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Data tables</a>
+          <a href="../staty/" id="cards-link"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Country profiles</a>
+          <a href="../o-datech/" id="about-link"><span class="view-symbol about-symbol" aria-hidden="true"></span>About the data</a>
+        </div>
+      </nav>
+    </div>
+  </aside>
+  <main class="book" id="workspace" tabindex="-1">
+    <header class="book-head">
+      <div class="head-text"><h1 id="view-title" tabindex="-1"><span id="title-first">Budget</span> <span id="title-last">book</span></h1><p class="view-lead" id="view-lead"></p></div>
+      <div class="head-tools">
+        <div class="filters" id="filters" hidden>
+          <label>Country <span class="pick"><select id="country"></select></span></label>
+          <label>Year <span class="pick"><select id="year"></select></span></label>
+          <label id="unit-label" hidden>Currency <span class="pick"><select id="unit"><option value="national">Reporting currency</option><option value="eur">Euro</option></select></span></label>
+        </div>
+        <p class="edition" id="edition"></p>
+        <div class="head-share" id="head-share"></div>
+      </div>
+    </header>
+    <p class="notice link-warning" id="link-warning" role="status" hidden></p>
+    <p class="notice" id="status" role="status" hidden>Loading public finances…</p>
+    <div class="notice stav-akce" id="local-file" hidden>
+      <button class="stav-tlacitko" id="retry" type="button">Try again</button>
+      <label class="stav-soubor">Or open a local copy of the data file finance-eu.json: <span class="stav-tlacitko svetle" aria-hidden="true">Choose file</span><input id="file" type="file" accept=".json,application/json"></label>
+    </div>
+    <div id="view" hidden>
+      <article id="ledger" data-side="TR" aria-label="Breakdown of revenue and expenditure">
+        <nav class="mobile-sides" aria-label="Side of the book">
+          <a id="side-TR" href="#zobrazeni=kniha">Revenue</a>
+          <a id="side-TE" href="#zobrazeni=kniha&amp;strana=TE">Expenditure</a>
+        </nav>
+        <div class="spread">
+          <section id="TR" class="leaf" aria-label="Revenue"></section>
+          <div class="gutter" aria-hidden="true"></div>
+          <section id="TE" class="leaf" aria-label="Expenditure"></section>
+        </div>
+        <section class="balance" aria-label="Balance and expenditure coverage">
+          <div><span class="balance-key" id="balance-label">Balance</span><strong id="balance-amount"></strong> <span class="balance-unit mono" id="balance-unit"></span></div>
+          <div class="coverage" id="coverage">
+            <span class="balance-key" id="coverage-label"></span><b class="mono" id="coverage-amount"></b>
+            <div class="gauge" id="gauge" aria-hidden="true"><i></i></div>
+            <div class="gauge-labels mono" id="gauge-labels" aria-hidden="true"><span id="gauge-min"></span><span>100</span><span id="gauge-max"></span></div>
+          </div>
+        </section>
+        <a id="book-chart" class="book-chart-link" href="#zobrazeni=srovnani&amp;ukazatel=ucel.GF07&amp;typ=prstenec" hidden>Expenditure by function →</a>
+      </article>
+        <section id="comparison" class="comparison" aria-labelledby="view-title" hidden>
+          <nav id="chart-modes" class="chart-modes" aria-label="Indicator views" hidden><a id="annual-mode" href="#srovnani">One year</a><a id="trend-mode" href="#vyvoj">Over time</a><a id="indicator-table-mode" href="#tabulky" hidden>Table</a></nav>
+          <nav id="return-budget" class="chart-modes" aria-label="Table type" hidden><a href="#tabulky">Budgets</a><span aria-current="page">Indicators</span></nav>
+          <div class="comparison-top">
+          <div class="comparison-filters">
+            <label><span class="vyber-nazev">Topic</span> <span class="pick"><select id="compare-section"></select></span></label>
+            <label><span class="vyber-nazev">Item</span> <span class="pick"><select id="compare-item"></select></span></label>
+            <label id="basis-label" hidden><span class="vyber-nazev">Express as</span> <span class="pick"><select id="compare-basis"><option value="celek">Share of total</option><option value="hdp">Percentage of GDP</option></select></span></label>
+            <label><span class="vyber-nazev">Country</span> <span class="pick"><select id="compare-country"></select></span></label>
+            <label><span class="vyber-nazev">Compare with</span> <span class="pick"><select id="compare-peer"></select></span></label>
+            <div id="trend-states" class="trend-picker" role="group" aria-label="More countries" hidden></div>
+          </div>
+          </div>
+          <figure class="comparison-figure" aria-labelledby="compare-metric" aria-describedby="compare-unit">
+            <figcaption>
+              <div><h2 id="compare-metric"></h2><p id="compare-meaning"></p><p id="compare-unit"></p></div>
+              <div class="comparison-difference" id="year-gap" aria-live="polite" aria-atomic="true">
+                <span id="compare-difference-label"></span><strong id="compare-difference"></strong>
+              </div>
+              <div class="comparison-edition trend-period" id="trend-period" hidden>
+                <label>From <span class="pick"><select id="trend-from" aria-label="Start year"></select></span></label>
+                <label>To <span class="pick"><select id="trend-to" aria-label="End year"></select></span></label>
+              </div>
+            </figcaption>
+            <nav id="chart-types" class="chart-types" aria-label="Chart type" hidden></nav>
+            <div class="comparison-edition year-edition" id="year-edition"><label>Year <span class="pick"><select id="compare-year" aria-label="Comparison year"></select></span></label><label id="compare-region-label" hidden>Countries <span class="pick"><select id="compare-region" aria-label="Country group"></select></span></label><span class="mono" id="compare-coverage"></span><label class="compare-fill" id="compare-fill-label" title="Where a value is missing, the latest available one is used, up to 2 years older" hidden><input type="checkbox" id="compare-fill"> Fill in older data</label><button class="chart-filter-link" id="filter-chart" type="button">Filter countries ↓</button></div>
+            <div class="comparison-scale" id="compare-scale">
+              <div class="scale-row primary-row">
+                <span class="scale-label" id="compare-primary-name"></span>
+                <div class="scale-track" id="compare-primary-mark" aria-hidden="true"><i class="scale-fill"></i><i class="scale-mark"></i></div>
+                <strong class="scale-value mono" id="compare-primary-value"></strong>
+              </div>
+              <div class="scale-row peer-row">
+                <span class="scale-label" id="compare-peer-name"></span>
+                <div class="scale-track" id="compare-peer-mark" aria-hidden="true"><i class="scale-fill"></i><i class="scale-mark"></i></div>
+                <strong class="scale-value mono" id="compare-peer-value"></strong>
+              </div>
+              <div class="scale-row distribution-row">
+                <span class="scale-label" id="distribution-label">All countries</span>
+                <div class="scale-track" id="compare-distribution" role="group" aria-label="Choose a second country on the scale"></div>
+              </div>
+              <div class="scale-row axis-row" aria-hidden="true"><div class="scale-axis mono" id="compare-axis"></div></div>
+            </div>
+            <p class="comparison-note" id="compare-note" hidden></p>
+            <div class="visual-panel" id="annual-visual" hidden></div>
+            <div id="trend-panel" hidden>
+              <div id="trend-controls" class="trend-controls"></div>
+              <div class="trend-readout">
+                <label class="trend-year">Year <span class="pick"><select id="trend-year" aria-label="Year read from the chart"></select></span></label>
+                <div class="trend-stats" id="trend-stats"></div>
+              </div>
+              <div class="trend-frame" id="trend-frame">
+                <svg id="trend-plot" class="graf-hlavni" role="group" tabindex="0" aria-labelledby="trend-title" aria-describedby="trend-keys">
+                  <title id="trend-title"></title><g id="trend-drawing"></g><g id="trend-cursor"></g>
+                </svg>
+              </div>
+              <p class="trend-keys" id="trend-keys">Use the arrow keys to move between years and Enter to select one.</p>
+              <div class="trend-legend" id="trend-legend" hidden></div>
+              <p class="comparison-note" id="trend-note" hidden></p>
+              <p class="comparison-note" id="trend-empty" hidden>There is no data for these series in the selected period.</p>
+            </div>
+          </figure>
+          <figure id="debt-scatter" class="debt-scatter" hidden>
+            <figcaption><div><h2 id="scatter-heading">Debt and interest expenditure</h2><p id="scatter-count"></p></div></figcaption>
+            <div class="scatter-controls">
+              <label>Horizontal axis <span class="pick"><select id="scatter-x"></select></span></label>
+              <button id="scatter-swap" class="scatter-button" type="button">⇄ Swap axes</button>
+              <label>Vertical axis <span class="pick"><select id="scatter-item"></select></span></label>
+            </div>
+            <details id="scatter-more" class="scatter-more"><summary>More chart options</summary>
+              <div class="scatter-controls">
+                <label>Point size <span class="pick"><select id="scatter-size"></select></span></label>
+                <label>Point colour <span class="pick"><select id="scatter-color"></select></span></label>
+                <label>Chart scope <span class="pick"><select id="scatter-scope"><option value="eu">EU27</option><option value="svet">All sources</option></select></span></label>
+              </div>
+              <div id="scatter-options" class="graf-lista"></div></details>
+            <p id="scatter-scope-note" hidden></p>
+            <div class="scatter-time" id="scatter-time">
+              <button id="scatter-play" class="scatter-button" type="button">▶ Play</button>
+              <label class="scatter-range">Year <input id="scatter-year-range" type="range" min="0" max="0" step="1" value="0"></label>
+              <output id="scatter-year-value" class="scatter-year" for="scatter-year-range"></output>
+              <button id="scatter-unzoom" class="scatter-button" type="button" hidden>Reset zoom</button>
+            </div>
+            <div id="scatter-stage" class="scatter-stage">
+              <svg id="scatter-plot" class="graf-hlavni" role="group" aria-labelledby="scatter-title"><title id="scatter-title">Debt relative to GDP and interest relative to revenue</title><g id="scatter-drawing"></g></svg>
+            </div>
+            <p class="scatter-readout" id="scatter-readout" aria-live="polite"></p>
+            <details class="scatter-values"><summary>Values in the chart</summary><div class="scroll"><table aria-label="Country values in the selected year"><thead id="scatter-columns"></thead><tbody id="scatter-rows"></tbody></table></div><button id="scatter-csv" class="visual-download" type="button">Chart CSV</button></details>
+            <details><summary>How to read the chart · sources</summary><p>Each point is a country with published data for both axes in the selected year. If you choose a point size, the area of the point shows a third indicator. Colour shows the continent or a fourth indicator (light = low, dark = high, empty circle = no data). Move through the years with the slider or the Play button. A line traces the path of the selected countries, with a gap wherever a series is interrupted. Drag a rectangle in the chart to zoom in. Use the arrow keys to move between points.</p><p id="scatter-method"></p><p id="scatter-sources"></p></details>
+          </figure>
+          <p class="country-next" id="country-next" hidden></p>
+          <div class="comparison-foot">
+            <details class="comparison-ranking" id="year-ranking">
+              <summary>Country ranking</summary>
+              <div id="rank-tools" class="list-tools"></div>
+              <div class="scroll"><table aria-label="Countries ranked by the selected indicator">
+                <thead id="rank-head"></thead>
+                <tbody id="compare-ranking"></tbody>
+              </table></div>
+            </details>
+            <details class="trend-table" id="trend-table" hidden>
+              <summary>Annual values</summary>
+              <div class="scroll"><table aria-label="Annual values of the selected time series">
+                <thead id="trend-columns"></thead><tbody id="trend-rows"></tbody>
+              </table></div>
+              <p class="trend-table-note" id="trend-table-note" hidden></p>
+            </details>
+            <details class="comparison-method">
+              <summary>How to read the chart</summary>
+              <p id="method-year">Each mark shows the value for one country. The filters in the country ranking decide which marks appear. The overall rank is based on all countries with an available value. The dashed vertical line marks the EU27 median. Click a mark to choose the second country. On a keyboard, use the arrow keys and Enter.</p>
+              <p id="method-trend" hidden>Each point is one year. Point at the chart or choose a year to see exact values. Click or tap to select a year. The line is interrupted where data is missing and, for a country, where the source flags a break in series.</p>
+              <p id="method-metric"></p>
+              <p>For each year, the EU27 median covers current EU members with available data. Each has equal weight. With an even number of countries, the median is the average of the two middle values. The highest number ranks first. Ranks and differences are calculated from unrounded values.</p>
+            </details>
+            <span id="compare-source"></span>
+            <a class="about-data-link" href="../o-datech/#rozdily">Why sources differ</a>
+            <div class="actions"><button id="chart-csv" type="button">Download this table (CSV)</button></div>
+          </div>
+        </section>
+      <section id="tables" class="tables" aria-label="Data tables" hidden>
+        <nav id="table-topics" class="chart-modes" aria-label="Table type" hidden><span aria-current="page">Budgets</span><a href="#zobrazeni=tabulky&amp;tabulka=ukazatele&amp;ukazatel=dluh.dluh-hdp">Indicators</a></nav>
+        <h2 id="heading"></h2>
+        <p class="meta" id="summary-year" role="status" hidden></p>
+        <p class="meta" id="population-coverage" hidden></p>
+        <div id="summary-tools" class="list-tools"></div>
+        <div class="scroll"><table aria-labelledby="heading"><thead id="summary-head"></thead><tbody id="summary-body"></tbody></table></div>
+        <p class="meta">The balance of EU members comes from EDP notifications. Data for other countries comes from national accounts or IMF databases. For China, the balance is calculated from a cash-basis statement. A positive value means a surplus. A dash means no data.</p>
+        <p class="meta" id="fx-note" hidden>OECD, IMF and Statistics Canada amounts in euros use the average exchange rate for the calendar year shown in the table. For accounting periods that span two calendar years, the conversion is approximate. <a href="https://ec.europa.eu/eurostat/databrowser/view/ert_bil_eur_a/default/table?lang=en">Eurostat annual exchange rates</a></p>
+        <section id="detail" hidden>
+          <div class="table-controls">
+            <label>Breakdown <span class="pick"><select id="section"></select></span></label>
+            <label id="group-label">Group <span class="pick"><select id="group"></select></span></label>
+          </div>
+          <h2 id="detail-heading"></h2>
+          <p id="definition"></p>
+          <p id="unavailable" hidden></p>
+          <div id="detail-tools" class="list-tools"></div>
+          <div id="detail-scroll" class="scroll"><table aria-labelledby="detail-heading"><thead id="detail-head"></thead><tbody id="detail-body"></tbody></table></div>
+          <p class="meta" id="source"></p>
+        </section>
+        <div class="actions">
+          <button id="csv" type="button">Download this table (CSV)</button>
+          <a id="raw" href="../../../statistiky/finance/finance-eu.json" download="finance-eu.json" title="All countries, years and items in one file, about 8 MB">Full data (JSON, about 8 MB)</a>
+        </div>
+      </section>
+      <p class="notice" id="denmark" hidden>Eurostat has suspended publication of Denmark’s total revenue in the main accounts because of a tax revision. <a href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10a_main_esms.htm">Eurostat’s note on Denmark</a></p>
+      <p class="notice" id="fixed-euro" hidden>For years before a country adopted the euro, Eurostat converts the national currency series at the fixed conversion rate. For international comparisons, choose “Euro” as the currency in the data tables.</p>
+      <p class="notice" id="gfs-note" hidden></p>
+      <footer class="book-foot" id="book-foot">
+        <details><summary>Definitions and units</summary>
+          <p>The scope of general government follows each country’s own reporting. For India, for example, it covers the central government and the state governments. Amounts are at current prices for the period. The book uses the currency of the source report; in the tables you can also choose euros.</p>
+          <p id="unit-explanation"></p>
+        </details>
+        <span id="book-sources"></span>
+        <a class="about-data-link" href="../o-datech/">About the data: sources, methodology and citation</a>
+      </footer>
+    </div>
+    <noscript><p class="notice">Turn on JavaScript to open the book. <a href="../../../statistiky/finance/finance-eu.json">Full data in JSON</a></p></noscript>
+  </main>
+  <dialog id="term-dialog" class="term-dialog" aria-labelledby="term-title">
+    <article class="term-sheet">
+      <div class="term-top"><span id="term-section"></span><form method="dialog"><button class="term-close" autofocus>Close <span aria-hidden="true">×</span></button></form></div>
+      <header class="term-head">
+        <h2 id="term-title"></h2>
+        <p id="term-brief"></p>
+      </header>
+      <div class="term-content">
+        <h3>In detail</h3>
+        <p id="term-detail"></p>
+        <p id="term-scope" class="term-scope" hidden></p>
+        <div id="term-values"></div>
+        <footer class="term-sources"><span id="term-code" class="mono"></span><nav aria-label="Indicator sources"><span id="term-source"></span><a id="term-guide"></a></nav></footer>
+      </div>
+    </article>
+  </dialog>
+  <template id="list-controls">
+    <div class="list-fields">
+      <label><span data-search-label>Search countries</span><input type="search" data-field="hledat" placeholder="Name or code" autocomplete="off"></label>
+      <label data-region-label>Country group <span class="pick"><select data-field="uzemi"><option value="">All countries</option><option value="eu">EU27</option><option value="mimo-eu">Outside the EU</option></select></span></label>
+      <label>Availability <span class="pick"><select data-field="udaje"><option value="">All data</option></select></span></label>
+    </div>
+    <div class="list-options">
+      <details class="list-range">
+        <summary>Value range</summary>
+        <div class="list-fields">
+          <label>Indicator <span class="pick"><select data-field="sloupec"></select></span></label>
+          <label>From (inclusive) <input type="text" data-field="od" inputmode="decimal" autocomplete="off"></label>
+          <label>To (inclusive) <input type="text" data-field="do" inputmode="decimal" autocomplete="off"></label>
+        </div>
+      </details>
+      <span data-count class="list-count" role="status"></span>
+      <button type="button" class="list-reset" data-reset hidden>Reset selection</button>
+    </div>
+  </template>
+  <!-- OFFLINE_DATA -->
+  <script src="../../../statistiky/finance/jazyk.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/preklad-dat-en.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/pohledy.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/navigace.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/pojmy-en.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/tabulky.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/uloziste.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/ukazatele.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/pyramida.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/hranice.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/grafy-zaklad.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/grafy-moduly.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/grafy.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/mobil-vypis.js?v=en-1" defer></script>
+  <!-- Moduly grafů (grafy/*.js) se načítají až podle potřeby, viz grafy-moduly.js. Typ grafu: "rok" = Jeden rok,
+       "rada" = Vývoj v čase, "mapa" = rodina map (Jeden rok i pohled Mapa). Nový graf přidej sem, ne jako <script>. -->
+  <script type="application/json" id="grafy-moduly">{"moduly":[
+    {"skripty": ["grafy/zebricek.js?v=en-1"], "styly": ["grafy/zebricek.css?v=en-1"], "typy": {"poradi": "rok"}},
+    {"skripty": ["grafy/mapa-zaklad.js?v=en-1", "grafy/mapa.js?v=en-1", "grafy/mapa-vlozka.js?v=en-1", "grafy/mapa-rozvrzeni.js?v=en-1", "grafy/mapa-cas.js?v=en-1", "grafy/mapa-legenda.js?v=en-1", "grafy/mapa-detail.js?v=en-1", "grafy/mapa-hledani.js?v=en-1", "grafy/mapa-pristupnost.js?v=en-1", "grafy/mapa-vrstvy.js?v=en-1", "grafy/mapa-skupiny.js?v=en-1", "grafy/mapa-export.js?v=en-1", "grafy/mapa-roky.js?v=en-1", "grafy/mapa-dlazdice.js?v=en-1", "grafy/mapa-globus.js?v=en-1", "grafy/bivariat.js?v=en-1"], "styly": ["grafy/mapa.css?v=en-1", "grafy/mapa-vlozka.css?v=en-1", "grafy/mapa-cas.css?v=en-1", "grafy/mapa-legenda.css?v=en-1", "grafy/mapa-detail.css?v=en-1", "grafy/mapa-hledani.css?v=en-1", "grafy/mapa-pristupnost.css?v=en-1", "grafy/mapa-vrstvy.css?v=en-1", "grafy/mapa-skupiny.css?v=en-1", "grafy/mapa-roky.css?v=en-1", "grafy/mapa-dlazdice.css?v=en-1", "grafy/mapa-globus.css?v=en-1", "grafy/bivariat.css?v=en-1"], "typy": {"mapa": "mapa", "mapa-dlazdice": "mapa", "mapa-globus": "mapa", "mapa-dva-roky": "mapa", "mapa-zmena": "mapa", "mapa-po-letech": "mapa", "bivariat": "mapa"}},
+    {"skripty": ["grafy/rozdeleni.js?v=en-1"], "styly": [], "typy": {"histogram": "rok", "roj": "rok", "krabice": "rok"}},
+    {"skripty": ["grafy/heatmapa.js?v=en-1"], "styly": ["grafy/heatmapa.css?v=en-1"], "typy": {"teplo": "rada"}},
+    {"skripty": ["grafy/bump.js?v=en-1"], "styly": ["grafy/bump.css?v=en-1"], "typy": {"poradi-cas": "rada"}},
+    {"skripty": ["grafy/svah.js?v=en-1"], "styly": ["grafy/svah.css?v=en-1"], "typy": {"svah": "rok"}},
+    {"skripty": ["grafy/zmena.js?v=en-1"], "styly": ["grafy/zmena.css?v=en-1"], "typy": {"zmena": "rok"}},
+    {"skripty": ["grafy/nasobky.js?v=en-1"], "styly": ["grafy/nasobky.css?v=en-1"], "typy": {"nasobky": "rada"}},
+    {"skripty": ["grafy/vydaje.js?v=en-1"], "styly": ["grafy/vydaje.css?v=en-1"], "typy": {"prstenec": "rok", "skladba-cas": "rada", "vodopad": "rok"}},
+    {"skripty": ["grafy/vek.js?v=en-1"], "styly": ["grafy/vek.css?v=en-1"], "typy": {"pyramida": "rok", "skladba": "rok"}},
+    {"skripty": ["grafy/rozklad.js?v=en-1"], "styly": ["grafy/rozklad.css?v=en-1"], "typy": {"rozklad": "rada"}},
+    {"skripty": ["grafy/vejir.js?v=en-1"], "styly": ["grafy/vejir.css?v=en-1"], "typy": {"vejir": "rada"}},
+    {"skripty": ["grafy/trajektorie.js?v=en-1"], "styly": ["grafy/trajektorie.css?v=en-1"], "typy": {"trajektorie": "rada"}},
+    {"skripty": ["grafy/marimekko.js?v=en-1"], "styly": ["grafy/marimekko.css?v=en-1"], "typy": {"marimekko": "rok"}},
+    {"skripty": ["grafy/profil.js?v=en-1"], "styly": ["grafy/profil.css?v=en-1"], "typy": {"profil": "rok"}},
+    {"skripty": ["grafy/cile.js?v=en-1"], "styly": ["grafy/cile.css?v=en-1"], "typy": {"cile": "rok"}},
+    {"skripty": ["grafy/paralelni.js?v=en-1"], "styly": ["grafy/paralelni.css?v=en-1"], "typy": {"paralelni": "rok"}},
+    {"skripty": ["grafy/matice.js?v=en-1"], "styly": ["grafy/matice.css?v=en-1"], "typy": {"matice": "rok"}},
+    {"skripty": ["grafy/trojuhelnik.js?v=en-1"], "styly": ["grafy/trojuhelnik.css?v=en-1"], "typy": {"trojuhelnik": "rok"}}
+  ]}</script>
+  <script src="../../../statistiky/finance/hledani.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/kde-jsem.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/grafy/kniha-grafy.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/kniha.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/finance.js?v=en-1" defer></script>
+  <script src="../../../statistiky/finance/pristupnost.js?v=en-1" defer></script>
+</body>
+</html>

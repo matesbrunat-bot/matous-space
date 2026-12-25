@@ -9,6 +9,7 @@
 //   mat-log        ne = všechny osy lineární (jinak se šikmé kladné ukazatele kreslí logaritmicky)
 (() => {
   const G = StatGrafy;
+  const {L, locale} = StatJazyk;
   const MIN = 3, MAX = 5;
   // Výchozí doplňkové ukazatele podle tématu (první je vždy vybraný ukazatel).
   const VYCHOZI = {
@@ -23,10 +24,10 @@
     spolecnost:['hdi', 'gini', 'zeny-parlament', 'hdp-obyvatele']
   };
   const ZALOHA = ['hdp-obyvatele', 'doziti', 'plodnost', 'internet', 'nezamestnanost'];
-  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
-  const koefText = (r) => r == null ? '—' : (r < 0 ? '−' : '') + Math.abs(r).toFixed(2).replace('.', ',');
-  const sila = (r) => { const a = Math.abs(r); return a < .1 ? 'žádný vztah' : a < .3 ? 'slabý' : a < .5 ? 'střední' : a < .7 ? 'silný' : 'velmi silný'; };
-  const cesky = new Intl.Collator('cs');
+  const cislo = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
+  const koefText = (r) => r == null ? '—' : (r < 0 ? '−' : '') + Math.abs(r).toFixed(2).replace('.', L(',', '.'));
+  const sila = (r) => { const a = Math.abs(r); return a < .1 ? L('žádný vztah', 'no relationship') : a < .3 ? L('slabý', 'weak') : a < .5 ? L('střední', 'moderate') : a < .7 ? L('silný', 'strong') : L('velmi silný', 'very strong'); };
+  const cesky = new Intl.Collator(locale);
 
   // Seznam kódů: hlavní ukazatel + další z adresy (nebo výchozí podle tématu).
   // platny(kod) ověří kód v katalogu; bez katalogu (klice) se nic nevyřazuje.
@@ -100,7 +101,7 @@
     const c = (rgb.match(/\d+/g) || [255, 255, 255]).map((v) => { v = v / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
     return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
   }
-  const barvaTextu = (pozadi) => { const L = jas(pozadi); return (1.05) / (L + .05) > (L + .05) / (jas('rgb(14,43,99)') + .05) ? '#ffffff' : '#0e2b63'; };
+  const barvaTextu = (pozadi) => { const j = jas(pozadi); return (1.05) / (j + .05) > (j + .05) / (jas('rgb(14,43,99)') + .05) ? '#ffffff' : '#0e2b63'; };
 
   // Rozdělí název do řádků podle odhadu šířky písma.
   function radkyTextu(text, sirka, px, maxRadku) {
@@ -188,7 +189,7 @@
       const label = G.html('label', 'graf-vyber mat-vyber');
       const pick = G.html('span', 'pick'), select = document.createElement('select');
       const aktualni = dalsi[slot - 1] || '';
-      if (slot > MIN - 1) select.append(new Option(aktualni ? '— odebrat —' : '— přidat ukazatel —', ''));
+      if (slot > MIN - 1) select.append(new Option(aktualni ? L('— odebrat —', '(remove)') : L('— přidat ukazatel —', '(add an indicator)'), ''));
       const skupiny = new Map();
       for (const u of katalog.values()) {
         if (u.code === item.code || (dalsi.includes(u.code) && u.code !== aktualni)) continue;
@@ -208,22 +209,22 @@
         location.hash = href({'mat-ukazatele':zapis(nove.filter(Boolean))});
       };
       pick.append(select);
-      label.append((slot + 1) + '. ukazatel ', pick);
+      label.append(L((slot + 1) + '. ukazatel ', 'Indicator ' + (slot + 1) + ' '), pick);
       return label;
     };
     const sloty = [];
     for (let s = 1; s <= Math.min(MAX - 1, dalsi.length + 1); s++) sloty.push(vyberUkazatele(s));
     panel.append(G.lista(...sloty), G.lista(
-      G.prepinac('Koeficient', 'mat-koef', [[null, 'Pearsonovo r'], ['spearman', 'Spearmanovo ρ']], spear ? 'spearman' : null, href),
-      G.prepinac('Osy', 'mat-log', [[null, 'Logaritmické u šikmých'], ['ne', 'Vždy lineární']], bezLog ? 'ne' : null, href)));
+      G.prepinac(L('Koeficient', 'Coefficient'), 'mat-koef', [[null, L('Pearsonovo r', 'Pearson’s r')], ['spearman', L('Spearmanovo ρ', 'Spearman’s ρ')]], spear ? 'spearman' : null, href),
+      G.prepinac(L('Osy', 'Axes'), 'mat-log', [[null, L('Logaritmické u šikmých', 'Logarithmic if skewed')], ['ne', L('Vždy lineární', 'Always linear')]], bezLog ? 'ne' : null, href)));
     const roky = [...new Set(ukazatele.map((u) => u.rok).filter(Boolean))];
-    ctx.heading('Matice bodových grafů', [N + (N < 5 ? ' ukazatele' : ' ukazatelů'), roky.length === 1 ? 'rok ' + roky[0] : 'roky ' + roky.sort().join(', '),
-      zaznamy.length + ' států'].join(' · '));
-    if (zaznamy.length < 3) { panel.append(G.html('p', '', 'Ve výběru nejsou aspoň tři státy s údaji.')); return; }
+    ctx.heading(L('Matice bodových grafů', 'Scatterplot matrix'), [N + L(N < 5 ? ' ukazatele' : ' ukazatelů', ' indicators'), roky.length === 1 ? L('rok ', 'year ') + roky[0] : L('roky ', 'years ') + roky.sort().join(', '),
+      zaznamy.length + L(' států', ' countries')].join(' · '));
+    if (zaznamy.length < 3) { panel.append(G.html('p', '', L('Ve výběru nejsou aspoň tři státy s údaji.', 'The selection needs at least three countries with data.'))); return; }
 
     // ---------- Rozměry ----------
     const W = sirkaPanelu(panel), uzky = W < 540;
-    const kompaktni = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3, notation:'compact'});
+    const kompaktni = new Intl.NumberFormat(locale, {maximumSignificantDigits:3, notation:'compact'});
     const popis = (v) => uzky && Math.abs(v) >= 1000 ? kompaktni.format(v).replace(/^-/, '−') : G.popisOsy(v);
     const sirkaPopisu = (text) => String(text).length * (uzky ? 5.6 : 6.1);
     const dolni = uzky ? 18 : 22, mezera = uzky ? 3 : 6, horni = 2;
@@ -252,7 +253,7 @@
     const ram = G.html('div', 'mat-ram');
     const posuv = G.html('div', 'mat-posuv');
     const svg = G.svg('svg', {class:'graf-hlavni mat-svg', viewBox:'0 0 ' + SW + ' ' + SH, width:SW, height:SH, role:'group',
-      'aria-label':'Matice bodových grafů · ' + ukazatele.map((u) => u.name).join(', ')});
+      'aria-label':L('Matice bodových grafů · ', 'Scatterplot matrix · ') + ukazatele.map((u) => u.name).join(', ')});
     const bublina = G.bublina(ram);
     const bodyBunek = [];          // [{g, i, j, body:[{z, x, y}]}]
     const zvyrazneni = [];         // vrstvy pro zvýraznění státu
@@ -281,14 +282,14 @@
     const odkazBody = (i, j) => href({typ:'body', 'osa-y':ukazatele[i].code, ukazatel:ukazatele[j].topic + '.' + ukazatele[j].code});
     const popisDvojice = (i, j) => {
       const d = dvojice.get(i + ':' + j);
-      return ukazatele[j].name + ' × ' + ukazatele[i].name + ' · ' + znak + ' = ' + koefText(d.r) + ' (' + (d.r == null ? 'nelze spočítat' : sila(d.r)) + ') · ' + d.n + ' států';
+      return ukazatele[j].name + ' × ' + ukazatele[i].name + ' · ' + znak + ' = ' + koefText(d.r) + ' (' + (d.r == null ? L('nelze spočítat', 'cannot be calculated') : sila(d.r)) + ') · ' + d.n + L(' států', ' countries');
     };
     const obsahDvojice = (i, j) => {
       const d = dvojice.get(i + ':' + j);
       const out = [G.html('strong', '', ukazatele[j].name + ' × ' + ukazatele[i].name),
-        G.html('span', 'mat-tip-radek', znak + ' = ' + koefText(d.r) + (d.r == null ? '' : ' · ' + sila(d.r)) + ' · ' + d.n + ' států'
-          + (d.chybi ? ' (' + d.chybi + ' bez obou hodnot)' : ''))];
-      out.push(G.html('small', '', 'Klikni pro velký bodový graf'));
+        G.html('span', 'mat-tip-radek', znak + ' = ' + koefText(d.r) + (d.r == null ? '' : ' · ' + sila(d.r)) + ' · ' + d.n + L(' států', ' countries')
+          + (d.chybi ? ' (' + d.chybi + L(' bez obou hodnot)', ' missing one or both values)') : ''))];
+      out.push(G.html('small', '', L('Klikni pro velký bodový graf', 'Click for a large scatterplot')));
       return out;
     };
     const obsahBodu = (z, i, j) => [G.html('strong', '', z.country.name),
@@ -303,7 +304,7 @@
         const orez = G.svg('clipPath', {id:'mat-orez-' + i});
         orez.append(G.svg('rect', {width:C - 3, height:C}));
         g.append(orez);
-        g.append(G.svg('title', {}, ux.name + ' (' + (ux.unit || '%') + ') · ' + ux.rok + (ux.log ? ' · logaritmická osa' : '')));
+        g.append(G.svg('title', {}, ux.name + ' (' + (ux.unit || '%') + ') · ' + ux.rok + (ux.log ? L(' · logaritmická osa', ' · logarithmic axis') : '')));
         const px = uzky ? 9.5 : C > 140 ? 12 : 11, maxR = C < 100 ? 2 : 3;
         const radky = radkyTextu(ux.name, C - 10, px, maxR);
         const txt = G.svg('text', {class:'mat-nazev', x:5, y:4 + px, 'font-size':px, 'clip-path':'url(#mat-orez-' + i + ')'});
@@ -338,7 +339,7 @@
         continue;
       }
       const a = G.svg('a', {href:odkazBody(i, j), class:'mat-bunka ' + (i > j ? 'mat-body' : 'mat-koef'), 'data-i':i, 'data-j':j,
-        'aria-label':popisDvojice(i, j) + ' · otevřít velký bodový graf'});
+        'aria-label':popisDvojice(i, j) + L(' · otevřít velký bodový graf', ' · open a large scatterplot')});
       const g = G.svg('g', {transform:'translate(' + x0 + ',' + y0 + ')'});
       a.append(g);
       odkazy.set(i + ':' + j, a);
@@ -461,8 +462,8 @@
     const pruh = G.html('span', 'mat-prechod');
     pruh.style.background = 'linear-gradient(90deg,' + [-1, -.5, 0, .5, 1].map(barvaKoef).join(',') + ')';
     const meze = G.html('span', 'mat-meze');
-    meze.append(G.html('span', '', '−1 opačný'), G.html('span', '', '0'), G.html('span', '', '+1 souběžný'));
-    skala.append(G.html('span', 'mat-legenda-nazev', spear ? 'Spearmanovo ρ' : 'Pearsonovo r'), pruh, meze);
+    meze.append(G.html('span', '', L('−1 opačný', '−1 inverse')), G.html('span', '', '0'), G.html('span', '', L('+1 souběžný', '+1 direct')));
+    skala.append(G.html('span', 'mat-legenda-nazev', spear ? L('Spearmanovo ρ', 'Spearman’s ρ') : L('Pearsonovo r', 'Pearson’s r')), pruh, meze);
     leg.append(skala);
     for (const [kod, o] of [[prvni, 0], [druhy, 1]]) {
       const s = kod && db.countries.find((c) => c.code === kod);
@@ -473,7 +474,7 @@
       leg.append(pol);
     }
     const ost = G.html('span', 'mat-polozka'), io = G.html('i', 'mat-ostatni-vzorek');
-    ost.append(io, 'ostatní státy');
+    ost.append(io, L('ostatní státy', 'other countries'));
     leg.append(ost);
     panel.append(leg);
 
@@ -481,28 +482,28 @@
     const seznam = G.html('ol', 'mat-seznam');
     for (const u of ukazatele) {
       const li = G.html('li');
-      li.append(G.html('strong', '', u.name), ' · ' + (u.unit || '%') + ' · ' + (u.rok ?? 'bez údajů') + (u.rok && u.rok !== +ctx.year ? ' (nejbližší dostupný rok)' : '')
-        + (u.log ? ' · logaritmická osa' : '') + ' · ' + u.n + ' států');
+      li.append(G.html('strong', '', u.name), ' · ' + (u.unit || '%') + ' · ' + (u.rok ?? L('bez údajů', 'no data')) + (u.rok && u.rok !== +ctx.year ? L(' (nejbližší dostupný rok)', ' (nearest available year)') : '')
+        + (u.log ? L(' · logaritmická osa', ' · logarithmic axis') : '') + ' · ' + u.n + L(' států', ' countries'));
       seznam.append(li);
     }
     panel.append(seznam);
     const nejvic = Math.max(...[...dvojice.values()].map((d) => d.chybi));
-    const pozn = [uplne + ' z ' + zaznamy.length + ' států má všech ' + N + ' hodnot',
-      nejvic ? 've dvojicích chybí nejvýš ' + nejvic + ' států bez obou hodnot' : null,
-      'klikni na buňku pro velký bodový graf' + (uzky ? ' (na dotyku klepni dvakrát)' : ''), 'šipkami se přesouváš mezi buňkami'];
+    const pozn = [L(uplne + ' z ' + zaznamy.length + ' států má všech ' + N + ' hodnot', uplne + ' of ' + zaznamy.length + ' countries have all ' + N + ' values'),
+      nejvic ? L('ve dvojicích chybí nejvýš ' + nejvic + ' států bez obou hodnot', 'up to ' + nejvic + ' countries lack one of the two values in a pair') : null,
+      L('klikni na buňku pro velký bodový graf', 'click a cell for a large scatterplot') + (uzky ? L(' (na dotyku klepni dvakrát)', ' (tap twice on a touchscreen)') : ''), L('šipkami se přesouváš mezi buňkami', 'use the arrow keys to move between cells')];
     panel.append(G.html('p', 'mat-poznamka', pozn.filter(Boolean).join(' · ')));
 
-    ctx.csvButton([['Stát', 'Kód', ...ukazatele.map((u) => u.name + ' (' + (u.unit || '%') + ', ' + u.rok + ')')],
+    ctx.csvButton([[L('Stát', 'Country'), L('Kód', 'Code'), ...ukazatele.map((u) => u.name + ' (' + (u.unit || '%') + ', ' + u.rok + ')')],
       ...zaznamy.sort((a, b) => cesky.compare(a.country.name, b.country.name)).map((z) => [z.country.name, z.country.code, ...z.v])],
     'matice-' + kody.join('-') + '-' + ctx.year);
   }
 
   G.registruj({
-    id:'matice', nazev:'Matice grafů', poradi:62, filtr:true, tecky:true,
+    id:'matice', nazev:L('Matice grafů', 'Scatterplot matrix'), poradi:62, filtr:true, tecky:true,
     ikona:'M3 3h.1 M8 3h.1 M3 9h.1 M8 8h.1 M14 9h.1 M3 15h.1 M8 15h.1 M14 14h.1 M19 15h.1',
     kdy:({section, row}) => Boolean(section.indicatorTopic && row?.unit) && section.id !== 'vek',
     klice:(params, row) => [...new Set([...vyberKodu(params, row), ...(VYCHOZI[row.topic] || []), ...ZALOHA])],
     kresli,
-    metoda:'Každý malý graf pod diagonálou porovnává dva ukazatele: bod je stát, vodorovná osa patří ukazateli ve sloupci, svislá ukazateli v řádku. Na diagonále je název ukazatele a histogram jeho hodnot. Nad diagonálou je korelační koeficient: +1 znamená, že obě hodnoty rostou spolu, −1 že jedna roste a druhá klesá, kolem 0 vztah chybí; n je počet států s oběma hodnotami. U šikmých ukazatelů (např. HDP) se osa i koeficient počítají logaritmicky. Korelace neznamená příčinu.'
+    metoda:L('Každý malý graf pod diagonálou porovnává dva ukazatele: bod je stát, vodorovná osa patří ukazateli ve sloupci, svislá ukazateli v řádku. Na diagonále je název ukazatele a histogram jeho hodnot. Nad diagonálou je korelační koeficient: +1 znamená, že obě hodnoty rostou spolu, −1 že jedna roste a druhá klesá, kolem 0 vztah chybí; n je počet států s oběma hodnotami. U šikmých ukazatelů (např. HDP) se osa i koeficient počítají logaritmicky. Korelace neznamená příčinu.', 'Each small chart below the diagonal compares two indicators: a dot is a country, the horizontal axis belongs to the indicator in the column and the vertical axis to the indicator in the row. The diagonal holds the name of the indicator and a histogram of its values. Above the diagonal is the correlation coefficient: +1 means that both values rise together, −1 that one rises as the other falls, and around 0 there is no relationship; n is the number of countries with both values. For skewed indicators (such as GDP) the axis and the coefficient are logarithmic. Correlation does not mean causation.')
   });
 })();

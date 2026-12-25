@@ -4,6 +4,7 @@
 // Volby v adrese: bump-pocet, bump-skupina, bump-smer, bump-staty.
 (() => {
   const G = StatGrafy;
+  const {L, locale} = StatJazyk;
 
   function sirkaPanelu(panel) {
     const cs = getComputedStyle(panel);
@@ -28,7 +29,7 @@
     const nazvy = new Map(db.countries.map((c) => [c.code, c]));
     const dalsi = (params.get('bump-staty') || '').split(',').filter((c) => nazvy.has(c) && c !== prvni && c !== druhy).slice(0, 2);
     const veSkupine = (c) => skupina === 'svet' ? true : skupina === 'eu' ? Boolean(c.eu) : (c.eu ? 'evropa' : G.oblast(c.code)) === skupina;
-    const nazevSkupiny = skupina === 'svet' ? 'všech států' : skupina === 'eu' ? 'EU27' : G.oblastiNazvy[skupina];
+    const nazevSkupiny = skupina === 'svet' ? L('všech států', 'all countries') : skupina === 'eu' ? 'EU27' : G.oblastiNazvy[skupina];
 
     // ---------- Pořadí v každém roce ----------
     const data = new Map(); // rok → {mapa: kód → {rank, value, breakBefore, note}, n}
@@ -57,25 +58,26 @@
     const barvaCela = new Map(prvniVRoku.filter((c) => !barvaStatu.has(c)).slice(0, 3).map((c, i) => [c, volne[i]]).filter(([, b]) => b));
 
     // ---------- Ovládání ----------
-    const skupiny = [['', 'Všechny státy'], ['eu', 'EU27'], ...Object.entries(G.oblastiNazvy)];
+    const skupiny = [['', L('Všechny státy', 'All countries')], ['eu', 'EU27'], ...Object.entries(G.oblastiNazvy)];
     const vyberDalsiho = G.html('label', 'graf-vyber');
     const pick = G.html('span', 'pick'), sel = document.createElement('select');
-    sel.append(new Option(dalsi.length >= 2 ? 'Nejvýš dva další státy' : 'Vybrat stát…', ''));
+    sel.append(new Option(dalsi.length >= 2 ? L('Nejvýš dva další státy', 'Up to two more countries') : L('Vybrat stát…', 'Choose a country…'), ''));
     const kandidati = [...new Set([...prvniVRoku, ...[...data.get(rokVyberu)?.mapa.keys() || []]])].filter((c) => !barvaStatu.has(c));
-    for (const c of kandidati.sort((a, b) => nazvy.get(a).name.localeCompare(nazvy.get(b).name, 'cs'))) sel.append(new Option(nazvy.get(c).name, c));
+    for (const c of kandidati.sort((a, b) => nazvy.get(a).name.localeCompare(nazvy.get(b).name, locale))) sel.append(new Option(nazvy.get(c).name, c));
     sel.disabled = dalsi.length >= 2;
     sel.onchange = () => { if (sel.value) location.hash = href({'bump-staty':[...dalsi, sel.value].join(',')}); };
     pick.append(sel);
-    vyberDalsiho.append('Zvýraznit další ', pick);
+    vyberDalsiho.append(L('Zvýraznit další ', 'Highlight another '), pick);
     panel.append(G.lista(
-      G.prepinac('Počet', 'bump-pocet', [[null, '10'], ['15', '15'], ['20', '20']], pocet === 10 ? null : String(pocet), href),
-      G.vyber('Pořadí v rámci', 'bump-skupina', skupiny, skupina === 'svet' ? '' : skupina, href),
-      G.prepinac('První místo', 'bump-smer', [[null, 'Nejvyšší hodnota'], ['vzestupne', 'Nejnižší hodnota']], vzestupne ? 'vzestupne' : null, href),
+      G.prepinac(L('Počet', 'Number'), 'bump-pocet', [[null, '10'], ['15', '15'], ['20', '20']], pocet === 10 ? null : String(pocet), href),
+      G.vyber(L('Pořadí v rámci', 'Rank within'), 'bump-skupina', skupiny, skupina === 'svet' ? '' : skupina, href),
+      G.prepinac(L('První místo', 'First place'), 'bump-smer', [[null, L('Nejvyšší hodnota', 'Highest value')], ['vzestupne', L('Nejnižší hodnota', 'Lowest value')]], vzestupne ? 'vzestupne' : null, href),
       vyberDalsiho
     ));
-    ctx.heading('Pořadí v čase', ['prvních ' + pocet + ' ' + (skupina === 'svet' ? 'států' : 'v ' + (skupina === 'eu' ? 'EU27' : 'oblasti ' + G.oblastiNazvy[skupina])) + ' v roce ' + rokVyberu,
-      ...(vzestupne ? ['1. = nejnižší hodnota'] : []), roky[0] + '–' + roky.at(-1)].join(' · '));
-    if (!zobrazene.length || roky.length < 2) { panel.append(deps.node('p', 'Ve zvoleném období a skupině není dost údajů pro pořadí.')); return; }
+    ctx.heading(L('Pořadí v čase', 'Rank over time'), [L('prvních ' + pocet + ' ' + (skupina === 'svet' ? 'států' : 'v ' + (skupina === 'eu' ? 'EU27' : 'oblasti ' + G.oblastiNazvy[skupina])) + ' v roce ' + rokVyberu,
+      'Top ' + pocet + ' countries in ' + rokVyberu + (skupina === 'svet' ? '' : ' (' + nazevSkupiny + ')')),
+      ...(vzestupne ? [L('1. = nejnižší hodnota', '1 = lowest value')] : []), roky[0] + '–' + roky.at(-1)].join(' · '));
+    if (!zobrazene.length || roky.length < 2) { panel.append(deps.node('p', L('Ve zvoleném období a skupině není dost údajů pro pořadí.', 'There is not enough data for a ranking in this period and group.'))); return; }
 
     // ---------- Rozměry ----------
     const sirka = Math.max(280, sirkaPanelu(panel));
@@ -101,7 +103,7 @@
     const ram = G.html('div', 'bump-ram');
     const posuv = G.html('div', 'bump-posuv');
     const svg = G.svg('svg', {class:'graf-hlavni bump-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Pořadí v čase · ' + item.name + ' · ' + roky[0] + '–' + roky.at(-1)});
+      'aria-label':L('Pořadí v čase · ', 'Rank over time · ') + item.name + ' · ' + roky[0] + '–' + roky.at(-1)});
 
     // Mřížka: roky svisle, pořadí vodorovně.
     const mrizka = G.svg('g', {class:'graf-mrizka bump-mrizka'});
@@ -120,12 +122,12 @@
     const obsah = (c, i) => {
       const d = data.get(roky[i]), z = d.mapa.get(c);
       const out = [G.html('strong', '', nazvy.get(c).name + ' · ' + roky[i])];
-      if (!z) { out.push(G.html('span', '', 'Bez údaje')); return out; }
-      out.push(G.html('span', '', z.rank + '. místo z ' + d.n + ' (' + nazevSkupiny + ')'));
+      if (!z) { out.push(G.html('span', '', L('Bez údaje', 'No data'))); return out; }
+      out.push(G.html('span', '', L(z.rank + '. místo z ', 'rank ' + z.rank + ' of ') + d.n + ' (' + nazevSkupiny + ')'));
       const minule = i ? data.get(roky[i - 1]).mapa.get(c) : null;
       const posun = minule ? minule.rank - z.rank : null;
-      out.push(G.html('small', '', [hodnota(z.value), posun ? (posun > 0 ? '▲ o ' + posun : '▼ o ' + -posun) + ' proti ' + roky[i - 1] : posun === 0 ? 'beze změny pořadí' : '',
-        z.breakBefore ? 'zlom řady' : ''].filter(Boolean).join(' · ')));
+      out.push(G.html('small', '', [hodnota(z.value), posun ? (posun > 0 ? L('▲ o ', '▲ up ') + posun : L('▼ o ', '▼ down ') + -posun) + L(' proti ', ' from ') + roky[i - 1] : posun === 0 ? L('beze změny pořadí', 'same rank') : '',
+        z.breakBefore ? L('zlom řady', 'break in series') : ''].filter(Boolean).join(' · ')));
       return out;
     };
 
@@ -140,7 +142,8 @@
       const barva = barvaStatu.get(c), cela = barvaCela.get(c), body = roky.map((y, i) => ({i, z:data.get(y).mapa.get(c)}));
       const zmeny = {stat:c, ...(c === druhy ? {porovnat:null} : {})};
       const a = G.svg('a', {href:href(zmeny), class:'bump-stat' + (barva ? ' zvyrazneny' : cela ? ' na-cele' : ''), 'data-geo':c,
-        'aria-label':nazvy.get(c).name + ' · ' + (data.get(rokVyberu).mapa.get(c)?.rank ?? '–') + '. místo v roce ' + rokVyberu + ' · vybrat stát'});
+        'aria-label':nazvy.get(c).name + ' · ' + L((data.get(rokVyberu).mapa.get(c)?.rank ?? '–') + '. místo v roce ' + rokVyberu + ' · vybrat stát',
+          'rank ' + (data.get(rokVyberu).mapa.get(c)?.rank ?? '–') + ' in ' + rokVyberu + ' · select country')});
       a.style.setProperty('--barva', barva || cela || G.kontext);
       let d = '', dMimo = '';
       body.forEach(({i, z}) => {
@@ -162,8 +165,8 @@
         const z = body[idx].z;
         const vlevo = strana === 'zacatek';
         const y = yPoradi(z.rank);
-        const jmeno = zkrat(nazvy.get(c).name, uzky ? 11 : 20);
-        const text = vlevo ? z.rank + '. ' + jmeno : jmeno + ' ' + z.rank + '.';
+        const jmeno = zkrat(nazvy.get(c).name, uzky ? L(11, 10) : 20);
+        const text = vlevo ? z.rank + L('. ', ' ') + jmeno : jmeno + ' ' + z.rank + L('.', '');
         const x = vlevo ? xRok(idx) - 9 : xRok(idx) + 9;
         const t = G.svg('text', {class:'bump-popisek' + (barva ? ' silny' : ''), x, y:y + 4, 'text-anchor':vlevo ? 'end' : 'start'}, text);
         popisky[strana].push({t, y, x});
@@ -231,7 +234,7 @@
     // a upozornit, že starší roky jsou vlevo.
     if (W > sirka) {
       ram.classList.add('posuvny');
-      const nahled = G.html('p', 'bump-posun-napoveda', '← Starší roky jsou vlevo, graf posuneš do strany.');
+      const nahled = G.html('p', 'bump-posun-napoveda', L('← Starší roky jsou vlevo, graf posuneš do strany.', '← Earlier years are to the left, scroll the chart sideways.'));
       ram.before(nahled);
       const naKonec = () => { posuv.scrollLeft = posuv.scrollWidth; };
       naKonec();
@@ -248,12 +251,12 @@
       if (!zobrazene.includes(c)) continue;
       const p = G.html('span', 'bump-polozka');
       const vz = G.html('i'); vz.style.background = barva;
-      p.append(vz, nazvy.get(c).name + (c === prvni ? ' · vybraný' : c === druhy ? ' · porovnávaný' : ''));
+      p.append(vz, nazvy.get(c).name + (c === prvni ? L(' · vybraný', ' · selected') : c === druhy ? L(' · porovnávaný', ' · comparison') : ''));
       if (dalsi.includes(c)) {
         const x = document.createElement('a');
         x.href = href({'bump-staty':dalsi.filter((k) => k !== c).join(',') || null});
         x.textContent = '×'; x.className = 'bump-odebrat';
-        x.setAttribute('aria-label', 'Zrušit zvýraznění · ' + nazvy.get(c).name);
+        x.setAttribute('aria-label', L('Zrušit zvýraznění · ', 'Remove highlight · ') + nazvy.get(c).name);
         p.append(x);
       }
       leg.append(p);
@@ -261,30 +264,30 @@
     for (const [c, barva] of barvaCela) {
       const p = G.html('span', 'bump-polozka');
       const vz = G.html('i', 'na-cele'); vz.style.background = barva;
-      p.append(vz, nazvy.get(c).name + ' · ' + data.get(rokVyberu).mapa.get(c).rank + '. v roce ' + rokVyberu);
+      p.append(vz, nazvy.get(c).name + ' · ' + L(data.get(rokVyberu).mapa.get(c).rank + '. v roce ', 'rank ' + data.get(rokVyberu).mapa.get(c).rank + ' in ') + rokVyberu);
       leg.append(p);
     }
     const ost = G.html('span', 'bump-polozka'); const vz = G.html('i', 'ostatni'); vz.style.background = G.kontext;
-    ost.append(vz, 'Ostatní státy'); leg.append(ost);
-    if (mimoPotreba) { const m = G.html('span', 'bump-polozka'); m.append(G.html('i', 'mimo'), 'Pod ' + pocet + '. místem (pod čarou, zhuštěně)'); leg.append(m); }
-    for (const c of zvyrazneni) if (!zobrazene.includes(c)) leg.append(G.html('span', 'bump-polozka tiche', nazvy.get(c).name + ' · bez údaje ve skupině'));
+    ost.append(vz, L('Ostatní státy', 'Other countries')); leg.append(ost);
+    if (mimoPotreba) { const m = G.html('span', 'bump-polozka'); m.append(G.html('i', 'mimo'), L('Pod ' + pocet + '. místem (pod čarou, zhuštěně)', 'Below rank ' + pocet + ' (under the line, compressed)')); leg.append(m); }
+    for (const c of zvyrazneni) if (!zobrazene.includes(c)) leg.append(G.html('span', 'bump-polozka tiche', nazvy.get(c).name + L(' · bez údaje ve skupině', ' · no data in the group')));
     panel.append(leg);
     const pozn = [];
-    if (rokVyberu !== roky.at(-1)) pozn.push('výběr podle roku ' + rokVyberu + ', pozdější roky mají méně údajů');
-    pozn.push(matchMedia('(pointer: coarse)').matches ? 'druhým klepnutím na čáru vybereš stát' : 'šipkami ← → procházíš roky, ↑ ↓ státy');
+    if (rokVyberu !== roky.at(-1)) pozn.push(L('výběr podle roku ' + rokVyberu + ', pozdější roky mají méně údajů', 'selection based on ' + rokVyberu + ', later years have less data'));
+    pozn.push(matchMedia('(pointer: coarse)').matches ? L('druhým klepnutím na čáru vybereš stát', 'tap a line twice to select the country') : L('šipkami ← → procházíš roky, ↑ ↓ státy', 'use ← → to move between years, ↑ ↓ between countries'));
     panel.append(G.html('p', 'bump-poznamka', pozn.join(' · ')));
 
-    ctx.csvButton([['Stát', 'Kód', 'Rok', 'Hodnota', 'Pořadí', 'Počet států ve skupině'],
+    ctx.csvButton([[L('Stát', 'Country'), L('Kód', 'Code'), L('Rok', 'Year'), L('Hodnota', 'Value'), L('Pořadí', 'Rank'), L('Počet států ve skupině', 'Countries in the group')],
       ...vPoradi.flatMap((c) => roky.map((y) => { const z = data.get(y).mapa.get(c); return [nazvy.get(c).name, c, y, z?.value ?? null, z?.rank ?? null, data.get(y).n]; }))],
     'poradi-v-case-' + item.code + '-' + roky[0] + '-' + roky.at(-1));
   }
 
   G.registruj({
-    id:'poradi-cas', nazev:'Pořadí v čase', rada:true, poradi:31,
+    id:'poradi-cas', nazev:L('Pořadí v čase', 'Rank over time'), rada:true, poradi:31,
     ikona:'M2 4l6 5 6-5 6 3 M2 14l6-5 6 5 6-3',
     // Když se o první místo dělí víc než deset států, pořadí nic neukáže.
     kdy:({section, naPrvnim}) => section.id !== 'vek' && !(naPrvnim > 10),
     kresli,
-    metoda:'Každá čára sleduje pořadí jednoho státu ve zvolené skupině; nahoře je první místo. Zobrazí se státy, které byly v rozhodujícím roce (poslední rok s dostatkem údajů) mezi prvními, a navíc vybraný, porovnávaný a další zvýrazněné státy. Tři státy na čele mají vlastní barvu, ostatní jsou šedé; každá čára má na obou koncích název a pořadí. Pod vodorovnou hranicí jsou roky, kdy stát z prvních míst vypadl. Chybějící rok nebo zlom řady čáru přeruší. Pořadí se počítá jen ze států s údajem v daném roce, takže se počet států mezi roky může lišit. Najetím nebo šipkami zobrazíš hodnotu a pořadí; kliknutím stát vybereš.'
+    metoda:L('Každá čára sleduje pořadí jednoho státu ve zvolené skupině; nahoře je první místo. Zobrazí se státy, které byly v rozhodujícím roce (poslední rok s dostatkem údajů) mezi prvními, a navíc vybraný, porovnávaný a další zvýrazněné státy. Tři státy na čele mají vlastní barvu, ostatní jsou šedé; každá čára má na obou koncích název a pořadí. Pod vodorovnou hranicí jsou roky, kdy stát z prvních míst vypadl. Chybějící rok nebo zlom řady čáru přeruší. Pořadí se počítá jen ze států s údajem v daném roce, takže se počet států mezi roky může lišit. Najetím nebo šipkami zobrazíš hodnotu a pořadí; kliknutím stát vybereš.', 'Each line follows the rank of one country in the chosen group; first place is at the top. The chart shows the countries that were at the top in the deciding year (the latest year with enough data), plus the selected, comparison and other highlighted countries. The three leading countries have their own colour and the rest are grey; each line has a name and rank at both ends. Below the horizontal line are the years in which a country dropped out of the top places. A missing year or a break in series interrupts the line. Ranks are based only on countries with data in the given year, so the number of countries can differ between years. Hover or use the arrow keys to see the value and rank; click to select the country.')
   });
 })();

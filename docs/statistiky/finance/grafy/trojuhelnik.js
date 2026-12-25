@@ -8,9 +8,10 @@
 // troj-oblast (zvýrazněná oblast světa).
 (() => {
   const G = StatGrafy;
-  const des = (v, d = 1) => new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:d, maximumFractionDigits:d}).format(v);
-  const pct = (v, d = 1) => Number.isFinite(v) ? des(v, d) + ' %' : '—';
-  const cela = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:1});
+  const {L, locale} = StatJazyk;
+  const des = (v, d = 1) => new Intl.NumberFormat(locale, {minimumFractionDigits:d, maximumFractionDigits:d}).format(v);
+  const pct = (v, d = 1) => Number.isFinite(v) ? des(v, d) + L(' %', '%') : '—';
+  const cela = new Intl.NumberFormat(locale, {maximumFractionDigits:1});
   const R3 = Math.sqrt(3) / 2;
 
   // Sady tří složek. hodnoty(cells) vrací tři čísla v % (null = chybí).
@@ -23,17 +24,17 @@
     return z == null || a == null ? [null, null, null] : [z, a - z, 100 - a];
   };
   const SADY = {
-    vek:{nazev:'Věková skladba', popisek:'Věk', klice:['deti', 'vek-15-64', 'seniori'], celek:'obyvatel',
-      slozky:['Děti 0–14', '15–64 let', 'Senioři 65+'], kratke:['0–14', '15–64', '65+'],
+    vek:{nazev:L('Věková skladba', 'Age structure'), popisek:L('Věk', 'Age'), klice:['deti', 'vek-15-64', 'seniori'], celek:L('obyvatel', 'the population'),
+      slozky:[L('Děti 0–14', 'Children 0–14'), L('15–64 let', 'Ages 15–64'), L('Senioři 65+', 'Older people 65+')], kratke:['0–14', '15–64', '65+'],
       hodnoty:(cells) => ['deti', 'vek-15-64', 'seniori'].map((k) => hodnota(cells, k))},
-    prace:{nazev:'Lidé od 15 let podle vztahu k práci', popisek:'Práce', klice:['zamestnanost', 'aktivita'], celek:'lidí od 15 let',
-      slozky:['Zaměstnaní', 'Nezaměstnaní', 'Mimo pracovní sílu'], kratke:['Zaměstnaní', 'Nezaměstnaní', 'Mimo prac. sílu'],
+    prace:{nazev:L('Lidé od 15 let podle vztahu k práci', 'People aged 15 and over by labour market status'), popisek:L('Práce', 'Work'), klice:['zamestnanost', 'aktivita'], celek:L('lidí od 15 let', 'people aged 15 and over'),
+      slozky:[L('Zaměstnaní', 'Employed'), L('Nezaměstnaní', 'Unemployed'), L('Mimo pracovní sílu', 'Outside the labour force')], kratke:[L('Zaměstnaní', 'Employed'), L('Nezaměstnaní', 'Unemployed'), L('Mimo prac. sílu', 'Inactive')],
       hodnoty:odvozena('zamestnanost', 'aktivita'),
-      poznamka:'Nezaměstnaní = míra ekonomické aktivity − míra zaměstnanosti. Mimo pracovní sílu (studující, důchodci, v domácnosti) = 100 % − míra aktivity.'},
-    'prace-zen':{nazev:'Ženy od 15 let podle vztahu k práci', popisek:'Práce žen', klice:['zamestnanost-zen', 'aktivita-zen'], celek:'žen od 15 let',
-      slozky:['Zaměstnané', 'Nezaměstnané', 'Mimo pracovní sílu'], kratke:['Zaměstnané', 'Nezaměstnané', 'Mimo prac. sílu'],
+      poznamka:L('Nezaměstnaní = míra ekonomické aktivity − míra zaměstnanosti. Mimo pracovní sílu (studující, důchodci, v domácnosti) = 100 % − míra aktivity.', 'Unemployed = labour force participation rate − employment rate. Outside the labour force (students, pensioners, homemakers) = 100% − participation rate.')},
+    'prace-zen':{nazev:L('Ženy od 15 let podle vztahu k práci', 'Women aged 15 and over by labour market status'), popisek:L('Práce žen', 'Women’s work'), klice:['zamestnanost-zen', 'aktivita-zen'], celek:L('žen od 15 let', 'women aged 15 and over'),
+      slozky:[L('Zaměstnané', 'Employed'), L('Nezaměstnané', 'Unemployed'), L('Mimo pracovní sílu', 'Outside the labour force')], kratke:[L('Zaměstnané', 'Employed'), L('Nezaměstnané', 'Unemployed'), L('Mimo prac. sílu', 'Inactive')],
       hodnoty:odvozena('zamestnanost-zen', 'aktivita-zen'),
-      poznamka:'Nezaměstnané = míra ekonomické aktivity žen − míra zaměstnanosti žen. Mimo pracovní sílu = 100 % − míra aktivity žen.'}
+      poznamka:L('Nezaměstnané = míra ekonomické aktivity žen − míra zaměstnanosti žen. Mimo pracovní sílu = 100 % − míra aktivity žen.', 'Unemployed = female labour force participation rate − female employment rate. Outside the labour force = 100% − female participation rate.')}
   };
   const sadaRadku = (code) => Object.keys(SADY).find((k) => SADY[k].klice.includes(code));
   const zvolenaSada = (params, row) => SADY[params.get('troj-sada')] ? params.get('troj-sada') : sadaRadku(row?.code) || 'vek';
@@ -90,8 +91,8 @@
     };
     const sadyNav = G.html('div', 'graf-prepinac');
     sadyNav.setAttribute('role', 'group');
-    sadyNav.setAttribute('aria-label', 'Sada');
-    sadyNav.append(G.html('span', 'graf-prepinac-nazev', 'Sada'));
+    sadyNav.setAttribute('aria-label', L('Sada', 'Data set'));
+    sadyNav.append(G.html('span', 'graf-prepinac-nazev', L('Sada', 'Data set')));
     for (const id of Object.keys(SADY)) {
       const a = document.createElement('a');
       a.href = href({'troj-sada':id === sadaRadku(ctx.item.code) ? null : id, ...odkazSady(id)});
@@ -105,25 +106,25 @@
     ctx.heading(sada.nazev, '');
     const titulek = panel.querySelector('.visual-caption');
     panel.append(G.lista(sadyNav,
-      G.prepinac('Rozsah', 'troj-vyrez', [[null, 'Celý trojúhelník'], ['data', 'Jen oblast s daty']], vyrez ? 'data' : null, href),
-      G.prepinac('Velikost bodu', 'troj-velikost', [[null, 'Stejná'], ['obyvatele', 'Podle obyvatel']], sObyvateli ? 'obyvatele' : null, href),
-      G.vyber('Zvýraznit oblast', 'troj-oblast', [[null, 'Žádná'], ...Object.entries(G.oblastiNazvy)], oblast, href)));
+      G.prepinac(L('Rozsah', 'Range'), 'troj-vyrez', [[null, L('Celý trojúhelník', 'Whole triangle')], ['data', L('Jen oblast s daty', 'Only the area with data')]], vyrez ? 'data' : null, href),
+      G.prepinac(L('Velikost bodu', 'Dot size'), 'troj-velikost', [[null, L('Stejná', 'Equal')], ['obyvatele', L('Podle obyvatel', 'By population')]], sObyvateli ? 'obyvatele' : null, href),
+      G.vyber(L('Zvýraznit oblast', 'Highlight region'), 'troj-oblast', [[null, L('Žádná', 'None')], ...Object.entries(G.oblastiNazvy)], oblast, href)));
 
-    if (!roky.length) { panel.append(G.html('p', '', 'Ve výběru nemá žádný stát údaje za všechny tři složky.')); return; }
+    if (!roky.length) { panel.append(G.html('p', '', L('Ve výběru nemá žádný stát údaje za všechny tři složky.', 'No country in the selection has data for all three components.'))); return; }
 
-    const navod = G.html('p', 'troj-navod', 'Každý bod je stát. Tři podíly dávají dohromady 100 %. Čím blíž je bod k rohu, tím větší podíl té složky. ' +
-      'Hodnotu odečteš po tenkých čarách k popiskům na straně, šipka ukazuje směr růstu.');
+    const navod = G.html('p', 'troj-navod', L('Každý bod je stát. Tři podíly dávají dohromady 100 %. Čím blíž je bod k rohu, tím větší podíl té složky. ', 'Each dot is a country. The three shares add up to 100%. The closer a dot is to a corner, the larger that share. ') +
+      L('Hodnotu odečteš po tenkých čarách k popiskům na straně, šipka ukazuje směr růstu.', 'Follow the thin lines to the labels on the side to read a value; the arrow shows the direction of increase.'));
     panel.append(navod);
 
     // Rok: tlačítko přehrávání a posuvník.
     const casy = G.html('div', 'troj-roky');
-    const prehrat = G.html('button', 'troj-prehrat', 'Přehrát');
+    const prehrat = G.html('button', 'troj-prehrat', L('Přehrát', 'Play'));
     prehrat.type = 'button';
-    prehrat.setAttribute('aria-label', 'Přehrát vývoj po letech');
+    prehrat.setAttribute('aria-label', L('Přehrát vývoj po letech', 'Play the change over the years'));
     const posuvnik = document.createElement('input');
     posuvnik.type = 'range'; posuvnik.min = 0; posuvnik.max = roky.length - 1; posuvnik.step = 1;
     posuvnik.value = roky.indexOf(rok);
-    posuvnik.setAttribute('aria-label', 'Rok');
+    posuvnik.setAttribute('aria-label', L('Rok', 'Year'));
     const vystup = G.html('output', 'troj-rok', rok);
     casy.append(prehrat, posuvnik, vystup, G.html('span', 'troj-meze', roky[0] + '–' + roky.at(-1)));
     if (roky.length > 1) panel.append(casy);
@@ -163,11 +164,11 @@
         d.append(b, ' ' + n);
         radky.push(d);
       });
-      if (p.prepocteno) radky.push(G.html('small', '', 'Zveřejněné údaje dávají ' + pct(p.soucet) + ' (' + sada.kratke.map((n, k) => n + ' ' + pct(p.v[k])).join(', ') +
-        '), proto jsou přepočtené na 100 %.'));
+      if (p.prepocteno) radky.push(G.html('small', '', L('Zveřejněné údaje dávají ', 'The published figures add up to ') + pct(p.soucet) + ' (' + sada.kratke.map((n, k) => n + ' ' + pct(p.v[k])).join(', ') +
+        L('), proto jsou přepočtené na 100 %.', '), so they are rescaled to 100%.')));
       const l = sObyvateli ? lidi(r, kod) : null;
-      if (l) radky.push(G.html('small', '', 'Obyvatel ' + cela.format(l) + ' mil.'));
-      radky.push(G.html('small', '', G.oblastiNazvy[G.oblast(kod)] || 'Jiná oblast'));
+      if (l) radky.push(G.html('small', '', L('Obyvatel ' + cela.format(l) + ' mil.', 'Population ' + cela.format(l) + ' million')));
+      radky.push(G.html('small', '', G.oblastiNazvy[G.oblast(kod)] || L('Jiná oblast', 'Other region')));
       return radky;
     }
     const popisText = (kod, p, r) => popis(kod, p, r).map((e) => e.textContent).join(' · ');
@@ -192,13 +193,13 @@
       const platne = [...mapa.entries()].filter(([, p]) => p && !p.chyba);
       const chybi = [...mapa.values()].filter((p) => !p).length, chybne = [...mapa.values()].filter((p) => p?.chyba).length;
       const prepoctene = platne.filter(([, p]) => p.prepocteno).length;
-      titulek.textContent = ['Podíl ' + sada.celek + ' · ' + rok, 'Států · ' + platne.length,
-        chybi ? 'bez úplných údajů ' + chybi : '', chybne ? 'nesouhlasné údaje ' + chybne : '',
-        prepoctene ? 'přepočteno na 100 % · ' + prepoctene : ''].filter(Boolean).join(' · ');
+      titulek.textContent = [L('Podíl ', 'Share of ') + sada.celek + ' · ' + rok, L('Států · ', 'Countries · ') + platne.length,
+        chybi ? L('bez úplných údajů ', 'incomplete data: ') + chybi : '', chybne ? L('nesouhlasné údaje ', 'inconsistent data: ') + chybne : '',
+        prepoctene ? L('přepočteno na 100 % · ', 'rescaled to 100% · ') + prepoctene : ''].filter(Boolean).join(' · ');
       vystup.textContent = rok;
 
       const svg = G.svg('svg', {class:'graf-hlavni troj-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-        'aria-label':sada.nazev + ' v trojúhelníku · ' + rok + ' · ' + sada.slozky.join(', ')});
+        'aria-label':sada.nazev + L(' v trojúhelníku · ', ' in a ternary plot · ') + rok + ' · ' + sada.slozky.join(', ')});
       const obrys = 'M' + A + 'L' + B + 'L' + C + 'Z';
       svg.append(G.svg('path', {d:obrys, class:'troj-pozadi'}));
 
@@ -237,7 +238,7 @@
       // Rohy ve výřezu: kolik procent znamená roh (v celém trojúhelníku je to 100 %).
       const rohy = G.svg('g', {class:'troj-rohy', 'aria-hidden':'true'});
       if (vyrez) {
-        const roh = (k, x, y, kotva) => rohy.append(G.svg('text', {x, y, 'text-anchor':kotva}, 'roh: ' + sada.kratke[k] + ' ' + Math.round(min[k] + S) + ' %'));
+        const roh = (k, x, y, kotva) => rohy.append(G.svg('text', {x, y, 'text-anchor':kotva}, L('roh: ', 'corner: ') + sada.kratke[k] + ' ' + Math.round(min[k] + S) + L(' %', '%')));
         roh(0, Math.max(4, A[0] - 30), A[1] + odsazeni + 22, 'start');
         roh(1, Math.min(W - 4, B[0] + 30), B[1] + odsazeni + 22, 'end');
         roh(2, C[0], C[1] - 10, 'middle');
@@ -311,17 +312,17 @@
       const prvky = [klic(ctx.primary.country.name, G.barvyRad[0])];
       if (peer) prvky.push(klic(ctx.peer.name, G.barvyRad[1]));
       if (oblast) prvky.push(klic(G.oblastiNazvy[oblast], G.barvyRad[2]));
-      prvky.push(klic(oblast ? 'Ostatní státy' : 'Další státy', G.kontext));
-      if (roky.length > 1) prvky.push(klic('Dráha ' + roky[0] + '–' + roky.at(-1), G.barvyRad[0], 'is-draha'));
-      if (sObyvateli) prvky.push(G.html('span', 'troj-klic-text', 'Plocha bodu = počet obyvatel'));
+      prvky.push(klic(oblast ? L('Ostatní státy', 'Other countries') : L('Další státy', 'Other countries'), G.kontext));
+      if (roky.length > 1) prvky.push(klic(L('Dráha ', 'Path ') + roky[0] + '–' + roky.at(-1), G.barvyRad[0], 'is-draha'));
+      if (sObyvateli) prvky.push(G.html('span', 'troj-klic-text', L('Plocha bodu = počet obyvatel', 'Dot area = population')));
       legenda.replaceChildren(...prvky);
     }
 
     // Poznámka pod grafem
     const casti = [];
     if (sada.poznamka) casti.push(sada.poznamka);
-    if (vyrez) casti.push('Výřez ukazuje jen část trojúhelníku, kde leží státy; rohy výřezu nejsou 100 %.');
-    casti.push('Pokud zveřejněné podíly nedávají 98–102 %, jsou přepočtené na 100 % a bublina to uvádí.');
+    if (vyrez) casti.push(L('Výřez ukazuje jen část trojúhelníku, kde leží státy; rohy výřezu nejsou 100 %.', 'The view shows only the part of the triangle where countries lie; its corners are not 100%.'));
+    casti.push(L('Pokud zveřejněné podíly nedávají 98–102 %, jsou přepočtené na 100 % a bublina to uvádí.', 'If the published shares do not add up to between 98% and 102%, they are rescaled to 100% and the tooltip says so.'));
     pozn.textContent = casti.join(' ');
 
     nakresli();
@@ -334,33 +335,33 @@
     posuvnik.addEventListener('change', prejdi);
     const konec = () => {
       zastav = null;
-      prehrat.textContent = 'Přehrát';
-      prehrat.setAttribute('aria-label', 'Přehrát vývoj po letech');
+      prehrat.textContent = L('Přehrát', 'Play');
+      prehrat.setAttribute('aria-label', L('Přehrát vývoj po letech', 'Play the change over the years'));
     };
     prehrat.onclick = () => {
       if (zastav) { zastav(); konec(); prejdi(); return; }
-      prehrat.textContent = 'Zastavit';
-      prehrat.setAttribute('aria-label', 'Zastavit přehrávání');
+      prehrat.textContent = L('Zastavit', 'Stop');
+      prehrat.setAttribute('aria-label', L('Zastavit přehrávání', 'Stop playback'));
       zastav = G.prehravej(roky, rok, 800, (r) => {
         if (!plocha.isConnected) { zastav?.(); return; }
         rok = r; posuvnik.value = roky.indexOf(r); nakresli();
       }, () => { konec(); if (plocha.isConnected) prejdi(); });
     };
 
-    const csv = [['Rok', 'Stát', 'Oblast', ...sada.slozky.map((n) => n + ' (%)'), 'Součet (%)', 'Přepočteno na 100 %']];
+    const csv = [[L('Rok', 'Year'), L('Stát', 'Country'), L('Oblast', 'Region'), ...sada.slozky.map((n) => n + ' (%)'), L('Součet (%)', 'Sum (%)'), L('Přepočteno na 100 %', 'Rescaled to 100%')]];
     for (const r of roky) for (const [kod, p] of data.get(r)) {
-      if (p && !p.chyba) csv.push([r, jmeno.get(kod), G.oblastiNazvy[G.oblast(kod)] || 'Jiná', ...p.v, p.soucet, p.prepocteno ? 'ano' : 'ne']);
+      if (p && !p.chyba) csv.push([r, jmeno.get(kod), G.oblastiNazvy[G.oblast(kod)] || L('Jiná', 'Other'), ...p.v, p.soucet, p.prepocteno ? L('ano', 'yes') : L('ne', 'no')]);
     }
     ctx.csvButton(csv, 'trojuhelnik-' + sadaId);
   }
 
   G.registruj({
-    id:'trojuhelnik', nazev:'Trojúhelník', poradi:62, filtr:true,
+    id:'trojuhelnik', nazev:L('Trojúhelník', 'Ternary plot'), poradi:62, filtr:true,
     ikona:'M11 2L20 17H2Z M8 12h.1 M12 10h.1 M13 14h.1',
     kdy:({row, time}) => !time && Boolean(sadaRadku(row?.code)),
     klice:(params, row) => [...SADY[zvolenaSada(params, row)].klice, ...(velikostObyvatel(params) ? ['obyvatele'] : [])],
     kresli,
-    metoda:'Každý bod je jeden stát a jeho tři podíly, které dávají dohromady 100 %. Čím blíž je bod k rohu, tím větší podíl té složky; hodnotu odečteš po čarách mřížky k popiskům strany, šipka ukazuje směr růstu. ' +
-      'Přehrát projde roky a čára ukáže dráhu vybraného státu. Kliknutím na bod vybereš stát ke srovnání.'
+    metoda:L('Každý bod je jeden stát a jeho tři podíly, které dávají dohromady 100 %. Čím blíž je bod k rohu, tím větší podíl té složky; hodnotu odečteš po čarách mřížky k popiskům strany, šipka ukazuje směr růstu. ', 'Each dot is one country and its three shares, which add up to 100%. The closer a dot is to a corner, the larger that share; follow the grid lines to the labels on the side to read a value, and the arrow shows the direction of increase. ') +
+      L('Přehrát projde roky a čára ukáže dráhu vybraného státu. Kliknutím na bod vybereš stát ke srovnání.', 'Play runs through the years and a line shows the path of the selected country. Click a dot to choose a country for comparison.')
   });
 })();

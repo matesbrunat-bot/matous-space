@@ -7,12 +7,13 @@
 // profil-tecky=ne (jen pruh a medián).
 (() => {
   const G = StatGrafy;
-  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
-  const celaCisla = new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:0});
+  const {L, locale, mnozne} = StatJazyk;
+  const cislo = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
+  const celaCisla = new Intl.NumberFormat(locale, {maximumFractionDigits:0});
   const zkrat = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
-  const ctyri = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
+  const ctyri = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
   // Krátká hodnota do pravého sloupce (jednotka je pod názvem řádku).
-  const kratce = (v, row) => minus((Math.abs(v) >= 1000 ? celaCisla : ctyri).format(v)) + (!row.unit || row.unit.startsWith('%') ? ' %' : '');
+  const kratce = (v, row) => minus((Math.abs(v) >= 1000 ? celaCisla : ctyri).format(v)) + (!row.unit || row.unit.startsWith('%') ? L(' %', '%') : '');
   const minus = (t) => String(t).replace(/-(?=\d)/g, '−');
   const sirkaTextu = (t, px) => String(t).length * px * .56;
 
@@ -84,25 +85,25 @@
     const tecky = params.get('profil-tecky') !== 'ne';
     const radkyTematu = section.rows.filter((r) => r.unit && r.code);
     const chybi = radkyTematu.filter((r) => !Object.values(ctx.db.indicatorData).some((s) => Object.values(s).some((c) => c[r.code])));
-    ctx.heading('Profil státu', [ctx.country.name, section.name, year].join(' · '));
+    ctx.heading(L('Profil státu', 'Country profile chart'), [ctx.country.name, section.name, year].join(' · '));
     // První kreslení: klice() ještě neznal ukazatele tématu, data se dotáhnou překreslením.
     if (chybi.length && !vyzadano.has(section.id)) {
       vyzadano.add(section.id);
-      panel.append(G.html('p', 'visual-unit', 'Načítám ukazatele tématu…'));
+      panel.append(G.html('p', 'visual-unit', L('Načítám ukazatele tématu…', 'Loading the indicators of this topic…')));
       setTimeout(() => G.prekresli(), 0);
       return;
     }
 
     panel.append(G.lista(
-      G.prepinac('Osa', 'profil-osa', [[null, 'Hodnoty'], ['percentil', 'Percentily 0–100']], percentily ? 'percentil' : null, deps.href),
-      G.prepinac('Srovnat s', 'profil-skupina', [[null, 'Svět'], ['eu', 'EU27']], jenEu ? 'eu' : null, deps.href),
-      G.prepinac('Státy', 'profil-tecky', [[null, 'Tečky'], ['ne', 'Jen pruh']], tecky ? null : 'ne', deps.href)));
+      G.prepinac(L('Osa', 'Axis'), 'profil-osa', [[null, L('Hodnoty', 'Values')], ['percentil', L('Percentily 0–100', 'Percentiles 0–100')]], percentily ? 'percentil' : null, deps.href),
+      G.prepinac(L('Srovnat s', 'Compare with'), 'profil-skupina', [[null, L('Svět', 'World')], ['eu', 'EU27']], jenEu ? 'eu' : null, deps.href),
+      G.prepinac(L('Státy', 'Countries'), 'profil-tecky', [[null, L('Tečky', 'Dots')], ['ne', L('Jen pruh', 'Range only')]], tecky ? null : 'ne', deps.href)));
 
     const staty = ctx.db.countries.filter((c) => !jenEu || c.eu === true);
     const radky = radkyTematu.map((r) => radekUkazatele(ctx, r, staty));
     const sData = radky.filter((r) => r.rok && r.n);
     if (!sData.length) {
-      panel.append(G.html('p', '', 'Pro rok ' + year + ' chybějí v tomto tématu údaje.'));
+      panel.append(G.html('p', '', L('Pro rok ' + year + ' chybějí v tomto tématu údaje.', 'This topic has no data for ' + year + '.')));
       return;
     }
 
@@ -117,7 +118,7 @@
     const horni = percentily ? 26 : 6;
     const H = horni + radky.length * rh + 6;
     const svg = G.svg('svg', {class:'graf-hlavni profil-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Profil státu ' + ctx.country.name + ' v tématu ' + section.name + ' · ' + year});
+      'aria-label':L('Profil státu ' + ctx.country.name + ' v tématu ' + section.name, 'Country profile of ' + ctx.country.name + ' · ' + section.name) + ' · ' + year});
     plocha.append(svg);
 
     // Společná percentilová osa.
@@ -127,7 +128,7 @@
       for (const p of [0, 10, 25, 50, 75, 90, 100]) {
         if (narrow && (p === 25 || p === 75)) continue;
         osa.append(G.svg('line', {x1:px(p), x2:px(p), y1:horni - 6, y2:H - 4, class:p === 50 ? 'nula' : null}));
-        osa.append(G.svg('text', {x:px(p), y:horni - 10, 'text-anchor':'middle', class:'profil-znacka'}, p + '.'));
+        osa.append(G.svg('text', {x:px(p), y:horni - 10, 'text-anchor':'middle', class:'profil-znacka'}, p + L('.', '')));
       }
       svg.append(osa);
     }
@@ -135,20 +136,21 @@
     const bub = G.bublina(plocha);
     const hodn = (v, row) => minus(deps.chartValue(v, row));
     const odkaz = (r) => deps.href({ukazatel:section.id + '.' + r.code, typ:null});
-    const polohaText = (b, d) => b ? b.poradi + '. z ' + d.n : '—';
+    const polohaText = (b, d) => b ? b.poradi + L('. z ', ' of ') + d.n : '—';
     const obsahStatu = (b, d) => [G.html('strong', '', b.country.name),
       G.html('span', 'mono', hodn(b.v, d.row)), G.html('br'),
-      G.html('small', '', [b.poradi + '. z ' + d.n + ' (od nejvyšší hodnoty)', 'percentil ' + celaCisla.format(b.percentil), d.rok].join(' · '))];
+      G.html('small', '', [L(b.poradi + '. z ' + d.n + ' (od nejvyšší hodnoty)', 'rank ' + b.poradi + ' of ' + d.n + ' (highest value first)'), L('percentil ', 'percentile ') + celaCisla.format(b.percentil), d.rok].join(' · '))];
     const obsahRadku = (d) => {
       const casti = [G.html('strong', '', d.row.name)];
-      if (!d.rok) return [...casti, G.html('small', '', 'Bez údaje do roku ' + year)];
+      if (!d.rok) return [...casti, G.html('small', '', L('Bez údaje do roku ', 'No data up to ') + year)];
       for (const b of [d.prvni, d.druhy].filter(Boolean)) {
-        casti.push(G.html('span', 'mono', b.country.name + ': ' + hodn(b.v, d.row) + ' · ' + b.poradi + '. z ' + d.n), G.html('br'));
+        casti.push(G.html('span', 'mono', b.country.name + ': ' + hodn(b.v, d.row) + ' · ' + b.poradi + L('. z ', ' of ') + d.n), G.html('br'));
       }
-      if (!d.prvni) casti.push(G.html('span', 'mono', ctx.country.name + ': bez údaje'), G.html('br'));
-      casti.push(G.html('small', '', ['Medián ' + hodn(d.median, d.row), '10.–90. percentil ' + hodn(d.p10, d.row) + ' až ' + hodn(d.p90, d.row),
-        'rok ' + d.rok, d.orez && (d.orez[0] || d.orez[1]) ? 'mimo osu ' + (d.orez[0] + d.orez[1]) + ' odlehlých států (u kraje)' : '',
-        'klik otevře ukazatel'].filter(Boolean).join(' · ')));
+      if (!d.prvni) casti.push(G.html('span', 'mono', ctx.country.name + L(': bez údaje', ': no data')), G.html('br'));
+      casti.push(G.html('small', '', [L('Medián ', 'Median ') + hodn(d.median, d.row), L('10.–90. percentil ', '10th–90th percentile ') + hodn(d.p10, d.row) + L(' až ', ' to ') + hodn(d.p90, d.row),
+        L('rok ', 'year ') + d.rok, d.orez && (d.orez[0] || d.orez[1]) ? L('mimo osu ' + (d.orez[0] + d.orez[1]) + ' odlehlých států (u kraje)',
+          'beyond the axis: ' + (d.orez[0] + d.orez[1]) + mnozne(d.orez[0] + d.orez[1], [], [' outlying country', ' outlying countries']) + ' (at the edge)') : '',
+        L('klik otevře ukazatel', 'click to open the indicator')].filter(Boolean).join(' · ')));
       return casti;
     };
 
@@ -158,7 +160,7 @@
       const pasY = narrow ? y + rh * .62 : y + rh / 2;
       const aktivni = d.row.code === ctx.item.code;
       const a = G.svg('a', {href:odkaz(d.row), class:'profil-radek' + (aktivni ? ' aktivni' : '') + (d.rok ? '' : ' prazdny'),
-        'aria-label':d.row.name + ': ' + (d.prvni ? ctx.country.name + ' ' + hodn(d.prvni.v, d.row) + ', ' + polohaText(d.prvni, d) + ' (' + d.rok + ')' : 'bez údaje') +
+        'aria-label':d.row.name + ': ' + (d.prvni ? ctx.country.name + ' ' + hodn(d.prvni.v, d.row) + ', ' + polohaText(d.prvni, d) + ' (' + d.rok + ')' : L('bez údaje', 'no data')) +
           (d.druhy ? '; ' + d.druhy.country.name + ' ' + hodn(d.druhy.v, d.row) + ', ' + polohaText(d.druhy, d) : '')});
       a.dataset.kod = d.row.code;
       if (aktivni) a.setAttribute('aria-current', 'true');
@@ -167,7 +169,7 @@
 
       // Název a hodnota.
       const vpravo = d.prvni ? kratce(d.prvni.v, d.row) : '—';
-      const poradi = d.prvni ? polohaText(d.prvni, d) + (d.rok !== year ? ' · ' + d.rok : '') : d.rok ? 'bez údaje' : '';
+      const poradi = d.prvni ? polohaText(d.prvni, d) + (d.rok !== year ? ' · ' + d.rok : '') : d.rok ? L('bez údaje', 'no data') : '';
       if (narrow) {
         const pravySirka = Math.max(sirkaTextu(vpravo, 12.5), sirkaTextu(poradi, 11)) + 6;
         a.append(G.svg('text', {x:8, y:y + 16, class:'profil-nazev'}, zkrat(d.row.name, Math.max(16, Math.floor((W - pravySirka - 16) / 6.9)))));
@@ -182,7 +184,7 @@
         a.append(G.svg('text', {x:W - 6, y:pasY + 12, 'text-anchor':'end', class:'profil-poradi'}, poradi));
       }
       if (!d.rok) {
-        a.append(G.svg('text', {x:(x0 + x1) / 2, y:pasY + 4, 'text-anchor':'middle', class:'profil-chybi'}, 'Bez údaje do roku ' + year));
+        a.append(G.svg('text', {x:(x0 + x1) / 2, y:pasY + 4, 'text-anchor':'middle', class:'profil-chybi'}, L('Bez údaje do roku ', 'No data up to ') + year));
         skupina.append(a);
         a.addEventListener('focus', () => bub.ukaz(obsahRadku(d), (x0 + x1) / 2, y + 4));
         a.addEventListener('blur', () => bub.skryj());
@@ -256,20 +258,20 @@
     };
     polozka('bod', ctx.country.name, G.barvyRad[0]);
     if (ctx.peer) polozka('bod', ctx.peer.name, G.barvyRad[1]);
-    if (tecky) polozka('bod maly', jenEu ? 'Ostatní státy EU27' : 'Ostatní státy', G.kontext);
-    polozka('rozsah', '10.–90. percentil');
-    polozka('median', 'Medián');
+    if (tecky) polozka('bod maly', jenEu ? L('Ostatní státy EU27', 'Other EU27 countries') : L('Ostatní státy', 'Other countries'), G.kontext);
+    polozka('rozsah', L('10.–90. percentil', '10th–90th percentile'));
+    polozka('median', L('Medián', 'Median'));
     panel.append(legenda);
     const posunute = radky.filter((d) => d.rok && d.rok !== year);
-    panel.append(G.html('p', 'visual-unit', [percentily ? 'Osa · percentil mezi státy (0 = nejnižší hodnota, 100 = nejvyšší)' : 'Každý řádek má vlastní stupnici v jednotce ukazatele',
-      'Pořadí od nejvyšší hodnoty', 'Srovnání · ' + (jenEu ? 'státy EU27' : 'všechny státy s údajem'),
-      posunute.length ? 'U ' + posunute.length + ' ukazatelů je poslední dostupný dřívější rok' : '',
-      'Klik na řádek otevře ukazatel'].filter(Boolean).join(' · ')));
+    panel.append(G.html('p', 'visual-unit', [percentily ? L('Osa · percentil mezi státy (0 = nejnižší hodnota, 100 = nejvyšší)', 'Axis · percentile among countries (0 = lowest value, 100 = highest)') : L('Každý řádek má vlastní stupnici v jednotce ukazatele', 'Each row has its own scale in the unit of the indicator'),
+      L('Pořadí od nejvyšší hodnoty', 'Rank 1 = highest value'), L('Srovnání · ', 'Comparison · ') + (jenEu ? L('státy EU27', 'EU27 countries') : L('všechny státy s údajem', 'all countries with data')),
+      posunute.length ? L('U ' + posunute.length + ' ukazatelů je poslední dostupný dřívější rok', posunute.length + mnozne(posunute.length, [], [' indicator uses', ' indicators use']) + ' the latest earlier year available') : '',
+      L('Klik na řádek otevře ukazatel', 'Click a row to open the indicator')].filter(Boolean).join(' · ')));
 
     const peer = ctx.peer;
-    ctx.csvButton([['Ukazatel', 'Kód', 'Jednotka', 'Rok údaje', 'Srovnání', 'Počet států', ctx.country.name + ' · hodnota', ctx.country.name + ' · pořadí', ctx.country.name + ' · percentil',
-      ...(peer ? [peer.name + ' · hodnota', peer.name + ' · pořadí', peer.name + ' · percentil'] : []), 'Medián', '10. percentil', '90. percentil', 'Minimum', 'Maximum'],
-      ...radky.map((d) => [d.row.name, d.row.code, d.row.unit, d.rok || '', jenEu ? 'EU27' : 'svět', d.n || 0,
+    ctx.csvButton([[L('Ukazatel', 'Indicator'), L('Kód', 'Code'), L('Jednotka', 'Unit'), L('Rok údaje', 'Data year'), L('Srovnání', 'Comparison'), L('Počet států', 'Number of countries'), ctx.country.name + L(' · hodnota', ' · value'), ctx.country.name + L(' · pořadí', ' · rank'), ctx.country.name + L(' · percentil', ' · percentile'),
+      ...(peer ? [peer.name + L(' · hodnota', ' · value'), peer.name + L(' · pořadí', ' · rank'), peer.name + L(' · percentil', ' · percentile')] : []), L('Medián', 'Median'), L('10. percentil', '10th percentile'), L('90. percentil', '90th percentile'), 'Minimum', 'Maximum'],
+      ...radky.map((d) => [d.row.name, d.row.code, d.row.unit, d.rok || '', jenEu ? 'EU27' : L('svět', 'world'), d.n || 0,
         d.prvni?.v ?? null, d.prvni?.poradi ?? null, d.prvni ? Number(d.prvni.percentil.toFixed(1)) : null,
         ...(peer ? [d.druhy?.v ?? null, d.druhy?.poradi ?? null, d.druhy ? Number(d.druhy.percentil.toFixed(1)) : null] : []),
         d.median ?? null, d.p10 ?? null, d.p90 ?? null, d.min ?? null, d.max ?? null])],
@@ -278,11 +280,11 @@
   }
 
   G.registruj({
-    id:'profil', nazev:'Profil státu', poradi:62,
+    id:'profil', nazev:L('Profil státu', 'Country profile chart'), poradi:62,
     ikona:'M2 4h18 M2 9.5h18 M2 15h18 M6 4h.1 M14 9.5h.1 M9 15h.1',
     kdy:({section}) => Boolean(section.indicatorTopic) && section.id !== 'vek',
     klice:(params, row) => temata.get(row.topic) || [],
     kresli,
-    metoda:'Každý řádek je jeden ukazatel tématu a má vlastní stupnici, protože ukazatele mají různé jednotky. Šedé tečky jsou všechny státy s údajem, světlý pruh sahá od 10. do 90. percentilu a svislá čárka je medián. Modrá tečka je vybraný stát, oranžová porovnávaný. Vpravo je hodnota a pořadí od nejvyšší hodnoty („12. z 145“). Osa hodnot pokrývá 2.–98. percentil a oba vybrané státy; odlehlé státy leží u kraje osy, který označuje šipka. Poloha neříká, zda je hodnota dobrá, nebo špatná. U silně sešikmených kladných ukazatelů (například HDP nebo počet obyvatel) je stupnice logaritmická a řádek nese značku „log“. Volba „Percentily 0–100“ dá všem řádkům společnou osu. Když vybraný stát za zvolený rok údaj nemá, řádek použije poslední dřívější rok a uvede ho. Kliknutím na řádek otevřeš daný ukazatel.'
+    metoda:L('Každý řádek je jeden ukazatel tématu a má vlastní stupnici, protože ukazatele mají různé jednotky. Šedé tečky jsou všechny státy s údajem, světlý pruh sahá od 10. do 90. percentilu a svislá čárka je medián. Modrá tečka je vybraný stát, oranžová porovnávaný. Vpravo je hodnota a pořadí od nejvyšší hodnoty („12. z 145“). Osa hodnot pokrývá 2.–98. percentil a oba vybrané státy; odlehlé státy leží u kraje osy, který označuje šipka. Poloha neříká, zda je hodnota dobrá, nebo špatná. U silně sešikmených kladných ukazatelů (například HDP nebo počet obyvatel) je stupnice logaritmická a řádek nese značku „log“. Volba „Percentily 0–100“ dá všem řádkům společnou osu. Když vybraný stát za zvolený rok údaj nemá, řádek použije poslední dřívější rok a uvede ho. Kliknutím na řádek otevřeš daný ukazatel.', 'Each row is one indicator of the topic and has its own scale, because the indicators use different units. Grey dots are all countries with data, the light band runs from the 10th to the 90th percentile and the vertical line is the median. The blue dot is the selected country, the orange one the comparison country. On the right are the value and the rank from the highest value (“12 of 145”). The value axis covers the 2nd to 98th percentile and both selected countries; outlying countries sit at the edge of the axis, marked by an arrow. The position does not say whether a value is good or bad. For strongly skewed positive indicators (such as GDP or population) the scale is logarithmic and the row is marked “log”. The “Percentiles 0–100” option gives all rows a common axis. If the selected country has no data for the chosen year, the row uses the latest earlier year and states it. Click a row to open the indicator.')
   });
 })();

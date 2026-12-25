@@ -12,11 +12,34 @@
 .cards-symbol::before { top: .05rem; left: 0; }
 .cards-symbol::after { right: 0; bottom: .02rem; background: inherit; }
 .overview-symbol { background: linear-gradient(currentColor 0 0) left top, linear-gradient(currentColor 0 0) right top, linear-gradient(currentColor 0 0) left bottom, linear-gradient(currentColor 0 0) right bottom; background-size: 41% 41%; background-repeat: no-repeat; }
+/* Přepínač CZ/EN v hlavičce panelu; pod 60 rem stojí v horní liště vedle Menu. */
+.rail-head .lang-switch { display: flex; width: fit-content; margin-top: 1rem; border: 1px solid #5575a8; font: 600 .78rem/1 "DM Sans",system-ui,sans-serif; letter-spacing: .04em; }
+.rail-head .lang-switch a { display: grid; place-items: center; min-width: 2.5rem; min-height: 1.9rem; color: #c9dcfa; text-decoration: none; }
+.rail-head .lang-switch a:hover { color: #fff; background: #203d72; }
+.rail-head .lang-switch a[aria-current] { color: #102e65; background: #d7e9ff; }
+.rail-head .lang-switch a:focus-visible { outline: 3px solid #ecae41; outline-offset: 2px; }
+@media (max-width: 60rem) {
+  .rail-head .lang-switch { flex: none; margin: 0 0 0 auto; }
+  .rail-head .lang-switch a { min-width: 2.2rem; min-height: 2.2rem; }
+}
+@media (max-width: 30rem) {
+  .nav-rail .rail-head { gap: .45rem; padding-inline: .7rem; }
+  .nav-rail .rail-brand { gap: .45rem; min-width: 0; }
+  .nav-rail .site-logo { padding-inline: .6rem; font-size: 1.32rem; }
+  .nav-rail #home { padding-left: .45rem; font-size: 1.32rem; }
+  .rail-head .lang-switch a { min-width: 1.85rem; }
+  .nav-rail .menu-toggle { gap: .4rem; padding-inline: .35rem; }
+}
 @media (max-width: 23rem) {
   .nav-rail .rail-head { gap: .25rem; padding-inline: .6rem; }
   .nav-rail .rail-brand { gap: .45rem; min-width: 0; }
   .nav-rail #home { padding-left: .45rem; font-size: 1.2rem; }
   .nav-rail .menu-toggle { gap: .45rem; padding-inline: .45rem; }
+}
+/* Nejužší telefony: tlačítko Menu bez slova, aby se vešel přepínač jazyka. */
+@media (max-width: 21.5rem) {
+  .nav-rail .menu-toggle { justify-content: center; gap: 0; min-width: 2.75rem; font-size: 0; }
+  .nav-rail .menu-toggle span { width: 1rem; height: .65rem; }
 }
 @media (max-width: 60rem) and (scripting: none) {
   .finance-layout .nav-rail { position: static; }

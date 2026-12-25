@@ -15,6 +15,7 @@
 (() => {
   const S = window.StatGrafy, M = S?.mapa;
   if (!M?.rozsir) return;
+  const {L, locale} = StatJazyk;
 
   // Stav sdílený napříč překreslením (změna ukazatele, filtru, výřezu).
   const uloz = (k, v) => { try { sessionStorage.setItem(k, v); } catch {} };
@@ -26,15 +27,15 @@
   let pocitadlo = 0;
 
   const KLAVESY = [
-    ['Tab', 'z rámu mapy přejde na aktuální stát, další Tab mapu opustí'],
-    ['Šipky, + −, 0', 'na rámu mapy posun, přiblížení a výchozí výřez'],
-    ['Enter, J, K', 'na rámu mapy vstoupí na státy'],
-    ['← → (J K, ↑ ↓)', 'předchozí / další stát'],
-    ['Home, End, PageUp, PageDown', 'první, poslední stát, skok o deset'],
-    ['R', 'pořadí procházení: abecedně ↔ podle hodnoty'],
-    ['Enter', 'na státu ho vybere ke srovnání (jako kliknutí)'],
-    ['Esc', 'zpět na rám mapy'],
-    ['?', 'zobrazí nebo skryje tuto nápovědu']
+    ['Tab', L('z rámu mapy přejde na aktuální stát, další Tab mapu opustí', 'from the map frame moves to the current country, another Tab leaves the map')],
+    [L('Šipky, + −, 0', 'Arrow keys, + −, 0'), L('na rámu mapy posun, přiblížení a výchozí výřez', 'on the map frame: move, zoom and reset the view')],
+    ['Enter, J, K', L('na rámu mapy vstoupí na státy', 'on the map frame: move to the countries')],
+    ['← → (J K, ↑ ↓)', L('předchozí / další stát', 'previous / next country')],
+    ['Home, End, PageUp, PageDown', L('první, poslední stát, skok o deset', 'first or last country, jump by ten')],
+    ['R', L('pořadí procházení: abecedně ↔ podle hodnoty', 'order of movement: alphabetical ↔ by value')],
+    ['Enter', L('na státu ho vybere ke srovnání (jako kliknutí)', 'on a country: select it for comparison (same as a click)')],
+    ['Esc', L('zpět na rám mapy', 'back to the map frame')],
+    ['?', L('zobrazí nebo skryje tuto nápovědu', 'show or hide this help')]
   ];
 
   M.rozsir({id:'pristupnost', poradi:5, init(api) {
@@ -53,7 +54,7 @@
     // ---------- Pomůcky ----------
     const jmeno = (kod) => api.stav().podleKodu.get(kod)?.country.name || kod;
     const cilPro = (kod) => platno.body.querySelector('a[data-kod="' + kod + '"]') || prvky.get(kod)?.odkaz || null;
-    const kolator = new Intl.Collator('cs');
+    const kolator = new Intl.Collator(locale);
     function seznam() {
       const st = api.stav();
       const kody = [...prvky].filter(([, z]) => z.vybrany && z.odkaz).map(([k]) => k);
@@ -61,7 +62,7 @@
       const p = (k) => st.poradi.get(k) ?? Infinity;
       return kody.sort((a, b) => p(a) - p(b) || kolator.compare(jmeno(a), jmeno(b)));
     }
-    const hodnota = (e) => e && Number.isFinite(e.value) ? deps.chartValue(e.value, item) : 'bez údaje';
+    const hodnota = (e) => e && Number.isFinite(e.value) ? deps.chartValue(e.value, item) : L('bez údaje', 'no data');
 
     // ---------- Hlášení pro čtečky (zdržené, aby přehrávání nezahltilo frontu) ----------
     const zivy = el('div', 'mapa-pr-skryte');
@@ -170,7 +171,7 @@
       else if (k === 'r') {
         sestup = sestup === 'nazev' ? 'hodnota' : 'nazev';
         uloz('mapa-pr-sestup', sestup);
-        oznam('Procházení ' + (sestup === 'nazev' ? 'abecedně' : 'podle hodnoty od nejvyšší'), 50);
+        oznam(sestup === 'nazev' ? L('Procházení abecedně', 'Moving in alphabetical order') : L('Procházení podle hodnoty od nejvyšší', 'Moving by value from the highest'), 50);
       } else return;
       ev.preventDefault();
       ev.stopPropagation();
@@ -178,7 +179,7 @@
 
     // Popis rámu: doplní ovládání státy a odkáže na nápovědu.
     const puvodniPopis = obal.getAttribute('aria-label');
-    obal.setAttribute('aria-label', 'Mapa · šipky posouvají, + a − přibližují, Enter vstoupí na státy, ? nápověda');
+    obal.setAttribute('aria-label', L('Mapa · šipky posouvají, + a − přibližují, Enter vstoupí na státy, ? nápověda', 'Map · arrow keys move, + and − zoom, Enter moves to the countries, ? help'));
     obal.setAttribute('aria-describedby', napovedaId);
     uklid.push(() => { if (puvodniPopis) obal.setAttribute('aria-label', puvodniPopis); obal.removeAttribute('aria-describedby'); });
 
@@ -188,12 +189,12 @@
     napoveda.hidden = true;
     const dl = el('dl');
     for (const [klavesa, popis] of KLAVESY) dl.append(el('dt', '', klavesa), el('dd', '', popis));
-    napoveda.append(el('strong', '', 'Ovládání mapy klávesnicí'), dl);
+    napoveda.append(el('strong', '', L('Ovládání mapy klávesnicí', 'Keyboard controls for the map')), dl);
 
     const tlacitkoNapovedy = el('button', 'mapa-pr-tlacitko mapa-pr-otaznik', '?');
     tlacitkoNapovedy.type = 'button';
-    tlacitkoNapovedy.title = 'Ovládání mapy klávesnicí';
-    tlacitkoNapovedy.setAttribute('aria-label', 'Ovládání mapy klávesnicí');
+    tlacitkoNapovedy.title = L('Ovládání mapy klávesnicí', 'Keyboard controls for the map');
+    tlacitkoNapovedy.setAttribute('aria-label', L('Ovládání mapy klávesnicí', 'Keyboard controls for the map'));
     tlacitkoNapovedy.setAttribute('aria-expanded', 'false');
     tlacitkoNapovedy.setAttribute('aria-controls', napovedaId);
     function prepniNapovedu(zapnout = napoveda.hidden) {
@@ -224,16 +225,16 @@
     function textSouhrnu() {
       const st = api.stav();
       const v = st.viditelne;
-      if (!v.length) return 'Rok ' + st.rok + ': ve výběru nejsou státy s údajem.';
-      const casti = ['nejvyšší ' + v[0].country.name + ' ' + hodnota(v[0])];
-      if (v.length > 1) casti.push('nejnižší ' + v.at(-1).country.name + ' ' + hodnota(v.at(-1)));
+      if (!v.length) return L('Rok ' + st.rok + ': ve výběru nejsou státy s údajem.', st.rok + ': there are no countries with data in the selection.');
+      const casti = [L('nejvyšší ', 'highest ') + v[0].country.name + ' ' + hodnota(v[0])];
+      if (v.length > 1) casti.push(L('nejnižší ', 'lowest ') + v.at(-1).country.name + ' ' + hodnota(v.at(-1)));
       for (const kod of [ctx.primary?.country?.code, ctx.peer?.code]) {
         const e = kod && st.podleKodu.get(kod);
         if (!e || !ctx.visible.has(kod) || e === v[0] || e === v.at(-1)) continue;
         const p = st.poradi.get(kod);
-        casti.push(e.country.name + ' ' + hodnota(e) + (p ? ' (' + p + '. z ' + st.pocet + ')' : ''));
+        casti.push(e.country.name + ' ' + hodnota(e) + (p ? ' (' + p + L('. z ', ' of ') + st.pocet + ')' : ''));
       }
-      return 'Rok ' + st.rok + ': ' + casti.join(', ');
+      return L('Rok ', '') + st.rok + ': ' + casti.join(', ');
     }
     function obnovSouhrn(oznamit) {
       const text = textSouhrnu();
@@ -244,7 +245,7 @@
     }
 
     // ---------- Tabulka ----------
-    const SLOUPCE = [['stat', 'Stát'], ['hodnota', 'Hodnota'], ['poradi', 'Pořadí'], ['trida', 'Třída']];
+    const SLOUPCE = [['stat', L('Stát', 'Country')], ['hodnota', L('Hodnota', 'Value')], ['poradi', L('Pořadí', 'Rank')], ['trida', L('Třída', 'Class')]];
     function radkyTabulky() {
       const st = api.stav();
       const radky = st.radky.filter((e) => ctx.visible.has(e.country.code) && prvky.get(e.country.code)?.vybrany).map((e) => {
@@ -269,8 +270,8 @@
     }
     function kresliTabulku() {
       // v pohledu #mapa je tlačítko v řádku nástrojů: krátký popis, stav nese aria-expanded
-      tlacitkoTabulky.textContent = api.rezim === 'pohled' ? 'Tabulka' : tabulkaZapnuta ? 'Skrýt tabulku' : 'Zobrazit jako tabulku';
-      if (api.rezim === 'pohled') tlacitkoTabulky.title = tabulkaZapnuta ? 'Skrýt tabulku pod mapou' : 'Zobrazit údaje mapy jako tabulku';
+      tlacitkoTabulky.textContent = api.rezim === 'pohled' ? L('Tabulka', 'Table') : tabulkaZapnuta ? L('Skrýt tabulku', 'Hide table') : L('Zobrazit jako tabulku', 'Show as table');
+      if (api.rezim === 'pohled') tlacitkoTabulky.title = tabulkaZapnuta ? L('Skrýt tabulku pod mapou', 'Hide the table below the map') : L('Zobrazit údaje mapy jako tabulku', 'Show the map data as a table');
       tlacitkoTabulky.setAttribute('aria-expanded', String(tabulkaZapnuta));
       obalTabulky.hidden = !tabulkaZapnuta;
       if (!tabulkaZapnuta) { obalTabulky.replaceChildren(); return; }
@@ -278,7 +279,7 @@
       const fokusovanySloupec = obalTabulky.contains(document.activeElement) ? document.activeElement.dataset.sloupec : null;
       const radky = radkyTabulky();
       const tab = el('table', 'mapa-pr-tab');
-      const titulek = el('caption', '', item.name + ' · ' + (item.unit || '%') + ' · rok ' + st.rok + ' · států ' + radky.length);
+      const titulek = el('caption', '', item.name + ' · ' + (item.unit || '%') + L(' · rok ', ' · ') + st.rok + L(' · států ', ' · countries: ') + radky.length);
       const hlava = el('thead'), tr = el('tr');
       for (const [id, nazev] of SLOUPCE) {
         const th = el('th');
@@ -316,7 +317,7 @@
         a.dataset.kod = r.kod;
         th.append(a);
         const tdH = el('td', 'je-cislo', hodnota(r.e));
-        const tdP = el('td', 'je-cislo', r.poradi ? r.poradi + '.' : '—');
+        const tdP = el('td', 'je-cislo', r.poradi ? r.poradi + L('.', '') : '—');
         const tdT = el('td', 'je-cislo');
         const vzor = el('i', 'mapa-pr-vzor');
         vzor.setAttribute('aria-hidden', 'true');
@@ -330,7 +331,7 @@
       const svitek = el('div', 'mapa-pr-svitek');
       svitek.tabIndex = 0;
       svitek.setAttribute('role', 'region');
-      svitek.setAttribute('aria-label', 'Tabulka mapy · ' + item.name + ' · ' + st.rok);
+      svitek.setAttribute('aria-label', L('Tabulka mapy · ', 'Map table · ') + item.name + ' · ' + st.rok);
       svitek.append(tab);
       obalTabulky.replaceChildren(svitek);
       if (fokusovanySloupec) obalTabulky.querySelector('[data-sloupec="' + fokusovanySloupec + '"]')?.focus();
@@ -381,7 +382,7 @@
     // ctx.focusedGeo zaměří mapa až po rozšířeních: tabindex se srovná ve focusin.
 
     // Kontrast legendy řeší CSS; tady jen pojistka, že klíč legendy nese popisek.
-    legenda.setAttribute('aria-label', 'Legenda mapy');
+    legenda.setAttribute('aria-label', L('Legenda mapy', 'Map legend'));
     legenda.setAttribute('role', 'group');
 
     return () => { for (const u of uklid.reverse()) { try { u(); } catch {} } };

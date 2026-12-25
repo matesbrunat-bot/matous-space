@@ -6,13 +6,14 @@
 // traj-ostatni=ne (bez šedých teček ostatních států), traj-vyrez=vse (osy zahrnou i ostatní státy).
 (() => {
   const G = StatGrafy;
-  const cesky = new Intl.Collator('cs');
-  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
+  const {L, locale} = StatJazyk;
+  const cesky = new Intl.Collator(locale);
+  const cislo = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
   const procentni = (m) => !m.unit || m.unit.startsWith('%');
-  const znacka = (v, m) => G.popisOsy(v) + (procentni(m) ? ' %' : '');
+  const znacka = (v, m) => G.popisOsy(v) + (procentni(m) ? L(' %', '%') : '');
   const zkrat = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
   const znamenko = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + cislo.format(Math.abs(v));
-  const jednotkaZmeny = (m) => procentni(m) ? 'p. b.' : m.unit;
+  const jednotkaZmeny = (m) => procentni(m) ? L('p. b.', 'pp') : m.unit;
 
   // Výchozí ukazatel svislé osy podle vodorovného.
   const parovani = {
@@ -56,7 +57,7 @@
     select.value = aktualni;
     select.onchange = () => { location.hash = href({'traj-y':select.value}); };
     pick.append(select);
-    label.append('Svislá osa ', pick);
+    label.append(L('Svislá osa ', 'Vertical axis '), pick);
     return label;
   }
 
@@ -72,8 +73,8 @@
     const vyrezVse = params.get('traj-vyrez') === 'vse';
     const period = (ctx.period || [...series.keys()]).filter((y) => series.has(y));
 
-    ctx.heading('Trajektorie dvou ukazatelů', [item.name, yMetric?.name, period.length ? period[0] + '–' + period.at(-1) : ''].filter(Boolean).join(' · '));
-    if (!yMetric) { panel.append(G.html('p', '', 'Pro tento ukazatel není k dispozici druhý ukazatel.')); return; }
+    ctx.heading(L('Trajektorie dvou ukazatelů', 'Trajectory of two indicators'), [item.name, yMetric?.name, period.length ? period[0] + '–' + period.at(-1) : ''].filter(Boolean).join(' · '));
+    if (!yMetric) { panel.append(G.html('p', '', L('Pro tento ukazatel není k dispozici druhý ukazatel.', 'No second indicator is available for this indicator.'))); return; }
 
     // ---------- Data ----------
     const bunka = (y, geo, kod) => { const c = db.indicatorData[y]?.[geo]?.[kod]; return c && Number.isFinite(c[0]) ? c : null; };
@@ -97,26 +98,27 @@
     // ---------- Ovládání ----------
     const vyberDalsiho = G.html('label', 'graf-vyber');
     const pick = G.html('span', 'pick'), sel = document.createElement('select');
-    sel.append(new Option(dalsi.length >= 2 ? 'Nejvýš čtyři státy' : 'Vybrat stát…', ''));
+    sel.append(new Option(dalsi.length >= 2 ? L('Nejvýš čtyři státy', 'Up to four countries') : L('Vybrat stát…', 'Choose a country…'), ''));
     const kandidati = db.countries.filter((c) => !barvy.has(c.code) && roky.some((y) => bod(c.code, y)))
       .sort((a, b) => cesky.compare(a.name, b.name));
     for (const c of kandidati) sel.append(new Option(c.name, c.code));
     sel.disabled = dalsi.length >= 2;
     sel.onchange = () => { if (sel.value) location.hash = href({'traj-staty':[...dalsi, sel.value].join(',')}); };
     pick.append(sel);
-    vyberDalsiho.append('Přidat stát ', pick);
-    const prohodit = G.html('button', 'traj-prohodit', '⇄ Prohodit osy');
+    vyberDalsiho.append(L('Přidat stát ', 'Add a country '), pick);
+    const prohodit = G.html('button', 'traj-prohodit', L('⇄ Prohodit osy', '⇄ Swap axes'));
     prohodit.type = 'button';
-    prohodit.title = 'Na vodorovnou osu dát ' + yMetric.name + ', na svislou ' + item.name;
+    prohodit.title = L('Na vodorovnou osu dát ' + yMetric.name + ', na svislou ' + item.name, 'Put ' + yMetric.name + ' on the horizontal axis and ' + item.name + ' on the vertical axis');
     prohodit.onclick = () => { location.hash = href({ukazatel:yMetric.topic + '.' + yMetric.code, 'traj-y':item.code}); };
     panel.append(G.lista(vyberUkazatele(db, yMetric.code, item.code, href), prohodit, vyberDalsiho));
     panel.append(G.lista(
-      G.prepinac('Ostatní státy', 'traj-ostatni', [[null, 'Šedé tečky'], ['ne', 'Skrýt']], ostatniViditelne ? null : 'ne', href),
-      ostatniViditelne && G.prepinac('Výřez os', 'traj-vyrez', [[null, 'Podle drah'], ['vse', 'Všechny státy']], vyrezVse ? 'vse' : null, href)));
+      G.prepinac(L('Ostatní státy', 'Other countries'), 'traj-ostatni', [[null, L('Šedé tečky', 'Grey dots')], ['ne', L('Skrýt', 'Hide')]], ostatniViditelne ? null : 'ne', href),
+      ostatniViditelne && G.prepinac(L('Výřez os', 'Axis range'), 'traj-vyrez', [[null, L('Podle drah', 'Fit to paths')], ['vse', L('Všechny státy', 'All countries')]], vyrezVse ? 'vse' : null, href)));
 
     const sDrahou = zvyraznene.filter((c) => drahy.get(c).length);
     if (!sDrahou.length) {
-      panel.append(G.html('p', '', 'Vybrané státy nemají v období ' + (period[0] || '') + '–' + (period.at(-1) || '') + ' údaje o obou ukazatelích. Zvol jiný ukazatel svislé osy nebo jiný stát.'));
+      panel.append(G.html('p', '', L('Vybrané státy nemají v období ' + (period[0] || '') + '–' + (period.at(-1) || '') + ' údaje o obou ukazatelích. Zvol jiný ukazatel svislé osy nebo jiný stát.',
+        'The selected countries have no data for both indicators in ' + (period[0] || '') + '–' + (period.at(-1) || '') + '. Choose another indicator for the vertical axis or another country.')));
       return;
     }
 
@@ -140,7 +142,7 @@
     const uvnitr = (p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1;
 
     const svg = G.svg('svg', {class:'graf-hlavni traj-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Trajektorie · vodorovně ' + item.name + ', svisle ' + yMetric.name + ' · ' + roky[0] + '–' + roky.at(-1)});
+      'aria-label':L('Trajektorie · vodorovně ', 'Trajectory · horizontal axis: ') + item.name + L(', svisle ', ', vertical axis: ') + yMetric.name + ' · ' + roky[0] + '–' + roky.at(-1)});
     plocha.append(svg);
     const mrizka = G.svg('g', {class:'graf-mrizka traj-mrizka'});
     for (const t of sx.znacky) {
@@ -160,9 +162,9 @@
     const obsah = (p, predchozi) => {
       const out = [G.html('strong', '', nazvy.get(p.geo).name + ' · ' + p.rok), hodnotaRadek(item, p.x), G.html('br'), hodnotaRadek(yMetric, p.y)];
       const pozn = [];
-      if (predchozi) pozn.push('proti ' + predchozi.rok + ': ' + znamenko(p.x - predchozi.x) + ' ' + jednotkaZmeny(item) + ' / ' + znamenko(p.y - predchozi.y) + ' ' + jednotkaZmeny(yMetric));
-      if (p.zlom) pozn.push('zlom v řadě');
-      if (p.odhad) pozn.push('odhad');
+      if (predchozi) pozn.push(L('proti ', 'from ') + predchozi.rok + ': ' + znamenko(p.x - predchozi.x) + ' ' + jednotkaZmeny(item) + ' / ' + znamenko(p.y - predchozi.y) + ' ' + jednotkaZmeny(yMetric));
+      if (p.zlom) pozn.push(L('zlom v řadě', 'break in series'));
+      if (p.odhad) pozn.push(L('odhad', 'estimate'));
       if (pozn.length) out.push(G.html('br'), G.html('small', '', pozn.join(' · ')));
       return out;
     };
@@ -194,7 +196,7 @@
       const zmeny = c === prvni ? {} : c === druhy ? {stat:c, porovnat:prvni} : {stat:c, 'traj-staty':[prvni, ...dalsi.filter((k) => k !== c)].join(',')};
       const a = G.svg('a', {href:href(zmeny), class:'traj-stat', 'data-geo':c,
         'aria-label':nazvy.get(c).name + ' · ' + body[0].rok + '–' + body.at(-1).rok + ' · ' + item.name + ' ' + chartValue(body[0].x, item) + ' → ' + chartValue(body.at(-1).x, item) +
-          ', ' + yMetric.name + ' ' + chartValue(body[0].y, yMetric) + ' → ' + chartValue(body.at(-1).y, yMetric) + ' · šipkami procházíš roky'});
+          ', ' + yMetric.name + ' ' + chartValue(body[0].y, yMetric) + ' → ' + chartValue(body.at(-1).y, yMetric) + L(' · šipkami procházíš roky', ' · use the arrow keys to move between years')});
       a.style.setProperty('--barva', barva);
       let plna = '', prerusena = '';
       const sipky = G.svg('g', {class:'traj-sipky'});
@@ -310,43 +312,43 @@
       const p = G.html('span', 'traj-polozka' + (drahy.get(c).length ? '' : ' tiche'));
       const vz = G.html('i'); vz.style.background = barvy.get(c);
       const n = drahy.get(c).length;
-      p.append(vz, nazvy.get(c).name + (c === prvni ? ' · vybraný' : c === druhy ? ' · porovnávaný' : '') + (n ? '' : ' · bez údajů'));
+      p.append(vz, nazvy.get(c).name + (c === prvni ? L(' · vybraný', ' · selected') : c === druhy ? L(' · porovnávaný', ' · comparison') : '') + (n ? '' : L(' · bez údajů', ' · no data')));
       if (dalsi.includes(c)) {
         const x = document.createElement('a');
         x.href = href({'traj-staty':dalsi.filter((k) => k !== c).join(',') || null});
         x.textContent = '×'; x.className = 'traj-odebrat';
-        x.setAttribute('aria-label', 'Odebrat · ' + nazvy.get(c).name);
+        x.setAttribute('aria-label', L('Odebrat · ', 'Remove · ') + nazvy.get(c).name);
         p.append(x);
       }
       leg.append(p);
     }
     if (ostatniViditelne && kontext.length) {
       const p = G.html('span', 'traj-polozka');
-      p.append(G.html('i', 'tecka'), 'Ostatní státy v roce ' + rokKontextu);
+      p.append(G.html('i', 'tecka'), L('Ostatní státy v roce ', 'Other countries in ') + rokKontextu);
       leg.append(p);
     }
     panel.append(leg);
-    const pozn = ['Prázdný kroužek = první rok, plný velký = poslední rok, šipky ukazují směr času'];
+    const pozn = [L('Prázdný kroužek = první rok, plný velký = poslední rok, šipky ukazují směr času', 'Hollow circle = first year, large solid dot = last year, arrows show the direction of time')];
     if (vsechnyBody.some((p) => p.zlom) || sDrahou.some((c) => drahy.get(c).some((p, i, a) => i && roky.indexOf(p.rok) - roky.indexOf(a[i - 1].rok) > 1)))
-      pozn.push('přerušovaně = zlom v řadě nebo chybějící rok');
-    if (mimoVyrez) pozn.push(mimoVyrez + ' dalších států leží mimo výřez');
-    pozn.push('šipkami ← → procházíš roky, ↑ ↓ státy · klik na šedou tečku stát přidá');
+      pozn.push(L('přerušovaně = zlom v řadě nebo chybějící rok', 'dashed = break in series or missing year'));
+    if (mimoVyrez) pozn.push(L(mimoVyrez + ' dalších států leží mimo výřez', 'other countries outside the axis range: ' + mimoVyrez));
+    pozn.push(L('šipkami ← → procházíš roky, ↑ ↓ státy · klik na šedou tečku stát přidá', 'use ← → to move between years, ↑ ↓ between countries · click a grey dot to add the country'));
     panel.append(G.html('p', 'traj-poznamka', pozn.join(' · ')));
 
-    ctx.csvButton([['Stát', 'Kód', 'Rok', 'Role', item.name + ' (' + item.unit + ')', yMetric.name + ' (' + yMetric.unit + ')', 'Zlom v řadě'],
-      ...sDrahou.flatMap((c) => drahy.get(c).map((p) => [nazvy.get(c).name, c, p.rok, c === prvni ? 'vybraný' : c === druhy ? 'porovnávaný' : 'zvýrazněný', p.x, p.y, p.zlom ? 'ano' : ''])),
-      ...(ostatniViditelne ? kontext.map((p) => [nazvy.get(p.geo).name, p.geo, p.rok, 'kontext', p.x, p.y, p.zlom ? 'ano' : '']) : [])],
+    ctx.csvButton([[L('Stát', 'Country'), L('Kód', 'Code'), L('Rok', 'Year'), 'Role', item.name + ' (' + item.unit + ')', yMetric.name + ' (' + yMetric.unit + ')', L('Zlom v řadě', 'Break in series')],
+      ...sDrahou.flatMap((c) => drahy.get(c).map((p) => [nazvy.get(c).name, c, p.rok, c === prvni ? L('vybraný', 'selected') : c === druhy ? L('porovnávaný', 'comparison') : L('zvýrazněný', 'highlighted'), p.x, p.y, p.zlom ? L('ano', 'yes') : ''])),
+      ...(ostatniViditelne ? kontext.map((p) => [nazvy.get(p.geo).name, p.geo, p.rok, L('kontext', 'context'), p.x, p.y, p.zlom ? L('ano', 'yes') : '']) : [])],
     ['trajektorie', item.code, yMetric.code, roky[0], roky.at(-1)].join('-'));
   }
 
   G.registruj({
-    id:'trajektorie', nazev:'Trajektorie', rada:true, poradi:64,
+    id:'trajektorie', nazev:L('Trajektorie', 'Trajectory'), rada:true, poradi:64,
     ikona:'M3 15l4-5 5 2 3-6 4-3 M3 15h.1 M19 3h.1',
     kdy:({section, row}) => Boolean(row?.unit) && section.id !== 'vek',
     klice:(params, row) => kandidatiY(params, row),
     kresli,
-    metoda:'Vodorovná osa ukazuje zvolený ukazatel, svislá druhý ukazatel vybraný nad grafem. Každý bod je jeden rok jednoho státu a čára je spojuje v časovém pořadí; šipky ukazují směr času, prázdný kroužek první a velký plný bod poslední rok. ' +
-      'Barevně je vybraný a porovnávaný stát a až dva další přidané státy; šedé tečky jsou ostatní státy v posledním roce s dostatkem údajů. Bod vznikne jen v roce, kdy má stát oba údaje; chybějící rok nebo zlom řady naznačí přerušovaná čára. ' +
-      'Ukázáním na dráhu nebo šipkami ← → zobrazíš hodnoty roku a změnu proti předchozímu roku.'
+    metoda:L('Vodorovná osa ukazuje zvolený ukazatel, svislá druhý ukazatel vybraný nad grafem. Každý bod je jeden rok jednoho státu a čára je spojuje v časovém pořadí; šipky ukazují směr času, prázdný kroužek první a velký plný bod poslední rok. ', 'The horizontal axis shows the chosen indicator and the vertical axis a second indicator selected above the chart. Each dot is one year of one country and the line joins them in time order; arrows show the direction of time, a hollow circle marks the first year and a large solid dot the last. ') +
+      L('Barevně je vybraný a porovnávaný stát a až dva další přidané státy; šedé tečky jsou ostatní státy v posledním roce s dostatkem údajů. Bod vznikne jen v roce, kdy má stát oba údaje; chybějící rok nebo zlom řady naznačí přerušovaná čára. ', 'The selected and comparison countries and up to two more added countries are in colour; grey dots are the other countries in the latest year with enough data. A dot appears only for years in which the country has both figures; a dashed line marks a missing year or a break in series. ') +
+      L('Ukázáním na dráhu nebo šipkami ← → zobrazíš hodnoty roku a změnu proti předchozímu roku.', 'Point at a path or use ← → to see the values of a year and the change from the previous year.')
   });
 })();

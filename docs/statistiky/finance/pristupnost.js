@@ -7,6 +7,7 @@
 //   nad grafem je odkaz „Přeskočit graf“,
 // - široké tabulky na úzkém displeji ukážou pokyn „Posuň do strany →“.
 (() => {
+  const {L} = StatJazyk;
   const dotyk = matchMedia('(pointer: coarse)');
   const viditelny = (e) => Boolean(e?.isConnected && e.getClientRects().length);
 
@@ -33,7 +34,7 @@
       const stejny = prvky.find((p) => popisek(p) === cil.text);
       if (stejny) return stejny;
       // Tlačítko „Vyšší graf“ na nejvyšší výšce je vypnuté: fokus přejde na sousední tlačítko.
-      const nahrada = cil.nastroje ? prvky.find((p) => /graf$/.test(popisek(p))) : s.querySelector('[aria-current], [aria-pressed="true"]');
+      const nahrada = cil.nastroje ? prvky.find((p) => /(graf|chart)$/.test(popisek(p))) : s.querySelector('[aria-current], [aria-pressed="true"]');
       if (nahrada && viditelny(nahrada)) return nahrada;
     }
     return null;
@@ -64,7 +65,7 @@
   }, true);
 
   // ---------- Graf jako jedna zastávka Tab ----------
-  const POPIS_KLAVES = 'Graf je jedna zastávka klávesy Tab. Šipkami nahoru a dolů přejdeš na další stát, Home a End na první a poslední, Enter stát vybere.';
+  const POPIS_KLAVES = L('Graf je jedna zastávka klávesy Tab. Šipkami nahoru a dolů přejdeš na další stát, Home a End na první a poslední, Enter stát vybere.', 'The chart is a single Tab stop. Use the up and down arrow keys to move between countries, Home and End for the first and last, and Enter to select a country.');
   function poradiPolozek(polozky) {
     const s = polozky.map((a) => { const r = a.getBoundingClientRect(); return {a, x:r.left + r.width / 2, y:r.top + r.height / 2}; });
     const rozpeti = (k) => Math.max(...s.map((p) => p[k])) - Math.min(...s.map((p) => p[k]));
@@ -113,7 +114,7 @@
     const odkaz = document.createElement('a');
     odkaz.className = 'preskocit-graf';
     odkaz.href = '#year-ranking';
-    odkaz.textContent = 'Přeskočit graf na tabulku hodnot';
+    odkaz.textContent = L('Přeskočit graf na tabulku hodnot', 'Skip the chart to the table of values');
     odkaz.addEventListener('click', (e) => {
       const tabulka = ['trend-table', 'year-ranking'].map((id) => document.getElementById(id)).find(viditelny);
       e.preventDefault();
@@ -150,8 +151,8 @@
     const okraj = ram.getBoundingClientRect().right;
     const radek = [...tabulka.querySelectorAll('thead tr')].at(-1);
     const skryte = radek ? [...radek.children].filter((th) => th.getBoundingClientRect().right > okraj + 8).map(nazevSloupce).filter(Boolean) : [];
-    const text = (dotyk.matches ? 'Posuň tabulku prstem do strany →' : 'Tabulka pokračuje vpravo, posuň ji do strany →') +
-      (skryte.length ? ' ' + skryte.slice(0, 3).join(', ') + (skryte.length > 3 ? ' a další' : '') : '');
+    const text = (dotyk.matches ? L('Posuň tabulku prstem do strany →', 'Swipe the table sideways →') : L('Tabulka pokračuje vpravo, posuň ji do strany →', 'The table continues to the right, scroll sideways →')) +
+      (skryte.length ? ' ' + skryte.slice(0, 3).join(', ') + (skryte.length > 3 ? L(' a další', ' and more') : '') : '');
     if (!napoveda) {
       napoveda = document.createElement('p');
       napoveda.className = 'posun-napoveda';

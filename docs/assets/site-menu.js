@@ -4,11 +4,11 @@
   // uvádí ho v <link rel="alternate" hreflang>; jinak přepínač vede na úvodní rozcestník v tom jazyce.
   const LANG = document.documentElement.lang.startsWith("en") ? "en" : "cs";
 
-  // Cesty jsou vůči kořeni webu. Statistiky anglickou verzi nemají a vedou na českou.
+  // Cesty jsou vůči kořeni webu. Všechny sekce mají anglickou verzi.
   const SEKCE = LANG === "en" ? [
     ["vesmir", "astronomy", "en/vesmir/"],
     ["portfolio", "portfolio", "en/portfolio/"],
-    ["statistiky", "statistics", "statistiky/"],
+    ["statistiky", "statistics", "en/statistiky/"],
   ] : [
     ["vesmir", "astronomie", "vesmir/"],
     ["portfolio", "portfolio", "portfolio/"],

@@ -4,11 +4,12 @@
 // Adresa: svah-od (počáteční rok), svah-osa=poradi (pořadí místo hodnot), svah-extremy=ne.
 (() => {
   const G = StatGrafy;
+  const {L, locale} = StatJazyk;
   const osa = (v) => G.popisOsy(v).replace('-', '−');
-  const cislo = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
+  const cislo = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
   const procentni = (item) => !item.unit || item.unit.startsWith('%');
-  const kratce = (v, item) => v == null ? '—' : procentni(item) ? cislo.format(v).replace('-', '−') + ' %' : osa(v);
-  const jednotkaZmeny = (item) => procentni(item) ? 'p. b.' : item.unit;
+  const kratce = (v, item) => v == null ? '—' : procentni(item) ? cislo.format(v).replace('-', '−') + L(' %', '%') : osa(v);
+  const jednotkaZmeny = (item) => procentni(item) ? L('p. b.', 'pp') : item.unit;
   const znamenko = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + cislo.format(Math.abs(v));
   const sirkaTextu = (t, px = 12) => String(t).length * px * .62;
 
@@ -56,8 +57,8 @@
     const W = sirkaPanelu(panel, 'svah'), narrow = W < 540;
     const roky = (ctx.years || []).filter((y) => y < year && series?.get(y)?.available.length);
     if (!series || !roky.length) {
-      ctx.heading('Svahový graf', item.name);
-      panel.append(G.html('p', '', 'Pro rok ' + year + ' není dřívější rok s údaji. Zvol pozdější rok.'));
+      ctx.heading(L('Svahový graf', 'Slope chart'), item.name);
+      panel.append(G.html('p', '', L('Pro rok ' + year + ' není dřívější rok s údaji. Zvol pozdější rok.', 'There is no year with data before ' + year + '. Choose a later year.')));
       return;
     }
     const od = roky.includes(params.get('svah-od')) ? params.get('svah-od') : vychoziRok(ctx, roky);
@@ -86,14 +87,14 @@
       d.zmena = poradi ? d.r0 - d.r1 : d.v1 - d.v0;
     }
 
-    ctx.heading('Svahový graf', [item.name, od + ' → ' + year, 'Státy · ' + staty.length].join(' · '));
+    ctx.heading(L('Svahový graf', 'Slope chart'), [item.name, od + ' → ' + year, L('Státy · ', 'Countries · ') + staty.length].join(' · '));
     const lista = G.lista(
-      G.vyber('Počáteční rok', 'svah-od', roky.map((y) => [y === vychoziRok(ctx, roky) ? null : y, y]), params.has('svah-od') && od !== vychoziRok(ctx, roky) ? od : null, deps.href),
-      G.prepinac('Svislá osa', 'svah-osa', [[null, 'Hodnoty'], ['poradi', 'Pořadí']], params.get('svah-osa') === 'poradi' ? 'poradi' : null, deps.href),
-      G.prepinac('Největší změny', 'svah-extremy', [[null, 'Zvýraznit'], ['ne', 'Skrýt']], extremy ? null : 'ne', deps.href));
+      G.vyber(L('Počáteční rok', 'Start year'), 'svah-od', roky.map((y) => [y === vychoziRok(ctx, roky) ? null : y, y]), params.has('svah-od') && od !== vychoziRok(ctx, roky) ? od : null, deps.href),
+      G.prepinac(L('Svislá osa', 'Vertical axis'), 'svah-osa', [[null, L('Hodnoty', 'Values')], ['poradi', L('Pořadí', 'Rank')]], params.get('svah-osa') === 'poradi' ? 'poradi' : null, deps.href),
+      G.prepinac(L('Největší změny', 'Largest changes'), 'svah-extremy', [[null, L('Zvýraznit', 'Highlight')], ['ne', L('Skrýt', 'Hide')]], extremy ? null : 'ne', deps.href));
     panel.append(lista);
     if (staty.length < 2) {
-      panel.append(G.html('p', '', 'Mezi roky ' + od + ' a ' + year + ' nemají dost států údaj v obou letech.'));
+      panel.append(G.html('p', '', L('Mezi roky ' + od + ' a ' + year + ' nemají dost států údaj v obou letech.', 'Too few countries have data for both ' + od + ' and ' + year + '.')));
       return;
     }
 
@@ -106,8 +107,8 @@
     if (extremy) {
       const ostatni = staty.filter((d) => !role.has(d)).sort((a, b) => b.zmena - a.zmena);
       const rust = ostatni[0], pokles = ostatni.at(-1);
-      if (rust && rust.zmena > 0) role.set(rust, {barva:G.barvyRad[3], nazev:rust.country.name, trida:'rust', popis:'největší růst'});
-      if (pokles && pokles !== rust && pokles.zmena < 0) role.set(pokles, {barva:G.barvyRad[2], nazev:pokles.country.name, trida:'pokles', popis:'největší pokles'});
+      if (rust && rust.zmena > 0) role.set(rust, {barva:G.barvyRad[3], nazev:rust.country.name, trida:'rust', popis:L('největší růst', 'largest increase')});
+      if (pokles && pokles !== rust && pokles.zmena < 0) role.set(pokles, {barva:G.barvyRad[2], nazev:pokles.country.name, trida:'pokles', popis:L('největší pokles', 'largest decrease')});
     }
     const median0 = series.get(od).median, median1 = series.get(year).median;
     const ukazMedian = !druhy && !poradi && median0 != null && median1 != null;
@@ -119,9 +120,9 @@
     const top = 40, bottom = H - 14;
     const textL = (d) => narrow ? popisHodnota(d, 'y0') : role.get(d)?.nazev + ' ' + popisHodnota(d, 'y0');
     const textR = (d) => (narrow ? zkrat(role.get(d)?.nazev, 11) : role.get(d)?.nazev) + ' ' + popisHodnota(d, 'y1');
-    const popisHodnota = (d, k) => poradi ? d[k] + '.' : kratce(d[k], item);
+    const popisHodnota = (d, k) => poradi ? d[k] + L('.', '') : kratce(d[k], item);
     const zvyraznene = [...role.keys()];
-    const medianText = (v) => (narrow ? 'Medián ' : 'Medián EU27 ') + kratce(v, item);
+    const medianText = (v) => (narrow ? L('Medián ', 'Median ') : L('Medián EU27 ', 'EU27 median ')) + kratce(v, item);
     const sirkyL = zvyraznene.map((d) => sirkaTextu(textL(d))).concat(ukazMedian ? [sirkaTextu(medianText(median0))] : []);
     const sirkyR = zvyraznene.map((d) => sirkaTextu(textR(d))).concat(ukazMedian ? [sirkaTextu(medianText(median1))] : []);
     const left = Math.min(W * .3, Math.max(30, ...sirkyL) + 14);
@@ -138,7 +139,7 @@
     }
 
     const svg = G.svg('svg', {class:'graf-hlavni svah-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Svahový graf ' + item.name + ' mezi roky ' + od + ' a ' + year});
+      'aria-label':L('Svahový graf ' + item.name + ' mezi roky ' + od + ' a ' + year, 'Slope chart of ' + item.name + ' between ' + od + ' and ' + year)});
     plocha.append(svg);
     // Mřížka: popisky hodnot u levého okraje mimo čáry. Kde je u levé osy popisek státu, hodnota mřížky se vynechá.
     const mrizka = G.svg('g', {class:'graf-mrizka'});
@@ -147,7 +148,7 @@
       const yy = y(t);
       mrizka.append(G.svg('line', {x1:left, x2:right, y1:yy, y2:yy, class:t === 0 && !poradi ? 'nula' : null}));
       if (obsazeno.some((o) => Math.abs(o - yy) < 11)) continue;
-      mrizka.append(G.svg('text', {x:left - 6, y:yy + 4, 'text-anchor':'end', class:'svah-znacka'}, poradi ? t + '.' : osa(t)));
+      mrizka.append(G.svg('text', {x:left - 6, y:yy + 4, 'text-anchor':'end', class:'svah-znacka'}, poradi ? t + L('.', '') : osa(t)));
     }
     svg.append(mrizka);
     const osy = G.svg('g', {class:'graf-osa svah-osy'});
@@ -163,12 +164,12 @@
     const bub = G.bublina(plocha);
     const obsah = (d) => {
       const r = role.get(d);
-      const zmena = poradi ? (d.zmena === 0 ? 'beze změny pořadí' : (d.zmena > 0 ? 'o ' + d.zmena + ' míst výš' : 'o ' + -d.zmena + ' míst níž'))
-        : znamenko(d.v1 - d.v0) + ' ' + jednotkaZmeny(item) + (d.v0 > 0 ? ' (' + znamenko((d.v1 / d.v0 - 1) * 100) + ' %)' : '');
+      const zmena = poradi ? (d.zmena === 0 ? L('beze změny pořadí', 'same rank') : (d.zmena > 0 ? L('o ' + d.zmena + ' míst výš', 'up by ' + d.zmena) : L('o ' + -d.zmena + ' míst níž', 'down by ' + -d.zmena)))
+        : znamenko(d.v1 - d.v0) + ' ' + jednotkaZmeny(item) + (d.v0 > 0 ? ' (' + znamenko((d.v1 / d.v0 - 1) * 100) + L(' %)', '%)') : '');
       return [G.html('strong', '', d.country.name + (r?.popis ? ' · ' + r.popis : '')),
-        G.html('span', 'mono', od + ': ' + deps.chartValue(d.v0, item) + ' (' + d.r0 + '.)'), G.html('br'),
-        G.html('span', 'mono', year + ': ' + deps.chartValue(d.v1, item) + ' (' + d.r1 + '.)'), G.html('br'),
-        G.html('small', '', [zmena, d.zlom ? 'zlom v řadě' : '', d.n1].filter(Boolean).join(' · '))];
+        G.html('span', 'mono', od + ': ' + deps.chartValue(d.v0, item) + L(' (' + d.r0 + '.)', ' (rank ' + d.r0 + ')')), G.html('br'),
+        G.html('span', 'mono', year + ': ' + deps.chartValue(d.v1, item) + L(' (' + d.r1 + '.)', ' (rank ' + d.r1 + ')')), G.html('br'),
+        G.html('small', '', [zmena, d.zlom ? L('zlom v řadě', 'break in series') : '', d.n1].filter(Boolean).join(' · '))];
     };
     const aktivuj = (d, udalost) => {
       const r = role.get(d);
@@ -225,28 +226,28 @@
       legenda.append(li);
     };
     for (const [d, r] of role) polozka(r.barva, d.country.name + (r.popis ? ' · ' + r.popis : ''));
-    if (ukazMedian) polozka('transparent', 'Medián EU27', 'median');
-    polozka(G.kontext, 'Ostatní státy');
-    if (staty.some((d) => d.zlom)) polozka('transparent', 'Přerušovaně · zlom v řadě', 'zlom');
+    if (ukazMedian) polozka('transparent', L('Medián EU27', 'EU27 median'), 'median');
+    polozka(G.kontext, L('Ostatní státy', 'Other countries'));
+    if (staty.some((d) => d.zlom)) polozka('transparent', L('Přerušovaně · zlom v řadě', 'Dashed · break in series'), 'zlom');
     panel.append(legenda);
-    const pozn = G.html('p', 'visual-unit', (poradi ? 'Pořadí mezi ' + staty.length + ' státy s údajem v obou letech (1 = nejvyšší hodnota)' : 'Jednotka · ' + (item.unit || '% podíl')) +
-      (matchMedia('(pointer: coarse)').matches ? ' · Klepnutím na čáru zobrazíš hodnoty a nastavíš porovnání' :
-        ' · Najeď na čáru nebo ji vyber klávesou Tab, šipkami přejdeš na další stát · klik nastaví porovnání'));
+    const pozn = G.html('p', 'visual-unit', (poradi ? L('Pořadí mezi ' + staty.length + ' státy s údajem v obou letech (1 = nejvyšší hodnota)', 'Rank among ' + staty.length + ' countries with data in both years (1 = highest value)') : L('Jednotka · ', 'Unit · ') + (item.unit || L('% podíl', '% share'))) +
+      (matchMedia('(pointer: coarse)').matches ? L(' · Klepnutím na čáru zobrazíš hodnoty a nastavíš porovnání', ' · Tap a line to see its values and set the comparison') :
+        L(' · Najeď na čáru nebo ji vyber klávesou Tab, šipkami přejdeš na další stát · klik nastaví porovnání', ' · Hover over a line or select it with Tab, use the arrow keys to move to the next country · click to set the comparison')));
     panel.append(pozn);
 
-    ctx.csvButton([['Stát', 'Kód', 'Ukazatel', 'Jednotka', 'Hodnota ' + od, 'Hodnota ' + year, 'Změna', 'Jednotka změny', 'Změna %', 'Pořadí ' + od, 'Pořadí ' + year, 'Zlom v řadě'],
+    ctx.csvButton([[L('Stát', 'Country'), L('Kód', 'Code'), L('Ukazatel', 'Indicator'), L('Jednotka', 'Unit'), L('Hodnota ', 'Value ') + od, L('Hodnota ', 'Value ') + year, L('Změna', 'Change'), L('Jednotka změny', 'Unit of change'), L('Změna %', 'Change %'), L('Pořadí ', 'Rank ') + od, L('Pořadí ', 'Rank ') + year, L('Zlom v řadě', 'Break in series')],
       ...[...staty].sort((a, b) => b.zmena - a.zmena).map((d) => [d.country.name, d.country.code, item.name, item.unit || '%', d.v0, d.v1, d.v1 - d.v0, jednotkaZmeny(item),
-        d.v0 > 0 ? (d.v1 / d.v0 - 1) * 100 : null, d.r0, d.r1, d.zlom ? 'ano' : ''])], ['svah', item.code, od, year].join('-'));
+        d.v0 > 0 ? (d.v1 / d.v0 - 1) * 100 : null, d.r0, d.r1, d.zlom ? L('ano', 'yes') : ''])], ['svah', item.code, od, year].join('-'));
 
     if (ctx.focusedGeo) svg.querySelector('[data-geo="' + ctx.focusedGeo + '"]')?.focus({preventScroll:true});
   }
   function zkrat(t, n) { return t && t.length > n ? t.slice(0, n - 1) + '…' : t; }
 
   G.registruj({
-    id:'svah', nazev:'Svahový graf', poradi:60, vsechnyRoky:true, filtr:true,
+    id:'svah', nazev:L('Svahový graf', 'Slope chart'), poradi:60, vsechnyRoky:true, filtr:true,
     ikona:'M4 3v14 M18 3v14 M4 6l14 7 M4 14l14-9',
     kdy:({section}) => section.id !== 'vek',
     kresli,
-    metoda:'Každá čára spojuje hodnotu jednoho státu v počátečním a ve zvoleném roce na společné stupnici. Stoupající čára znamená růst, klesající pokles. Barevně je první stát, porovnávaný stát (jinak přerušovaně medián EU27) a stát s největším růstem a poklesem; ostatní státy jsou šedé. V režimu pořadí se státy řadí jen mezi těmi, které mají údaj v obou letech. Přerušovaná čára upozorňuje na zlom v řadě mezi oběma roky.'
+    metoda:L('Každá čára spojuje hodnotu jednoho státu v počátečním a ve zvoleném roce na společné stupnici. Stoupající čára znamená růst, klesající pokles. Barevně je první stát, porovnávaný stát (jinak přerušovaně medián EU27) a stát s největším růstem a poklesem; ostatní státy jsou šedé. V režimu pořadí se státy řadí jen mezi těmi, které mají údaj v obou letech. Přerušovaná čára upozorňuje na zlom v řadě mezi oběma roky.', 'Each line joins the values of one country in the start year and the selected year on a common scale. A rising line means an increase, a falling line a decrease. The first country, the comparison country (or else the EU27 median as a dashed line) and the countries with the largest increase and decrease are in colour; the others are grey. In rank mode, countries are ranked only among those with data in both years. A dashed line warns of a break in series between the two years.')
   });
 })();

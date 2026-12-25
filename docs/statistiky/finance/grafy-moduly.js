@@ -9,7 +9,10 @@
 // po vykreslení, aby nabídka „Další grafy“ byla úplná.
 // Přenosná verze (import_finance.py --portable) má moduly vložené ve stránce ("vlozeno":true).
 (() => {
+  const {L} = StatJazyk;
   const S = StatGrafy;
+  // Cesty v seznamu platí vůči složce finance/, i na anglické stránce.
+  const financni = new URL('finance/', StatJazyk.koren);
   let seznam;
   // Čte se až při prvním použití: v přenosné verzi stojí seznam ve stránce za tímto skriptem.
   function moduly() {
@@ -25,14 +28,14 @@
 
   const nacteni = (prvek) => new Promise((hotovo, chyba) => {
     prvek.onload = () => hotovo();
-    prvek.onerror = () => chyba(new Error('Nepodařilo se načíst ' + (prvek.src || prvek.href)));
+    prvek.onerror = () => chyba(new Error(L('Nepodařilo se načíst ', 'Could not load ') + (prvek.src || prvek.href)));
   });
 
   // Styly modulů v pořadí ze seznamu, před značkou meta s názvem grafy-styly (kaskáda jako dřív).
   function styl(m, href) {
     const odkaz = document.createElement('link');
     odkaz.rel = 'stylesheet';
-    odkaz.href = href;
+    odkaz.href = new URL(href, financni);
     const dalsi = moduly().vse.find((x) => x.i > m.i && x.odkazy.length)?.odkazy[0] ||
       document.querySelector('meta[name="grafy-styly"]');
     if (dalsi) dalsi.before(odkaz); else document.head.append(odkaz);
@@ -43,7 +46,7 @@
   // async=false: vložené skripty se spustí v pořadí vložení (mapa-zaklad.js před mapou atd.).
   function skript(src) {
     const s = document.createElement('script');
-    s.src = src;
+    s.src = new URL(src, financni);
     s.async = false;
     const cekani = nacteni(s);
     document.body.append(s);

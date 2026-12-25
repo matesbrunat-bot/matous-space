@@ -19,50 +19,53 @@
 //                                (volá finance.js u ukazatelů s jednotkou; rozpočtové položky drží db.defaultYear).
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;
+  const {english, L, locale, mnozne, jednotkaCs} = StatJazyk;
 
   // ---------- Přepočty na obyvatele / celkem ----------
   // kód ukazatele → {popisek volby, nazev vrstvy, jednotka, klice (potřebné ukazatele), f(hodnota, u)};
   // u(kód) vrátí hodnotu jiného ukazatele téhož státu a roku (NaN, když chybí).
   // Jednotky zdrojů: obyvatele = mil. lidí, hdp = mld. USD v běžných cenách.
-  const zHdp = (nazev) => ({popisek:'Celkem', nazev, jednotka:'mld. USD', klice:['hdp'], f:(v, u) => v / 100 * u('hdp')});
-  const zObyvatel = (nazev) => ({popisek:'Celkem', nazev, jednotka:'mil. lidí', klice:['obyvatele'], f:(v, u) => v / 100 * u('obyvatele')});
+  const CELKEM = L('Celkem', 'Total');
+  const j = (cs, en) => ({jednotka:L(cs, en), jednotkaCs:cs}); // jednotkaCs: podle ní se rozhoduje kód
+  const zHdp = (nazev) => ({popisek:CELKEM, nazev, ...j('mld. USD', 'bn USD'), klice:['hdp'], f:(v, u) => v / 100 * u('hdp')});
+  const zObyvatel = (nazev) => ({popisek:CELKEM, nazev, ...j('mil. lidí', 'million people'), klice:['obyvatele'], f:(v, u) => v / 100 * u('obyvatele')});
   const PREPOCTY = {
-    co2:{popisek:'Celkem', nazev:'Emise CO₂ celkem', jednotka:'mil. t CO₂', klice:['obyvatele'], f:(v, u) => v * u('obyvatele')},
-    hdp:{popisek:'Na obyvatele', nazev:'HDP na obyvatele (běžné USD)', jednotka:'USD na obyvatele', klice:['obyvatele'],
+    co2:{popisek:CELKEM, nazev:L('Emise CO₂ celkem', 'Total CO₂ emissions'), ...j('mil. t CO₂', 'million t CO₂'), klice:['obyvatele'], f:(v, u) => v * u('obyvatele')},
+    hdp:{popisek:L('Na obyvatele', 'Per person'), nazev:L('HDP na obyvatele (běžné USD)', 'GDP per capita (current USD)'), ...j('USD na obyvatele', 'USD per person'), klice:['obyvatele'],
       f:(v, u) => v * 1000 / u('obyvatele')},
-    'vojenske-vydaje':zHdp('Vojenské výdaje v USD'),
-    'vydaje-zdravi':zHdp('Výdaje na zdravotnictví v USD'),
-    'vydaje-vzdelavani':zHdp('Veřejné výdaje na vzdělávání v USD'),
-    vyzkum:zHdp('Výdaje na výzkum a vývoj v USD'),
-    'dluh-hdp':zHdp('Hrubý veřejný dluh v USD'),
-    'cisty-dluh-hdp':zHdp('Čistý veřejný dluh v USD'),
-    'saldo-hdp':zHdp('Saldo veřejných financí v USD'),
-    'primarni-saldo-hdp':zHdp('Primární saldo v USD'),
-    'prijmy-hdp':zHdp('Veřejné příjmy v USD'),
-    'vydaje-hdp':zHdp('Veřejné výdaje v USD'),
-    investice:zHdp('Investice celé ekonomiky v USD'),
-    vyvoz:zHdp('Vývoz zboží a služeb v USD'),
-    dovoz:zHdp('Dovoz zboží a služeb v USD'),
-    'bezny-ucet':zHdp('Saldo běžného účtu v USD'),
-    chudoba:zObyvatel('Lidé v extrémní chudobě'),
-    seniori:zObyvatel('Obyvatelé ve věku 65 a více let'),
-    deti:zObyvatel('Obyvatelé ve věku 0–14 let'),
-    mesta:zObyvatel('Městské obyvatelstvo'),
-    internet:zObyvatel('Lidé používající internet'),
-    elektrina:zObyvatel('Lidé s přístupem k elektřině'),
-    vrazdy:{popisek:'Celkem', nazev:'Počet úmyslných vražd', jednotka:'vražd', klice:['obyvatele'], f:(v, u) => v * u('obyvatele') * 10},
-    porodnost:{popisek:'Celkem', nazev:'Počet narozených', jednotka:'tis. narozených', klice:['obyvatele'], f:(v, u) => v * u('obyvatele')},
-    umrtnost:{popisek:'Celkem', nazev:'Počet zemřelých', jednotka:'tis. zemřelých', klice:['obyvatele'], f:(v, u) => v * u('obyvatele')}
+    'vojenske-vydaje':zHdp(L('Vojenské výdaje v USD', 'Military expenditure in USD')),
+    'vydaje-zdravi':zHdp(L('Výdaje na zdravotnictví v USD', 'Health expenditure in USD')),
+    'vydaje-vzdelavani':zHdp(L('Veřejné výdaje na vzdělávání v USD', 'Government expenditure on education in USD')),
+    vyzkum:zHdp(L('Výdaje na výzkum a vývoj v USD', 'Research and development expenditure in USD')),
+    'dluh-hdp':zHdp(L('Hrubý veřejný dluh v USD', 'Gross public debt in USD')),
+    'cisty-dluh-hdp':zHdp(L('Čistý veřejný dluh v USD', 'Net public debt in USD')),
+    'saldo-hdp':zHdp(L('Saldo veřejných financí v USD', 'General government balance in USD')),
+    'primarni-saldo-hdp':zHdp(L('Primární saldo v USD', 'Primary balance in USD')),
+    'prijmy-hdp':zHdp(L('Veřejné příjmy v USD', 'Public revenue in USD')),
+    'vydaje-hdp':zHdp(L('Veřejné výdaje v USD', 'Public expenditure in USD')),
+    investice:zHdp(L('Investice celé ekonomiky v USD', 'Investment in the whole economy in USD')),
+    vyvoz:zHdp(L('Vývoz zboží a služeb v USD', 'Exports of goods and services in USD')),
+    dovoz:zHdp(L('Dovoz zboží a služeb v USD', 'Imports of goods and services in USD')),
+    'bezny-ucet':zHdp(L('Saldo běžného účtu v USD', 'Current account balance in USD')),
+    chudoba:zObyvatel(L('Lidé v extrémní chudobě', 'People in extreme poverty')),
+    seniori:zObyvatel(L('Obyvatelé ve věku 65 a více let', 'Population aged 65 and over')),
+    deti:zObyvatel(L('Obyvatelé ve věku 0–14 let', 'Population aged 0–14')),
+    mesta:zObyvatel(L('Městské obyvatelstvo', 'Urban population')),
+    internet:zObyvatel(L('Lidé používající internet', 'People using the internet')),
+    elektrina:zObyvatel(L('Lidé s přístupem k elektřině', 'People with access to electricity')),
+    vrazdy:{popisek:CELKEM, nazev:L('Počet úmyslných vražd', 'Number of intentional homicides'), ...j('vražd', 'homicides'), klice:['obyvatele'], f:(v, u) => v * u('obyvatele') * 10},
+    porodnost:{popisek:CELKEM, nazev:L('Počet narozených', 'Number of births'), ...j('tis. narozených', 'thousand births'), klice:['obyvatele'], f:(v, u) => v * u('obyvatele')},
+    umrtnost:{popisek:CELKEM, nazev:L('Počet zemřelých', 'Number of deaths'), ...j('tis. zemřelých', 'thousand deaths'), klice:['obyvatele'], f:(v, u) => v * u('obyvatele')}
   };
   // Rozpočtové položky (podíly nebo % HDP): částka v mil. EUR / obyvatelé v mil. = EUR na obyvatele.
-  const ROZPOCET = {popisek:'Na obyvatele', jednotka:'EUR na obyvatele', klice:['obyvatele']};
+  const ROZPOCET = {popisek:L('Na obyvatele', 'Per person'), ...j('EUR na obyvatele', 'EUR per person'), klice:['obyvatele']};
 
   const VRSTVY = {
-    poradi:'Pořadí',
-    'odchylka-eu':'Odchylka od mediánu EU27',
-    'odchylka-svet':'Odchylka od mediánu světa',
+    poradi:L('Pořadí', 'Rank'),
+    'odchylka-eu':L('Odchylka od mediánu EU27', 'Deviation from the EU27 median'),
+    'odchylka-svet':L('Odchylka od mediánu světa', 'Deviation from the world median'),
     prepocet:null, // popisek podle přepočtu
-    zmena:'Změna'
+    zmena:L('Změna', 'Change')
   };
   const LETA_ZMENY = ['1', '5', '10'], DOPLNENI = ['1', '3', '5'];
 
@@ -76,7 +79,7 @@
   const rozpoctova = (section, item) => section && !section.indicatorTopic && section.id !== 'kryti' && item?.code !== 'KRYTI';
   function prepocetPro(ctx) {
     if (ctx.section?.indicatorTopic) return PREPOCTY[ctx.item.code] || null;
-    return rozpoctova(ctx.section, ctx.item) && ctx.accounts ? {...ROZPOCET, nazev:ctx.item.name + ' na obyvatele', rozpocet:true} : null;
+    return rozpoctova(ctx.section, ctx.item) && ctx.accounts ? {...ROZPOCET, nazev:ctx.item.name + L(' na obyvatele', ' per person'), rozpocet:true} : null;
   }
 
   // ---------- Pomocné výpočty ----------
@@ -89,8 +92,11 @@
   function cislo(v) {
     const a = Math.abs(v);
     const mista = a >= 100 ? 0 : a >= 10 ? 1 : 2;
-    return minus(new Intl.NumberFormat('cs-CZ', {maximumFractionDigits:mista}).format(v));
+    return minus(new Intl.NumberFormat(locale, {maximumFractionDigits:mista}).format(v));
   }
+  // Anglické pořadí: 1st, 2nd, 3rd, 11th; medián pořadí může být i půlka (12.5).
+  const radova = (n) => Number.isInteger(n) ? n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th') : cislo(n);
+  const malym = (t) => english ? t.charAt(0).toLowerCase() + t.slice(1) : t.toLowerCase();
   const seZnamenkem = (v) => (v > 0 ? '+' : '') + cislo(v);
 
   // Část rozpočtové tabulky srovnatelná napříč profily (jako comparableSection ve finance.js).
@@ -124,7 +130,7 @@
       for (let k = 1; k <= doplnit; k++) {
         const y = String(Number(r) - k), st = puvodni.get(y)?.get(e.country.code);
         if (st && Number.isFinite(st.value)) {
-          return {...e, value:st.value, doplnenoZ:y, note:['údaj z roku ' + y, st.note].filter(Boolean).join(' · ')};
+          return {...e, value:st.value, doplnenoZ:y, note:[L('údaj z roku ', 'data from ') + y, st.note].filter(Boolean).join(' · ')};
         }
       }
       return e;
@@ -134,8 +140,8 @@
 
     // 2. Hodnota vrstvy
     const fmtPuvodni = (v) => deps.chartValue(v, item);
-    const jednotkaRozdilu = procentni(item) ? 'p. b.' : item.unit;
-    let nazev = item.name, jednotka = item.unit, format = null, popisVrstvy = 'Hodnota';
+    const [jednotkaRozdilu, jednotkaRozdiluCs] = procentni(item) ? [L('p. b.', 'pp'), 'p. b.'] : [item.unit, jednotkaCs(item)];
+    let nazev = item.name, jednotka = item.unit, unitCs = jednotkaCs(item), format = null, popisVrstvy = L('Hodnota', 'Value');
     const info = new Map(); // rok → poznámka do legendy
     const hodnotyRoku = (r) => {
       const radky = doplnene.get(r);
@@ -143,55 +149,55 @@
       if (vrstva === 'poradi') {
         const s = [...konecne].sort((a, b) => b.value - a.value), poradi = new Map();
         s.forEach((e, i) => poradi.set(e.country.code, i && e.value === s[i - 1].value ? poradi.get(s[i - 1].country.code) : i + 1));
-        info.set(r, '1 = nejvyšší hodnota · ' + s.length + ' států s údajem');
-        return (e) => [poradi.get(e.country.code) ?? null, 'hodnota ' + fmtPuvodni(e.value)];
+        info.set(r, L('1 = nejvyšší hodnota · ' + s.length + ' států s údajem', '1 = highest value · ' + s.length + ' countries with data'));
+        return (e) => [poradi.get(e.country.code) ?? null, L('hodnota ', 'value ') + fmtPuvodni(e.value)];
       }
       if (vrstva === 'odchylka-eu' || vrstva === 'odchylka-svet') {
         const eu = vrstva === 'odchylka-eu';
         const zaklad = konecne.filter((e) => !eu || e.country.eu !== false);
         const med = median(zaklad.map((e) => e.value));
-        info.set(r, med == null ? 'medián nelze spočítat' :
-          (eu ? 'medián EU27 ' : 'medián světa ') + r + ': ' + fmtPuvodni(med) + ' (' + zaklad.length + ' států)');
-        return (e) => [med == null || !Number.isFinite(e.value) ? null : e.value - med, 'hodnota ' + fmtPuvodni(e.value)];
+        info.set(r, med == null ? L('medián nelze spočítat', 'the median cannot be calculated') :
+          (eu ? L('medián EU27 ', 'EU27 median ') : L('medián světa ', 'world median ')) + r + ': ' + fmtPuvodni(med) + ' (' + zaklad.length + L(' států)', ' countries)'));
+        return (e) => [med == null || !Number.isFinite(e.value) ? null : e.value - med, L('hodnota ', 'value ') + fmtPuvodni(e.value)];
       }
       if (vrstva === 'zmena') {
         const r0 = String(Number(r) - n), drive = doplneneKod.get(r0);
-        info.set(r, 'změna ' + r0 + ' → ' + r);
+        info.set(r, L('změna ', 'change ') + r0 + ' → ' + r);
         return (e) => {
           const st = drive?.get(e.country.code);
-          if (!st || !Number.isFinite(st.value) || !Number.isFinite(e.value)) return [null, drive ? 'chybí údaj za ' + r0 : 'rok ' + r0 + ' není v datech'];
+          if (!st || !Number.isFinite(st.value) || !Number.isFinite(e.value)) return [null, drive ? L('chybí údaj za ', 'no data for ') + r0 : L('rok ' + r0 + ' není v datech', r0 + ' is not in the data')];
           return [e.value - st.value, r0 + ': ' + fmtPuvodni(st.value) + ' → ' + r + ': ' + fmtPuvodni(e.value)];
         };
       }
       if (vrstva === 'prepocet') {
-        info.set(r, prepocet.rozpocet ? 'částka v mil. EUR ÷ počet obyvatel' :
-          (item.unit || '%') + (prepocet.popisek === 'Celkem' ? ' × ' : ' ÷ ') + (prepocet.klice.includes('hdp') ? 'HDP v mld. USD' : 'počet obyvatel'));
+        info.set(r, prepocet.rozpocet ? L('částka v mil. EUR ÷ počet obyvatel', 'amount in EUR million ÷ population') :
+          (item.unit || '%') + (prepocet.popisek === CELKEM ? ' × ' : ' ÷ ') + (prepocet.klice.includes('hdp') ? L('HDP v mld. USD', 'GDP in USD billion') : L('počet obyvatel', 'population')));
         return (e) => {
           if (!Number.isFinite(e.value)) return [null, ''];
           const rokZdroje = e.doplnenoZ || r;
           const u = (kod) => { const v = ctx.db.indicatorData?.[rokZdroje]?.[e.country.code]?.[kod]?.[0]; return Number.isFinite(v) ? v : NaN; };
           const v = prepocet.rozpocet ? castkaEur(ctx, rokZdroje, e.country) / u('obyvatele') : prepocet.f(e.value, u);
-          return [Number.isFinite(v) ? v : null, prepocet.rozpocet ? '' : 'hodnota ' + fmtPuvodni(e.value)];
+          return [Number.isFinite(v) ? v : null, prepocet.rozpocet ? '' : L('hodnota ', 'value ') + fmtPuvodni(e.value)];
         };
       }
       return (e) => [e.value, ''];
     };
 
     if (vrstva === 'poradi') {
-      nazev = item.name + ' · pořadí'; jednotka = 'pořadí'; popisVrstvy = 'Pořadí';
-      format = (v) => v + '. místo';
+      nazev = item.name + L(' · pořadí', ' · rank'); unitCs = 'pořadí'; jednotka = L(unitCs, 'rank'); popisVrstvy = L('Pořadí', 'Rank');
+      format = (v) => english ? radova(v) : v + '. místo';
     } else if (vrstva === 'odchylka-eu' || vrstva === 'odchylka-svet') {
       popisVrstvy = VRSTVY[vrstva];
-      nazev = item.name + ' · ' + popisVrstvy.toLowerCase(); jednotka = jednotkaRozdilu;
-      format = (v) => seZnamenkem(v) + ' ' + jednotka;
+      nazev = item.name + ' · ' + malym(popisVrstvy); jednotka = jednotkaRozdilu; unitCs = jednotkaRozdiluCs;
+      format = (v) => M.sJednotkou(seZnamenkem(v), jednotka);
     } else if (vrstva === 'zmena') {
-      popisVrstvy = 'Změna za ' + n + (n === 1 ? ' rok' : ' let');
-      nazev = item.name + ' · ' + popisVrstvy.toLowerCase(); jednotka = jednotkaRozdilu;
-      format = (v) => seZnamenkem(v) + ' ' + jednotka;
+      popisVrstvy = L('Změna za ' + n + (n === 1 ? ' rok' : ' let'), 'Change over ' + n + (n === 1 ? ' year' : ' years'));
+      nazev = item.name + ' · ' + malym(popisVrstvy); jednotka = jednotkaRozdilu; unitCs = jednotkaRozdiluCs;
+      format = (v) => M.sJednotkou(seZnamenkem(v), jednotka);
     } else if (vrstva === 'prepocet') {
       popisVrstvy = prepocet.popisek;
-      nazev = prepocet.nazev; jednotka = prepocet.jednotka;
-      format = (v) => cislo(v) + ' ' + jednotka;
+      nazev = prepocet.nazev; jednotka = prepocet.jednotka; unitCs = prepocet.jednotkaCs;
+      format = (v) => M.sJednotkou(cislo(v), jednotka);
     }
 
     const novySeznam = new Map();
@@ -209,7 +215,7 @@
         memberCount:members.length});
     }
 
-    const novyItem = vrstva ? {...item, name:nazev, unit:jednotka} : item;
+    const novyItem = vrstva ? {...item, name:nazev, unit:jednotka, unitCs} : item;
     const chartValue = (v, row) => row === novyItem && format ? (v == null || !Number.isFinite(v) ? '—' : format(v)) : deps.chartValue(v, row);
     const aktualni = novySeznam.get(ctx.year);
     const radek = (e) => [
@@ -218,9 +224,9 @@
     return {...ctx, item:novyItem, rows:aktualni.rows, available:aktualni.available,
       primary:aktualni.rows.find((e) => e.country.code === ctx.primary?.country.code) || ctx.primary,
       series:ctx.series ? novySeznam : null, deps:{...deps, chartValue},
-      absolutni:vrstva === 'prepocet' ? prepocet.popisek === 'Celkem' : vrstva ? false : undefined,
+      absolutni:vrstva === 'prepocet' ? prepocet.popisek === CELKEM : vrstva ? false : undefined,
       obratitBarvy:vrstva === 'poradi', poradiVzestupne:vrstva === 'poradi',
-      csvNavic:{hlavicka:[...(vrstva ? ['Vrstva', 'Původní hodnota', 'Jednotka původní hodnoty'] : []), ...(doplnit ? ['Doplněno z roku'] : [])], radek},
+      csvNavic:{hlavicka:[...(vrstva ? L(['Vrstva', 'Původní hodnota', 'Jednotka původní hodnoty'], ['Layer', 'Original value', 'Unit of the original value']) : []), ...(doplnit ? [L('Doplněno z roku', 'Filled in from year')] : [])], radek},
       vrstvaMapy:{vrstva, popis:popisVrstvy, n, doplnit, info:(r) => info.get(r) || ''}};
   }
   (M.transformace ||= []).push(transformuj);
@@ -244,14 +250,14 @@
     const {ctx, params, href} = api;
     const v = ctx.vrstvaMapy || {vrstva:null, doplnit:0, n:5};
     const prepocet = prepocetPro(ctx);
-    const moznosti = [[null, 'Hodnota'], ['poradi', 'Pořadí'], ['odchylka-eu', VRSTVY['odchylka-eu']], ['odchylka-svet', VRSTVY['odchylka-svet']],
-      ...(prepocet ? [['prepocet', prepocet.popisek]] : []), ['zmena', 'Změna za N let']];
+    const moznosti = [[null, L('Hodnota', 'Value')], ['poradi', L('Pořadí', 'Rank')], ['odchylka-eu', VRSTVY['odchylka-eu']], ['odchylka-svet', VRSTVY['odchylka-svet']],
+      ...(prepocet ? [['prepocet', prepocet.popisek]] : []), ['zmena', L('Změna za N let', 'Change over N years')]];
     const reset = {'mapa-trida':null};
-    const radaVrstvy = S.lista(S.prepinac('Vrstva', 'mapa-vrstva', moznosti, v.vrstva, href, reset),
-      v.vrstva === 'zmena' ? S.prepinac('Změna za', 'mapa-zmena', [['1', '1 rok'], [null, '5 let'], ['10', '10 let']],
+    const radaVrstvy = S.lista(S.prepinac(L('Vrstva', 'Layer'), 'mapa-vrstva', moznosti, v.vrstva, href, reset),
+      v.vrstva === 'zmena' ? S.prepinac(L('Změna za', 'Change over'), 'mapa-zmena', [['1', L('1 rok', '1 year')], [null, L('5 let', '5 years')], ['10', L('10 let', '10 years')]],
         v.n === 5 ? null : String(v.n), href, reset) : null);
-    const radaDoplneni = S.lista(S.prepinac('Doplnit poslední dostupnou hodnotu', 'mapa-doplnit',
-      [[null, 'Ne'], ['1', 'nejvýš 1 rok stará'], ['3', 'nejvýš 3 roky stará'], ['5', 'nejvýš 5 let stará']],
+    const radaDoplneni = S.lista(S.prepinac(L('Doplnit poslední dostupnou hodnotu', 'Fill in the latest available value'), 'mapa-doplnit',
+      [[null, L('Ne', 'No')], ['1', L('nejvýš 1 rok stará', 'at most 1 year old')], ['3', L('nejvýš 3 roky stará', 'at most 3 years old')], ['5', L('nejvýš 5 let stará', 'at most 5 years old')]],
       v.doplnit ? String(v.doplnit) : null, href, reset));
     radaVrstvy.classList.add('mapa-vrstvy-lista'); radaDoplneni.classList.add('mapa-vrstvy-lista');
     const volbyEl = api.panel.querySelector('.mapa-volby');
@@ -262,7 +268,7 @@
     } else if (volbyEl) {
       volbyEl.querySelector('summary')?.after(radaVrstvy, radaDoplneni);
       const souhrn = volbyEl.querySelector('summary');
-      if (souhrn && !/vrstva/i.test(souhrn.textContent)) souhrn.textContent = 'Vrstva, ' + souhrn.textContent.charAt(0).toLowerCase() + souhrn.textContent.slice(1);
+      if (souhrn && !/vrstva|layer/i.test(souhrn.textContent)) souhrn.textContent = L('Vrstva, ', 'Layer, ') + souhrn.textContent.charAt(0).toLowerCase() + souhrn.textContent.slice(1);
       if (['mapa-vrstva', 'mapa-zmena', 'mapa-doplnit'].some((k) => params.has(k))) volbyEl.open = true;
     } else {
       api.pridejDoListy(radaVrstvy);
@@ -279,11 +285,11 @@
       const poznamky = [];
       if (v.vrstva) {
         const t = v.info(st.rok);
-        poznamky.push(S.html('span', 'mapa-klic-vrstva', 'Vrstva · ' + v.popis + (t ? ' · ' + t : '')));
+        poznamky.push(S.html('span', 'mapa-klic-vrstva', L('Vrstva · ', 'Layer · ') + v.popis + (t ? ' · ' + t : '')));
       }
       if (v.doplnit) {
-        const s = S.html('span', 'mapa-klic-doplneno', 'Doplněno z dřívějších let (nejvýš ' + v.doplnit + ' ' +
-          (v.doplnit === 1 ? 'rok' : v.doplnit < 5 ? 'roky' : 'let') + '): ' + doplneno + ' ' + (doplneno === 1 ? 'stát' : doplneno >= 2 && doplneno <= 4 ? 'státy' : 'států'));
+        const s = S.html('span', 'mapa-klic-doplneno', L('Doplněno z dřívějších let (nejvýš ', 'Filled in from earlier years (at most ') + v.doplnit + ' ' +
+          mnozne(v.doplnit, ['rok', 'roky', 'let'], ['year', 'years']) + '): ' + doplneno + ' ' + mnozne(doplneno, ['stát', 'státy', 'států'], ['country', 'countries']));
         poznamky.push(s);
       }
       pata.prepend(...poznamky);

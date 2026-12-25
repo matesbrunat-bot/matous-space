@@ -8,50 +8,51 @@
   const chart = document.getElementById('debt-chart');
   if (!chart || !G) return;
   const $ = (id) => document.getElementById(id);
-  const base = new URL('data/v1/', document.baseURI);
+  const {L, locale, procento} = StatJazyk;
+  const base = new URL('data/v1/', StatJazyk.koren);
   const EU = 'AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK'.split(' ');
   const MIN_MEDIAN = 14; // medián EU27 kreslíme, jen když známe údaj většiny členů
   const NAMES = Object.fromEntries(('BE:Belgie|BG:Bulharsko|CZ:Česko|DK:Dánsko|EE:Estonsko|FI:Finsko|FR:Francie|HR:Chorvatsko|IE:Irsko|IT:Itálie|CY:Kypr|LT:Litva|LV:Lotyšsko|LU:Lucembursko|HU:Maďarsko|MT:Malta|DE:Německo|NL:Nizozemsko|PL:Polsko|PT:Portugalsko|AT:Rakousko|RO:Rumunsko|EL:Řecko|SK:Slovensko|SI:Slovinsko|ES:Španělsko|SE:Švédsko|IS:Island|NO:Norsko|CH:Švýcarsko|GB:Spojené království|US:USA|JP:Japonsko|CA:Kanada|AU:Austrálie|KR:Jižní Korea|MX:Mexiko|NZ:Nový Zéland|IL:Izrael|CL:Chile|CO:Kolumbie|CR:Kostarika|TR:Turecko|ZA:Jihoafrická republika|TH:Thajsko|AE:Spojené arabské emiráty|AL:Albánie|CN:Čína|ID:Indonésie|PH:Filipíny|UZ:Uzbekistán|SA:Saúdská Arábie|IN:Indie|PK:Pákistán|VN:Vietnam|MY:Malajsie|AF:Afghánistán|AO:Angola|AD:Andorra|AR:Argentina|AM:Arménie|AZ:Ázerbájdžán|BI:Burundi|BJ:Benin|BF:Burkina Faso|BD:Bangladéš|BA:Bosna a Hercegovina|BY:Bělorusko|BZ:Belize|BO:Bolívie|BR:Brazílie|BT:Bhútán|BW:Botswana|CF:Středoafrická republika|CI:Pobřeží slonoviny|CM:Kamerun|CD:Demokratická republika Kongo|CG:Konžská republika|DJ:Džibutsko|DZ:Alžírsko|EC:Ekvádor|EG:Egypt|ER:Eritrea|ET:Etiopie|GA:Gabon|GE:Gruzie|GH:Ghana|GN:Guinea|GM:Gambie|GW:Guinea-Bissau|GQ:Rovníková Guinea|GT:Guatemala|GY:Guyana|HN:Honduras|IR:Írán|IQ:Irák|JO:Jordánsko|KZ:Kazachstán|KE:Keňa|KG:Kyrgyzstán|KH:Kambodža|KW:Kuvajt|LA:Laos|LB:Libanon|LR:Libérie|LY:Libye|LI:Lichtenštejnsko|LS:Lesotho|MA:Maroko|MC:Monako|MD:Moldavsko|MK:Severní Makedonie|ML:Mali|MM:Myanmar|ME:Černá Hora|MN:Mongolsko|MZ:Mosambik|MR:Mauritánie|MW:Malawi|NA:Namibie|NE:Niger|NG:Nigérie|NI:Nikaragua|NP:Nepál|OM:Omán|PA:Panama|PE:Peru|KP:Severní Korea|PY:Paraguay|QA:Katar|RU:Rusko|RW:Rwanda|SD:Súdán|SN:Senegal|SL:Sierra Leone|SV:Salvador|SM:San Marino|SO:Somálsko|RS:Srbsko|SS:Jižní Súdán|SR:Surinam|SZ:Eswatini|SY:Sýrie|TD:Čad|TG:Togo|TJ:Tádžikistán|TM:Turkmenistán|TN:Tunisko|TZ:Tanzanie|UG:Uganda|UA:Ukrajina|UY:Uruguay|VE:Venezuela|YE:Jemen|ZM:Zambie|ZW:Zimbabwe')
-    .split('|').map((pair) => pair.split(':')));
-  const WDI = (code) => ({provider:'Světová banka', url:'https://data.worldbank.org/indicator/' + code});
+    .split('|').map((pair) => pair.split(':')).map(([code, name]) => [code, StatJazyk.stat(code, name)]));
+  const WDI = (code) => ({provider:L('Světová banka', 'World Bank'), url:'https://data.worldbank.org/indicator/' + code});
   const EDP = {provider:'Eurostat', url:'https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en'};
-  const WEO = {provider:'MMF', url:'https://data.imf.org/en/datasets/IMF.RES:WEO'};
+  const WEO = {provider:L('MMF', 'IMF'), url:'https://data.imf.org/en/datasets/IMF.RES:WEO'};
   // Klíčové ukazatele (názvy, jednotky a definice podle katalogu dat).
   const ITEMS = [
-    {code:'dluh-hdp', topic:'dluh', name:'Hrubý veřejný dluh', unit:'% HDP', source:(eu) => eu ? EDP : WEO,
-      lead:'Dluh vládních institucí na konci roku v procentech HDP.'},
-    {code:'saldo-hdp', topic:'dluh', name:'Saldo veřejných financí', unit:'% HDP', source:(eu) => eu ? EDP : WEO,
-      lead:'Přebytek nebo schodek vládních institucí za rok v procentech HDP.'},
-    {code:'hdp-obyvatele', topic:'ekonomika', name:'HDP na obyvatele v paritě kupní síly', unit:'mezinárodní $', source:() => WDI('NY.GDP.PCAP.PP.KD'),
-      lead:'Produkce na jednoho obyvatele ve stálých mezinárodních dolarech roku 2021.'},
-    {code:'rust-hdp', topic:'ekonomika', name:'Reálný růst HDP', unit:'%', source:() => WDI('NY.GDP.MKTP.KD.ZG'),
-      lead:'Meziroční změna objemu hrubého domácího produktu ve stálých cenách.'},
-    {code:'inflace', topic:'ekonomika', name:'Inflace', unit:'%', source:() => WDI('FP.CPI.TOTL.ZG'),
-      lead:'Roční změna cen spotřebního koše v procentech.'},
-    {code:'nezamestnanost', topic:'prace', name:'Míra nezaměstnanosti', unit:'% pracovní síly', source:() => WDI('SL.UEM.TOTL.ZS'),
-      lead:'Podíl pracovní síly bez zaměstnání, která práci hledá a může nastoupit.'},
-    {code:'doziti', topic:'zdravi', name:'Naděje dožití při narození', unit:'let', source:() => WDI('SP.DYN.LE00.IN'),
-      lead:'Počet let, kterých by se v průměru dožil novorozenec při úmrtnosti daného roku.'},
-    {code:'seniori', topic:'demografie', name:'Obyvatelé ve věku 65 a více let', unit:'% obyvatel', source:() => WDI('SP.POP.65UP.TO.ZS'),
-      lead:'Podíl lidí ve věku nejméně 65 let na celkovém počtu obyvatel.'},
-    {code:'plodnost', topic:'demografie', name:'Počet dětí na ženu', unit:'dětí na ženu', source:() => WDI('SP.DYN.TFRT.IN'),
-      lead:'Průměrný počet dětí na ženu při zachování měr plodnosti podle věku z daného roku.'},
-    {code:'co2', topic:'prostredi', name:'Emise CO₂ na obyvatele', unit:'t CO₂', source:() => WDI('EN.GHG.CO2.PC.CE.AR5'),
-      lead:'Roční emise oxidu uhličitého na území země na jednoho obyvatele, v tunách.'},
-    {code:'hdi', topic:'spolecnost', name:'Index lidského rozvoje', unit:'', source:() => ({provider:'OSN (UNDP)', url:'https://hdr.undp.org/data-center'}),
-      lead:'Souhrnný index dlouhého a zdravého života, vzdělání a životní úrovně (0–1).'}
+    {code:'dluh-hdp', topic:'dluh', name:L('Hrubý veřejný dluh', 'Gross public debt'), unit:L('% HDP', '% of GDP'), source:(eu) => eu ? EDP : WEO,
+      lead:L('Dluh vládních institucí na konci roku v procentech HDP.', 'General government debt at the end of the year as a percentage of GDP.')},
+    {code:'saldo-hdp', topic:'dluh', name:L('Saldo veřejných financí', 'General government balance'), unit:L('% HDP', '% of GDP'), source:(eu) => eu ? EDP : WEO,
+      lead:L('Přebytek nebo schodek vládních institucí za rok v procentech HDP.', 'General government surplus or deficit for the year as a percentage of GDP.')},
+    {code:'hdp-obyvatele', topic:'ekonomika', name:L('HDP na obyvatele v paritě kupní síly', 'GDP per capita, PPP'), unit:L('mezinárodní $', 'international $'), source:() => WDI('NY.GDP.PCAP.PP.KD'),
+      lead:L('Produkce na jednoho obyvatele ve stálých mezinárodních dolarech roku 2021.', 'Output per person in constant 2021 international dollars.')},
+    {code:'rust-hdp', topic:'ekonomika', name:L('Reálný růst HDP', 'Real GDP growth'), unit:'%', source:() => WDI('NY.GDP.MKTP.KD.ZG'),
+      lead:L('Meziroční změna objemu hrubého domácího produktu ve stálých cenách.', 'Annual change in the volume of gross domestic product at constant prices.')},
+    {code:'inflace', topic:'ekonomika', name:L('Inflace', 'Inflation'), unit:'%', source:() => WDI('FP.CPI.TOTL.ZG'),
+      lead:L('Roční změna cen spotřebního koše v procentech.', 'Annual change in consumer prices in per cent.')},
+    {code:'nezamestnanost', topic:'prace', name:L('Míra nezaměstnanosti', 'Unemployment rate'), unit:L('% pracovní síly', '% of the labour force'), source:() => WDI('SL.UEM.TOTL.ZS'),
+      lead:L('Podíl pracovní síly bez zaměstnání, která práci hledá a může nastoupit.', 'Share of the labour force that is without work, looking for a job and available to start.')},
+    {code:'doziti', topic:'zdravi', name:L('Naděje dožití při narození', 'Life expectancy at birth'), unit:L('let', 'years'), source:() => WDI('SP.DYN.LE00.IN'),
+      lead:L('Počet let, kterých by se v průměru dožil novorozenec při úmrtnosti daného roku.', 'Average number of years a newborn would live if mortality stayed as it was in that year.')},
+    {code:'seniori', topic:'demografie', name:L('Obyvatelé ve věku 65 a více let', 'Population aged 65 and over'), unit:L('% obyvatel', '% of the population'), source:() => WDI('SP.POP.65UP.TO.ZS'),
+      lead:L('Podíl lidí ve věku nejméně 65 let na celkovém počtu obyvatel.', 'Share of the total population aged 65 or over.')},
+    {code:'plodnost', topic:'demografie', name:L('Počet dětí na ženu', 'Children per woman'), unit:L('dětí na ženu', 'children per woman'), source:() => WDI('SP.DYN.TFRT.IN'),
+      lead:L('Průměrný počet dětí na ženu při zachování měr plodnosti podle věku z daného roku.', 'Average number of children per woman if age-specific fertility rates stayed as they were in that year.')},
+    {code:'co2', topic:'prostredi', name:L('Emise CO₂ na obyvatele', 'CO₂ emissions per capita'), unit:'t CO₂', source:() => WDI('EN.GHG.CO2.PC.CE.AR5'),
+      lead:L('Roční emise oxidu uhličitého na území země na jednoho obyvatele, v tunách.', 'Annual carbon dioxide emissions within the country per person, in tonnes.')},
+    {code:'hdi', topic:'spolecnost', name:L('Index lidského rozvoje', 'Human Development Index'), unit:'', source:() => ({provider:L('OSN (UNDP)', 'UN (UNDP)'), url:'https://hdr.undp.org/data-center'}),
+      lead:L('Souhrnný index dlouhého a zdravého života, vzdělání a životní úrovně (0–1).', 'Composite index of a long and healthy life, education and standard of living (0–1).')}
   ];
   const DEFAULT = {ukazatel:'dluh-hdp', stat:'CZ'};
   const COLORS = {primary:'#88e9ff', peer:'#ffb27a', median:'#dce8ff'};
 
   // ---------- Formátování ----------
-  const fmt = [0, 1, 2, 3].map((d) => new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:0, maximumFractionDigits:d}));
+  const fmt = [0, 1, 2, 3].map((d) => new Intl.NumberFormat(locale, {minimumFractionDigits:0, maximumFractionDigits:d}));
   const digits = (v) => { const a = Math.abs(v); return a === 0 ? 0 : a < 1 ? 3 : a < 10 ? 2 : a < 1000 ? 1 : 0; };
   const percentUnit = (item) => item.unit.startsWith('%');
   const number = (v) => fmt[digits(v)].format(v);
-  const value = (v, item) => v == null ? '—' : percentUnit(item) ? number(v) + ' %' : item.unit ? number(v) + ' ' + item.unit : number(v);
-  const diff = (d, item) => (d > 0 ? '+' : d < 0 ? '−' : '') + number(Math.abs(d)) + (percentUnit(item) ? ' p. b.' : item.unit ? ' ' + item.unit : '');
-  const tick = (v, item) => G.popisOsy(v) + (percentUnit(item) ? ' %' : '');
+  const value = (v, item) => v == null ? '—' : percentUnit(item) ? number(v) + L(' %', '%') : item.unit ? number(v) + ' ' + item.unit : number(v);
+  const diff = (d, item) => (d > 0 ? '+' : d < 0 ? '−' : '') + number(Math.abs(d)) + (percentUnit(item) ? L(' p. b.', ' pp') : item.unit ? ' ' + item.unit : '');
+  const tick = (v, item) => G.popisOsy(v) + (percentUnit(item) ? L(' %', '%') : '');
 
   // ---------- Stav v adrese ----------
   const params = () => new URLSearchParams(location.hash.slice(1));
@@ -119,7 +120,7 @@
   const hasData = (file, geo) => years(file).some((y) => Number.isFinite(file.years[y][geo]?.[0]));
 
   // ---------- Ovládání ----------
-  const countries = Object.entries(NAMES).sort((a, b) => a[1].localeCompare(b[1], 'cs'));
+  const countries = Object.entries(NAMES).sort((a, b) => a[1].localeCompare(b[1], locale));
   function select(id, label, options, current) {
     const wrap = document.createElement('label');
     wrap.className = 'pr-pole';
@@ -131,13 +132,13 @@
     return wrap;
   }
   function countryOptions(file, exclude) {
-    const groups = [['Evropská unie', countries.filter(([c]) => EU.includes(c))], ['Další státy', countries.filter(([c]) => !EU.includes(c))]];
+    const groups = [[L('Evropská unie', 'European Union'), countries.filter(([c]) => EU.includes(c))], [L('Další státy', 'Other countries'), countries.filter(([c]) => !EU.includes(c))]];
     return groups.map(([label, list]) => {
       const g = document.createElement('optgroup');
       g.label = label;
       for (const [code, name] of list) {
         const empty = file && !hasData(file, code);
-        const o = new Option(name + (empty ? ' · bez údajů' : ''), code);
+        const o = new Option(name + (empty ? L(' · bez údajů', ' · no data') : ''), code);
         o.disabled = code === exclude || empty;
         g.append(o);
       }
@@ -152,9 +153,9 @@
       const axis = document.createElement('div');
       axis.className = 'pr-pole pr-osa';
       axis.setAttribute('role', 'group');
-      axis.setAttribute('aria-label', 'Svislá osa');
-      axis.append(Object.assign(document.createElement('span'), {textContent:'Osa'}));
-      for (const [v, label, title] of [[null, 'Podle dat', 'Osa podle rozsahu hodnot'], ['nula', 'Od nuly', 'Osa vždy zahrne nulu']]) {
+      axis.setAttribute('aria-label', L('Svislá osa', 'Vertical axis'));
+      axis.append(Object.assign(document.createElement('span'), {textContent:L('Osa', 'Axis')}));
+      for (const [v, label, title] of [[null, L('Podle dat', 'Fit to data'), L('Osa podle rozsahu hodnot', 'Axis fitted to the range of values')], ['nula', L('Od nuly', 'From zero'), L('Osa vždy zahrne nulu', 'Axis always includes zero')]]) {
         const b = document.createElement('button');
         b.type = 'button';
         b.textContent = label;
@@ -163,8 +164,8 @@
         b.onclick = () => setState({'pr-osa':v});
         axis.append(b);
       }
-      box.replaceChildren(select('pr-ukazatel', 'Ukazatel', ITEMS.map((i) => new Option(i.name, i.code)), s.item.code),
-        select('pr-stat', 'Stát', [], s.stat), select('pr-porovnat', 'Porovnat s', [], s.peer), axis);
+      box.replaceChildren(select('pr-ukazatel', L('Ukazatel', 'Indicator'), ITEMS.map((i) => new Option(i.name, i.code)), s.item.code),
+        select('pr-stat', L('Stát', 'Country'), [], s.stat), select('pr-porovnat', L('Porovnat s', 'Compare with'), [], s.peer), axis);
       $('pr-ukazatel').onchange = (e) => setState({'pr-ukazatel':e.target.value === DEFAULT.ukazatel ? null : e.target.value});
       $('pr-stat').onchange = (e) => {
         const code = e.target.value, peer = state().peer;
@@ -176,7 +177,7 @@
     $('pr-ukazatel').value = s.item.code;
     $('pr-stat').replaceChildren(...countryOptions(file));
     $('pr-stat').value = s.stat;
-    $('pr-porovnat').replaceChildren(new Option('Medián EU27', 'eu'), new Option('Bez porovnání', 'nic'), ...countryOptions(file, s.stat));
+    $('pr-porovnat').replaceChildren(new Option(L('Medián EU27', 'EU27 median'), 'eu'), new Option(L('Bez porovnání', 'No comparison'), 'nic'), ...countryOptions(file, s.stat));
     $('pr-porovnat').value = s.peer;
     for (const b of box.querySelectorAll('[data-osa]')) b.setAttribute('aria-pressed', String((b.dataset.osa === 'nula') === s.zero));
   }
@@ -210,8 +211,8 @@
     const x = (year) => y0 === y1 ? (left + right) / 2 : left + (year - y0) / (y1 - y0) * (right - left);
 
     const root = svg('svg', {viewBox:'0 0 ' + width + ' ' + height, width, height, class:'pr-graf', tabindex:'0', role:'img',
-      'aria-roledescription':'interaktivní graf',
-      'aria-label':item.name + ' · ' + lines.map((l) => l.name).join(', ') + '. Šipkami vlevo a vpravo procházejte roky.'});
+      'aria-roledescription':L('interaktivní graf', 'interactive chart'),
+      'aria-label':item.name + ' · ' + lines.map((l) => l.name).join(', ') + L('. Šipkami vlevo a vpravo procházejte roky.', '. Use the left and right arrow keys to move between years.')});
     root.append(svg('desc', {}, lines.map((l) => l.name + ': ' + l.points.map((p) => p.year + ' ' + value(p.value, item)).join(', ')).join('. ')));
     const grid = svg('g', {class:'grid-y', 'aria-hidden':'true'});
     y.znacky.forEach((v, i) => {
@@ -255,7 +256,7 @@
       } else if (anchorEnd) lx -= 3;
       if (placed.some((q) => Math.abs(q[0] - lx) < 90 && Math.abs(q[1] - ly) < 22)) return;
       placed.push([lx, ly]);
-      marks.append(svg('text', {class:cls, x:lx, y:ly, 'text-anchor':anchor}, percentUnit(item) ? number(p.value) + ' %' : number(p.value)));
+      marks.append(svg('text', {class:cls, x:lx, y:ly, 'text-anchor':anchor}, percentUnit(item) ? number(p.value) + L(' %', '%') : number(p.value)));
     };
     marks.append(svg('circle', {class:'pr-posledni', cx:x(last.year), cy:y(last.value), r:4.6}));
     label(last, 'value', true, true);
@@ -295,14 +296,14 @@
         row.className = 'pr-bublina-radek';
         const sw = document.createElement('i');
         sw.className = 'pr-vzorek ' + l.kind;
-        row.append(sw, l.name + (l.kind === 'median' && p ? ' (' + p.n + ' z 27)' : '') + ': ', Object.assign(document.createElement('b'), {textContent:p ? value(p.value, item) : 'bez údaje'}));
-        if (p?.flags?.includes('b')) row.append(' · zlom řady');
+        row.append(sw, l.name + (l.kind === 'median' && p ? ' (' + p.n + L(' z 27)', ' of 27)') : '') + ': ', Object.assign(document.createElement('b'), {textContent:p ? value(p.value, item) : L('bez údaje', 'no data')}));
+        if (p?.flags?.includes('b')) row.append(L(' · zlom řady', ' · break in series'));
         rows.push(row);
       });
       const a = lines[0].points.find((q) => q.year === year), b = lines[1]?.points.find((q) => q.year === year);
       const head = Object.assign(document.createElement('strong'), {textContent:String(year)});
       const content = [head, ...rows];
-      if (a && b) content.push(Object.assign(document.createElement('small'), {textContent:'Rozdíl ' + diff(a.value - b.value, item)}));
+      if (a && b) content.push(Object.assign(document.createElement('small'), {textContent:L('Rozdíl ', 'Difference ') + diff(a.value - b.value, item)}));
       const ys = lines.map((l) => l.points.find((q) => q.year === year)).filter(Boolean).map((p) => y(p.value));
       const scale = chart.clientWidth / width || 1;
       tip.ukaz(content, cx * scale, (ys.length ? Math.min(...ys) : top) * scale);
@@ -346,7 +347,7 @@
     const {item, lines} = model;
     const t = document.createElement('table');
     const head = t.createTHead().insertRow();
-    for (const h of ['Rok', ...lines.map((l) => l.name)]) head.append(Object.assign(document.createElement('th'), {textContent:h, scope:'col'}));
+    for (const h of [L('Rok', 'Year'), ...lines.map((l) => l.name)]) head.append(Object.assign(document.createElement('th'), {textContent:h, scope:'col'}));
     const body = t.createTBody();
     const yearsAll = [...new Set(lines.flatMap((l) => l.points.map((p) => p.year)))].sort((a, b) => b - a);
     for (const year of yearsAll) {
@@ -369,24 +370,26 @@
     const def = $('pr-definice-text');
     const nodes = [Object.assign(document.createElement('p'), {textContent:item.lead})];
     if (item.code === 'dluh-hdp') {
-      if (eu) nodes[0].textContent = 'Eurostat sčítá půjčky, dluhové cenné papíry a závazky z oběživa a vkladů v jejich jmenovité hodnotě k 31. prosinci. Zahrnuje také obce a další instituce vládního sektoru. Jejich vzájemné dluhy se při součtu vyloučí.';
-      else nodes[0].textContent = 'Mimo EU používáme historické řady MMF. Rozsah institucí, zahrnuté závazky a ocenění se mohou mezi státy lišit.';
+      if (eu) nodes[0].textContent = L('Eurostat sčítá půjčky, dluhové cenné papíry a závazky z oběživa a vkladů v jejich jmenovité hodnotě k 31. prosinci. Zahrnuje také obce a další instituce vládního sektoru. Jejich vzájemné dluhy se při součtu vyloučí.', 'Eurostat adds up loans, debt securities, and currency and deposits at face value as of 31 December. It includes municipalities and other general government bodies. Debts they owe each other are excluded from the total.');
+      else nodes[0].textContent = L('Mimo EU používáme historické řady MMF. Rozsah institucí, zahrnuté závazky a ocenění se mohou mezi státy lišit.', 'Outside the EU we use historical IMF series. The institutions covered, the liabilities included and their valuation may differ between countries.');
       const last = main.at(-1);
-      const p = Object.assign(document.createElement('p'), {textContent:'Dluh na konci roku se vydělí hrubým domácím produktem za celý rok v běžných cenách.'});
+      const p = Object.assign(document.createElement('p'), {textContent:L('Dluh na konci roku se vydělí hrubým domácím produktem za celý rok v běžných cenách.', 'Debt at the end of the year is divided by gross domestic product for the whole year at current prices.')});
       if (last) {
         const span = Object.assign(document.createElement('span'), {id:'debt-example'});
-        span.textContent = s.stat === 'CZ' ? 'V roce ' + last.year + ' připadlo na každých 100 Kč ročního HDP ' + number(last.value) + ' Kč dluhu.'
-          : 'V roce ' + last.year + ' připadlo na každých 100 jednotek ročního HDP ' + number(last.value) + ' jednotek dluhu.';
+        span.textContent = s.stat === 'CZ' ? L('V roce ' + last.year + ' připadlo na každých 100 Kč ročního HDP ' + number(last.value) + ' Kč dluhu.',
+          'In ' + last.year + ' there was CZK ' + number(last.value) + ' of debt for every CZK 100 of annual GDP.')
+          : L('V roce ' + last.year + ' připadlo na každých 100 jednotek ročního HDP ' + number(last.value) + ' jednotek dluhu.',
+            'In ' + last.year + ' there were ' + number(last.value) + ' units of debt for every 100 units of annual GDP.');
         p.append(' ', span);
       }
       nodes.push(p);
-      if (eu) nodes.push(Object.assign(document.createElement('a'), {href:'https://ec.europa.eu/eurostat/cache/metadata/en/gov_10dd_esms.htm', textContent:'Metodika dluhu · Eurostat'}));
+      if (eu) nodes.push(Object.assign(document.createElement('a'), {href:'https://ec.europa.eu/eurostat/cache/metadata/en/gov_10dd_esms.htm', textContent:L('Metodika dluhu · Eurostat', 'Debt methodology · Eurostat')}));
     }
-    if (s.peer === 'eu') nodes.push(Object.assign(document.createElement('p'), {textContent:'Medián EU27 je prostřední hodnota současných členů EU, za které v daném roce známe údaj (každý stát má stejnou váhu). Kreslíme ho, jen když známe údaj aspoň 14 členů.'}));
+    if (s.peer === 'eu') nodes.push(Object.assign(document.createElement('p'), {textContent:L('Medián EU27 je prostřední hodnota současných členů EU, za které v daném roce známe údaj (každý stát má stejnou váhu). Kreslíme ho, jen když známe údaj aspoň 14 členů.', 'The EU27 median is the middle value among current EU members with data for that year (each country has equal weight). It is shown only when at least 14 members have data.')}));
     def.replaceChildren(...nodes);
     const src = item.source(eu);
     $('pr-zdroj').href = src.url;
-    $('pr-zdroj').textContent = 'Zdroj dat · ' + src.provider;
+    $('pr-zdroj').textContent = L('Zdroj dat · ', 'Data source · ') + src.provider;
     const p = new URLSearchParams({zobrazeni:'vyvoj', ukazatel:item.topic + '.' + item.code, stat:s.stat});
     if (s.peer !== 'eu' && s.peer !== 'nic') p.set('porovnat', s.peer);
     $('pr-rady').href = 'finance/#' + p;
@@ -397,7 +400,7 @@
     p.className = 'pr-zprava';
     p.textContent = text;
     if (retry) {
-      const b = Object.assign(document.createElement('button'), {type:'button', textContent:'Zkusit znovu'});
+      const b = Object.assign(document.createElement('button'), {type:'button', textContent:L('Zkusit znovu', 'Try again')});
       b.onclick = render;
       p.append(' ', b);
     }
@@ -411,8 +414,8 @@
     if (!on) { note?.remove(); return; }
     if (note) return;
     note = Object.assign(document.createElement('p'), {id:'pr-offline', className:'pr-offline',
-      textContent:'Aktuální data se nepodařilo načíst, proto vidíš uložený obrázek výchozího grafu. Plná čára je Česko, čárkovaná medián EU27. '});
-    const b = Object.assign(document.createElement('button'), {type:'button', textContent:'Zkusit znovu'});
+      textContent:L('Aktuální data se nepodařilo načíst, proto vidíš uložený obrázek výchozího grafu. Plná čára je Česko, čárkovaná medián EU27. ', 'The latest data could not be loaded, so you are seeing a saved image of the default chart. The solid line is Czechia, the dashed line is the EU27 median. ')});
+    const b = Object.assign(document.createElement('button'), {type:'button', textContent:L('Zkusit znovu', 'Try again')});
     b.onclick = render;
     note.append(b);
     chart.after(note);
@@ -424,14 +427,14 @@
     const s = state();
     texts(s, null);
     controls(s, null);
-    if ((s.custom || s.stat !== DEFAULT.stat) && chart.querySelector('picture')) message('Načítání dat…');
+    if ((s.custom || s.stat !== DEFAULT.stat) && chart.querySelector('picture')) message(L('Načítání dat…', 'Loading data…'));
     let file;
     try {
       file = await load(s.item.code);
     } catch (error) {
       if (mine !== ticket) return;
       // Bez dat zůstane statický obrázek výchozího grafu. Volby by v něm nic nezměnily, proto se skryjí.
-      if (!chart.querySelector('picture')) message('Data se nepodařilo načíst.', true);
+      if (!chart.querySelector('picture')) message(L('Data se nepodařilo načíst.', 'The data could not be loaded.'), true);
       else offline(true);
       return;
     }
@@ -439,7 +442,7 @@
     offline(false);
     controls(s, file);
     const lines = [{kind:'primary', name:NAMES[s.stat], points:series(file, s.stat)}];
-    if (s.peer === 'eu') lines.push({kind:'median', name:'Medián EU27', points:medianSeries(file)});
+    if (s.peer === 'eu') lines.push({kind:'median', name:L('Medián EU27', 'EU27 median'), points:medianSeries(file)});
     else if (s.peer !== 'nic') lines.push({kind:'peer', name:NAMES[s.peer], points:series(file, s.peer)});
     const shown = lines.filter((l, i) => i === 0 || l.points.length);
     const model = {item:s.item, zero:s.zero, lines:shown};
@@ -447,7 +450,7 @@
     legend(shown);
     if (!shown[0].points.length) {
       current = null;
-      message('Pro stát ' + NAMES[s.stat] + ' tento ukazatel v datech chybí.');
+      message(L('Pro stát ' + NAMES[s.stat] + ' tento ukazatel v datech chybí.', 'There is no data on this indicator for ' + NAMES[s.stat] + '.'));
       $('pr-tabulka').hidden = true;
       return;
     }

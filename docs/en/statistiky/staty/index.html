@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103085">
+  <meta name="description" content="Country profile: every indicator for a topic on one page, from economy and health to labour and age structure. Compare two countries, see trends since 2015 and the EU27 median.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="matous.space">
+  <meta property="og:title" content="Country profiles · World country statistics">
+  <meta property="og:description" content="Every indicator for a topic on one page for the country you choose. Compare two countries, see trends since 2015 and the EU27 median.">
+  <meta property="og:image" content="https://matous.space/en/statistiky/nahled.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="World map coloured by public debt as a percentage of GDP.">
+  <title>Country profiles · Statistics · matous.space</title>
+  <link rel="alternate" hreflang="cs" href="https://matous.space/statistiky/staty/">
+  <link rel="alternate" hreflang="en" href="https://matous.space/en/statistiky/staty/">
+  <link rel="alternate" hreflang="x-default" href="https://matous.space/statistiky/staty/">
+  <link rel="stylesheet" href="../../../statistiky/finance/pohledy.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/barvy.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/finance.css?v=en-1">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
+  <link rel="stylesheet" href="../../../statistiky/finance/grafy-zaklad.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/staty/karty.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/navigace.css?v=en-1">
+  <link rel="stylesheet" href="../../../statistiky/finance/pristupnost.css?v=en-1">
+  <script defer src="../../../statistiky/finance/jazyk.js?v=en-1"></script>
+  <script defer src="../../../statistiky/finance/preklad-dat-en.js?v=en-1"></script>
+  <script defer src="../../../statistiky/finance/pohledy.js?v=en-1"></script>
+  <script defer src="../../../statistiky/finance/navigace.js?v=en-1"></script>
+  <script defer src="../../../statistiky/finance/uloziste.js?v=en-1"></script>
+  <script defer src="../../../statistiky/finance/ukazatele.js?v=en-1"></script>
+  <script defer src="../../../statistiky/finance/pyramida.js?v=en-1"></script>
+  <script defer src="../../../statistiky/finance/grafy-zaklad.js?v=en-1"></script>
+  <script defer src="../../../statistiky/staty/karty.js?v=en-1"></script>
+  <script defer src="../../../statistiky/finance/kde-jsem.js?v=en-1"></script>
+  <link rel="stylesheet" href="../../../assets/site-menu.css?v=en-1">
+  <script src="../../../assets/site-menu.js?v=6" defer></script>
+</head>
+<body class="finance-layout">
+  <a class="skip-link" href="#workspace">Skip to content</a>
+  <aside class="nav-rail" id="nav-rail">
+    <div class="rail-inner">
+      <div class="rail-head">
+        <div class="rail-brand"><a class="site-logo" href="../../" data-sekce="statistiky" aria-label="matous.space: home and sections"><span>matous<span class="tecka">.</span>space</span></a><a id="home" href="../">Statistics</a></div>
+        <nav class="lang-switch" aria-label="Language"><a href="../../../statistiky/staty/" lang="cs" hreflang="cs">CZ</a><a href="./" lang="en" hreflang="en" aria-current="page">EN</a></nav>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
+      </div>
+      <nav class="finance-nav" id="finance-nav" aria-label="Ways to explore the statistics">
+        <div class="view-links mode-links">
+          <a href="../" id="overview-link"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Overview</a>
+          <a href="../finance/#kniha" data-view="kniha"><span class="view-symbol" aria-hidden="true"></span>Budget book</a>
+          <a href="../finance/#srovnani" data-view="srovnani"><span class="view-symbol" aria-hidden="true"></span>Compare countries</a>
+          <a href="../finance/#mapa" data-view="mapa"><span class="view-symbol" aria-hidden="true"></span>World map</a>
+          <a href="../finance/#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Time series</a>
+          <a href="../finance/#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Data tables</a>
+          <a href="./" id="cards-link" aria-current="page"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Country profiles</a>
+          <a href="../o-datech/" id="about-link"><span class="view-symbol about-symbol" aria-hidden="true"></span>About the data</a>
+        </div>
+      </nav>
+    </div>
+  </aside>
+  <main class="book" id="workspace" tabindex="-1">
+    <header class="book-head"><div><h1>Country profiles</h1><p class="view-lead">Every indicator for a topic on one page for the country you choose. You can add a second country for comparison and expand any row to see its trend.</p></div></header>
+    <p class="notice link-warning" id="link-warning" role="status" hidden></p>
+    <p class="notice stav-nacitani" id="card-status" role="status">Loading data sheets…</p>
+    <div id="card-controls" class="card-controls" hidden>
+      <label>Country<span class="pick"><select id="stat"></select></span></label>
+      <label>Topic<span class="pick"><select id="tema"></select></span></label>
+      <label>Compare with<span class="pick"><select id="porovnat"></select></span></label>
+      <label>Period<span class="pick"><select id="rok"></select></span></label>
+    </div>
+    <section class="country-sheet" id="country-sheet" aria-labelledby="sheet-topic" hidden>
+      <div class="sheet-head"><h2 id="sheet-topic"></h2><div class="sheet-share" id="sheet-share"></div></div>
+      <p class="sheet-note" id="sheet-year" role="status" hidden></p>
+      <div id="card-pyramid" hidden></div>
+      <details class="sheet-values" id="sheet-values" open><summary hidden>Values by age</summary>
+      <p class="sheet-note" id="sheet-note" hidden></p>
+      <table>
+        <thead><tr id="sheet-columns"></tr></thead>
+        <tbody id="sheet-rows"></tbody>
+      </table>
+      </details>
+      <nav class="sheet-links" id="sheet-links" aria-label="Data sheets and budgets"></nav>
+    </section>
+    <footer class="book-foot"><span>Sources and methodology for all indicators</span><a href="../o-datech/">About the data</a></footer>
+  </main>
+</body>
+</html>

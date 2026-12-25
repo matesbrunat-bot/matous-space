@@ -1,8 +1,9 @@
 'use strict';
 
 function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue, chartPercent, number, tickStep, download, firstPlaces}) {
-  const labels = {poradi:'Žebříček', mapa:'Mapa', histogram:'Histogram', osa:'Srovnávací osa', body:'Bublinový graf',
-    skladba:'Věková skladba', pyramida:'Věková pyramida', prstenec:'Složení výdajů', cara:'Čáry', sloupce:'Sloupce'};
+  const {L} = StatJazyk;
+  const labels = {poradi:L('Žebříček', 'Ranking'), mapa:L('Mapa', 'Map'), histogram:'Histogram', osa:L('Srovnávací osa', 'Comparison axis'), body:L('Bublinový graf', 'Bubble chart'),
+    skladba:L('Věková skladba', 'Age structure'), pyramida:L('Věková pyramida', 'Population pyramid'), prstenec:L('Složení výdajů', 'Spending composition'), cara:L('Čáry', 'Lines'), sloupce:L('Sloupce', 'Columns')};
   const icons = {
     poradi:'M3 4h15 M3 9h11 M3 14h6', mapa:'M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M7 2v12 M13 5v12',
     histogram:'M2 16h18 M4 15v-5h4v5 M8 15V4h4v11 M12 15V7h4v8', osa:'M2 10h18 M5 7v6 M9 5v10 M16 6v8',
@@ -16,9 +17,9 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   // V pohledu Mapa (mapy=true) se nabízejí jen typy z rodiny map.
   // Pořadí karet v pohledu Mapa: hlavní mapa, mapy času, dva ukazatele, jiné tvary mapy; krátké názvy karet.
   const mapOrder = ['mapa', 'mapa-zmena', 'mapa-dva-roky', 'mapa-po-letech', 'bivariat', 'mapa-dlazdice', 'mapa-globus'];
-  const mapShort = {'mapa-dlazdice':'Dlaždice', bivariat:'Dva ukazatele'};
+  const mapShort = {'mapa-dlazdice':L('Dlaždice', 'Tiles'), bivariat:L('Dva ukazatele', 'Two indicators')};
   // Mimo pohled Mapa musí být z názvu poznat, že jde o mapu (vedle grafu „Změna“).
-  const mapLong = {'mapa-zmena':'Mapa změny'};
+  const mapLong = {'mapa-zmena':L('Mapa změny', 'Change map')};
   function mapSelection(section, row, params) {
     const rank = (id) => (mapOrder.indexOf(id) + 1) || mapOrder.length + 1;
     const choices = ['mapa', ...StatGrafy.nabidka({section,row,time:false}).filter((t) => t.rodina === 'mapa' && t.id !== 'mapa').map((t) => t.id)]
@@ -45,10 +46,10 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   }
 
   const moreGroups = [
-    ['Porovnat státy', ['poradi','mapa','histogram','roj','krabice','osa','mapa-dlazdice','mapa-globus']],
-    ['Vývoj a změna', ['cara','sloupce','nasobky','poradi-cas','teplo','vejir','rozklad','zmena','svah','mapa-zmena','mapa-dva-roky','mapa-po-letech']],
-    ['Složení', ['prstenec','skladba-cas','vodopad','pyramida','skladba','trojuhelnik','marimekko']],
-    ['Více ukazatelů najednou', ['body','trajektorie','matice','paralelni','bivariat','profil','cile']]
+    [L('Porovnat státy', 'Compare countries'), ['poradi','mapa','histogram','roj','krabice','osa','mapa-dlazdice','mapa-globus']],
+    [L('Vývoj a změna', 'Trends and change'), ['cara','sloupce','nasobky','poradi-cas','teplo','vejir','rozklad','zmena','svah','mapa-zmena','mapa-dva-roky','mapa-po-letech']],
+    [L('Složení', 'Composition'), ['prstenec','skladba-cas','vodopad','pyramida','skladba','trojuhelnik','marimekko']],
+    [L('Více ukazatelů najednou', 'Several indicators at once'), ['body','trajektorie','matice','paralelni','bivariat','profil','cile']]
   ];
   // Poslední volba typu grafu: nabídka se po doběhnutí líně načtených modulů překreslí (refreshMenu).
   let lastChoice = null, missing = null;
@@ -81,7 +82,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     const shown = main.map((type) => buttons.find((a) => a.dataset.type === type));
     if (extra.length) {
       const more = styled('details','chart-more');
-      const summary = node('summary','Další grafy (' + extra.length + ')');
+      const summary = node('summary',L('Další grafy (', 'More charts (') + extra.length + ')');
       const list = styled('div','chart-more-list');
       // Další grafy seskupené podle otázky, na kterou odpovídají; neznámý typ spadne do poslední skupiny.
       const group = (a) => moreGroups.findIndex(([, types]) => types.includes(a.dataset.type));
@@ -115,7 +116,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   }
 
   function csvButton(container, rows, name) {
-    const button = styled('button','visual-download','CSV grafu');
+    const button = styled('button','visual-download',L('CSV grafu', 'Chart CSV'));
     button.type = 'button';
     button.onclick = () => download(rows, name);
     container.append(button);
@@ -139,14 +140,14 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
   }
 
   const methods = {
-    poradi:'Pruh začíná na nule. Záporné hodnoty směřují doleva. Pořadí i výběr států odpovídají tabulce. Kliknutím na stát ho vybereš ke srovnání.',
-    mapa:'Barva odpovídá hodnotě na stupnici. U celkového HDP a absolutních počtů obyvatel je hodnotě úměrná plocha kruhu. Výběrem země získáš přesnou hodnotu. Filtry států platí i pro mapu.',
-    histogram:'Výška sloupce udává počet států ve stejně širokém intervalu. Kliknutím na interval zobrazíš jeho státy a jejich přesné hodnoty.',
-    skladba:'Každý řádek představuje všechny obyvatele jednoho státu. Šířka části vyjadřuje podíl věkové skupiny. Řádek vyžaduje údaje za všechny tři skupiny.',
-    pyramida:'Délka pruhu udává podíl skupiny na obyvatelstvu vlastní země. Obě země mají stejnou stupnici. Výběrem věku zobrazíš podíl i počet osob.',
-    prstenec:'Čtyři největší účely výdajů mají vlastní výseč. Zbývajících šest je sečteno. Rozpis obsahuje podíly i částky za všech deset účelů.',
-    body:'Každý bod spojuje dvě zveřejněné hodnoty jednoho státu. Volba druhého ukazatele mění svislou osu. Výběrem bodu zobrazíš dráhu státu v čase. Velikost a barva bodu mohou přidat třetí a čtvrtý ukazatel nebo kontinent.',
-    sloupce:'Skupina sloupců patří jednomu roku a má společnou nulovou základnu. Každá barva je jedna řada. Chybějící hodnotu poznáš podle pomlčky v odečtu roku.',
+    poradi:L('Pruh začíná na nule. Záporné hodnoty směřují doleva. Pořadí i výběr států odpovídají tabulce. Kliknutím na stát ho vybereš ke srovnání.', 'Bars start at zero and negative values point left. The order and selection of countries match the table. Click a country to compare with it.'),
+    mapa:L('Barva odpovídá hodnotě na stupnici. U celkového HDP a absolutních počtů obyvatel je hodnotě úměrná plocha kruhu. Výběrem země získáš přesnou hodnotu. Filtry států platí i pro mapu.', 'Colour shows the value on the scale. For total GDP and population counts, the area of the circle is proportional to the value. Select a country to see the exact value. Country filters also apply to the map.'),
+    histogram:L('Výška sloupce udává počet států ve stejně širokém intervalu. Kliknutím na interval zobrazíš jeho státy a jejich přesné hodnoty.', 'The height of a column is the number of countries in an interval of equal width. Click an interval to see its countries and their exact values.'),
+    skladba:L('Každý řádek představuje všechny obyvatele jednoho státu. Šířka části vyjadřuje podíl věkové skupiny. Řádek vyžaduje údaje za všechny tři skupiny.', 'Each row represents the whole population of one country. The width of each part is the share of an age group. A row needs data for all three groups.'),
+    pyramida:L('Délka pruhu udává podíl skupiny na obyvatelstvu vlastní země. Obě země mají stejnou stupnici. Výběrem věku zobrazíš podíl i počet osob.', 'The length of a bar is the group’s share of its own country’s population. Both countries use the same scale. Select an age group to see its share and number of people.'),
+    prstenec:L('Čtyři největší účely výdajů mají vlastní výseč. Zbývajících šest je sečteno. Rozpis obsahuje podíly i částky za všech deset účelů.', 'The four largest functions have their own segment and the other six are added together. The breakdown lists shares and amounts for all ten functions.'),
+    body:L('Každý bod spojuje dvě zveřejněné hodnoty jednoho státu. Volba druhého ukazatele mění svislou osu. Výběrem bodu zobrazíš dráhu státu v čase. Velikost a barva bodu mohou přidat třetí a čtvrtý ukazatel nebo kontinent.', 'Each point pairs two published values for one country. The second indicator sets the vertical axis. Select a point to see the country’s path over time. Point size and colour can add a third and fourth indicator or the continent.'),
+    sloupce:L('Skupina sloupců patří jednomu roku a má společnou nulovou základnu. Každá barva je jedna řada. Chybějící hodnotu poznáš podle pomlčky v odečtu roku.', 'Each group of columns belongs to one year and starts from the same zero line. Each colour is one series. A dash in the year readout marks a missing value.'),
     cara:el('method-trend').textContent, osa:el('method-year').textContent
   };
   function render(type,ctx) {
@@ -160,7 +161,7 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     // Modul grafu se ještě stahuje (grafy-moduly.js): finance.js po načtení pohled překreslí.
     if (!draw && StatGrafy.moduly?.druh(type)) {
       panel.hidden = false;
-      panel.append(styled('p','visual-loading','Načítání grafu…'));
+      panel.append(styled('p','visual-loading',L('Načítání grafu…', 'Loading chart…')));
       return;
     }
     panel.hidden = !draw;
@@ -168,13 +169,16 @@ function createFinanceCharts({el, node, styled, svgNode, link, href, chartValue,
     const byCode = new Map(ctx.available.map((r) => [r.country.code,r]));
     ctx.entries = [...ctx.visible].map((c) => byCode.get(c)).filter(Boolean);
     ctx.focusedGeo = focused;
+    // Název obrázku: česky typ a kód, anglicky čitelný název grafu a ukazatele.
+    const slug = (text) => String(text).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const soubor = [L(type, slug(extra?.nazev || labels[type] || type)), L(ctx.item.code, slug(ctx.item.name)), ctx.year].join('-');
     Object.assign(ctx, {type, deps:{el,node,styled,svgNode,link,href,chartValue,chartPercent,number,tickStep,download}, countryLink:(e) => countryLink(e,ctx),
       heading:(title,caption) => heading(panel,title,caption), csvButton:(rows,name) => csvButton(panel,rows,name)});
     const result = draw(panel,ctx);
-    StatGrafy.nastroje(panel, {nazev:ctx.item.name + ' · ' + ctx.year, soubor:[type, ctx.item.code, ctx.year].join('-')});
+    StatGrafy.nastroje(panel, {nazev:ctx.item.name + ' · ' + ctx.year, soubor});
     Promise.resolve(result).then(() => { if (panel.isConnected && panel.dataset.type === type)
-      StatGrafy.nastroje(panel, {nazev:ctx.item.name + ' · ' + ctx.year, soubor:[type, ctx.item.code, ctx.year].join('-')}); });
-    if (!ctx.entries.length && ['poradi','histogram'].includes(type)) panel.append(node('p','Ve výběru není žádná číselná hodnota.'));
+      StatGrafy.nastroje(panel, {nazev:ctx.item.name + ' · ' + ctx.year, soubor}); });
+    if (!ctx.entries.length && ['poradi','histogram'].includes(type)) panel.append(node('p',L('Ve výběru není žádná číselná hodnota.', 'There are no numeric values in the selection.')));
     const list = panel.querySelector('.visual-list');
     if (list && scroll) list.scrollTop = scroll;
     if (list && focused) list.querySelector('[data-geo="'+focused+'"]')?.focus({preventScroll:true});

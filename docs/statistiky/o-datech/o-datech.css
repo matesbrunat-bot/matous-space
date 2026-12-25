@@ -32,7 +32,9 @@
   .o-datech .od-tabulka tr { display: grid; padding: .5rem 0; border-bottom: 1px solid #b7cde8; }
   .o-datech .od-tabulka th, .o-datech .od-tabulka td { padding: .15rem 0; border: 0; }
   .o-datech .od-tabulka td[data-pole="sady"]::before { content: "Sady v importu: "; font-family: var(--sans, system-ui); color: var(--quiet); }
+  .o-datech:lang(en) .od-tabulka td[data-pole="sady"]::before { content: "Datasets imported: "; }
   .o-datech .od-tabulka td[data-pole="vydani"]::before { content: "Poslední vydání: "; font-family: var(--sans, system-ui); color: var(--quiet); }
+  .o-datech:lang(en) .od-tabulka td[data-pole="vydani"]::before { content: "Latest release: "; }
 }
 .o-datech .od-tabulka td, .o-datech .od-tabulka th { white-space: normal; min-width: 0; }
 .o-datech .od-tabulka th[scope="row"] { width: 11rem; }

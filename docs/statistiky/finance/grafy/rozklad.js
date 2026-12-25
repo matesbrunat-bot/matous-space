@@ -5,18 +5,19 @@
 // Adresa: rozklad-stat=porovnat (rozložit porovnávaný stát místo vybraného).
 (() => {
   const G = StatGrafy;
+  const {L, locale} = StatJazyk;
   const KLICE = ['dluh-hdp', 'saldo-hdp', 'primarni-saldo-hdp', 'rust-hdp', 'inflace', 'uroky-prijmy', 'prijmy-hdp'];
-  const cislo = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:1, maximumFractionDigits:1});
-  const pb = (v) => v == null ? '—' : (Math.abs(v) < .05 ? '±' : v > 0 ? '+' : '−') + cislo.format(Math.abs(v)) + ' p. b.';
-  const proc = (v) => v == null ? '—' : cislo.format(v).replace('-', '−') + ' %';
+  const cislo = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1});
+  const pb = (v) => v == null ? '—' : (Math.abs(v) < .05 ? '±' : v > 0 ? '+' : '−') + cislo.format(Math.abs(v)) + L(' p. b.', ' pp');
+  const proc = (v) => v == null ? '—' : cislo.format(v).replace('-', '−') + L(' %', '%');
   const osa = (v) => G.popisOsy(v).replace('-', '−');
 
   // Složky v pořadí skládání, barvy jsou kategorie ze slovníku barev (oranžová patří druhému státu). Zbytek je šedý: není to chování státu, ale účetní vyrovnání a chyba aproximace.
   const SLOZKY = [
-    {klic:'primarni', nazev:'Primární saldo', kratce:'primární saldo', barva:G.barvyKategorii[0]},
-    {klic:'uroky', nazev:'Úroky', kratce:'úroky', barva:G.barvyKategorii[1]},
-    {klic:'rust', nazev:'Nominální růst HDP', kratce:'růst HDP', barva:G.barvyKategorii[2]},
-    {klic:'zbytek', nazev:'Vyrovnání stavů a toků a nevysvětlené', kratce:'zbytek', barva:G.slovnik.katZbytek}
+    {klic:'primarni', nazev:L('Primární saldo', 'Primary balance'), kratce:L('primární saldo', 'primary balance'), barva:G.barvyKategorii[0]},
+    {klic:'uroky', nazev:L('Úroky', 'Interest'), kratce:L('úroky', 'interest'), barva:G.barvyKategorii[1]},
+    {klic:'rust', nazev:L('Nominální růst HDP', 'Nominal GDP growth'), kratce:L('růst HDP', 'GDP growth'), barva:G.barvyKategorii[2]},
+    {klic:'zbytek', nazev:L('Vyrovnání stavů a toků a nevysvětlené', 'Stock-flow adjustment and unexplained'), kratce:L('zbytek', 'residual'), barva:G.slovnik.katZbytek}
   ];
 
   let sledovac;
@@ -45,17 +46,17 @@
     const realny = hodnota(rok, 'rust-hdp'), inflace = hodnota(rok, 'inflace');
     const urokyPrijmy = hodnota(rok, 'uroky-prijmy'), prijmy = hodnota(rok, 'prijmy-hdp');
     const out = {rok, d0, d1, saldo, primarniSaldo:primarni, realny, inflace, chybi:[], uplny:false};
-    if (d1 == null || d0 == null) { out.chybi.push(d0 == null ? 'dluh ' + predchozi : 'dluh ' + rok); return out; }
+    if (d1 == null || d0 == null) { out.chybi.push(L('dluh ', 'debt ') + (d0 == null ? predchozi : rok)); return out; }
     out.zmena = d1 - d0;
     // Úroky v % HDP: primární saldo − saldo (čisté úroky podle MMF). Bez primárního salda
     // náhradně hrubé úroky = úroky v % příjmů × příjmy v % HDP.
     let uroky = null, zdrojUroku = '';
-    if (saldo != null && primarni != null) { uroky = primarni - saldo; zdrojUroku = 'primární saldo − saldo'; }
-    else if (saldo != null && urokyPrijmy != null && prijmy != null) { uroky = urokyPrijmy * prijmy / 100; zdrojUroku = 'úroky v % příjmů × příjmy v % HDP'; }
-    if (saldo == null) out.chybi.push('saldo');
-    else if (uroky == null) out.chybi.push('primární saldo nebo úroky');
-    if (realny == null) out.chybi.push('reálný růst HDP');
-    if (inflace == null) out.chybi.push('inflace');
+    if (saldo != null && primarni != null) { uroky = primarni - saldo; zdrojUroku = L('primární saldo − saldo', 'primary balance − balance'); }
+    else if (saldo != null && urokyPrijmy != null && prijmy != null) { uroky = urokyPrijmy * prijmy / 100; zdrojUroku = L('úroky v % příjmů × příjmy v % HDP', 'interest as % of revenue × revenue as % of GDP'); }
+    if (saldo == null) out.chybi.push(L('saldo', 'balance'));
+    else if (uroky == null) out.chybi.push(L('primární saldo nebo úroky', 'primary balance or interest'));
+    if (realny == null) out.chybi.push(L('reálný růst HDP', 'real GDP growth'));
+    if (inflace == null) out.chybi.push(L('inflace', 'inflation'));
     if (out.chybi.length) return out;
     const r = realny / 100, p = inflace / 100, g = (1 + r) * (1 + p) - 1;
     out.gNom = g * 100;
@@ -80,10 +81,11 @@
     const sDluhem = data.filter((d) => d.zmena != null);
     const uplne = data.filter((d) => d.uplny);
 
-    ctx.heading('Rozklad změny dluhu', [stat.name, roky.length ? roky[0] + '–' + roky.at(-1) : '', 'p. b. HDP'].filter(Boolean).join(' · '));
-    if (druhy) panel.append(G.lista(G.prepinac('Stát', 'rozklad-stat', [[null, prvni.name], ['porovnat', druhy.name]], naDruhem ? 'porovnat' : null, deps.href)));
+    ctx.heading(L('Rozklad změny dluhu', 'Debt change breakdown'), [stat.name, roky.length ? roky[0] + '–' + roky.at(-1) : '', L('p. b. HDP', 'pp of GDP')].filter(Boolean).join(' · '));
+    if (druhy) panel.append(G.lista(G.prepinac(L('Stát', 'Country'), 'rozklad-stat', [[null, prvni.name], ['porovnat', druhy.name]], naDruhem ? 'porovnat' : null, deps.href)));
     if (!sDluhem.length) {
-      panel.append(G.html('p', '', 'Stát ' + stat.name + ' nemá ve zvoleném období dluh ve dvou po sobě jdoucích letech, takže změnu nelze rozložit.'));
+      panel.append(G.html('p', '', L('Stát ' + stat.name + ' nemá ve zvoleném období dluh ve dvou po sobě jdoucích letech, takže změnu nelze rozložit.',
+        stat.name + ' has no debt figures for two consecutive years in the selected period, so the change cannot be broken down.')));
       return;
     }
 
@@ -96,7 +98,7 @@
       legenda.append(li);
     }
     const liZmena = G.html('li', 'celkem');
-    liZmena.append(G.html('span', 'rozklad-tecka'), 'Celková změna dluhu');
+    liZmena.append(G.html('span', 'rozklad-tecka'), L('Celková změna dluhu', 'Total change in debt'));
     legenda.append(liZmena);
     panel.append(legenda);
 
@@ -118,7 +120,7 @@
     const xStred = (i) => levy + krokX * (i + .5);
 
     const svg = G.svg('svg', {class:'graf-hlavni rozklad-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, role:'group',
-      'aria-label':'Rozklad meziroční změny dluhu · ' + stat.name + ' · ' + roky[0] + '–' + roky.at(-1) + ' · šipkami vlevo a vpravo procházíš roky'});
+      'aria-label':L('Rozklad meziroční změny dluhu · ', 'Breakdown of the annual change in debt · ') + stat.name + ' · ' + roky[0] + '–' + roky.at(-1) + L(' · šipkami vlevo a vpravo procházíš roky', ' · use the left and right arrow keys to move between years')});
     plocha.append(svg);
     const mrizka = G.svg('g', {class:'graf-mrizka'});
     for (const t of y.znacky) {
@@ -137,13 +139,13 @@
     const radek = (nazev, v, trida = '') => G.html('span', 'rozklad-radek ' + trida, nazev + ': ' + pb(v));
     const obsah = (d) => {
       const out = [G.html('strong', '', stat.name + ' · ' + d.rok)];
-      out.push(G.html('span', 'rozklad-radek', 'Dluh ' + (Number(d.rok) - 1) + ' → ' + d.rok + ': ' + proc(d.d0) + ' → ' + proc(d.d1)));
-      if (d.zmena != null) out.push(radek('Změna dluhu', d.zmena, 'silne'));
-      if (!d.uplny) { out.push(G.html('small', '', 'Rozklad chybí: ' + d.chybi.join(', '))); return out; }
-      out.push(radek('Primární saldo', d.primarni), radek('Úroky', d.uroky), radek('Nominální růst HDP', d.rust));
-      out.push(G.html('small', '', 'z toho reálný růst ' + pb(d.rustRealny) + ', inflace ' + pb(d.rustInflace)));
-      out.push(radek('Zbytek', d.zbytek));
-      out.push(G.html('small', '', 'saldo ' + proc(d.saldo) + ' · růst ' + proc(d.realny) + ' · inflace ' + proc(d.inflace)));
+      out.push(G.html('span', 'rozklad-radek', L('Dluh ', 'Debt ') + (Number(d.rok) - 1) + ' → ' + d.rok + ': ' + proc(d.d0) + ' → ' + proc(d.d1)));
+      if (d.zmena != null) out.push(radek(L('Změna dluhu', 'Change in debt'), d.zmena, 'silne'));
+      if (!d.uplny) { out.push(G.html('small', '', L('Rozklad chybí: ', 'Breakdown not available, missing: ') + d.chybi.join(', '))); return out; }
+      out.push(radek(SLOZKY[0].nazev, d.primarni), radek(SLOZKY[1].nazev, d.uroky), radek(SLOZKY[2].nazev, d.rust));
+      out.push(G.html('small', '', L('z toho reálný růst ', 'of which real growth ') + pb(d.rustRealny) + L(', inflace ', ', inflation ') + pb(d.rustInflace)));
+      out.push(radek(L('Zbytek', 'Residual'), d.zbytek));
+      out.push(G.html('small', '', L('saldo ', 'balance ') + proc(d.saldo) + L(' · růst ', ' · growth ') + proc(d.realny) + L(' · inflace ', ' · inflation ') + proc(d.inflace)));
       return out;
     };
 
@@ -153,8 +155,8 @@
     svg.append(vybrany);
     data.forEach((d, i) => {
       const g = G.svg('g', {class:'rozklad-rok-skupina', tabindex:i === data.length - 1 ? 0 : -1, role:'img',
-        'aria-label':d.rok + ': ' + (d.zmena == null ? 'bez údaje o změně dluhu' : 'změna dluhu ' + pb(d.zmena) +
-          (d.uplny ? SLOZKY.map((s) => ', ' + s.kratce + ' ' + pb(d[s.klic])).join('') : ', rozklad chybí: ' + d.chybi.join(', ')))});
+        'aria-label':d.rok + ': ' + (d.zmena == null ? L('bez údaje o změně dluhu', 'no data on the change in debt') : L('změna dluhu ', 'change in debt ') + pb(d.zmena) +
+          (d.uplny ? SLOZKY.map((s) => ', ' + s.kratce + ' ' + pb(d[s.klic])).join('') : L(', rozklad chybí: ', ', breakdown not available, missing: ') + d.chybi.join(', ')))});
       g.append(G.svg('rect', {class:'rozklad-zasah', x:xStred(i) - krokX / 2, y:nahore - 6, width:krokX, height:H - dole - nahore + 6}));
       if (d.uplny) {
         let nahoru = 0, dolu = 0;
@@ -204,36 +206,46 @@
       const soucet = (k) => uplne.reduce((s, d) => s + d[k], 0);
       const prvniRok = uplne[0], posledni = uplne.at(-1);
       const souvisle = uplne.length === posledni.rok - prvniRok.rok + 1;
-      souhrn.append(G.html('strong', '', 'Součet za ' + (souvisle ? (Number(prvniRok.rok) - 1) + '–' + posledni.rok : uplne.length + ' let s úplným rozkladem') + ': '),
-        'změna dluhu ' + pb(soucet('zmena')) + ' = primární saldo ' + pb(soucet('primarni')) + ', úroky ' + pb(soucet('uroky')) +
-        ', růst HDP ' + pb(soucet('rust')) + ', zbytek ' + pb(soucet('zbytek')));
-    } else souhrn.textContent = 'Pro žádný rok nejsou k dispozici všechny údaje potřebné k rozkladu. Tečky ukazují jen celkovou změnu dluhu.';
+      souhrn.append(G.html('strong', '', L('Součet za ', 'Total for ') + (souvisle ? (Number(prvniRok.rok) - 1) + '–' + posledni.rok : uplne.length + L(' let s úplným rozkladem', ' years with a complete breakdown')) + ': '),
+        L('změna dluhu ', 'change in debt ') + pb(soucet('zmena')) + L(' = primární saldo ', ' = primary balance ') + pb(soucet('primarni')) + L(', úroky ', ', interest ') + pb(soucet('uroky')) +
+        L(', růst HDP ', ', GDP growth ') + pb(soucet('rust')) + L(', zbytek ', ', residual ') + pb(soucet('zbytek')));
+    } else souhrn.textContent = L('Pro žádný rok nejsou k dispozici všechny údaje potřebné k rozkladu. Tečky ukazují jen celkovou změnu dluhu.', 'No year has all the data needed for the breakdown. The dots show only the total change in debt.');
     panel.append(souhrn);
     const chybi = data.filter((d) => d.zmena != null && !d.uplny);
-    const pozn = ['Kladný příspěvek dluh zvyšuje, záporný snižuje', 'najeď na rok nebo jej vyber klávesou Tab, šipkami přecházíš mezi roky'];
-    if (chybi.length) pozn.push('světlý sloupec = jen celková změna (' + chybi.map((d) => d.rok).join(', ') + ': chybí ' + [...new Set(chybi.flatMap((d) => d.chybi))].join(', ') + ')');
+    const pozn = [L('Kladný příspěvek dluh zvyšuje, záporný snižuje', 'A positive contribution raises debt, a negative one lowers it'), L('najeď na rok nebo jej vyber klávesou Tab, šipkami přecházíš mezi roky', 'hover over a year or select it with Tab, use the arrow keys to move between years')];
+    if (chybi.length) pozn.push(L('světlý sloupec = jen celková změna (', 'light column = total change only (') + chybi.map((d) => d.rok).join(', ') + L(': chybí ', ': missing ') + [...new Set(chybi.flatMap((d) => d.chybi))].join(', ') + ')');
     panel.append(G.html('p', 'visual-unit', pozn.join(' · ')));
 
-    ctx.csvButton([['Stát', 'Kód', 'Rok', 'Dluh předchozí rok (% HDP)', 'Dluh (% HDP)', 'Změna dluhu (p. b.)', 'Primární saldo (p. b.)', 'Úroky (p. b.)',
+    ctx.csvButton([L(['Stát', 'Kód', 'Rok', 'Dluh předchozí rok (% HDP)', 'Dluh (% HDP)', 'Změna dluhu (p. b.)', 'Primární saldo (p. b.)', 'Úroky (p. b.)',
       'Nominální růst HDP (p. b.)', 'z toho reálný růst (p. b.)', 'z toho inflace (p. b.)', 'Vyrovnání stavů a toků a nevysvětlené (p. b.)',
       'Saldo (% HDP)', 'Primární saldo (% HDP)', 'Reálný růst HDP (%)', 'Inflace (%)', 'Nominální růst odhad (%)', 'Zdroj úroků', 'Chybí'],
+    ['Country', 'Code', 'Year', 'Debt in previous year (% of GDP)', 'Debt (% of GDP)', 'Change in debt (pp)', 'Primary balance (pp)', 'Interest (pp)',
+      'Nominal GDP growth (pp)', 'of which real growth (pp)', 'of which inflation (pp)', 'Stock-flow adjustment and unexplained (pp)',
+      'Balance (% of GDP)', 'Primary balance (% of GDP)', 'Real GDP growth (%)', 'Inflation (%)', 'Nominal growth estimate (%)', 'Interest source', 'Missing']),
     ...data.map((d) => [stat.name, stat.code, d.rok, d.d0, d.d1, d.zmena ?? null, d.primarni ?? null, d.uroky ?? null, d.rust ?? null,
       d.rustRealny ?? null, d.rustInflace ?? null, d.zbytek ?? null, d.saldo, d.primarniSaldo, d.realny, d.inflace, d.gNom ?? null, d.zdrojUroku || '', d.chybi.join('; ')])],
-    ['rozklad-dluhu', stat.code, roky[0], roky.at(-1)].join('-'));
+    [L('rozklad-dluhu', 'debt-breakdown'), stat.code, roky[0], roky.at(-1)].join('-'));
   }
 
   G.registruj({
-    id:'rozklad', nazev:'Rozklad změny dluhu', rada:true, poradi:28,
+    id:'rozklad', nazev:L('Rozklad změny dluhu', 'Debt change breakdown'), rada:true, poradi:28,
     ikona:'M2 10h18 M5 10V4h3v6 M5 10v3h3v-3 M11 10V6h3v4 M11 10v5h3v-5 M17 10V7h3v3',
     kdy:({section, time}) => time && section.id === 'dluh',
     klice:() => KLICE,
     kresli,
-    metoda:'Sloupec rozkládá meziroční změnu hrubého dluhu v procentních bodech HDP podle identity Δd = −pb + i·d(t−1)/(1+g) − g·d(t−1)/(1+g) + zbytek. ' +
+    metoda:L('Sloupec rozkládá meziroční změnu hrubého dluhu v procentních bodech HDP podle identity Δd = −pb + i·d(t−1)/(1+g) − g·d(t−1)/(1+g) + zbytek. ' +
       'Primární saldo (pb) přispívá se záporným znaménkem: přebytek dluh snižuje. Úroky v % HDP počítáme jako primární saldo minus celkové saldo (čisté úroky); ' +
       'když primární saldo chybí, jako úroky v % příjmů × příjmy v % HDP. Úrok i·d(t−1)/(1+g) se tak nemusí odhadovat z implicitní sazby. ' +
       'Nominální růst g je aproximace (1 + reálný růst HDP) × (1 + spotřebitelská inflace) − 1, protože deflátor HDP v datech není; růstový efekt je −d(t−1)·g/(1+g). ' +
       'Zbytek dopočítáváme jako rozdíl skutečné změny a tří složek: obsahuje vyrovnání stavů a toků (nákup aktiv, kurzové přecenění dluhu v cizí měně, privatizace, změny rezerv), ' +
       'rozdíl mezi spotřebitelskou inflací a deflátorem a nesoulad zdrojů. U států EU jsou dluh a saldo z Eurostatu (EDP), primární saldo z MMF WEO. ' +
-      'Tečka ukazuje celkovou změnu dluhu. Rok bez některého údaje má jen světlý sloupec celkové změny.'
+      'Tečka ukazuje celkovou změnu dluhu. Rok bez některého údaje má jen světlý sloupec celkové změny.',
+      'Each column breaks down the annual change in gross debt, in percentage points of GDP, using the identity Δd = −pb + i·d(t−1)/(1+g) − g·d(t−1)/(1+g) + residual. ' +
+      'The primary balance (pb) enters with a negative sign: a surplus lowers debt. Interest as % of GDP is the primary balance minus the overall balance (net interest). ' +
+      'When the primary balance is missing, it is interest as % of revenue × revenue as % of GDP. This way the interest term i·d(t−1)/(1+g) need not be estimated from an implicit rate. ' +
+      'Nominal growth g is approximated as (1 + real GDP growth) × (1 + consumer price inflation) − 1, because the data contain no GDP deflator. The growth effect is −d(t−1)·g/(1+g). ' +
+      'The residual is the actual change minus the three components. It contains the stock-flow adjustment (purchases of assets, revaluation of foreign-currency debt, privatisation, changes in reserves), ' +
+      'the gap between consumer price inflation and the deflator, and differences between sources. For EU countries, debt and the balance come from Eurostat (EDP) and the primary balance from the IMF WEO. ' +
+      'The dot shows the total change in debt. A year with missing data has only a light column with the total change.')
   });
 })();

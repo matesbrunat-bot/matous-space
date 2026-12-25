@@ -21,6 +21,7 @@
 //   Příklad (hledání státu): if (StatGrafy.mapa.otevriDetail?.('CZ')) pole.value = '';
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;
+  const {english, L, locale, jednotkaCs} = StatJazyk;
   const PARAM = 'mapa-detail';
   // Fokus přenesený přes překreslení (např. po „Nastavit jako první stát“).
   let fokusPoPrekresleni = false;
@@ -39,7 +40,8 @@
     const {ctx, item, deps, svg, prvky} = api;
     const el = S.html;
     const procenta = !item.unit || item.unit.startsWith('%');
-    const jednotkaRozdilu = procenta ? 'p. b.' : item.unit;
+    const poradova = english && jednotkaCs(item) === 'pořadí'; // „+31 places“, vyšší číslo je horší místo
+    const jednotkaRozdilu = procenta ? L('p. b.', 'pp') : poradova ? 'places' : item.unit;
     const prvni = ctx.primary.country, druhy = ctx.peer || null;
     const kodOdkazu = (kod) => kod === prvni.code ? druhy?.code : kod;
 
@@ -49,8 +51,8 @@
     const medianRoku = (r) => ctx.series?.get(r)?.median ?? (String(r) === String(api.rok()) ? api.stav()?.median : null);
     const fmtRozdil = (d) => {
       const a = Math.abs(d);
-      const f = new Intl.NumberFormat('cs-CZ', a > 0 && a < 1 ? {maximumSignificantDigits:2} : {maximumFractionDigits:1});
-      return (d > 0 ? '+' : d < 0 ? '−' : '±') + f.format(a) + ' ' + jednotkaRozdilu;
+      const f = new Intl.NumberFormat(locale, a > 0 && a < 1 ? {maximumSignificantDigits:2} : {maximumFractionDigits:1});
+      return M.sJednotkou((d > 0 ? '+' : d < 0 ? '−' : '±') + f.format(a), poradova && a === 1 ? 'place' : jednotkaRozdilu);
     };
 
     // --- Kostra panelu ---
@@ -67,8 +69,8 @@
     nadpis.tabIndex = -1;
     const zavrit = el('button', 'mapa-detail-zavrit');
     zavrit.type = 'button';
-    zavrit.setAttribute('aria-label', 'Zavřít detail státu');
-    zavrit.title = 'Zavřít (Esc)';
+    zavrit.setAttribute('aria-label', L('Zavřít detail státu', 'Close country details'));
+    zavrit.title = L('Zavřít (Esc)', 'Close (Esc)');
     zavrit.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     hlava.append(el('div', 'mapa-detail-titul'), zavrit);
     hlava.firstChild.append(nadtitul, nadpis);
@@ -131,13 +133,13 @@
       const platne = body.filter((b) => Number.isFinite(b.v));
       const obal = el('figure', 'mapa-detail-vyvoj');
       const popis = el('figcaption', 'mapa-detail-popis');
-      popis.append(el('span', '', 'Vývoj ' + roky[0] + '–' + roky.at(-1)));
+      popis.append(el('span', '', L('Vývoj ', 'Trend ') + roky[0] + '–' + roky.at(-1)));
       const legenda = el('span', 'mapa-detail-klic');
-      legenda.append(el('i', 'je-stat'), document.createTextNode(nazev), el('i', 'je-median'), document.createTextNode('medián EU27'));
+      legenda.append(el('i', 'je-stat'), document.createTextNode(nazev), el('i', 'je-median'), document.createTextNode(L('medián EU27', 'EU27 median')));
       popis.append(legenda);
       obal.append(popis);
       if (platne.length < 2 || roky.length < 2) {
-        obal.append(el('p', 'mapa-detail-tichy', platne.length ? 'Údaj je jen za jeden rok.' : 'Za žádný rok není údaj.'));
+        obal.append(el('p', 'mapa-detail-tichy', platne.length ? L('Údaj je jen za jeden rok.', 'Data are available for one year only.') : L('Za žádný rok není údaj.', 'There are no data for any year.')));
         return obal;
       }
       const W = 288, H = 94, ol = 4, op = 4, oh = 18, od = 16;
@@ -157,7 +159,8 @@
       };
       const iAktualni = roky.findIndex((r) => String(r) === String(api.rok()));
       const s = S.svg('svg', {class:'mapa-detail-spark', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, tabindex:0, role:'group',
-        'aria-label':'Vývoj: ' + nazev + ', ' + roky[0] + '–' + roky.at(-1) + '. Šipkami vlevo a vpravo procházej roky.',
+        'aria-label':L('Vývoj: ', 'Trend: ') + nazev + ', ' + roky[0] + '–' + roky.at(-1) +
+          L('. Šipkami vlevo a vpravo procházej roky.', '. Use the left and right arrow keys to move through the years.'),
         'aria-describedby':idNadpisu + '-cteni', 'data-fokus':'spark'});
       if (min < 0 && max > 0) s.append(S.svg('line', {class:'mapa-detail-nula', x1:ol, x2:W - op, y1:y(0), y2:y(0)}));
       s.append(S.svg('line', {class:'mapa-detail-osa', x1:ol, x2:W - op, y1:H - od + 3, y2:H - od + 3}));
@@ -188,8 +191,8 @@
       cteni.setAttribute('aria-live', 'polite');
       const textRoku = (i) => {
         const b = body[i];
-        return b.r + ': ' + (Number.isFinite(b.v) ? deps.chartValue(b.v, item) : 'bez údaje') +
-          (Number.isFinite(b.m) ? ' · medián EU27 ' + deps.chartValue(b.m, item) : '');
+        return b.r + ': ' + (Number.isFinite(b.v) ? deps.chartValue(b.v, item) : L('bez údaje', 'no data')) +
+          (Number.isFinite(b.m) ? L(' · medián EU27 ', ' · EU27 median ') + deps.chartValue(b.m, item) : '');
       };
       let vybrany = null;
       const ukaz = (i) => {
@@ -239,7 +242,8 @@
       if (!Number.isFinite(d)) return '—';
       const f = document.createDocumentFragment();
       f.append(el('span', 'mapa-detail-znamenko ' + (d > 0 ? 'je-nad' : d < 0 ? 'je-pod' : 'je-rovno'), fmtRozdil(d)));
-      f.append(el('small', '', d > 0 ? 'vyšší než ' + proti : d < 0 ? 'nižší než ' + proti : 'stejně jako ' + proti));
+      if (poradova) f.append(el('small', '', (d > 0 ? 'ranked lower than ' : d < 0 ? 'ranked higher than ' : 'ranked the same as ') + proti));
+      else f.append(el('small', '', (d > 0 ? L('vyšší než ', 'higher than ') : d < 0 ? L('nižší než ', 'lower than ') : L('stejně jako ', 'the same as ')) + proti));
       return f;
     }
     function tlacitko(text, akce, klic) {
@@ -282,7 +286,7 @@
       const v = e?.value;
       const maHodnotu = Number.isFinite(v);
 
-      nadtitul.textContent = 'Detail státu · ' + rok;
+      nadtitul.textContent = L('Detail státu · ', 'Country details · ') + rok;
       nadpis.replaceChildren();
       const f = vlajka(kod);
       if (f) {
@@ -294,19 +298,19 @@
 
       const obsah = [];
       const hodnota = el('div', 'mapa-detail-hodnota');
-      hodnota.append(el('strong', 'mono', maHodnotu ? deps.chartValue(v, item) : 'bez údaje'),
+      hodnota.append(el('strong', 'mono', maHodnotu ? deps.chartValue(v, item) : L('bez údaje', 'no data')),
         el('span', '', item.name + (procenta ? ' · ' + (item.unit || '%') : '') + ' · ' + rok));
       obsah.push(hodnota);
 
       const cisla = el('dl', 'mapa-detail-cisla');
       const poradi = stav?.poradi.get(kod);
-      cisla.append(radek('Pořadí', poradi ? poradi + '. z ' + stav.pocet : '—'));
+      cisla.append(radek(L('Pořadí', 'Rank'), poradi ? poradi + L('. z ', ' of ') + stav.pocet : '—'));
       const median = stav?.median;
-      cisla.append(radek('Proti mediánu EU27', maHodnotu && Number.isFinite(median) ? rozdil(v - median, 'medián') : '—'));
-      if (Number.isFinite(median)) cisla.lastChild.title = 'Medián EU27 ' + deps.chartValue(median, item);
+      cisla.append(radek(L('Proti mediánu EU27', 'vs EU27 median'), maHodnotu && Number.isFinite(median) ? rozdil(v - median, L('medián', 'the median')) : '—'));
+      if (Number.isFinite(median)) cisla.lastChild.title = L('Medián EU27 ', 'EU27 median ') + deps.chartValue(median, item);
       if (kod !== prvni.code) {
         const vp = stav?.podleKodu.get(prvni.code)?.value;
-        cisla.append(radek('Proti státu ' + prvni.name, maHodnotu && Number.isFinite(vp) ? rozdil(v - vp, prvni.name) : '—'));
+        cisla.append(radek(L('Proti státu ', 'vs ') + prvni.name, maHodnotu && Number.isFinite(vp) ? rozdil(v - vp, prvni.name) : '—'));
         if (Number.isFinite(vp)) cisla.lastChild.title = prvni.name + ' ' + deps.chartValue(vp, item);
       }
       obsah.push(cisla);
@@ -316,7 +320,7 @@
       if (e?.note) obsah.push(el('p', 'mapa-detail-poznamka', e.note));
       const zdroj = e?.source || e?.zdroj;
       if (zdroj) {
-        const p = el('p', 'mapa-detail-zdroj', 'Zdroj: ');
+        const p = el('p', 'mapa-detail-zdroj', L('Zdroj: ', 'Source: '));
         if (typeof zdroj === 'object' && zdroj.url) {
           const a = el('a', '', zdroj.name || zdroj.nazev || zdroj.url); a.href = zdroj.url; p.append(a);
         } else p.append(String(zdroj));
@@ -325,14 +329,14 @@
 
       const akce = el('div', 'mapa-detail-tlacitka');
       if (kod === prvni.code) {
-        akce.append(el('p', 'mapa-detail-tichy', 'Toto je první vybraný stát.'));
+        akce.append(el('p', 'mapa-detail-tichy', L('Toto je první vybraný stát.', 'This is the first selected country.')));
       } else {
         const jeDruhy = kod === druhy?.code;
-        const srovnani = tlacitko(jeDruhy ? 'Zrušit srovnání' : 'Porovnat s vybraným',
+        const srovnani = tlacitko(jeDruhy ? L('Zrušit srovnání', 'Remove from comparison') : L('Porovnat s vybraným', 'Compare with selected'),
           () => prejdi({porovnat:jeDruhy ? null : kodOdkazu(kod), rok:String(api.rok())}), 'porovnat');
-        srovnani.title = jeDruhy ? 'Srovnávat ' + prvni.name + ' znovu s mediánem EU27' : 'Srovnat ' + nazev + ' se státem ' + prvni.name;
-        if (jeDruhy) akce.append(el('p', 'mapa-detail-tichy mapa-detail-cely', 'Stát je vybraný ke srovnání se státem ' + prvni.name + '.'));
-        const prvniTl = tlacitko('Nastavit jako první stát', () => prejdi({stat:kod, porovnat:kod === druhy?.code ? null : druhy?.code || null,
+        srovnani.title = jeDruhy ? L('Srovnávat ' + prvni.name + ' znovu s mediánem EU27', 'Compare ' + prvni.name + ' with the EU27 median again') : L('Srovnat ' + nazev + ' se státem ' + prvni.name, 'Compare ' + nazev + ' with ' + prvni.name);
+        if (jeDruhy) akce.append(el('p', 'mapa-detail-tichy mapa-detail-cely', L('Stát je vybraný ke srovnání se státem ', 'This country is selected for comparison with ') + prvni.name + '.'));
+        const prvniTl = tlacitko(L('Nastavit jako první stát', 'Set as first country'), () => prejdi({stat:kod, porovnat:kod === druhy?.code ? null : druhy?.code || null,
           rok:String(api.rok())}), 'prvni');
         prvniTl.classList.add('je-druhotne');
         akce.append(srovnani, prvniTl);
@@ -340,12 +344,12 @@
       obsah.push(akce);
 
       const odkazy = el('nav', 'mapa-detail-odkazy');
-      odkazy.setAttribute('aria-label', 'Další pohledy na ' + nazev);
+      odkazy.setAttribute('aria-label', L('Další pohledy na ', 'Other views of ') + nazev);
       odkazy.append(
-        odkaz('Karta státu', adresaKarty(), 'karta', 'všechny ukazatele'),
-        odkaz('Časové řady', api.href({zobrazeni:'vyvoj', porovnat:kod === prvni.code ? druhy?.code || null : kod, [PARAM]:null}), 'vyvoj',
-          kod === prvni.code ? 'od roku ' + api.roky[0] : 'proti státu ' + prvni.name),
-        odkaz('Rozpočtová kniha', '#zobrazeni=kniha&stat=' + encodeURIComponent(kod) + '&rok=' + encodeURIComponent(rok), 'kniha', 'příjmy a výdaje'));
+        odkaz(L('Karta státu', 'Country profile'), adresaKarty(), 'karta', L('všechny ukazatele', 'all indicators')),
+        odkaz(L('Časové řady', 'Time series'), api.href({zobrazeni:'vyvoj', porovnat:kod === prvni.code ? druhy?.code || null : kod, [PARAM]:null}), 'vyvoj',
+          kod === prvni.code ? L('od roku ', 'since ') + api.roky[0] : L('proti státu ', 'compared with ') + prvni.name),
+        odkaz(L('Rozpočtová kniha', 'Budget book'), '#zobrazeni=kniha&stat=' + encodeURIComponent(kod) + '&rok=' + encodeURIComponent(rok), 'kniha', L('příjmy a výdaje', 'revenue and expenditure')));
       obsah.push(odkazy);
 
       telo.replaceChildren(...obsah);

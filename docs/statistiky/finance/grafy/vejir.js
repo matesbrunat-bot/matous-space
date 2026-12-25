@@ -7,14 +7,15 @@
 // Adresa: vejir-osa=nula (svislá osa vždy od nuly).
 (() => {
   const G = StatGrafy;
+  const {L, locale} = StatJazyk;
   const UKAZATELE = ['dluh-hdp', 'saldo-hdp', 'primarni-saldo-hdp', 'cisty-dluh-hdp'];
-  const cislo = new Intl.NumberFormat('cs-CZ', {minimumFractionDigits:1, maximumFractionDigits:1});
-  const kratce = (v) => v == null ? '—' : cislo.format(v).replace('-', '−') + ' %';
+  const cislo = new Intl.NumberFormat(locale, {minimumFractionDigits:1, maximumFractionDigits:1});
+  const kratce = (v) => v == null ? '—' : cislo.format(v).replace('-', '−') + L(' %', '%');
   const osa = (v) => G.popisOsy(v).replace('-', '−');
   const zkrat = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
 
   // ---------- Načtení prognóz ----------
-  const zaklad = () => new URL('../data/v1/', document.baseURI);
+  const zaklad = () => new URL('data/v1/', StatJazyk.koren);
   let index = null;
   const soubory = new Map();
   async function prognoza(kod) {
@@ -28,8 +29,9 @@
     }
     return soubory.get(cesta);
   }
-  const MESICE = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
-  const vydani = (t) => /^\d{4}-\d{2}-\d{2}$/.test(t || '') ? Number(t.slice(8)) + '. ' + Number(t.slice(5, 7)) + '. ' + t.slice(0, 4) : t || '';
+  const MESICE = L(['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'],
+    ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+  const vydani = (t) => /^\d{4}-\d{2}-\d{2}$/.test(t || '') ? Number(t.slice(8)) + L('. ' + Number(t.slice(5, 7)) + '. ', ' ' + MESICE[Number(t.slice(5, 7)) - 1] + ' ') + t.slice(0, 4) : t || '';
 
   let sledovac;
   function sirkaPanelu(panel) {
@@ -55,7 +57,7 @@
     const prvni = ctx.country || ctx.primary?.country, druhy = ctx.peer;
     const staty = [prvni, druhy].filter(Boolean);
     const odNuly = params.get('vejir-osa') === 'nula';
-    ctx.heading('Vývoj s prognózou', item.name + ' · načítám prognózy…');
+    ctx.heading(L('Vývoj s prognózou', 'Trend with forecast'), item.name + L(' · načítám prognózy…', ' · loading forecasts…'));
     const {soubor, chyba} = await prognoza(item.code);
     if (tah !== poradiKresleni || !panel.isConnected || panel.dataset.type !== 'vejir') return;
     panel.replaceChildren();
@@ -74,19 +76,21 @@
     const sPrognozou = rady.filter((r) => r.prog.length);
     const vsechnyRoky = [...new Set(rady.flatMap((r) => [...r.body, ...r.prog].map((b) => b.rok)))].sort((a, b) => a - b);
 
-    const popisek = [staty.map((c) => c.name).join(' a '), vsechnyRoky.length ? vsechnyRoky[0] + '–' + vsechnyRoky.at(-1) : '', item.unit].filter(Boolean).join(' · ');
-    ctx.heading('Vývoj s prognózou', popisek);
-    panel.append(G.lista(G.prepinac('Svislá osa', 'vejir-osa', [[null, 'Podle dat'], ['nula', 'Od nuly']], odNuly ? 'nula' : null, deps.href)));
+    const popisek = [staty.map((c) => c.name).join(L(' a ', ' and ')), vsechnyRoky.length ? vsechnyRoky[0] + '–' + vsechnyRoky.at(-1) : '', item.unit].filter(Boolean).join(' · ');
+    ctx.heading(L('Vývoj s prognózou', 'Trend with forecast'), popisek);
+    panel.append(G.lista(G.prepinac(L('Svislá osa', 'Vertical axis'), 'vejir-osa', [[null, L('Podle dat', 'Fit to data')], ['nula', L('Od nuly', 'From zero')]], odNuly ? 'nula' : null, deps.href)));
 
     const zprava = G.html('p', 'vejir-zprava');
-    if (chyba) zprava.textContent = 'Soubor s prognózami se nepodařilo načíst. Graf ukazuje jen skutečné hodnoty.';
-    else if (!soubor) zprava.textContent = 'Prognóza MMF pro ukazatel „' + item.name + '“ zatím v datech není. Graf ukazuje jen skutečné hodnoty.';
-    else if (!sPrognozou.length) zprava.textContent = 'Pro ' + staty.map((c) => c.name).join(' ani ') + ' prognóza MMF v datech není' +
-      (staty.some((c) => c.eu) ? ' (u států EU přebíráme dluh a saldo z Eurostatu, který prognózy nezveřejňuje)' : '') + '. Graf ukazuje jen skutečné hodnoty.';
-    else zprava.textContent = 'Prognóza: MMF World Economic Outlook' + (soubor.release ? ', vydání ' + vydani(soubor.release) : '') +
-      '. Pás nejistoty nekreslíme, protože MMF ho k prognózám jednotlivých států nezveřejňuje.';
+    if (chyba) zprava.textContent = L('Soubor s prognózami se nepodařilo načíst. Graf ukazuje jen skutečné hodnoty.', 'The forecast file could not be loaded. The chart shows only actual values.');
+    else if (!soubor) zprava.textContent = L('Prognóza MMF pro ukazatel „' + item.name + '“ zatím v datech není. Graf ukazuje jen skutečné hodnoty.',
+      'The data do not yet include an IMF forecast for “' + item.name + '”. The chart shows only actual values.');
+    else if (!sPrognozou.length) zprava.textContent = L('Pro ' + staty.map((c) => c.name).join(' ani ') + ' prognóza MMF v datech není', 'The data include no IMF forecast for ' + staty.map((c) => c.name).join(' or ')) +
+      (staty.some((c) => c.eu) ? L(' (u států EU přebíráme dluh a saldo z Eurostatu, který prognózy nezveřejňuje)', ' (for EU countries, debt and the balance come from Eurostat, which does not publish forecasts)') : '') +
+      L('. Graf ukazuje jen skutečné hodnoty.', '. The chart shows only actual values.');
+    else zprava.textContent = L('Prognóza: MMF World Economic Outlook', 'Forecast: IMF World Economic Outlook') + (soubor.release ? L(', vydání ', ', released ') + vydani(soubor.release) : '') +
+      L('. Pás nejistoty nekreslíme, protože MMF ho k prognózám jednotlivých států nezveřejňuje.', '. No uncertainty band is drawn, because the IMF does not publish one for its country forecasts.');
     panel.append(zprava);
-    if (!vsechnyRoky.length) { panel.append(G.html('p', '', 'Pro vybrané státy nejsou ve zvoleném období žádné údaje.')); return; }
+    if (!vsechnyRoky.length) { panel.append(G.html('p', '', L('Pro vybrané státy nejsou ve zvoleném období žádné údaje.', 'No data for the selected countries in this period.'))); return; }
 
     // ---------- Legenda ----------
     const legenda = G.html('ul', 'vejir-legenda');
@@ -96,9 +100,9 @@
       li.append(v, text);
       legenda.append(li);
     };
-    for (const r of rady) polozka('', r.barva, r.stat.name + (r === rady[0] ? ' · vybraný' : ' · porovnávaný') +
-      (r.prog.length && r.posledni ? ' · skutečnost do ' + r.posledni.rok : ''));
-    if (sPrognozou.length) polozka('prognoza', '#33507a', 'Prognóza MMF (čárkovaně na podbarveném pozadí)');
+    for (const r of rady) polozka('', r.barva, r.stat.name + (r === rady[0] ? L(' · vybraný', ' · selected') : L(' · porovnávaný', ' · compared')) +
+      (r.prog.length && r.posledni ? L(' · skutečnost do ', ' · actual data to ') + r.posledni.rok : ''));
+    if (sPrognozou.length) polozka('prognoza', '#33507a', L('Prognóza MMF (čárkovaně na podbarveném pozadí)', 'IMF forecast (dashed, on a shaded background)'));
     panel.append(legenda);
 
     // ---------- Rozměry ----------
@@ -114,7 +118,7 @@
     const y = G.linearni(Math.min(...hodnoty), Math.max(...hodnoty), [H - dole, nahore], {nula:odNuly || Math.min(...hodnoty) < 0, pocet:uzky ? 4 : 5, rezerva:.06});
 
     const svg = G.svg('svg', {class:'graf-hlavni vejir-svg', viewBox:'0 0 ' + W + ' ' + H, width:W, height:H, tabindex:0, role:'img',
-      'aria-label':item.name + ' · ' + popisek + (sPrognozou.length ? ' · s prognózou MMF' : ' · bez prognózy') + ' · šipkami vlevo a vpravo procházíš roky'});
+      'aria-label':item.name + ' · ' + popisek + (sPrognozou.length ? L(' · s prognózou MMF', ' · with IMF forecast') : L(' · bez prognózy', ' · no forecast')) + L(' · šipkami vlevo a vpravo procházíš roky', ' · use the left and right arrow keys to move between years')});
     plocha.append(svg);
 
     // Pozadí prognózy od posledního skutečného roku.
@@ -125,8 +129,8 @@
       svg.append(G.svg('line', {class:'vejir-hranice', x1:xp, x2:xp, y1:nahore - 18, y2:H - dole}));
       // Popisky oddělují skutečnost a prognózu i bez barev: vlevo skutečnost, vpravo prognóza MMF s měsícem vydání.
       const mesic = /^\d{4}-\d{2}/.test(soubor?.release || '') ? ' · ' + MESICE[Number(soubor.release.slice(5, 7)) - 1] + ' ' + soubor.release.slice(0, 4) : '';
-      svg.append(G.svg('text', {class:'vejir-oblast-popis', x:xp + 6, y:nahore - 6}, (uzky ? 'prognóza' : 'prognóza MMF' + mesic) + ' →'));
-      if (xp - levy > 90) svg.append(G.svg('text', {class:'vejir-oblast-popis vejir-skutecnost-popis', x:xp - 6, y:nahore - 6, 'text-anchor':'end'}, '← skutečnost'));
+      svg.append(G.svg('text', {class:'vejir-oblast-popis', x:xp + 6, y:nahore - 6}, (uzky ? L('prognóza', 'forecast') : L('prognóza MMF', 'IMF forecast') + mesic) + ' →'));
+      if (xp - levy > 90) svg.append(G.svg('text', {class:'vejir-oblast-popis vejir-skutecnost-popis', x:xp - 6, y:nahore - 6, 'text-anchor':'end'}, L('← skutečnost', '← actual')));
     }
     const mrizka = G.svg('g', {class:'graf-mrizka'});
     for (const t of y.znacky) {
@@ -172,8 +176,8 @@
     const znacky = rady.map((r) => { const c = G.svg('circle', {class:'vejir-aktivni', r:5, visibility:'hidden'}); c.style.stroke = r.barva; return c; });
     svg.append(kurzor, ...znacky);
     const bub = G.bublina(plocha);
-    const najdi = (r, rok) => r.body.find((b) => b.rok === rok) ? {b:r.body.find((b) => b.rok === rok), druh:'skutečnost'} :
-      r.prog.find((b) => b.rok === rok) ? {b:r.prog.find((b) => b.rok === rok), druh:'prognóza MMF'} : null;
+    const najdi = (r, rok) => r.body.find((b) => b.rok === rok) ? {b:r.body.find((b) => b.rok === rok), druh:L('skutečnost', 'actual')} :
+      r.prog.find((b) => b.rok === rok) ? {b:r.prog.find((b) => b.rok === rok), druh:L('prognóza MMF', 'IMF forecast')} : null;
     let aktivni = vsechnyRoky.at(-1);
     const ukaz = (rok, udalost) => {
       aktivni = rok;
@@ -183,7 +187,7 @@
         const n = najdi(r, rok);
         znacky[i].setAttribute('visibility', n ? 'visible' : 'hidden');
         if (n) { znacky[i].setAttribute('cx', x(rok)); znacky[i].setAttribute('cy', y(n.b.v)); }
-        obsah.push(G.html('span', 'vejir-radek', r.stat.name + ': ' + (n ? deps.chartValue(n.b.v, item) + ' · ' + n.druh : 'bez údaje')));
+        obsah.push(G.html('span', 'vejir-radek', r.stat.name + ': ' + (n ? deps.chartValue(n.b.v, item) + ' · ' + n.druh : L('bez údaje', 'no data'))));
       });
       if (udalost?.clientX) bub.ukazU(obsah, udalost);
       else {
@@ -210,24 +214,30 @@
       ukaz(vsechnyRoky[Math.max(0, Math.min(vsechnyRoky.length - 1, cil))]);
     });
 
-    panel.append(G.html('p', 'visual-unit', ['Jednotka · ' + (item.unit || ''), sPrognozou.length ? 'plná čára = skutečnost, čárkovaná = prognóza' : '', 'najeď na graf nebo jej vyber klávesou Tab'].filter(Boolean).join(' · ')));
-    ctx.csvButton([['Stát', 'Kód', 'Ukazatel', 'Jednotka', 'Rok', 'Hodnota', 'Druh', 'Vydání prognózy'],
-      ...rady.flatMap((r) => [...r.body.map((b) => [r.stat.name, r.stat.code, item.name, item.unit, b.rok, b.v, 'skutečnost', '']),
-        ...r.prog.map((b) => [r.stat.name, r.stat.code, item.name, item.unit, b.rok, b.v, 'prognóza MMF WEO', soubor?.release || ''])])],
-    ['vyvoj-prognoza', item.code, r0, r1].join('-'));
+    panel.append(G.html('p', 'visual-unit', [L('Jednotka · ', 'Unit · ') + (item.unit || ''), sPrognozou.length ? L('plná čára = skutečnost, čárkovaná = prognóza', 'solid line = actual, dashed = forecast') : '', L('najeď na graf nebo jej vyber klávesou Tab', 'hover over the chart or select it with Tab')].filter(Boolean).join(' · ')));
+    ctx.csvButton([L(['Stát', 'Kód', 'Ukazatel', 'Jednotka', 'Rok', 'Hodnota', 'Druh', 'Vydání prognózy'], ['Country', 'Code', 'Indicator', 'Unit', 'Year', 'Value', 'Type', 'Forecast release']),
+      ...rady.flatMap((r) => [...r.body.map((b) => [r.stat.name, r.stat.code, item.name, item.unit, b.rok, b.v, L('skutečnost', 'actual'), '']),
+        ...r.prog.map((b) => [r.stat.name, r.stat.code, item.name, item.unit, b.rok, b.v, L('prognóza MMF WEO', 'IMF WEO forecast'), soubor?.release || ''])])],
+    [L('vyvoj-prognoza', 'trend-forecast'), item.code, r0, r1].join('-'));
   }
 
   G.registruj({
-    id:'vejir', nazev:'Vývoj s prognózou', rada:true, poradi:29,
+    id:'vejir', nazev:L('Vývoj s prognózou', 'Trend with forecast'), rada:true, poradi:29,
     ikona:'M2 14l4-3 4 1 4-4 M14 8l6-4 M14 8l6 0 M14 8l6 4',
     kdy:({row, time}) => time && UKAZATELE.includes(row.code) &&
       typeof CountryDataStore === 'function' && Boolean(CountryDataStore.forecasts?.[row.code]),
     kresli,
-    metoda:'Plná čára spojuje skutečné hodnoty, čárkovaná navazuje od posledního skutečného roku prognózou MMF z aktuálního vydání World Economic Outlook. ' +
+    metoda:L('Plná čára spojuje skutečné hodnoty, čárkovaná navazuje od posledního skutečného roku prognózou MMF z aktuálního vydání World Economic Outlook. ' +
       'Prognózy ukládáme do samostatného souboru a s pozorováními je nemícháme; v tabulkách a ostatních grafech se neobjeví. ' +
       'Pás nejistoty nekreslíme: MMF k prognózám jednotlivých států rozptyl nezveřejňuje a vlastní odhad bychom nemohli doložit. ' +
       'Prognózy MMF bývají na několik let dopředu nepřesné, zvlášť u dluhu a salda v obdobích krizí. ' +
       'U států EU jsou skutečné hodnoty dluhu a salda z Eurostatu, ke kterým prognózu MMF nepřipojujeme. ' +
-      'Když prognóza v datech není, graf ukáže jen skutečné hodnoty.'
+      'Když prognóza v datech není, graf ukáže jen skutečné hodnoty.',
+      'The solid line joins actual values. From the last actual year it continues as a dashed line with the IMF forecast from the current World Economic Outlook. ' +
+      'Forecasts are stored in a separate file and never mixed with observations, so they do not appear in the tables or other charts. ' +
+      'No uncertainty band is drawn: the IMF does not publish one for its country forecasts and an estimate of our own could not be backed up. ' +
+      'IMF forecasts several years ahead tend to be inaccurate, especially for debt and the balance in times of crisis. ' +
+      'For EU countries, actual debt and balance figures come from Eurostat, and the IMF forecast is not attached to them. ' +
+      'When the data include no forecast, the chart shows only actual values.')
   });
 })();

@@ -11,15 +11,16 @@
 // Stavební kameny (podklad, výřezy, stupnice, plátno) jsou z grafy/mapa-zaklad.js.
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;
+  const {L, locale, mnozne} = StatJazyk;
   const el = S.html;
   const MALE = new Set(['MT', 'LU', 'SG', 'BH', 'MU', 'MV', 'CY']);
   const procentni = (item) => !item.unit || item.unit.startsWith('%');
-  const jednotkaZmeny = (item) => procentni(item) ? 'p. b.' : item.unit;
-  const kratke = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3});
-  const kompaktni = new Intl.NumberFormat('cs-CZ', {maximumSignificantDigits:3, notation:'compact'});
+  const jednotkaZmeny = (item) => procentni(item) ? L('p. b.', 'pp') : item.unit;
+  const kratke = new Intl.NumberFormat(locale, {maximumSignificantDigits:3});
+  const kompaktni = new Intl.NumberFormat(locale, {maximumSignificantDigits:3, notation:'compact'});
   const cislo = (v) => (Math.abs(v) >= 10000 ? kompaktni.format(v) : kratke.format(v)).replace('-', '−');
   const znamenko = (v) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '±') + cislo(Math.abs(v));
-  const statu = (n) => n + (n === 1 ? ' stát' : n >= 2 && n <= 4 ? ' státy' : ' států');
+  const statu = (n) => n + ' ' + mnozne(n, ['stát', 'státy', 'států'], ['country', 'countries']);
   const zniceniPanelu = new WeakMap();
 
   // ---------- Data všech let ----------
@@ -49,9 +50,9 @@
     const kody = [...d.vybrane].filter((k) => d.hodnota(rok, k) != null);
     return kody.length && kody.filter((k) => S.oblast(k) === 'evropa').length / kody.length > .5 ? 'evropa' : 'svet';
   }
-  const vyrezNav = (vyrez, href) => S.prepinac('Výřez', 'vyrez', Object.entries(M.vyrezy).map(([k, v]) => [k, v.nazev]), vyrez, href, {'mapa-pohled':null});
+  const vyrezNav = (vyrez, href) => S.prepinac(L('Výřez', 'Area'), 'vyrez', Object.entries(M.vyrezy).map(([k, v]) => [k, v.nazev]), vyrez, href, {'mapa-pohled':null});
   const vyberRoku = (nazev, klic, d, rok, href) => S.vyber(nazev, klic,
-    d.roky.map((r) => [r, r + (d.dobre.includes(r) ? '' : ' · ' + d.pokryti(r) + ' států')]), rok, href);
+    d.roky.map((r) => [r, r + (d.dobre.includes(r) ? '' : ' · ' + d.pokryti(r) + L(' států', d.pokryti(r) === 1 ? ' country' : ' countries'))]), rok, href);
 
   // Stupnice přes více let: spojitá s oříznutím 2 % krajních hodnot, nebo pět kvantilových tříd.
   function stupniceLet(hodnoty, typ) {
@@ -129,12 +130,12 @@
   // Vzorky „Mimo výběr“ a „Nesledovaný stát“ jen u území, která jsou na mapách v `plocha`.
   function pata(legenda, plocha) {
     const p = el('div', 'mapa-pata');
-    p.append(el('span', 'mapa-klic-chybi', 'Bez údaje'));
-    if (plocha.querySelector('.mapa-mimo')) p.append(el('span', 'mapa-klic-mimo', 'Mimo výběr'));
-    if (plocha.querySelector('.mapa-nesledovano')) p.append(el('span', 'mapa-klic-nesledovano', 'Nesledovaný stát'));
+    p.append(el('span', 'mapa-klic-chybi', L('Bez údaje', 'No data')));
+    if (plocha.querySelector('.mapa-mimo')) p.append(el('span', 'mapa-klic-mimo', L('Mimo výběr', 'Not in selection')));
+    if (plocha.querySelector('.mapa-nesledovano')) p.append(el('span', 'mapa-klic-nesledovano', L('Nesledovaný stát', 'Not covered')));
     const ne = document.createElement('a');
     ne.href = 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/';
-    ne.textContent = 'Podklad · Natural Earth';
+    ne.textContent = L('Podklad · Natural Earth', 'Base map · Natural Earth');
     p.append(ne);
     legenda.append(p);
   }
@@ -184,21 +185,21 @@
     const d = pripravData(ctx);
     if (d.roky.length < minRoku) {
       ctx.heading(nadpis, ctx.item.name);
-      panel.append(el('p', 'mroky-prazdno', 'Ukazatel nemá údaje za více let, srovnání let proto nelze zobrazit.'));
+      panel.append(el('p', 'mroky-prazdno', L('Ukazatel nemá údaje za více let, srovnání let proto nelze zobrazit.', 'The indicator has no data for more than one year, so years cannot be compared.')));
       return null;
     }
     return d;
   }
   async function podklad(panel, plocha, ctx, znovu) {
-    plocha.textContent = 'Načítání mapy…';
+    plocha.textContent = L('Načítání mapy…', 'Loading map…');
     let data;
     try { data = await M.nactiPodklad(); }
     catch {
       if (!plocha.isConnected) return null;
-      const b = el('button', 'visual-download', 'Načíst znovu');
+      const b = el('button', 'visual-download', L('Načíst znovu', 'Try again'));
       b.type = 'button';
       b.onclick = () => { panel.replaceChildren(); Promise.resolve(znovu(panel, ctx)).then(() => S.nastroje(panel)); };
-      plocha.replaceChildren(el('p', '', 'Mapový podklad se nepodařilo načíst.'), b);
+      plocha.replaceChildren(el('p', '', L('Mapový podklad se nepodařilo načíst.', 'The base map could not be loaded.')), b);
       return null;
     }
     if (!plocha.isConnected) return null;
@@ -237,11 +238,11 @@
     const box = el('div');
     box.append(el('strong', '', stat.name));
     const radek = (popisek, text) => { box.append(el('small', '', popisek + ' '), el('span', 'mono', text), document.createElement('br')); };
-    radek(a, va == null ? 'bez údaje' : deps.chartValue(va, item));
-    radek(b, vb == null ? 'bez údaje' : deps.chartValue(vb, item));
+    radek(a, va == null ? L('bez údaje', 'no data') : deps.chartValue(va, item));
+    radek(b, vb == null ? L('bez údaje', 'no data') : deps.chartValue(vb, item));
     if (va != null && vb != null) {
-      const rel = !procentni(item) && va > 0 ? ' (' + znamenko((vb - va) / va * 100) + ' %)' : '';
-      radek('Změna', znamenko(vb - va) + ' ' + jednotkaZmeny(item) + rel);
+      const rel = !procentni(item) && va > 0 ? ' (' + znamenko((vb - va) / va * 100) + L(' %', '%') + ')' : '';
+      radek(L('Změna', 'Change'), M.sJednotkou(znamenko(vb - va), jednotkaZmeny(item)) + rel);
     }
     const pozn = [d.zaznam(a, kod)?.value != null && d.zaznam(a, kod)?.note, d.zaznam(b, kod)?.value != null && d.zaznam(b, kod)?.note]
       .filter(Boolean);
@@ -290,15 +291,15 @@
   let mapaSFokusem = 0;
   async function kresliDvaRoky(panel, ctx) {
     const {params, item, deps} = ctx, href = deps.href;
-    const d = await zacni(panel, ctx, 'Mapa · dva roky');
+    const d = await zacni(panel, ctx, L('Mapa · dva roky', 'Map · two years'));
     if (!d) return;
     const {a, b} = zvolRoky(params, d);
     const vyrez = zvolVyrez(params, d, b);
     const typStupnice = params.get('roky-stupnice') === 'kvantily' ? 'kvantily' : 'spojita';
     const jednotka = item.unit || '%';
-    ctx.heading('Mapa · dva roky', [item.name, jednotka, a + ' a ' + b].join(' · '));
-    panel.append(S.lista(vyberRoku('Rok A', 'roky-a', d, a, href), vyberRoku('Rok B', 'roky-b', d, b, href), vyrezNav(vyrez, href),
-      S.prepinac('Stupnice', 'roky-stupnice', [[null, 'Spojitá'], ['kvantily', 'Kvantily']], typStupnice === 'kvantily' ? 'kvantily' : null, href)));
+    ctx.heading(L('Mapa · dva roky', 'Map · two years'), [item.name, jednotka, a + L(' a ', ' and ') + b].join(' · '));
+    panel.append(S.lista(vyberRoku(L('Rok A', 'Year A'), 'roky-a', d, a, href), vyberRoku(L('Rok B', 'Year B'), 'roky-b', d, b, href), vyrezNav(vyrez, href),
+      S.prepinac(L('Stupnice', 'Scale'), 'roky-stupnice', [[null, L('Spojitá', 'Continuous')], ['kvantily', L('Kvantily', 'Quantiles')]], typStupnice === 'kvantily' ? 'kvantily' : null, href)));
 
     const plocha = el('div', 'mroky-plocha');
     const legenda = el('div', 'mapa-legenda');
@@ -319,8 +320,9 @@
 
     const mapy = [a, b].map((rok, i) => {
       const platno = M.platno({W, H, box, svet:data.world, predpona:'mapa',
-        popis:item.name + ' · ' + rok + ' · mapa ' + M.vyrezy[vyrez].nazev,
-        popisObalu:'Mapa roku ' + rok + ' · šipky posouvají, + a − přibližují, 0 vrátí výřez (obě mapy společně)',
+        popis:item.name + ' · ' + rok + L(' · mapa ', ' · map: ') + M.vyrezy[vyrez].nazev,
+        popisObalu:L('Mapa roku ' + rok + ' · šipky posouvají, + a − přibližují, 0 vrátí výřez (obě mapy společně)',
+          'Map for ' + rok + ' · arrow keys move, + and − zoom, 0 resets the view (both maps together)'),
         pamet:{skupina:'mapa-roky', klic:[vyrez, W, H].join('|')}});
       const prvky = kresliStaty(platno, data, {vybrane:d.vybrane, sledovane:d.staty, odkaz:odkazStatu(ctx, href), fokus:i === 0,
         vychozi:ctx.focusedGeo || ctx.primary?.country?.code});
@@ -332,12 +334,12 @@
         if (v != null) s += 1;
         for (const p of z.prvky) {
           p.classList.toggle('mapa-chybi', v == null);
-          p.setAttribute('aria-label', d.staty.get(kod).name + ' · ' + rok + ' · ' + (v == null ? 'bez údaje' : deps.chartValue(v, item)));
+          p.setAttribute('aria-label', d.staty.get(kod).name + ' · ' + rok + ' · ' + (v == null ? L('bez údaje', 'no data') : deps.chartValue(v, item)));
         }
       }
       const fig = el('figure', 'mroky-mapa');
       const popisek = el('figcaption', 'mroky-titulek');
-      popisek.append(el('span', 'mroky-rok', rok), el('span', 'mroky-pocet', (i ? 'Rok B' : 'Rok A') + ' · ' + statu(s) + ' s údajem'));
+      popisek.append(el('span', 'mroky-rok', rok), el('span', 'mroky-pocet', (i ? L('Rok B', 'Year B') : L('Rok A', 'Year A')) + ' · ' + statu(s) + L(' s údajem', ' with data')));
       fig.append(popisek, platno.obal);
       dvojice.append(fig);
       return {rok, platno, prvky};
@@ -369,24 +371,25 @@
     if (stup) {
       const pocty = stup.skala.tridy ? stup.skala.tridy.map(() => 0) : null;
       if (pocty) for (const v of [...hodnotyA, ...hodnotyB]) if (v != null) pocty[stup.skala.trida(v)] += 1;
-      legendaStupnice(legenda, stup, (typStupnice === 'kvantily' ? 'Kvantilové třídy obou let' : 'Společná stupnice obou let') + ' · ' + jednotka,
+      legendaStupnice(legenda, stup, (typStupnice === 'kvantily' ? L('Kvantilové třídy obou let', 'Quantile classes for both years') : L('Společná stupnice obou let', 'Common scale for both years')) + ' · ' + jednotka,
         {pocty});
-    } else legenda.append(el('p', 'mapa-prazdno', 'Ve výběru nejsou státy s údajem za zvolené roky.'));
+    } else legenda.append(el('p', 'mapa-prazdno', L('Ve výběru nejsou státy s údajem za zvolené roky.', 'There are no countries with data for the selected years in the selection.')));
     pata(legenda, plocha);
 
-    const csv = [['Kód státu', 'Stát', item.name + ' ' + a, item.name + ' ' + b, 'Změna ' + b + ' − ' + a, 'Jednotka', 'Jednotka změny']];
+    const csv = [[L('Kód státu', 'Country code'), L('Stát', 'Country'), item.name + ' ' + a, item.name + ' ' + b, L('Změna ', 'Change ') + b + ' − ' + a,
+      L('Jednotka', 'Unit'), L('Jednotka změny', 'Unit of change')]];
     for (const kod of kody) {
       const va = d.hodnota(a, kod), vb = d.hodnota(b, kod);
       csv.push([kod, d.staty.get(kod).name, va ?? '', vb ?? '', va != null && vb != null ? Number((vb - va).toPrecision(12)) : '', jednotka, jednotkaZmeny(item)]);
     }
-    ctx.csvButton(csv, ['mapa-dva-roky', item.code, a, b].join('-'));
+    ctx.csvButton(csv, [L('mapa-dva-roky', 'map-two-years'), item.code, a, b].join('-'));
     hlidej(panel, plocha, Wp, () => bublina.skryj());
   }
 
   // ---------- 2. Změna ----------
   async function kresliZmenu(panel, ctx) {
     const {params, item, deps} = ctx, href = deps.href;
-    const d = await zacni(panel, ctx, 'Mapa změny');
+    const d = await zacni(panel, ctx, L('Mapa změny', 'Change map'));
     if (!d) return;
     const {a, b} = zvolRoky(params, d);
     const vyrez = zvolVyrez(params, d, b);
@@ -401,11 +404,11 @@
       if (relativni) return va > 0 ? (vb - va) / va * 100 : null;
       return vb - va;
     };
-    ctx.heading('Mapa změny', [item.name, (relativni ? 'relativní změna v %' : 'změna v ' + jednotka), b + ' − ' + a].join(' · '));
-    const ovladani = [vyberRoku('Od roku (A)', 'roky-a', d, a, href), vyberRoku('Do roku (B)', 'roky-b', d, b, href)];
-    if (lzeRelativne) ovladani.push(S.prepinac('Míra', 'zmena-mira', [[null, 'Rozdíl v jednotkách'], ['relativni', 'Relativně v %']],
+    ctx.heading(L('Mapa změny', 'Change map'), [item.name, (relativni ? L('relativní změna v %', 'relative change in %') : L('změna v ', 'change in ') + jednotka), b + ' − ' + a].join(' · '));
+    const ovladani = [vyberRoku(L('Od roku (A)', 'From year (A)'), 'roky-a', d, a, href), vyberRoku(L('Do roku (B)', 'To year (B)'), 'roky-b', d, b, href)];
+    if (lzeRelativne) ovladani.push(S.prepinac(L('Míra', 'Measure'), 'zmena-mira', [[null, L('Rozdíl v jednotkách', 'Difference in units')], ['relativni', L('Relativně v %', 'Relative in %')]],
       relativni ? 'relativni' : null, href));
-    ovladani.push(S.prepinac('Barvy', 'zmena-barvy', [['pokles-modre', 'Růst červeně'], ['rust-modre', 'Růst modře']], volbaBarev, href));
+    ovladani.push(S.prepinac(L('Barvy', 'Colours'), 'zmena-barvy', [['pokles-modre', L('Růst červeně', 'Increase in red')], ['rust-modre', L('Růst modře', 'Increase in blue')]], volbaBarev, href));
     panel.append(S.lista(...ovladani), S.lista(vyrezNav(vyrez, href)));
 
     const souhrn = el('p', 'mroky-souhrn');
@@ -426,7 +429,7 @@
     const rezim = ctx.rezim === 'pohled' && W >= 600 ? 'pohled' : 'graf';
     const H = M.vyskaMapy({W, box, plocha, panel, rezim});
     const platno = M.platno({W, H, box, svet:data.world, predpona:'mapa',
-      popis:item.name + ' · změna ' + a + '–' + b + ' · mapa ' + M.vyrezy[vyrez].nazev,
+      popis:item.name + L(' · změna ', ' · change ') + a + '–' + b + L(' · mapa ', ' · map: ') + M.vyrezy[vyrez].nazev,
       pamet:{skupina:'mapa-zmena', klic:[vyrez, W, H].join('|')}});
     const prvky = kresliStaty(platno, data, {vybrane:d.vybrane, sledovane:d.staty, odkaz:odkazStatu(ctx, href, b),
       vychozi:ctx.focusedGeo || ctx.primary?.country?.code});
@@ -436,7 +439,7 @@
       obarvi(z, v == null ? platno.bezUdaje : skala.barva(v));
       for (const p of z.prvky) {
         p.classList.toggle('mapa-chybi', v == null);
-        p.setAttribute('aria-label', d.staty.get(kod).name + ' · změna ' + a + '–' + b + ' · ' + (v == null ? 'chybí údaj za některý rok' : znamenko(v) + ' ' + jednotka));
+        p.setAttribute('aria-label', d.staty.get(kod).name + L(' · změna ', ' · change ') + a + '–' + b + ' · ' + (v == null ? L('chybí údaj za některý rok', 'data missing for one of the years') : M.sJednotkou(znamenko(v), jednotka)));
       }
     }
     plocha.append(platno.obal);
@@ -444,8 +447,8 @@
     const obsah = (kod) => {
       const box = bublinaDvou(item, d, a, b, kod, deps);
       if (box && relativni && zmeny.get(kod) == null && d.hodnota(a, kod) != null && d.hodnota(b, kod) != null)
-        box.append(el('small', '', 'Relativní změnu nelze spočítat (výchozí hodnota není kladná).'));
-      if (box && (d.hodnota(a, kod) == null || d.hodnota(b, kod) == null)) box.append(el('small', '', 'Chybí údaj za některý z let.'));
+        box.append(el('small', '', L('Relativní změnu nelze spočítat (výchozí hodnota není kladná).', 'The relative change cannot be calculated (the starting value is not positive).')));
+      if (box && (d.hodnota(a, kod) == null || d.hodnota(b, kod) == null)) box.append(el('small', '', L('Chybí údaj za některý z let.', 'Data are missing for one of the years.')));
       return box;
     };
     const bublina = pripojBublinu(plocha, [{platno, prvky}], obsah, () => {});
@@ -454,25 +457,27 @@
     // Souhrn: kolik států rostlo a kolik kleslo, medián změny.
     const rust = platne.filter((v) => v > 0).length, pokles = platne.filter((v) => v < 0).length;
     const med = S.souhrn(platne)?.median;
-    souhrn.textContent = platne.length ? 'Růst ' + statu(rust) + ', pokles ' + statu(pokles) +
-      (platne.length - rust - pokles ? ', beze změny ' + (platne.length - rust - pokles) : '') +
-      ' · medián změny ' + znamenko(med) + ' ' + jednotka + ' · údaj za oba roky má ' + statu(platne.length) + ' z ' + kody.length :
-      'Žádný stát ve výběru nemá údaj za oba roky.';
+    souhrn.textContent = platne.length ? L('Růst ', 'Increase in ') + statu(rust) + L(', pokles ', ', decrease in ') + statu(pokles) +
+      (platne.length - rust - pokles ? L(', beze změny ', ', no change in ') + (platne.length - rust - pokles) : '') +
+      L(' · medián změny ', ' · median change ') + M.sJednotkou(znamenko(med), jednotka) +
+      L(' · údaj za oba roky má ' + statu(platne.length) + ' z ' + kody.length, ' · data for both years: ' + platne.length + ' of ' + statu(kody.length)) :
+      L('Žádný stát ve výběru nemá údaj za oba roky.', 'No country in the selection has data for both years.');
 
     const presahuje = abs.length && abs.at(-1) > m;
     legendaStupnice(legenda, {skala, dole:presahuje, nahore:presahuje},
-      'Změna ' + b + ' − ' + a + ' · ' + jednotka + ' · ' + (obracene ? 'růst modře, pokles červeně' : 'růst červeně, pokles modře'),
+      L('Změna ', 'Change ') + b + ' − ' + a + ' · ' + jednotka + ' · ' + (obracene ? L('růst modře, pokles červeně', 'increase in blue, decrease in red') : L('růst červeně, pokles modře', 'increase in red, decrease in blue')),
       {znacky:[[-m, (presahuje ? '≤ ' : '') + znamenko(-m)], [0, '0'], [m, (presahuje ? '≥ ' : '') + znamenko(m)]]});
     pata(legenda, plocha);
 
-    const csv = [['Kód státu', 'Stát', 'Rok A', 'Hodnota A', 'Rok B', 'Hodnota B', 'Jednotka', 'Změna B − A', 'Jednotka změny', 'Relativní změna (%)']];
+    const csv = [L(['Kód státu', 'Stát', 'Rok A', 'Hodnota A', 'Rok B', 'Hodnota B', 'Jednotka', 'Změna B − A', 'Jednotka změny', 'Relativní změna (%)'],
+      ['Country code', 'Country', 'Year A', 'Value A', 'Year B', 'Value B', 'Unit', 'Change B − A', 'Unit of change', 'Relative change (%)'])];
     for (const kod of kody) {
       const va = d.hodnota(a, kod), vb = d.hodnota(b, kod);
       const ok = va != null && vb != null;
       csv.push([kod, d.staty.get(kod).name, a, va ?? '', b, vb ?? '', item.unit || '%', ok ? Number((vb - va).toPrecision(12)) : '', jednotkaZmeny(item),
         ok && va > 0 ? Number(((vb - va) / va * 100).toPrecision(6)) : '']);
     }
-    ctx.csvButton(csv, ['mapa-zmena', item.code, a, b].join('-'));
+    ctx.csvButton(csv, [L('mapa-zmena', 'map-change'), item.code, a, b].join('-'));
     hlidej(panel, plocha, W, () => bublina.skryj());
   }
 
@@ -493,19 +498,19 @@
 
   async function kresliPoLetech(panel, ctx) {
     const {params, item, deps} = ctx, href = deps.href;
-    const d = await zacni(panel, ctx, 'Mapa po letech');
+    const d = await zacni(panel, ctx, L('Mapa po letech', 'Maps by year'));
     if (!d) return;
     // Roky s aspoň polovičním pokrytím (ojedinělé prognózy vynechá).
     const roky = d.roky.filter((r) => d.pokryti(r) >= d.max * .5);
     const vyrez = zvolVyrez(params, d, roky.at(-1));
     const typStupnice = params.get('roky-stupnice') === 'kvantily' ? 'kvantily' : 'spojita';
     const jednotka = item.unit || '%';
-    ctx.heading('Mapa po letech', [item.name, jednotka, roky[0] + '–' + roky.at(-1)].join(' · '));
+    ctx.heading(L('Mapa po letech', 'Maps by year'), [item.name, jednotka, roky[0] + '–' + roky.at(-1)].join(' · '));
     panel.append(S.lista(vyrezNav(vyrez, href),
-      S.prepinac('Stupnice', 'roky-stupnice', [[null, 'Spojitá'], ['kvantily', 'Kvantily']], typStupnice === 'kvantily' ? 'kvantily' : null, href)));
+      S.prepinac(L('Stupnice', 'Scale'), 'roky-stupnice', [[null, L('Spojitá', 'Continuous')], ['kvantily', L('Kvantily', 'Quantiles')]], typStupnice === 'kvantily' ? 'kvantily' : null, href)));
     const plocha = el('div', 'mroky-plocha');
     const legenda = el('div', 'mapa-legenda');
-    panel.append(el('p', 'mroky-souhrn', 'Najetím na stát ho zvýrazníš ve všech letech, kliknutím na mapu roku ji otevřeš v pohledu Mapa.'), plocha, legenda);
+    panel.append(el('p', 'mroky-souhrn', L('Najetím na stát ho zvýrazníš ve všech letech, kliknutím na mapu roku ji otevřeš v pohledu Mapa.', 'Hover over a country to highlight it in all years, click the map for a year to open it in the Map view.')), plocha, legenda);
     const data = await podklad(panel, plocha, ctx, kresliPoLetech);
     if (!data) return;
 
@@ -524,7 +529,7 @@
     const odkazRoku = (rok) => href({zobrazeni:'mapa', typ:'mapa', rok:String(rok)});
     const mini = roky.map((rok) => {
       const platno = M.platno({W, H, box, svet:data.world, predpona:'mapa', priblizeni:false,
-        popis:item.name + ' · ' + rok + ' · mapa ' + M.vyrezy[vyrez].nazev});
+        popis:item.name + ' · ' + rok + L(' · mapa ', ' · map: ') + M.vyrezy[vyrez].nazev});
       platno.svg.classList.add('mroky-mini-svg');
       const prvky = kresliStaty(platno, data, {vybrane:d.vybrane, sledovane:d.staty, polomer:2.4});
       vyznacVybrane(prvky, ctx);
@@ -540,7 +545,7 @@
       odkaz.className = 'mroky-mini-odkaz';
       odkaz.href = odkazRoku(rok);
       odkaz.append(el('span', 'mroky-rok', rok), el('span', 'mroky-pocet', statu(s)));
-      odkaz.setAttribute('aria-label', 'Otevřít mapu roku ' + rok + ' · ' + statu(s) + ' s údajem');
+      odkaz.setAttribute('aria-label', L('Otevřít mapu roku ', 'Open the map for ') + rok + ' · ' + statu(s) + L(' s údajem', ' with data'));
       if (rok === ctx.year) { fig.classList.add('je-aktualni'); odkaz.setAttribute('aria-current', 'true'); }
       const cap = el('figcaption');
       cap.append(odkaz);
@@ -565,11 +570,11 @@
       const hodnoty = roky.map((r) => d.hodnota(r, kod));
       const v = d.hodnota(rok, kod);
       const box = el('div');
-      box.append(el('strong', '', stat.name), el('small', '', rok + ' '), el('span', 'mono', v == null ? 'bez údaje' : deps.chartValue(v, item)),
+      box.append(el('strong', '', stat.name), el('small', '', rok + ' '), el('span', 'mono', v == null ? L('bez údaje', 'no data') : deps.chartValue(v, item)),
         document.createElement('br'), krivka(roky, hodnoty, rok), document.createElement('br'));
       const prvni = hodnoty.findIndex((x) => x != null), posledni = hodnoty.findLastIndex((x) => x != null);
       if (prvni >= 0) box.append(el('small', '', roky[prvni] + ' ' + cislo(hodnoty[prvni]) + ' → ' + roky[posledni] + ' ' + cislo(hodnoty[posledni]) +
-        (posledni > prvni ? ' (' + znamenko(hodnoty[posledni] - hodnoty[prvni]) + ' ' + jednotkaZmeny(item) + ')' : '')));
+        (posledni > prvni ? ' (' + M.sJednotkou(znamenko(hodnoty[posledni] - hodnoty[prvni]), jednotkaZmeny(item)) + ')' : '')));
       return box;
     };
     mrizka.addEventListener('pointerover', (ev) => {
@@ -586,13 +591,13 @@
     mrizka.addEventListener('pointerleave', () => { bublina.skryj(); zvyrazni(null); });
 
     if (stup) {
-      legendaStupnice(legenda, stup, (typStupnice === 'kvantily' ? 'Kvantilové třídy všech let' : 'Společná stupnice všech let') + ' · ' + jednotka);
-    } else legenda.append(el('p', 'mapa-prazdno', 'Ve výběru nejsou státy s údajem.'));
+      legendaStupnice(legenda, stup, (typStupnice === 'kvantily' ? L('Kvantilové třídy všech let', 'Quantile classes for all years') : L('Společná stupnice všech let', 'Common scale for all years')) + ' · ' + jednotka);
+    } else legenda.append(el('p', 'mapa-prazdno', L('Ve výběru nejsou státy s údajem.', 'There are no countries with data in the selection.')));
     pata(legenda, plocha);
 
-    const csv = [['Kód státu', 'Stát', 'Jednotka', ...roky]];
+    const csv = [[...L(['Kód státu', 'Stát', 'Jednotka'], ['Country code', 'Country', 'Unit']), ...roky]];
     for (const kod of kody) csv.push([kod, d.staty.get(kod).name, jednotka, ...roky.map((r) => d.hodnota(r, kod) ?? '')]);
-    ctx.csvButton(csv, ['mapa-po-letech', item.code, roky[0], roky.at(-1)].join('-'));
+    ctx.csvButton(csv, [L('mapa-po-letech', 'map-by-year'), item.code, roky[0], roky.at(-1)].join('-'));
     hlidej(panel, plocha, Wp, () => bublina.skryj());
   }
 
@@ -600,23 +605,23 @@
   const kdy = ({section, row, time}) => !time && Boolean(section?.indicatorTopic) && Boolean(row?.unit) && section.id !== 'vek' &&
     (row.years?.length ?? 0) > 1;
   S.registruj({
-    id:'mapa-dva-roky', rodina:'mapa', nazev:'Dva roky', poradi:63, filtr:true, vsechnyRoky:true, kdy, kresli:kresliDvaRoky,
+    id:'mapa-dva-roky', rodina:'mapa', nazev:L('Dva roky', 'Two years'), poradi:63, filtr:true, vsechnyRoky:true, kdy, kresli:kresliDvaRoky,
     ikona:'M1 5l3-2 3 2 3-1v10l-3 1-3-2-3 1z M12 5l3-2 3 2 3-1v10l-3 1-3-2-3 1z',
-    metoda:'Dvě mapy ukazují stejný ukazatel ve dvou letech (rok A a rok B, výchozí je nejstarší a nejnovější rok s údaji aspoň u 80 % států). ' +
-      'Obě mapy mají společnou stupnici spočtenou z hodnot obou let, takže stejná barva znamená stejnou hodnotu. Spojitá stupnice ořízne 2 % nejkrajnějších hodnot (v legendě ≤ a ≥), kvantily dělí hodnoty obou let na pět stejně početných tříd. ' +
-      'Přiblížení a posun se přenáší mezi mapami, najetím na stát ho zvýrazníš v obou a uvidíš obě hodnoty i změnu. Šrafa znamená chybějící údaj, šedá stát mimo výběr filtrů.'
+    metoda:L('Dvě mapy ukazují stejný ukazatel ve dvou letech (rok A a rok B, výchozí je nejstarší a nejnovější rok s údaji aspoň u 80 % států). ', 'Two maps show the same indicator in two years (year A and year B, by default the earliest and latest years with data for at least 80% of countries). ') +
+      L('Obě mapy mají společnou stupnici spočtenou z hodnot obou let, takže stejná barva znamená stejnou hodnotu. Spojitá stupnice ořízne 2 % nejkrajnějších hodnot (v legendě ≤ a ≥), kvantily dělí hodnoty obou let na pět stejně početných tříd. ', 'Both maps share a scale calculated from the values of both years, so the same colour means the same value. The continuous scale cuts off the 2% most extreme values (≤ and ≥ in the legend), quantiles divide the values of both years into five classes of equal size. ') +
+      L('Přiblížení a posun se přenáší mezi mapami, najetím na stát ho zvýrazníš v obou a uvidíš obě hodnoty i změnu. Šrafa znamená chybějící údaj, šedá stát mimo výběr filtrů.', 'Zooming and moving apply to both maps. Hover over a country to highlight it in both and see the two values and the change. Hatching means missing data, grey means a country outside the filter selection.')
   });
   S.registruj({
-    id:'mapa-zmena', rodina:'mapa', nazev:'Změna', poradi:64, filtr:true, vsechnyRoky:true, kdy, kresli:kresliZmenu,
+    id:'mapa-zmena', rodina:'mapa', nazev:L('Změna', 'Change'), poradi:64, filtr:true, vsechnyRoky:true, kdy, kresli:kresliZmenu,
     ikona:'M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M10 6v6 M7 9h6',
-    metoda:'Barva státu ukazuje změnu mezi rokem A a rokem B (B − A). U ukazatelů v procentech je změna v procentních bodech, u ostatních v jednotkách ukazatele; relativní změna v % se počítá jen ze kladné výchozí hodnoty. ' +
-      'Stupnice je divergentní se středem v nule a souměrná: konce odpovídají 95. percentilu absolutních změn, větší změny mají plnou barvu. Červená značí růst a modrá pokles, směr lze přepnout. ' +
-      'Šrafa znamená, že chybí údaj aspoň za jeden z obou let. Bublina ukazuje obě hodnoty a změnu.'
+    metoda:L('Barva státu ukazuje změnu mezi rokem A a rokem B (B − A). U ukazatelů v procentech je změna v procentních bodech, u ostatních v jednotkách ukazatele; relativní změna v % se počítá jen ze kladné výchozí hodnoty. ', 'The colour of a country shows the change between year A and year B (B − A). For indicators in per cent the change is in percentage points, for others in the units of the indicator. The relative change in % is calculated only from a positive starting value. ') +
+      L('Stupnice je divergentní se středem v nule a souměrná: konce odpovídají 95. percentilu absolutních změn, větší změny mají plnou barvu. Červená značí růst a modrá pokles, směr lze přepnout. ', 'The scale is diverging and symmetrical, with zero as the midpoint: its ends correspond to the 95th percentile of absolute changes, and larger changes have the full colour. Red means an increase and blue a decrease, and the direction can be switched. ') +
+      L('Šrafa znamená, že chybí údaj aspoň za jeden z obou let. Bublina ukazuje obě hodnoty a změnu.', 'Hatching means that data are missing for at least one of the two years. The tooltip shows both values and the change.')
   });
   S.registruj({
-    id:'mapa-po-letech', rodina:'mapa', nazev:'Po letech', poradi:65, filtr:true, vsechnyRoky:true, kdy, kresli:kresliPoLetech,
+    id:'mapa-po-letech', rodina:'mapa', nazev:L('Po letech', 'By year'), poradi:65, filtr:true, vsechnyRoky:true, kdy, kresli:kresliPoLetech,
     ikona:'M1 2h9v7H1z M12 2h9v7h-9z M1 11h9v7H1z M12 11h9v7h-9z',
-    metoda:'Malé mapy ukazují ukazatel v každém roce s údaji aspoň u poloviny států. Všechny mapy mají jednu stupnici spočtenou ze všech let, takže změna barvy znamená změnu hodnoty. ' +
-      'Výchozí výřez je Evropa, když většina států s údajem leží v Evropě, jinak svět. Najetím na stát ho zvýrazníš ve všech mapách a uvidíš jeho vývoj; kliknutím na mapu roku ji otevřeš v hlavní mapě.'
+    metoda:L('Malé mapy ukazují ukazatel v každém roce s údaji aspoň u poloviny států. Všechny mapy mají jednu stupnici spočtenou ze všech let, takže změna barvy znamená změnu hodnoty. ', 'Small maps show the indicator in every year with data for at least half of the countries. All maps share one scale calculated from all years, so a change of colour means a change of value. ') +
+      L('Výchozí výřez je Evropa, když většina států s údajem leží v Evropě, jinak svět. Najetím na stát ho zvýrazníš ve všech mapách a uvidíš jeho vývoj; kliknutím na mapu roku ji otevřeš v hlavní mapě.', 'The default area is Europe if most countries with data are in Europe, otherwise the world. Hover over a country to highlight it in all maps and see its trend. Click the map for a year to open it in the main map.')
   });
 })();

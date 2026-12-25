@@ -20,6 +20,7 @@
 (() => {
   const S = StatGrafy;
   if (!S?.mapa?.rozsir) return;
+  const {L} = StatJazyk;
   const uzky = window.matchMedia('(max-width: 60rem)');
   // Stav vyskakovacích voleb přežije překreslení (klik na volbu mění adresu a mapa se kreslí znovu).
   let volbyOtevrene = false;
@@ -59,23 +60,23 @@
     const volby = ovladani.querySelector('.mapa-volby');
 
     // --- Lišta nad mapou: výřez, skupina, znázornění, ⚙ ---
-    const vyrezNav = lista.querySelector('.graf-prepinac[aria-label="Výřez"]');
+    const vyrezNav = lista.querySelector('.graf-prepinac[aria-label="' + L('Výřez', 'Area') + '"]');
     if (vyrezNav) {
       vyrezNav.classList.add('mapa-vyrez');
-      vyrezNav.after(nabidkaZPrepinace(vyrezNav, 'Výřez', 'mapa-menu-vyrez'));
+      vyrezNav.after(nabidkaZPrepinace(vyrezNav, L('Výřez', 'Area'), 'mapa-menu-vyrez'));
     }
     const skupiny = obal.querySelector('.mapa-skupiny');
     if (skupiny) {
-      const menu = nabidkaZPrepinace(skupiny, 'Skupina', 'mapa-menu-skupina');
+      const menu = nabidkaZPrepinace(skupiny, L('Skupina', 'Group'), 'mapa-menu-skupina');
       const za = lista.querySelector('.mapa-menu-vyrez') || vyrezNav;
       if (za) za.after(menu, skupiny); else lista.prepend(menu, skupiny);
     }
     if (volby) {
       const souhrn = volby.querySelector('summary');
-      souhrn.replaceChildren(el('span', 'mapa-volby-ikona', '⚙'), el('span', 'mapa-volby-text', 'Nastavení'));
+      souhrn.replaceChildren(el('span', 'mapa-volby-ikona', '⚙'), el('span', 'mapa-volby-text', L('Nastavení', 'Settings')));
       souhrn.firstChild.setAttribute('aria-hidden', 'true');
-      souhrn.title = 'Nastavení mapy: vrstva, stupnice, střed a popisky';
-      souhrn.setAttribute('aria-label', 'Nastavení mapy');
+      souhrn.title = L('Nastavení mapy: vrstva, stupnice, střed a popisky', 'Map settings: layer, scale, midpoint and labels');
+      souhrn.setAttribute('aria-label', L('Nastavení mapy', 'Map settings'));
       volby.open = volbyOtevrene && !uzky.matches;
       posluchac(volby, 'toggle', () => { if (!list.open) volbyOtevrene = volby.open; });
     }
@@ -98,7 +99,7 @@
     // --- Akce v řádku nástrojů panelu ---
     const akce = el('div', 'mapa-akce');
     akce.setAttribute('role', 'group');
-    akce.setAttribute('aria-label', 'Další možnosti mapy');
+    akce.setAttribute('aria-label', L('Další možnosti mapy', 'More map options'));
     const pristupnost = panel.querySelector('.mapa-pr-lista');
     const napoveda = panel.querySelector('.mapa-pr-napoveda');
     const hledani = obal.querySelector('.mapa-hledani');
@@ -128,8 +129,8 @@
       const vstup = hledani.querySelector('input[type=search]');
       rozbalit = el('button', 'mapa-hledani-rozbalit');
       rozbalit.type = 'button';
-      rozbalit.title = 'Najít stát';
-      rozbalit.setAttribute('aria-label', 'Najít stát');
+      rozbalit.title = L('Najít stát', 'Find a country');
+      rozbalit.setAttribute('aria-label', L('Najít stát', 'Find a country'));
       hledani.prepend(rozbalit);
       rozbalit.onclick = () => { hledani.classList.add('je-rozbalene'); vstup?.focus(); };
       posluchac(hledani, 'focusout', (ev) => {
@@ -150,15 +151,15 @@
     const tlacitko = el('button', 'mapa-nastaveni-tlacitko');
     tlacitko.type = 'button';
     tlacitko.setAttribute('aria-haspopup', 'dialog');
-    tlacitko.append(el('span', 'mapa-volby-ikona', '⚙'), el('span', '', 'Nastavení'));
+    tlacitko.append(el('span', 'mapa-volby-ikona', '⚙'), el('span', '', L('Nastavení', 'Settings')));
     tlacitko.firstChild.setAttribute('aria-hidden', 'true');
 
     const list = el('dialog', 'mapa-list');
     list.setAttribute('aria-labelledby', 'mapa-list-nadpis');
     const hlava = el('div', 'mapa-list-hlava');
-    const nadpis = el('h2', '', 'Nastavení mapy');
+    const nadpis = el('h2', '', L('Nastavení mapy', 'Map settings'));
     nadpis.id = 'mapa-list-nadpis';
-    const zavrit = el('button', 'mapa-list-zavrit', 'Hotovo');
+    const zavrit = el('button', 'mapa-list-zavrit', L('Hotovo', 'Done'));
     zavrit.type = 'button';
     zavrit.onclick = () => list.close();
     hlava.append(nadpis, zavrit);

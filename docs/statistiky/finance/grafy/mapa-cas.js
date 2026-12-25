@@ -14,6 +14,7 @@
 // v grafy/mapa.js), takže zůstane přiblížení, přehrávání i zaměření posuvníku.
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;
+  const {L, mnozne} = StatJazyk;
   const el = S.html;
   const KROK_MS = 900, PRAH_POKRYTI = .5, RYCHLE_MS = 260, ODLOZENY_ZAPIS_MS = 500;
   const malyPohyb = matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,7 +51,7 @@
   }
   M.cas.prepisOdkazy = prepisOdkazy;
 
-  const statu = (n) => n === 1 ? 'stát' : n >= 2 && n <= 4 ? 'státy' : 'států';
+  const statu = (n) => mnozne(n, ['stát', 'státy', 'států'], ['country', 'countries']);
 
   M.rozsir({id:'cas', poradi:5, init(api) {
     const {ctx, roky, svg, obal, panel} = api;
@@ -64,7 +65,7 @@
     const nejvic = Math.max(1, ...pokryti.values());
     const slaby = (r) => pokryti.get(r) < nejvic * PRAH_POKRYTI;
     const dobreRoky = roky.filter((r) => !slaby(r));
-    const poznamka = (r) => slaby(r) ? 'jen ' + pokryti.get(r) + ' ' + statu(pokryti.get(r)) : '';
+    const poznamka = (r) => slaby(r) ? L('jen ', 'only ') + pokryti.get(r) + ' ' + statu(pokryti.get(r)) : '';
 
     // --- Vodoznak roku ---
     const vodoznak = el('div', 'mapa-cas-vodoznak', String(api.rok()));
@@ -135,20 +136,21 @@
     // --- Ovládání ---
     koren.classList.add('mapa-cas-osa-roku');
     koren.setAttribute('role', 'group');
-    koren.setAttribute('aria-label', 'Časová osa mapy');
+    koren.setAttribute('aria-label', L('Časová osa mapy', 'Map timeline'));
     const tlacitko = (trida, text, popisek) => {
       const b = el('button', trida, text);
       b.type = 'button'; b.title = popisek; b.setAttribute('aria-label', popisek);
       return b;
     };
-    const prehrat = tlacitko('mapa-cas-prehrat', '', 'Přehrát roky');
+    const prehrat = tlacitko('mapa-cas-prehrat', '', L('Přehrát roky', 'Play years'));
     const ikona = el('span', 'mapa-cas-ikona'); ikona.setAttribute('aria-hidden', 'true');
     prehrat.append(ikona);
     const rychle = tlacitko('mapa-cas-rychlost', '', '');
     const prepisRychlost = () => {
       rychle.textContent = rychlost + '×';
-      rychle.title = 'Rychlost přehrávání ' + rychlost + '× · přepnout na ' + (rychlost === 1 ? 2 : 1) + '×';
-      rychle.setAttribute('aria-label', 'Rychlost přehrávání ' + rychlost + '×');
+      rychle.title = L('Rychlost přehrávání ' + rychlost + '× · přepnout na ' + (rychlost === 1 ? 2 : 1) + '×',
+        'Playback speed ' + rychlost + '× · switch to ' + (rychlost === 1 ? 2 : 1) + '×');
+      rychle.setAttribute('aria-label', L('Rychlost přehrávání ', 'Playback speed ') + rychlost + '×');
       rychle.setAttribute('aria-pressed', String(rychlost === 2));
     };
     prepisRychlost();
@@ -159,7 +161,7 @@
     const jezdec = el('div', 'mapa-cas-jezdec');
     jezdec.tabIndex = 0;
     jezdec.setAttribute('role', 'slider');
-    jezdec.setAttribute('aria-label', 'Rok mapy');
+    jezdec.setAttribute('aria-label', L('Rok mapy', 'Map year'));
     jezdec.setAttribute('aria-valuemin', roky[0]);
     jezdec.setAttribute('aria-valuemax', roky.at(-1));
     jezdec.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End PageUp PageDown');
@@ -168,7 +170,7 @@
       const z = el('span', 'mapa-cas-znacka' + (slaby(r) ? ' je-slaby' : ''));
       z.style.left = poloha(i) + '%';
       z.dataset.rok = r;
-      z.title = r + ' · údaje za ' + pokryti.get(r) + ' ' + statu(pokryti.get(r)) + (slaby(r) ? ' · přehrávání rok přeskočí' : '');
+      z.title = r + L(' · údaje za ', ' · data for ') + pokryti.get(r) + ' ' + statu(pokryti.get(r)) + (slaby(r) ? L(' · přehrávání rok přeskočí', ' · playback skips this year') : '');
       const sloupek = el('i', 'mapa-cas-pokryti');
       sloupek.style.setProperty('--pokryti', (pokryti.get(r) / nejvic).toFixed(3));
       const popisek = el('b', 'mapa-cas-popisek', String(r));
@@ -181,9 +183,9 @@
     osa.append(drazka);
 
     const vyberObal = el('label', 'mapa-cas-vyber');
-    const vyberText = el('span', 'mapa-cas-vyber-text', 'Rok');
+    const vyberText = el('span', 'mapa-cas-vyber-text', L('Rok', 'Year'));
     const vyber = document.createElement('select');
-    vyber.setAttribute('aria-label', 'Zvolit rok mapy');
+    vyber.setAttribute('aria-label', L('Zvolit rok mapy', 'Choose the map year'));
     for (const r of [...roky].reverse()) vyber.append(new Option(r + (slaby(r) ? ' · ' + poznamka(r) : ''), r));
     vyberObal.append(vyberText, vyber);
 
@@ -210,11 +212,11 @@
       jezdec.style.left = p + '%';
       vypln.style.width = p + '%';
       jezdec.setAttribute('aria-valuenow', r);
-      jezdec.setAttribute('aria-valuetext', String(r) + ' · ' + (slaby(r) ? poznamka(r) + ', přehrávání rok přeskočí' :
-        'údaje za ' + pokryti.get(r) + ' ' + statu(pokryti.get(r))));
+      jezdec.setAttribute('aria-valuetext', String(r) + ' · ' + (slaby(r) ? poznamka(r) + L(', přehrávání rok přeskočí', ', playback skips this year') :
+        L('údaje za ', 'data for ') + pokryti.get(r) + ' ' + statu(pokryti.get(r))));
       znacky.forEach((z) => z.classList.toggle('je-aktivni', z.dataset.rok === String(r)));
       vyber.value = String(r);
-      vyber.title = slaby(r) ? poznamka(r) + ' · přehrávání rok přeskočí' : '';
+      vyber.title = slaby(r) ? poznamka(r) + L(' · přehrávání rok přeskočí', ' · playback skips this year') : '';
       koren.classList.toggle('je-slaby-rok', slaby(r));
       vodoznak.textContent = String(r);
       vodoznak.classList.toggle('je-slaby', slaby(r));
@@ -229,7 +231,7 @@
     function prepisTlacitko() {
       const h = hraje();
       prehrat.classList.toggle('je-pauza', h);
-      prehrat.title = h ? 'Zastavit přehrávání' : 'Přehrát roky';
+      prehrat.title = h ? L('Zastavit přehrávání', 'Stop playback') : L('Přehrát roky', 'Play years');
       prehrat.setAttribute('aria-label', prehrat.title);
       prehrat.setAttribute('aria-pressed', String(h));
       koren.classList.toggle('je-prehravani', h);

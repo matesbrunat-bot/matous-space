@@ -6,11 +6,12 @@
 // mapa-smer, mapa-rozsah, mapa-trida, mapa-popisky (+ rok).
 (() => {
   const S = StatGrafy, M = StatGrafy.mapa;
+  const {L, jednotkaCs} = StatJazyk;
   const {vyrezy, stupnice} = M;
   // Kruhy dávají smysl jen u absolutních veličin (součty, ne podíly ani hodnoty na obyvatele):
   // celkové HDP, počet obyvatel, věkové skupiny a částky v mil./mld. měny ('mil. EUR', 'mld. USD').
   const absolutni = (item) => ['hdp', 'obyvatele'].includes(item.code) || item.topic === 'vek' ||
-    /^(tis|mil|mld)\.\s/.test(item.unit || '') || item.unit === 'osob';
+    /^(tis|mil|mld)\.\s/.test(jednotkaCs(item) || '') || jednotkaCs(item) === 'osob';
 
   // Úklid předchozí mapy v témže panelu (přehrávání, sledování šířky, rozšíření).
   const zniceniPanelu = new WeakMap();
@@ -80,12 +81,12 @@
     const vsechnyHodnoty = rozsahVse ? roky.flatMap((r) => (radkyRoku(r) || []).filter((e) => ctx.visible.has(e.country.code)).map((e) => e.value))
       .filter(Number.isFinite) : null;
 
-    ctx.heading(kruhy ? 'Mapa proporcionálních kruhů' : 'Mapa hodnot', [item.name, jednotka].join(' · '));
+    ctx.heading(kruhy ? L('Mapa proporcionálních kruhů', 'Proportional circle map') : L('Mapa hodnot', 'Map of values'), [item.name, jednotka].join(' · '));
 
     // --- Ovládání ---
-    const vyrezNav = S.prepinac('Výřez', 'vyrez', Object.entries(vyrezy).map(([k, v]) => [k, v.nazev]), vyrez, href, {'mapa-pohled':null});
+    const vyrezNav = S.prepinac(L('Výřez', 'Area'), 'vyrez', Object.entries(vyrezy).map(([k, v]) => [k, v.nazev]), vyrez, href, {'mapa-pohled':null});
     vyrezNav.querySelectorAll('a')[Object.keys(vyrezy).indexOf(vychoziVyrez)].dataset.vychozi = '';
-    const znackaNav = lzeKruhy ? S.prepinac('Znázornění', 'mapa-znacka', [[null, 'Kruhy'], ['barvy', 'Barvy']],
+    const znackaNav = lzeKruhy ? S.prepinac(L('Znázornění', 'Display'), 'mapa-znacka', [[null, L('Kruhy', 'Circles')], ['barvy', L('Barvy', 'Colours')]],
       znacka === vychoziZnacka ? null : znacka, href) : null;
     // V pohledu #mapa jde ovládání do plovoucího panelu nad mapou (vlevo nahoře, na mobilu do spodního
     // listu, viz grafy/mapa-rozvrzeni.js); třída .graf-lista by ho sbalila pod „Nastavení grafu“.
@@ -99,25 +100,25 @@
     const volby = el('details', 'mapa-volby');
     const souhrnVoleb = el('summary', '');
     if (pohled) {
-      souhrnVoleb.append(el('span', 'mapa-volby-ikona', '⚙'), el('span', 'mapa-volby-text', 'Stupnice, střed a popisky'));
-      souhrnVoleb.title = 'Stupnice, střed a popisky';
+      souhrnVoleb.append(el('span', 'mapa-volby-ikona', '⚙'), el('span', 'mapa-volby-text', L('Stupnice, střed a popisky', 'Scale, midpoint and labels')));
+      souhrnVoleb.title = L('Stupnice, střed a popisky', 'Scale, midpoint and labels');
       souhrnVoleb.querySelector('.mapa-volby-ikona').setAttribute('aria-hidden', 'true');
-    } else souhrnVoleb.textContent = 'Stupnice, střed a popisky';
+    } else souhrnVoleb.textContent = L('Stupnice, střed a popisky', 'Scale, midpoint and labels');
     volby.append(souhrnVoleb);
     volby.open = !pohled && ['mapa-stupnice', 'mapa-tridy', 'mapa-stred', 'mapa-smer', 'mapa-rozsah', 'mapa-popisky'].some((k) => params.has(k));
     const radaVoleb = [];
     if (!kruhy) {
-      radaVoleb.push(S.prepinac('Stupnice', 'mapa-stupnice', [[null, 'Spojitá'], ['kvantily', 'Kvantily'], ['intervaly', 'Stejné intervaly'],
-        ...(vsechnyKladne ? [['log', 'Logaritmická']] : [])], typStupnice === 'spojita' ? null : typStupnice, href, {'mapa-trida':null}));
-      if (typStupnice === 'kvantily' || typStupnice === 'intervaly') radaVoleb.push(S.prepinac('Počet tříd', 'mapa-tridy',
+      radaVoleb.push(S.prepinac(L('Stupnice', 'Scale'), 'mapa-stupnice', [[null, L('Spojitá', 'Continuous')], ['kvantily', L('Kvantily', 'Quantiles')], ['intervaly', L('Stejné intervaly', 'Equal intervals')],
+        ...(vsechnyKladne ? [['log', L('Logaritmická', 'Logarithmic')]] : [])], typStupnice === 'spojita' ? null : typStupnice, href, {'mapa-trida':null}));
+      if (typStupnice === 'kvantily' || typStupnice === 'intervaly') radaVoleb.push(S.prepinac(L('Počet tříd', 'Number of classes'), 'mapa-tridy',
         [3, 4, 5, 6, 7].map((n) => [n === 5 ? null : String(n), String(n)]), pocetTrid === 5 ? null : String(pocetTrid), href, {'mapa-trida':null}));
-      radaVoleb.push(S.prepinac('Střed', 'mapa-stred', [[null, 'Automaticky'], ['nula', 'Nula'], ['median', 'Medián EU'],
-        ...(reference ? [['reference', reference.kratce]] : []), ['ne', 'Bez středu']],
+      radaVoleb.push(S.prepinac(L('Střed', 'Midpoint'), 'mapa-stred', [[null, L('Automaticky', 'Automatic')], ['nula', L('Nula', 'Zero')], ['median', L('Medián EU', 'EU median')],
+        ...(reference ? [['reference', reference.kratce]] : []), ['ne', L('Bez středu', 'No midpoint')]],
         rezimStredu === 'auto' ? null : rezimStredu, href, {'mapa-trida':null}));
-      radaVoleb.push(S.prepinac('Směr barev', 'mapa-smer', [[null, 'Běžný'], ['obracene', 'Obrácený']], obracene ? 'obracene' : null, href));
+      radaVoleb.push(S.prepinac(L('Směr barev', 'Colour direction'), 'mapa-smer', [[null, L('Běžný', 'Normal')], ['obracene', L('Obrácený', 'Reversed')]], obracene ? 'obracene' : null, href));
     }
-    radaVoleb.push(S.prepinac('Rozsah stupnice', 'mapa-rozsah', [[null, 'Zvolený rok'], ['vse', 'Všechny roky']], rozsahVse ? 'vse' : null, href, {'mapa-trida':null}));
-    radaVoleb.push(S.prepinac('Popisky', 'mapa-popisky', [[null, 'Vybrané státy'], ['krajni', 'Krajní hodnoty'], ['zadne', 'Žádné']],
+    radaVoleb.push(S.prepinac(L('Rozsah stupnice', 'Scale range'), 'mapa-rozsah', [[null, L('Zvolený rok', 'Selected year')], ['vse', L('Všechny roky', 'All years')]], rozsahVse ? 'vse' : null, href, {'mapa-trida':null}));
+    radaVoleb.push(S.prepinac(L('Popisky', 'Labels'), 'mapa-popisky', [[null, L('Vybrané státy', 'Selected countries')], ['krajni', L('Krajní hodnoty', 'Highest and lowest')], ['zadne', L('Žádné', 'None')]],
       popisky === 'vybrane' ? null : popisky, href));
     const listaVoleb = S.lista(...radaVoleb);
     if (pohled) {
@@ -136,16 +137,16 @@
     const plocha = el('div', 'mapa-plocha');
     const legenda = el('div', 'mapa-legenda');
     panel.append(plocha, ...(roky.length > 1 ? [casova] : []), legenda);
-    plocha.textContent = 'Načítání mapy…';
+    plocha.textContent = L('Načítání mapy…', 'Loading map…');
 
     let data;
     try { data = await M.nactiPodklad(); }
     catch {
       if (!plocha.isConnected) return;
-      const znovu = el('button', 'visual-download', 'Načíst znovu');
+      const znovu = el('button', 'visual-download', L('Načíst znovu', 'Try again'));
       znovu.type = 'button';
       znovu.onclick = () => { panel.replaceChildren(); kresli(panel, vstup).then(() => S.nastroje(panel)); };
-      plocha.replaceChildren(el('p', '', 'Mapový podklad se nepodařilo načíst.'), znovu);
+      plocha.replaceChildren(el('p', '', L('Mapový podklad se nepodařilo načíst.', 'The base map could not be loaded.')), znovu);
       return;
     }
     if (!plocha.isConnected) return;
@@ -181,7 +182,7 @@
       M.vyskaMapy({W, box, plocha, panel, rezim});
     // Na širokém displeji leží přes horní okraj mapy lišta: výchozí pohled začíná až pod ní.
     const platno = M.platno({W, H, box, svet:data.world, predpona:'mapa', odsazeni:pohled && !uzky ? 42 : 0,
-      popis:item.name + ' · ' + ctx.year + ' · mapa ' + vyrezy[vyrez].nazev,
+      popis:item.name + ' · ' + ctx.year + L(' · mapa ', ' · map: ') + vyrezy[vyrez].nazev,
       pamet:{skupina:'mapa', klic:[vyrez, W, H].join('|')}});
     const {svg, zeme, body, popis, obal, geoNaObraz} = platno;
     if (pohled) platno.rohy['vlevo-nahore'].prepend(ovladaniPohledu);
@@ -225,7 +226,8 @@
 
     // --- Obarvení pro rok ---
     // Pořadí v bublině a popisu; u vrstvy Pořadí (ctx.poradiVzestupne) už hodnota pořadí nese („25. místo“).
-    const textPoradi = (p) => !p ? null : ctx.poradiVzestupne ? 'z ' + stav.pocet + ' států' : 'pořadí ' + p + ' z ' + stav.pocet;
+    const textPoradi = (p) => !p ? null : ctx.poradiVzestupne ? L('z ' + stav.pocet + ' států', 'of ' + stav.pocet + ' countries') :
+      L('pořadí ' + p + ' z ' + stav.pocet, 'rank ' + p + ' of ' + stav.pocet);
     function popisStatu(e) {
       const p = stav.poradi.get(e.country.code);
       return [e.country.name, deps.chartValue(e.value, item), textPoradi(p), String(stav.rok), e.note]
@@ -248,10 +250,10 @@
         const barva = chybi ? platno.bezUdaje : kruhy ? M.paleta.sekvencni[0] : skala.barva(v);
         z.tvar.setAttribute('fill', barva);
         // podklad pod kruhy má barvu z CSS; tmavé výplně nesou bílé popisky, světlé tmavší obrys
-        const L = chybi || kruhy ? 1 : M.svetlost(barva);
+        const jasVyplne = chybi || kruhy ? 1 : M.svetlost(barva);
         z.tvar.classList.toggle('mapa-podklad', kruhy && !chybi);
-        z.tvar.classList.toggle('je-svetla', !chybi && L >= .78);
-        z.tmava = L < .6;
+        z.tvar.classList.toggle('je-svetla', !chybi && jasVyplne >= .78);
+        z.tmava = jasVyplne < .6;
         z.trida = trida;
         z.odkaz.dataset.trida = trida ?? '';
         z.odkaz.classList.toggle('mapa-chybi', chybi);
@@ -293,14 +295,15 @@
       kresliLegendu();
       // CSV pro aktuální rok
       csvRadky.length = 0;
-      csvRadky.push(['Rok', 'Kód státu', 'Stát', item.name, 'Jednotka', 'Pořadí', 'Třída', 'Od', 'Do', 'Poznámka', ...(ctx.csvNavic?.hlavicka || [])]);
+      csvRadky.push([...L(['Rok', 'Kód státu', 'Stát', item.name, 'Jednotka', 'Pořadí', 'Třída', 'Od', 'Do', 'Poznámka'],
+        ['Year', 'Country code', 'Country', item.name, 'Unit', 'Rank', 'Class', 'From', 'To', 'Note']), ...(ctx.csvNavic?.hlavicka || [])]);
       for (const e of stav.radky.filter((x) => ctx.visible.has(x.country.code))) {
         const tr = !kruhy && Number.isFinite(e.value) && skala?.tridy ? skala.trida(e.value) : null;
         const t2 = tr != null ? skala.tridy[tr] : null;
         csvRadky.push([r, e.country.code, e.country.name, e.value, jednotka, stav.poradi.get(e.country.code) ?? '', tr != null ? tr + 1 : '',
           t2?.od ?? '', t2?.do ?? '', e.note || '', ...(ctx.csvNavic?.radek(e) || [])]);
       }
-      svg.setAttribute('aria-label', item.name + ' · ' + r + ' · mapa ' + vyrezy[vyrez].nazev);
+      svg.setAttribute('aria-label', item.name + ' · ' + r + L(' · mapa ', ' · map: ') + vyrezy[vyrez].nazev);
       udalosti.emit('obarveno', r);
     }
 
@@ -322,7 +325,7 @@
         const g = S.svg('g', {class:'mapa-popisek' + (vybrane.includes(e.country.code) ? ' je-vybrany' : '')});
         const text = S.svg('text', {'text-anchor':'middle'});
         text.append(S.svg('tspan', {class:'mapa-popisek-jmeno'}, e.country.name));
-        const hodnota = e.value == null ? 'bez údaje' : item.unit && item.unit.length > 9 ? deps.number(e.value) : deps.chartValue(e.value, item);
+        const hodnota = e.value == null ? L('bez údaje', 'no data') : item.unit && item.unit.length > 9 ? deps.number(e.value) : deps.chartValue(e.value, item);
         text.append(S.svg('tspan', {x:0, dy:'1.15em', class:'mapa-popisek-hodnota'}, hodnota));
         g.append(text);
         popis.append(g);
@@ -387,7 +390,7 @@
       const silne = document.createElement('strong'); silne.textContent = e.country.name;
       const d = document.createElement('div');
       d.append(silne, el('span', 'mono', deps.chartValue(e.value, item)), document.createElement('br'),
-        el('small', '', [textPoradi(p) || 'bez údaje', String(stav.rok)].join(' · ')));
+        el('small', '', [textPoradi(p) || L('bez údaje', 'no data'), String(stav.rok)].join(' · ')));
       if (e.note) d.append(document.createElement('br'), el('small', '', e.note));
       return d;
     };
@@ -444,7 +447,7 @@
     zniceniPanelu.set(panel, znic);
 
     obarvi(ctx.year);
-    ctx.csvButton(csvRadky, ['mapa', item.code, ctx.year].join('-'));
+    ctx.csvButton(csvRadky, [L('mapa', 'map'), item.code, ctx.year].join('-'));
 
     // --- Rozšíření ---
     const rohy = platno.rohy;
@@ -478,14 +481,14 @@
   }
 
   S.registruj({
-    id:'mapa', rodina:'mapa', nazev:'Mapa', ikona:'M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M7 2v12 M13 5v12', poradi:20,
+    id:'mapa', rodina:'mapa', nazev:L('Mapa', 'Map'), ikona:'M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M7 2v12 M13 5v12', poradi:20,
     filtr:true, vsechnyRoky:true, kresli,
     // Další ukazatele, které potřebují transformace mapy: StatGrafy.mapa.dalsiKlice = [(params, row) => [kódy]].
     klice:(params, row) => [...new Set((M.dalsiKlice || []).flatMap((f) => f(params, row) || []))],
-    metoda:'Barva státu odpovídá hodnotě na stupnici. Spojitá stupnice ukazuje jemné rozdíly a ořízne 2 % nejkrajnějších hodnot, u velmi vychýlených údajů 5 % (v legendě ≤ a ≥), kvantilové třídy mají zhruba stejný počet států a stejně široké třídy stejný rozsah hodnot (při zvoleném středu zvlášť pod ním a nad ním); hranice tříd jsou zaokrouhlené na hezká čísla. ' +
-      'Logaritmická stupnice (jen pro kladné hodnoty) rozliší státy i u silně zešikmených údajů, např. hustoty zalidnění. ' +
-      'Divergentní stupnice odděluje hodnoty pod a nad nulou, mediánem EU27 nebo přirozenou referencí ukazatele (např. Maastricht 60 % HDP, hranice obnovy 2,1 dítěte). U absolutních veličin (celkové HDP, počet obyvatel, věkové skupiny, částky) je hodnotě úměrná plocha kruhu; znázornění lze přepnout. ' +
-      'Najetím na třídu v legendě zvýrazníš její státy, kliknutím je ponecháš zvýrazněné. Šrafování znamená chybějící údaj, šedá stát mimo výběr filtrů. ' +
-      'Kolečkem, gesty nebo tlačítky mapu přiblížíš, tažením posuneš. Časová osa pod mapou a tlačítko ▶ ukazují jiné roky (roky s malým pokrytím přehrávání přeskočí); stupnice „Všechny roky“ drží stejné barvy po celou dobu. Kliknutím na stát ho vybereš ke srovnání.'
+    metoda:L('Barva státu odpovídá hodnotě na stupnici. Spojitá stupnice ukazuje jemné rozdíly a ořízne 2 % nejkrajnějších hodnot, u velmi vychýlených údajů 5 % (v legendě ≤ a ≥), kvantilové třídy mají zhruba stejný počet států a stejně široké třídy stejný rozsah hodnot (při zvoleném středu zvlášť pod ním a nad ním); hranice tříd jsou zaokrouhlené na hezká čísla. ', 'The colour of a country shows its value on the scale. The continuous scale shows fine differences and cuts off the 2% most extreme values, or 5% for very skewed data (≤ and ≥ in the legend). Quantile classes contain roughly the same number of countries, equal-width classes cover the same range of values (with a midpoint, separately below and above it). Class limits are rounded to convenient numbers. ') +
+      L('Logaritmická stupnice (jen pro kladné hodnoty) rozliší státy i u silně zešikmených údajů, např. hustoty zalidnění. ', 'The logarithmic scale (positive values only) separates countries even in strongly skewed data such as population density. ') +
+      L('Divergentní stupnice odděluje hodnoty pod a nad nulou, mediánem EU27 nebo přirozenou referencí ukazatele (např. Maastricht 60 % HDP, hranice obnovy 2,1 dítěte). U absolutních veličin (celkové HDP, počet obyvatel, věkové skupiny, částky) je hodnotě úměrná plocha kruhu; znázornění lze přepnout. ', 'The diverging scale separates values below and above zero, the EU27 median or a natural reference for the indicator (such as the Maastricht limit of 60% of GDP or the replacement level of 2.1 children). For absolute quantities (total GDP, population, age groups, amounts) the area of the circle is proportional to the value. The display can be switched. ') +
+      L('Najetím na třídu v legendě zvýrazníš její státy, kliknutím je ponecháš zvýrazněné. Šrafování znamená chybějící údaj, šedá stát mimo výběr filtrů. ', 'Hover over a class in the legend to highlight its countries, click to keep them highlighted. Hatching means missing data, grey means a country outside the filter selection. ') +
+      L('Kolečkem, gesty nebo tlačítky mapu přiblížíš, tažením posuneš. Časová osa pod mapou a tlačítko ▶ ukazují jiné roky (roky s malým pokrytím přehrávání přeskočí); stupnice „Všechny roky“ drží stejné barvy po celou dobu. Kliknutím na stát ho vybereš ke srovnání.', 'Zoom the map with the mouse wheel, gestures or buttons, drag to move it. The timeline below the map and the ▶ button show other years (playback skips years with low coverage). The “All years” scale keeps the same colours throughout. Click a country to select it for comparison.')
   });
 })();

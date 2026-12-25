@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgAQMAAABJtOi3AAAABlBMVEUQMIXl8v95tjsiAAAAHElEQVR42mNgwAeYmf8yNDIxMDAwEEFQrA0bAAA5YQMpCnCVRgAAAABJRU5ErkJggg==">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103085">
+  <meta name="description" content="Statistics for 156 countries since 2015. A budget book, country comparisons, a world map, time series, data tables and country profiles.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:site_name" content="matous.space">
+  <meta property="og:title" content="World country statistics · budgets, map and time series">
+  <meta property="og:description" content="Public finances and topic indicators for 156 countries since 2015. A budget book, country comparisons, a world map, time series, data tables and country profiles.">
+  <meta property="og:image" content="https://matous.space/en/statistiky/nahled.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="World map coloured by public debt as a percentage of GDP.">
+  <title>Statistics · matous.space</title>
+  <link rel="alternate" hreflang="cs" href="https://matous.space/statistiky/">
+  <link rel="alternate" hreflang="en" href="https://matous.space/en/statistiky/">
+  <link rel="alternate" hreflang="x-default" href="https://matous.space/statistiky/">
+  <link rel="stylesheet" href="../../statistiky/finance/pohledy.css?v=en-1">
+  <link rel="stylesheet" href="../../statistiky/finance/barvy.css?v=en-1">
+  <link rel="stylesheet" href="../../statistiky/finance/finance.css?v=en-1">
+  <link rel="stylesheet" href="../../statistiky/prehled.css?v=en-1">
+  <link rel="stylesheet" href="../../statistiky/uvod.css?v=en-1">
+  <link rel="stylesheet" href="../../statistiky/finance/pristupnost.css?v=en-1">
+  <script src="../../statistiky/finance/jazyk.js?v=en-1" defer></script>
+  <script src="../../statistiky/finance/preklad-dat-en.js?v=en-1" defer></script>
+  <script src="../../statistiky/finance/pohledy.js?v=en-1" defer></script>
+  <script src="../../statistiky/finance/navigace.js?v=en-1" defer></script>
+  <link rel="stylesheet" href="../../statistiky/finance/grafy-zaklad.css?v=en-1">
+  <script src="../../statistiky/finance/grafy-zaklad.js?v=en-1" defer></script>
+  <script src="../../statistiky/dluh.js?v=en-1" defer></script>
+  <script src="../../statistiky/uvod.js?v=en-1" defer></script>
+  <link rel="stylesheet" href="../../statistiky/finance/navigace.css?v=en-1">
+  <script src="../../statistiky/finance/hledani.js?v=en-1" defer></script>
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=en-1">
+  <script src="../../assets/site-menu.js?v=6" defer></script>
+</head>
+<body class="finance-layout">
+  <a class="skip-link" href="#workspace">Skip to content</a>
+  <aside class="nav-rail" id="nav-rail">
+    <div class="rail-inner">
+      <div class="rail-head">
+        <div class="rail-brand"><a class="site-logo" href="../" data-sekce="statistiky" aria-label="matous.space: home and sections"><span>matous<span class="tecka">.</span>space</span></a><a id="home" href="./">Statistics</a></div>
+        <nav class="lang-switch" aria-label="Language"><a href="../../statistiky/" lang="cs" hreflang="cs">CZ</a><a href="./" lang="en" hreflang="en" aria-current="page">EN</a></nav>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="finance-nav" hidden><span aria-hidden="true"></span>Menu</button>
+      </div>
+      <nav class="finance-nav" id="finance-nav" aria-label="Ways to explore the statistics">
+        <div class="view-links mode-links">
+          <a href="./" id="overview-link" aria-current="page"><span class="view-symbol overview-symbol" aria-hidden="true"></span>Overview</a>
+          <a href="finance/#kniha" data-view="kniha"><span class="view-symbol" aria-hidden="true"></span>Budget book</a>
+          <a href="finance/#srovnani" data-view="srovnani"><span class="view-symbol" aria-hidden="true"></span>Compare countries</a>
+          <a href="finance/#mapa" data-view="mapa"><span class="view-symbol" aria-hidden="true"></span>World map</a>
+          <a href="finance/#vyvoj" data-view="vyvoj"><span class="view-symbol" aria-hidden="true"></span>Time series</a>
+          <a href="finance/#tabulky" data-view="tabulky"><span class="view-symbol" aria-hidden="true"></span>Data tables</a>
+          <a href="staty/" id="cards-link"><span class="view-symbol cards-symbol" aria-hidden="true"></span>Country profiles</a>
+          <a href="o-datech/" id="about-link"><span class="view-symbol about-symbol" aria-hidden="true"></span>About the data</a>
+        </div>
+      </nav>
+    </div>
+  </aside>
+  <main class="book" id="workspace" tabindex="-1">
+    <header class="book-head uvod-hero">
+      <div class="uvod-hero-text">
+        <h1 id="view-title" tabindex="-1">Statistics</h1>
+        <p>Public finances and topic indicators for the world’s countries, from Eurostat, the IMF, the OECD, the World Bank and the UN. Read one country’s budget like a book, compare countries in charts or on a world map, and follow trends in time series.</p>
+        <div class="uvod-hledani" id="uvod-hledani"></div>
+      </div>
+      <dl class="uvod-metriky">
+        <div><dt>Countries covered</dt><dd>156</dd></div>
+        <div><dt>Data since</dt><dd>2015</dd></div>
+        <div><dt>Topics</dt><dd>10</dd></div>
+        <div id="uvod-sestaveno"><dt>Data compiled</dt><dd>&nbsp;</dd></div>
+      </dl>
+    </header>
+
+    <section class="rychly-start" id="rychly-start" aria-labelledby="rychly-start-title">
+      <div class="rs-head">
+        <h2 id="rychly-start-title">Start with a country</h2>
+        <p>Choose a country and open its data in the view you need.</p>
+        <div class="rs-field rs-nacita" id="rychly-start-pole"><label for="rychly-start-stat">Country</label><span class="pick"><select id="rychly-start-stat"></select></span></div>
+      </div>
+      <ul class="rs-links" id="rychly-start-odkazy">
+        <li><a href="finance/#zobrazeni=kniha&amp;stat=CZ"><strong>Budget book</strong><span>General government revenue, expenditure and balance, item by item.</span></a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;typ=poradi"><strong>Compare countries</strong><span>Countries ranked by gross public debt in&nbsp;% of&nbsp;GDP, with your country highlighted.</span></a></li>
+        <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ"><strong>World map</strong><span>Public debt in&nbsp;% of&nbsp;GDP on a world map, with your country highlighted.</span></a></li>
+        <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ"><strong>Time series</strong><span>Gross public debt in&nbsp;% of&nbsp;GDP since 2015, compared with the EU27 median.</span></a></li>
+        <li><a href="finance/#zobrazeni=tabulky&amp;stat=CZ"><strong>Data tables</strong><span>Every item of the country’s budget in a table, with shares and CSV export.</span></a></li>
+        <li><a href="staty/#stat=CZ"><strong>Country profiles</strong><span>One country’s indicators by topic, including its population pyramid.</span></a></li>
+      </ul>
+    </section>
+
+    <nav class="oblasti" aria-labelledby="oblasti-title">
+      <h2 id="oblasti-title">What the data covers</h2>
+      <ul class="oblasti-seznam">
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=poradi">Debt and public finances</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.hdp-obyvatele&amp;typ=poradi">Economy</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=demografie.seniori&amp;typ=poradi">Demographics</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=poradi">Health</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=podminky.internet&amp;typ=poradi">Living conditions</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=prace.nezamestnanost-mladych&amp;typ=poradi">Labour market</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=vzdelavani.ocekavane-vzdelavani&amp;typ=poradi">Education and research</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=prostredi.co2&amp;typ=poradi">Energy and environment</a></li>
+        <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=spolecnost.hdi&amp;typ=poradi">Society and development</a></li>
+        <li><a href="staty/#tema=vek">Population pyramid</a></li>
+      </ul>
+    </nav>
+
+    <details class="ukazky-grafu" id="ukazky-grafu">
+      <summary><h2 id="ukazky-title">Chart gallery</h2></summary>
+      <div class="ukazky-head">
+        <p>You can view the data in 33 types of chart. Here they are grouped by the question they answer. Each example opens a chart with an indicator and a country already filled in, and you can then change both.</p>
+      </div>
+      <div class="ukazky-skupiny">
+        <section class="ukazky-skupina" aria-labelledby="ukazky-porovnat">
+          <h3 id="ukazky-porovnat">How countries compare in one year</h3>
+          <ul>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.hdp-obyvatele&amp;typ=poradi" data-typ="poradi"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 4h15 M3 9h11 M3 14h6" stroke-width="1.65"/></svg><span><strong>Ranking</strong><small>GDP per capita</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=zdravi.doziti" data-typ="mapa"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M7 2v12 M13 5v12" stroke-width="1.65"/></svg><span><strong>Map</strong><small>Life expectancy</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=prace.nezamestnanost-mladych&amp;typ=histogram" data-typ="histogram"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 16h18 M4 15v-5h4v5 M8 15V4h4v11 M12 15V7h4v8" stroke-width="1.65"/></svg><span><strong>Histogram</strong><small>Youth unemployment</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.inflace&amp;rok=2022&amp;typ=roj" data-typ="roj"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 10h.1 M6 10h.1 M6 6.5h.1 M9 10h.1 M9 13.5h.1 M9 6.5h.1 M12 10h.1 M12 13.5h.1 M15 10h.1 M18 10h.1" stroke-width="3.6"/></svg><span><strong>Beeswarm</strong><small>Inflation in 2022</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=krabice" data-typ="krabice"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 5h4 M4 3v4 M6 3h8v4H6z M10 3v4 M14 5h5 M19 3v4 M2 14h3 M5 12h6v4H5z M8 12v4 M11 14h7" stroke-width="1.65"/></svg><span><strong>Box plots</strong><small>Life expectancy by region</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;typ=osa" data-typ="osa"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 10h18 M5 7v6 M9 5v10 M16 6v8" stroke-width="1.65"/></svg><span><strong>Comparison axis</strong><small>Czech debt among the rest</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=dluh.dluh-hdp&amp;typ=mapa-dlazdice" data-typ="mapa-dlazdice"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M6 2l3 1.75v3.5L6 9 3 7.25v-3.5z M12 2l3 1.75v3.5L12 9 9 7.25v-3.5z M9 7.25l3 1.75v3.5l-3 1.75-3-1.75v-3.5z M15 7.25l3 1.75v3.5l-3 1.75-3-1.75v-3.5z" stroke-width="1.65"/></svg><span><strong>Tile map</strong><small>Public debt</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=prostredi.co2&amp;typ=mapa-globus" data-typ="mapa-globus"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M11 1.5a8 8 0 1 0 .01 0 M3 9.5h16 M11 1.5c-3 2.4-3 13.6 0 16 M11 1.5c3 2.4 3 13.6 0 16" stroke-width="1.65"/></svg><span><strong>Globe</strong><small>CO₂ emissions per capita</small></span></a></li>
+          </ul>
+        </section>
+        <section class="ukazky-skupina" aria-labelledby="ukazky-vyvoj">
+          <h3 id="ukazky-vyvoj">How things changed over time</h3>
+          <ul>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ" data-typ="cara"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 14l5-6 5 3 7-8" stroke-width="1.65"/></svg><span><strong>Lines</strong><small>Czech public debt</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ekonomika.inflace&amp;stat=CZ&amp;rada=sloupce" data-typ="sloupce"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 16V9h3v7 M9 16V3h3v13 M15 16V6h3v10" stroke-width="1.65"/></svg><span><strong>Columns</strong><small>Inflation in Czechia</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ekonomika.inflace&amp;stat=CZ&amp;rada=nasobky" data-typ="nasobky"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 2h8v7H2z M12 2h8v7h-8z M2 11h8v7H2z M12 11h8v7h-8z M3 7l3-2 3 1 M13 7l3-2 3 1" stroke-width="1.65"/></svg><span><strong>Small multiples</strong><small>Inflation in EU countries</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;rada=poradi-cas" data-typ="poradi-cas"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 4l6 5 6-5 6 3 M2 14l6-5 6 5 6-3" stroke-width="1.65"/></svg><span><strong>Rank over time</strong><small>Who had the highest debt</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ekonomika.inflace&amp;stat=CZ&amp;rada=teplo" data-typ="teplo"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 2h5v4H2z M8 2h5v4H8z M14 2h5v4h-5z M2 7h5v4H2z M8 7h5v4H8z M14 7h5v4h-5z M2 12h5v4H2z M8 12h5v4H8z M14 12h5v4h-5z" stroke-width="1.65"/></svg><span><strong>Heatmap</strong><small>Inflation by year</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;rada=rozklad" data-typ="rozklad"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 10h18 M5 10V4h3v6 M5 10v3h3v-3 M11 10V6h3v4 M11 10v5h3v-5 M17 10V7h3v3" stroke-width="1.65"/></svg><span><strong>Debt change breakdown</strong><small>Why Czech debt grew</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=zmena" data-typ="zmena"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M10 2v15 M10 4h8 M4 8h6 M10 12h5 M7 16h3" stroke-width="1.65"/></svg><span><strong>Change</strong><small>How debt has changed</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=svah" data-typ="svah"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M4 3v14 M18 3v14 M4 6l14 7 M4 14l14-9" stroke-width="1.65"/></svg><span><strong>Slope chart</strong><small>Life expectancy between two years</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=ekonomika.inflace&amp;typ=mapa-zmena" data-typ="mapa-zmena"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 5l5-3 6 3 6-2v11l-6 3-6-3-5 2z M10 6v6 M7 9h6" stroke-width="1.65"/></svg><span><strong>Change map</strong><small>Change in inflation on a map</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=zdravi.doziti&amp;typ=mapa-dva-roky" data-typ="mapa-dva-roky"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M1 5l3-2 3 2 3-1v10l-3 1-3-2-3 1z M12 5l3-2 3 2 3-1v10l-3 1-3-2-3 1z" stroke-width="1.65"/></svg><span><strong>Side-by-side maps</strong><small>Life expectancy in two years</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=ekonomika.inflace&amp;typ=mapa-po-letech" data-typ="mapa-po-letech"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M1 2h9v7H1z M12 2h9v7h-9z M1 11h9v7H1z M12 11h9v7h-9z" stroke-width="1.65"/></svg><span><strong>Maps by year</strong><small>Inflation year by year</small></span></a></li>
+          </ul>
+        </section>
+        <section class="ukazky-skupina" aria-labelledby="ukazky-slozeni">
+          <h3 id="ukazky-slozeni">What it is made of</h3>
+          <ul>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ucel.GF07&amp;stat=CZ&amp;typ=prstenec" data-typ="prstenec"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M10 2a7.5 7.5 0 1 0 .1 0 M10 6a3.5 3.5 0 1 0 .1 0 M10 2v4 M14 10h3.5" stroke-width="1.65"/></svg><span><strong>Spending composition</strong><small>Czech spending by function</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ucel.GF07&amp;stat=CZ&amp;rada=skladba-cas" data-typ="skladba-cas"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 16h18 M2 16l5-4 5 1 8-5v8z M2 11l5-4 5 1 8-5" stroke-width="1.65"/></svg><span><strong>Composition over time</strong><small>Czech spending by function over time</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=vydaje.D1PAY&amp;stat=CZ&amp;typ=vodopad" data-typ="vodopad"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 16h18 M3 15V11h3v4 M7 11V6h3v5 M11 6h3v6 M15 12h3v3" stroke-width="1.65"/></svg><span><strong>Balance waterfall</strong><small>From Czech revenue to the balance</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=vek&amp;stat=CZ&amp;typ=pyramida" data-typ="pyramida"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M8 3h6 M6 7h10 M4 11h14 M2 15h18 M11 2v14" stroke-width="1.65"/></svg><span><strong>Population pyramid</strong><small>Czech population by age</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=demografie.seniori&amp;typ=skladba" data-typ="skladba"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 4h18v4H2z M7 4v4 M14 4v4 M2 11h18v4H2z M10 11v4 M16 11v4" stroke-width="1.65"/></svg><span><strong>Age structure</strong><small>Children, adults and older people</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=demografie.seniori&amp;typ=trojuhelnik" data-typ="trojuhelnik"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M11 2L20 17H2Z M8 12h.1 M12 10h.1 M13 14h.1" stroke-width="3.6"/></svg><span><strong>Ternary plot</strong><small>Three age groups in one point</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=ekonomika.hdp-obyvatele&amp;typ=marimekko" data-typ="marimekko"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 17V6h7v11 M9 17V9h4v8 M13 17v-5h3v5 M16 17v-3h4v3" stroke-width="1.65"/></svg><span><strong>Variable-width bars</strong><small>GDP per capita and population</small></span></a></li>
+          </ul>
+        </section>
+        <section class="ukazky-skupina" aria-labelledby="ukazky-vztah">
+          <h3 id="ukazky-vztah">Several indicators at once</h3>
+          <ul>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;typ=body" data-typ="body"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M4 13h.1 M7 9h.1 M12 12h.1 M13 6h.1 M18 3h.1" stroke-width="3.6"/></svg><span><strong>Bubble chart</strong><small>Debt and interest</small></span></a></li>
+            <li><a href="finance/#zobrazeni=vyvoj&amp;ukazatel=ekonomika.hdp-obyvatele&amp;stat=CZ&amp;rada=trajektorie" data-typ="trajektorie"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 15l4-5 5 2 3-6 4-3 M3 15h.1 M19 3h.1" stroke-width="1.65"/></svg><span><strong>Trajectory</strong><small>Two indicators over time</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=matice" data-typ="matice"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 3h.1 M8 3h.1 M3 9h.1 M8 8h.1 M14 9h.1 M3 15h.1 M8 15h.1 M14 14h.1 M19 15h.1" stroke-width="3.6"/></svg><span><strong>Scatterplot matrix</strong><small>Every indicator against every other</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;typ=paralelni" data-typ="paralelni"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M3 2v15 M11 2v15 M19 2v15 M3 5l8 7 8-8 M3 13l8-6 8 9" stroke-width="1.65"/></svg><span><strong>Parallel coordinates</strong><small>Five health indicators side by side</small></span></a></li>
+            <li><a href="finance/#zobrazeni=mapa&amp;ukazatel=zdravi.doziti&amp;typ=bivariat" data-typ="bivariat"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 3h5v5H2z M8 3h5v5H8z M14 3h5v5h-5z M2 9h5v5H2z M8 9h5v5H8z M14 9h5v5h-5z" stroke-width="1.65"/></svg><span><strong>Two-indicator map</strong><small>Two indicators in one colour</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=zdravi.doziti&amp;stat=CZ&amp;typ=profil" data-typ="profil"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 4h18 M2 9.5h18 M2 15h18 M6 4h.1 M14 9.5h.1 M9 15h.1" stroke-width="1.65"/></svg><span><strong>Country profile chart</strong><small>Czechia across all health indicators</small></span></a></li>
+            <li><a href="finance/#zobrazeni=srovnani&amp;ukazatel=dluh.dluh-hdp&amp;stat=CZ&amp;typ=cile" data-typ="cile"><svg viewBox="0 0 22 19" aria-hidden="true" focusable="false"><path d="M2 10h12 M15 4v12 M2 7h18v6H2z M4 16l2-3 3 1 3-4" stroke-width="1.65"/></svg><span><strong>Distance to target</strong><small>Czechia and the agreed limits</small></span></a></li>
+          </ul>
+        </section>
+      </div>
+    </details>
+
+    <figure class="overview-debt" aria-labelledby="debt-title">
+      <figcaption class="debt-heading">
+        <div>
+          <p class="debt-ukazka">Time series example</p>
+          <h2 id="debt-title">Public debt of Czechia</h2>
+          <p id="debt-lead">General government debt at the end of the year as a percentage of GDP.</p>
+        </div>
+        <span class="debt-period">2015–2025</span>
+      </figcaption>
+      <div class="pr-ovladani" id="pr-ovladani" hidden></div>
+      <div class="pr-legenda" id="pr-legenda" hidden></div>
+      <div id="debt-chart"><picture>
+        <source media="(max-width: 40rem)" srcset="../../assets/dluh-ceska-kompakt-en.webp" width="743" height="505">
+        <img src="../../assets/dluh-ceska-en.webp" width="1642" height="543" alt="Czech public debt was 39.5% of GDP in 2015. It fell to 29.6% by 2019 and reached 44.2% in 2025. The EU27 median (dashed line) was higher throughout, at 58.9% in 2025.">
+      </picture></div>
+      <div class="debt-references">
+        <details id="pr-definice">
+          <summary>Indicator definition</summary>
+          <div id="pr-definice-text">
+            <p>Eurostat adds up loans, debt securities, and currency and deposits at face value as of 31 December. It includes municipalities and other general government bodies. Debts they owe each other are excluded from the total.</p>
+            <p>Debt at the end of the year is divided by gross domestic product for the whole year at current prices. <span id="debt-example">In 2025 there was CZK 44.2 of debt for every CZK 100 of annual GDP.</span></p>
+            <a id="pr-metodika" href="https://ec.europa.eu/eurostat/cache/metadata/en/gov_10dd_esms.htm">Debt methodology · Eurostat</a>
+          </div>
+        </details>
+        <details id="pr-tabulka" hidden>
+          <summary>Table of values</summary>
+          <div class="pr-tabulka-obal"></div>
+        </details>
+        <a id="pr-rady" href="finance/#zobrazeni=vyvoj&amp;stat=CZ&amp;ukazatel=dluh.dluh-hdp">Open in time series</a>
+        <a id="pr-zdroj" href="https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=en">Data source · Eurostat</a>
+      </div>
+    </figure>
+    <footer class="book-foot overview-foot">
+      <a href="../">matous.space</a>
+      <nav aria-label="Other sections of the site"><a href="o-datech/">About the data</a><a href="../vesmir/">Space</a><a href="../portfolio/">Portfolio</a></nav>
+    </footer>
+  </main>
+</body>
+</html>
