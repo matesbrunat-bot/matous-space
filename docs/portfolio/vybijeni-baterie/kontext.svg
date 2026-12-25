@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="cs" role="img" aria-labelledby="tit"><title id="tit">Vybíjení lithiové baterie</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" /><path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" />
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text><text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Baterie elektrokola</text><path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text><text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Jeden článek 21700</text><path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text><text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Řez vrstvami</text><path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<circle cx="128" cy="372" r="66" fill="#fff" stroke="#193748" stroke-width="2.8"/>
+<circle cx="368" cy="372" r="66" fill="#fff" stroke="#193748" stroke-width="2.8"/>
+<circle cx="128" cy="372" r="6" fill="#193748" stroke="#193748" stroke-width="2.2"/>
+<circle cx="368" cy="372" r="6" fill="#193748" stroke="#193748" stroke-width="2.2"/>
+<path d="M128 372L178 246L300 250L232 366L128 372M178 246L232 366M300 250L368 372" stroke="#193748" stroke-width="5" fill="none" />
+<path d="M170 224H200M178 246L172 224" stroke="#193748" stroke-width="5" fill="none" />
+<path d="M300 250L290 208H322" stroke="#193748" stroke-width="5" fill="none" />
+<rect x="-47" y="-15" width="94" height="30" fill="#cde5e2" stroke="#00797d" stroke-width="2.8" rx="7" transform="translate(262 312) rotate(-60)"/>
+<path d="M330 180L280 288" stroke="#00797d" stroke-width="1.8" fill="none" marker-end="url(#m00797d)"/>
+<text x="336" y="166" fill="#00797d" font-size="20" font-weight="600" text-anchor="middle">Baterie</text>
+<text x="250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Do kopce teče větší proud,</text>
+<text x="250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">napětí klesne dřív.</text>
+<path d="M590 170V400A52 16 0 0 0 694 400V170" stroke="#193748" stroke-width="2.6" fill="#eef3f4" />
+<ellipse cx="642" cy="170" rx="52" ry="16" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="642" cy="166" rx="20" ry="6" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<path d="M566 172V400" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="642" y="300" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">70 mm</text>
+<text x="642" y="448" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">⌀ 21 mm</text>
+<path d="M814.0 262.0L814.4 263.1L814.6 264.4L814.7 265.7L814.5 267.1L814.1 268.5L813.5 269.9L812.6 271.3L811.6 272.5L810.3 273.6L808.7 274.6L807.1 275.3L805.2 275.8L803.3 276.1L801.2 276.0L799.2 275.7L797.1 275.1L795.1 274.1L793.2 272.8L791.4 271.3L789.8 269.4L788.5 267.3L787.5 265.0L786.8 262.4L786.4 259.8L786.4 257.0L786.8 254.2L787.6 251.5L788.8 248.8L790.4 246.2L792.4 243.9L794.7 241.8L797.4 240.0L800.3 238.6L803.5 237.5L806.9 236.9L810.3 236.8L813.8 237.1L817.3 238.0L820.7 239.3L824.0 241.2L827.0 243.5L829.7 246.2L832.1 249.3L834.0 252.8L835.5 256.6L836.4 260.6L836.8 264.8L836.6 269.0L835.9 273.3L834.5 277.5L832.5 281.5L830.0 285.2L826.9 288.6L823.4 291.6L819.4 294.2L815.1 296.2L810.4 297.6L805.6 298.3L800.6 298.4L795.6 297.8L790.7 296.5L785.9 294.5L781.4 291.9L777.2 288.6L773.4 284.8L770.2 280.4L767.6 275.5L765.7 270.3L764.4 264.8L763.9 259.1L764.2 253.4L765.3 247.6L767.2 242.1L769.8 236.7L773.2 231.7L777.3 227.2L782.0 223.2L787.3 219.9L793.0 217.3L799.1 215.5L805.5 214.5L812.0 214.3L818.5 215.1L824.9 216.8L831.1 219.3L836.9 222.7L842.3 226.9L847.1 231.9L851.2 237.5L854.6 243.6L857.1 250.3L858.7 257.2L859.3 264.4L859.0 271.7L857.7 278.9L855.4 286.0L852.1 292.7L847.9 299.0L842.8 304.6L837.0 309.6L830.4 313.8L823.4 317.1L815.8 319.4L808.0 320.7L800.0 321.0L792.0 320.1L784.1 318.1L776.4 315.0L769.2 310.9L762.6 305.9L756.7 299.9L751.6 293.1L747.4 285.7L744.3 277.7L742.3 269.2L741.4 260.5L741.7 251.7L743.2 243.0L745.9 234.5L749.8 226.3L754.7 218.8L760.7 211.9L767.6 205.8L775.4 200.7L783.8 196.6L792.7 193.8L802.0 192.1L811.6 191.7L821.1 192.7L830.5 194.9L839.6 198.4L848.2 203.1L856.1 209.0L863.2 215.9L869.3 223.8L874.3 232.6L878.1 241.9L880.7 251.8L881.9 262.0" stroke="#00797d" stroke-width="3" fill="none" />
+<path d="M881.9 262C886 330 900 350 940 352" stroke="#00797d" stroke-width="3" fill="none" />
+<path d="M842 392L884 350" stroke="#00797d" stroke-width="1.8" fill="none" marker-end="url(#m00797d)"/>
+<text x="836" y="416" fill="#00797d" font-size="20" font-weight="600" text-anchor="middle">svinutý pás</text>
+<text x="836" y="442" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">1,58 m × 65 mm</text>
+<text x="750" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Pás dvou elektrod je svinutý</text>
+<text x="750" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">do ocelového pouzdra.</text>
+<rect x="1073" y="150" width="354.24" height="220" fill="#eaf4fa" stroke="none" stroke-width="0" />
+<rect x="1061" y="150" width="12" height="220" fill="#d99a78" stroke="#b2552d" stroke-width="2" />
+<rect x="1427.24" y="150" width="12" height="220" fill="#cfd8dc" stroke="#193748" stroke-width="2" />
+<rect x="1247.66" y="150" width="24.59999999999991" height="220" fill="#fff" stroke="#193748" stroke-width="1.6" stroke-dasharray="5 5"/>
+<circle cx="1091.7" cy="169.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1287.6" cy="169.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1091.7" cy="199.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1287.6" cy="199.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1091.7" cy="229.8" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1287.6" cy="229.8" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1091.7" cy="260.2" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1287.6" cy="260.2" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1091.7" cy="290.6" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1287.6" cy="290.6" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1091.7" cy="321.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1287.6" cy="321.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1091.7" cy="351.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1287.6" cy="351.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1125.7" cy="169.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1318.4" cy="169.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1125.7" cy="199.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1318.4" cy="199.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1125.7" cy="229.8" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1318.4" cy="229.8" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1125.7" cy="260.2" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1318.4" cy="260.2" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1125.7" cy="290.6" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1318.4" cy="290.6" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1125.7" cy="321.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1318.4" cy="321.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1125.7" cy="351.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1318.4" cy="351.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1159.8" cy="169.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1349.1" cy="169.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1159.8" cy="199.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1349.1" cy="199.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1159.8" cy="229.8" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1349.1" cy="229.8" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1159.8" cy="260.2" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1349.1" cy="260.2" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1159.8" cy="290.6" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1349.1" cy="290.6" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1159.8" cy="321.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1349.1" cy="321.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1159.8" cy="351.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1349.1" cy="351.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1193.8" cy="169.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1379.9" cy="169.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1193.8" cy="199.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1379.9" cy="199.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1193.8" cy="229.8" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1379.9" cy="229.8" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1193.8" cy="260.2" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1379.9" cy="260.2" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1193.8" cy="290.6" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1379.9" cy="290.6" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1193.8" cy="321.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1379.9" cy="321.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1193.8" cy="351.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1379.9" cy="351.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1227.8" cy="169.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1410.6" cy="169.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1227.8" cy="199.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1410.6" cy="199.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1227.8" cy="229.8" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1410.6" cy="229.8" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1227.8" cy="260.2" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1410.6" cy="260.2" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1227.8" cy="290.6" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1410.6" cy="290.6" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1227.8" cy="321.0" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1410.6" cy="321.0" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<circle cx="1227.8" cy="351.4" r="12" fill="#e2e7ea" stroke="#193748" stroke-width="1.5"/>
+<circle cx="1410.6" cy="351.4" r="10.7" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.5"/>
+<path d="M1160 262H1350" stroke="#0877aa" stroke-width="6" fill="none" marker-end="url(#m0877aa)"/>
+<text x="1160.33" y="134" fill="#193748" font-size="20" font-weight="600" text-anchor="middle">Záporná</text>
+<text x="1349.75" y="134" fill="#b2552d" font-size="20" font-weight="600" text-anchor="middle">Kladná</text>
+<text x="1160.33" y="400" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">85,2 µm</text>
+<text x="1357.75" y="400" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">75,6 µm</text>
+<path d="M1260 424V376" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)"/>
+<text x="1259.96" y="446" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">oddělovací vrstva 12 µm</text>
+<text x="1250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Lithium vystoupí z částic, projde</text>
+<text x="1250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">elektrolytem a uloží se vpravo.</text></g></svg>
