@@ -4,7 +4,7 @@ name: Dobré noci k pozorování
 # „Dobré noci k pozorování“. GitHub ho zmíněnému účtu pošle e-mailem.
 on:
   schedule:
-    - cron: '39 11 * * *'
+    - cron: '0 13 * * *'
       timezone: Europe/Prague
   workflow_dispatch:
   push:
@@ -41,7 +41,7 @@ jobs:
             --jq '[.[] | select(.title == env.NAZEV)][0].number // empty')
           if [ -z "$cislo" ]; then
             cislo=$(gh api "repos/$GH_REPO/issues" -f title="$NAZEV" -f "assignees[]=$KOMU" --jq .number \
-              -f body="@$KOMU, sem se zapisují noci s dobrými podmínkami k pozorování a GitHub na ně upozorní e-mailem. Nový komentář přibude jen v den, kdy má mít noc aspoň 5 dobrých hodin v kuse. Kontrola běží každý den před polednem.")
+              -f body="@$KOMU, sem se zapisují noci s dobrými podmínkami k pozorování a GitHub na ně upozorní e-mailem. Nový komentář přibude jen v den, kdy má mít noc aspoň 5 dobrých hodin v kuse. Kontrola běží každý den ve 13:00.")
           fi
           echo "cislo=$cislo" >> "$GITHUB_OUTPUT"
 
