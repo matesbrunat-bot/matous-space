@@ -1,0 +1,66 @@
+name: Dobré noci k pozorování
+
+# Když má mít příští noc aspoň 5 dobrých hodin v kuse, přidá komentář do issue
+# „Dobré noci k pozorování“. GitHub ho zmíněnému účtu pošle e-mailem.
+on:
+  schedule:
+    - cron: '39 11 * * *'
+      timezone: Europe/Prague
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dobre-noci.yml'
+      - 'vesmir/upozorneni/**'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: dobre-noci
+  cancel-in-progress: false
+
+jobs:
+  kontrola:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      KOMU: matesbrunat-bot
+      NAZEV: Dobré noci k pozorování
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Najít nebo založit issue
+        id: issue
+        run: |
+          cislo=$(gh api "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq '[.[] | select(.title == env.NAZEV)][0].number // empty')
+          if [ -z "$cislo" ]; then
+            cislo=$(gh api "repos/$GH_REPO/issues" -f title="$NAZEV" -f "assignees[]=$KOMU" --jq .number \
+              -f body="@$KOMU, sem se zapisují noci s dobrými podmínkami k pozorování a GitHub na ně upozorní e-mailem. Nový komentář přibude jen v den, kdy má mít noc aspoň 5 dobrých hodin v kuse. Kontrola běží každý den před polednem.")
+          fi
+          echo "cislo=$cislo" >> "$GITHUB_OUTPUT"
+
+      - name: Vyhodnotit noc
+        shell: bash
+        run: node vesmir/upozorneni/kontrola.cjs | tee "$RUNNER_TEMP/noc.json"
+
+      - name: Ověřit záložní předpověď po změně
+        if: github.event_name == 'push'
+        run: node vesmir/upozorneni/kontrola.cjs --zaloha
+
+      - name: Upozornit na dobrou noc
+        if: github.event_name != 'push'
+        env:
+          CISLO: ${{ steps.issue.outputs.cislo }}
+        run: |
+          if [ "$(jq -r .dobra "$RUNNER_TEMP/noc.json")" != true ]; then
+            echo 'Dnes v noci nejsou dobré podmínky, nic se neposílá.'
+            exit 0
+          fi
+          jq -r --arg komu "$KOMU" '"@\($komu)\n\n\(.zprava)"' "$RUNNER_TEMP/noc.json" > "$RUNNER_TEMP/zprava.md"
+          gh api "repos/$GH_REPO/issues/$CISLO/comments" -F "body=@$RUNNER_TEMP/zprava.md" --jq .html_url
