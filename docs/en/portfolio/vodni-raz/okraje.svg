@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 628" stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><title>Boundary conditions</title><rect width="100%" height="100%" fill="white"/>
+<defs><marker id="m0" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#193748"/></marker></defs>
+<defs><marker id="m1" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#00797d"/></marker></defs>
+<defs><marker id="m2" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#0877aa"/></marker></defs>
+<defs><marker id="m3" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#b2552d"/></marker></defs>
+<defs><marker id="m4" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#bc4434"/></marker></defs>
+<g transform="translate(0 0)">
+<text x="43" y="46" text-anchor="start" font-size="21" fill="#00797d" font-weight="650">01</text>
+<text x="88" y="46" text-anchor="start" font-size="26" fill="#193748" font-weight="650">Test rig</text>
+<path d="M42 68H678" fill="none" stroke="#b6d2d6" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M42 68h34" fill="none" stroke="#00797d" stroke-width="4" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M695 280h50" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<rect x="75" y="215" width="96" height="189" rx="38" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<rect x="83" y="271" width="80" height="124" rx="29" fill="#b9e8f7" stroke="#0877aa" stroke-width="2"/>
+<rect x="83" y="264" width="80" height="37" rx="0" fill="#b9e8f7" stroke="#b9e8f7" stroke-width="2"/>
+<path d="M82 263h82" fill="none" stroke="#0877aa" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<rect x="171" y="337" width="470" height="34" rx="0" fill="#b9e8f7" stroke="#193748" stroke-width="2"/>
+<rect x="467" y="281" width="14" height="56" rx="0" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<rect x="434" y="174" width="80" height="108" rx="6" fill="#b9e8f7" stroke="#00797d" stroke-width="2"/>
+<rect x="434" y="174" width="8" height="108" rx="0" fill="#84cdc9" stroke="#00797d" stroke-width="2"/>
+<rect x="506" y="174" width="8" height="108" rx="0" fill="#84cdc9" stroke="#00797d" stroke-width="2"/>
+<rect x="427" y="169" width="94" height="12" rx="0" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<rect x="427" y="276" width="94" height="12" rx="0" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<path d="M562 332l52 44v-44l-52 44Z" fill="#f4cba7" stroke="#b2552d" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M588 354v-52m-26 0h52" fill="none" stroke="#b2552d" stroke-width="5" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="588" cy="354" rx="6" ry="6" fill="white" stroke="#b2552d" stroke-width="2"/>
+<path d="M448 182h52a26 17 0 0 1 -52 0Z" fill="white" stroke="#193748" stroke-width="1.6"/>
+<text x="596" y="164" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">Air</text>
+<path d="M568 168L492 187" fill="none" stroke="#193748" stroke-width="1.5" marker-end="url(#m0)"/>
+<ellipse cx="103" cy="147" rx="17" ry="17" fill="#00797d" stroke="white" stroke-width="2"/>
+<text x="103" y="154" text-anchor="middle" font-size="20" fill="white" font-weight="650">A</text>
+<text x="135" y="154" text-anchor="start" font-size="21" fill="#00797d" font-weight="650">Pressure tank</text>
+<path d="M107 172V210" fill="none" stroke="#00797d" stroke-width="2" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="401" cy="111" rx="17" ry="17" fill="#0877aa" stroke="white" stroke-width="2"/>
+<text x="401" y="118" text-anchor="middle" font-size="20" fill="white" font-weight="650">C</text>
+<text x="433" y="118" text-anchor="start" font-size="21" fill="#0877aa" font-weight="650">Branch</text>
+<path d="M470 131V160" fill="none" stroke="#0877aa" stroke-width="2" marker-end="url(#m2)" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="527" cy="452" rx="17" ry="17" fill="#b2552d" stroke="white" stroke-width="2"/>
+<text x="527" y="459" text-anchor="middle" font-size="20" fill="white" font-weight="650">B</text>
+<text x="558" y="459" text-anchor="start" font-size="21" fill="#b2552d" font-weight="650">Valve</text>
+<path d="M591 427V386" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#m3)" marker-start="none" stroke-dasharray="none"/>
+<path d="M217 353H336" fill="none" stroke="#0877aa" stroke-width="3" marker-end="url(#m2)" marker-start="none" stroke-dasharray="none"/>
+<text x="280" y="311" text-anchor="middle" font-size="20" fill="#0877aa" font-weight="400">Water</text>
+<ellipse cx="232" cy="450" rx="17" ry="17" fill="#bc4434" stroke="white" stroke-width="2"/>
+<text x="232" y="457" text-anchor="middle" font-size="20" fill="white" font-weight="650">D</text>
+<text x="262" y="457" text-anchor="start" font-size="21" fill="#bc4434" font-weight="650">Steel</text>
+<path d="M227 425V378" fill="none" stroke="#bc4434" stroke-width="2" marker-end="url(#m4)" marker-start="none" stroke-dasharray="none"/>
+<text x="360.0" y="560" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">The main sensor is close to the valve.</text>
+<text x="360.0" y="587" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">The branch is capped.</text>
+</g>
+<g transform="translate(720 0)">
+<text x="43" y="46" text-anchor="start" font-size="21" fill="#00797d" font-weight="650">02</text>
+<text x="88" y="46" text-anchor="start" font-size="26" fill="#193748" font-weight="650">End conditions</text>
+<path d="M42 68H678" fill="none" stroke="#b6d2d6" stroke-width="2" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M42 68h34" fill="none" stroke="#00797d" stroke-width="4" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M102 304H610" fill="none" stroke="#0877aa" stroke-width="6" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<path d="M493 304V189H367" fill="none" stroke="#00797d" stroke-width="4" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<rect x="218" y="153" width="149" height="72" rx="12" fill="#b9e8f7" stroke="#00797d" stroke-width="2"/>
+<text x="294" y="198" text-anchor="middle" font-size="24" fill="#00797d" font-weight="400">ΔV</text>
+<ellipse cx="182" cy="189" rx="17" ry="17" fill="#0877aa" stroke="white" stroke-width="2"/>
+<text x="182" y="196" text-anchor="middle" font-size="20" fill="white" font-weight="650">C</text>
+<text x="298" y="126" text-anchor="middle" font-size="21" fill="#0877aa" font-weight="650">Wall and air</text>
+<ellipse cx="102" cy="304" rx="17" ry="17" fill="#00797d" stroke="white" stroke-width="2"/>
+<text x="102" y="311" text-anchor="middle" font-size="20" fill="white" font-weight="650">A</text>
+<text x="151" y="251" text-anchor="middle" font-size="22" fill="#00797d" font-weight="650">ΔH = 0 m</text>
+<ellipse cx="610" cy="304" rx="17" ry="17" fill="#b2552d" stroke="white" stroke-width="2"/>
+<text x="610" y="311" text-anchor="middle" font-size="20" fill="white" font-weight="650">B</text>
+<text x="582" y="256" text-anchor="middle" font-size="22" fill="#b2552d" font-weight="650">Qᵥ(t)</text>
+<path d="M262 278H424" fill="none" stroke="#0877aa" stroke-width="3" marker-end="url(#m2)" marker-start="none" stroke-dasharray="none"/>
+<path d="M465 271V221" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#m1)" marker-start="none" stroke-dasharray="none"/>
+<ellipse cx="493" cy="304" rx="8" ry="8" fill="#193748" stroke="#193748" stroke-width="2"/>
+<path d="M494 318V372" fill="none" stroke="#193748" stroke-width="1.5" marker-end="none" marker-start="none" stroke-dasharray="none"/>
+<text x="493" y="406" text-anchor="middle" font-size="23" fill="#193748" font-weight="650">Q = Qᵥ + Qᵦ</text>
+<ellipse cx="131" cy="470" rx="17" ry="17" fill="#bc4434" stroke="white" stroke-width="2"/>
+<text x="131" y="477" text-anchor="middle" font-size="20" fill="white" font-weight="650">D</text>
+<text x="163" y="477" text-anchor="start" font-size="21" fill="#bc4434" font-weight="650">Friction along the pipe</text>
+<text x="360.0" y="560" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">Valve flow Qᵥ vanishes after closure.</text>
+<text x="360.0" y="587" text-anchor="middle" font-size="19" fill="#193748" font-weight="400">Branch flow Qᵦ can reverse.</text>
+</g></svg>

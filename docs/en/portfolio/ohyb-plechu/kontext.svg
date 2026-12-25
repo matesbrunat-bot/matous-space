@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 568" stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><title>Sheet bending</title><rect width="100%" height="100%" fill="white"/><defs><marker id="n" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#193748"/></marker><marker id="t" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#00797d"/></marker><marker id="b" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#0877aa"/></marker><marker id="o" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#b2552d"/></marker><marker id="r" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#bc4434"/></marker><marker id="g" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#b6d2d6"/></marker></defs>
+<text x="40.0" y="53.0" text-anchor="start" font-size="21" fill="#00797d" font-weight="700">01</text>
+<text x="87.0" y="54.0" text-anchor="start" font-size="28" fill="#193748" font-weight="700">V-bending</text>
+<path transform="translate(0 0)" d="M40 76H460" fill="none" stroke="#b6d2d6" stroke-width="2"/>
+<path transform="translate(0 0)" d="M40 76h36" fill="none" stroke="#00797d" stroke-width="4"/>
+<path transform="translate(0 0)" d="M106.0 401.0L106.0 320.0L180.8 320.0L182.4 320.1L184.0 320.2L185.6 320.5L187.1 320.9L188.6 321.4L190.1 322.0L191.6 322.8L192.9 323.6L194.3 324.5L195.5 325.5L196.7 326.6L224.5 354.5L226.1 355.9L227.8 357.3L229.6 358.6L231.4 359.8L233.3 360.9L235.2 361.8L237.2 362.7L239.3 363.4L241.4 364.0L243.5 364.4L245.7 364.7L247.8 364.9L250.0 365.0L252.2 364.9L254.3 364.7L256.5 364.4L258.6 364.0L260.7 363.4L262.8 362.7L264.8 361.8L266.7 360.9L268.6 359.8L270.4 358.6L272.2 357.3L273.9 355.9L275.5 354.5L303.3 326.6L304.5 325.5L305.7 324.5L307.1 323.6L308.4 322.8L309.9 322.0L311.4 321.4L312.9 320.9L314.4 320.5L316.0 320.2L317.6 320.1L319.2 320.0L394.0 320.0L394.0 401.0Z" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<path transform="translate(0 0)" d="M70.0 320.0L430.0 320.0L430.0 312.8L70.0 312.8Z" fill="#84cdc9" stroke="#00797d" stroke-width="2"/>
+<path transform="translate(0 0)" d="M250.0 202.2L173.5 202.2L173.5 247.2L229.5 304.2L230.7 305.4L232.1 306.5L233.5 307.6L235.0 308.6L236.5 309.4L238.1 310.2L239.7 310.9L241.3 311.5L243.0 311.9L244.8 312.3L246.5 312.6L248.2 312.7L250.0 312.8L251.8 312.7L253.5 312.6L255.2 312.3L257.0 311.9L258.7 311.5L260.3 310.9L261.9 310.2L263.5 309.4L265.0 308.6L266.5 307.6L267.9 306.5L269.3 305.4L270.5 304.2L326.5 247.2L326.5 202.2L250.0 202.2Z" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<path transform="translate(0 0)" d="M250 110L250 166" fill="none" stroke="#b2552d" stroke-width="4" marker-end="url(#o)"/>
+<text x="368.0" y="170.0" text-anchor="middle" font-size="20" fill="#b2552d" font-weight="400">Punch</text>
+<path transform="translate(0 0)" d="M345 178L316 205" fill="none" stroke="#b2552d" stroke-width="1.7" marker-end="url(#o)"/>
+<text x="87.0" y="268.0" text-anchor="middle" font-size="20" fill="#00797d" font-weight="400">Sheet</text>
+<path transform="translate(0 0)" d="M93 276L104 308" fill="none" stroke="#00797d" stroke-width="1.7" marker-end="url(#t)"/>
+<text x="250.0" y="391.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">Die</text>
+<text x="250.0" y="470.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">The punch pushes the flat sheet</text>
+<text x="250.0" y="498.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">into the die groove.</text>
+<path transform="translate(0 0)" d="M476 300h46" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#t)"/>
+<text x="540.0" y="53.0" text-anchor="start" font-size="21" fill="#00797d" font-weight="700">02</text>
+<text x="587.0" y="54.0" text-anchor="start" font-size="28" fill="#193748" font-weight="700">Springback</text>
+<path transform="translate(500 0)" d="M40 76H460" fill="none" stroke="#b6d2d6" stroke-width="2"/>
+<path transform="translate(500 0)" d="M40 76h36" fill="none" stroke="#00797d" stroke-width="4"/>
+<path transform="translate(500 0)" d="M107.6 227.4L229.6 349.4L231.0 350.7L232.5 351.8L234.0 352.9L235.6 353.9L237.3 354.8L239.0 355.6L240.7 356.3L242.5 356.8L244.4 357.2L246.2 357.6L248.1 357.7L250.0 357.8L251.9 357.7L253.8 357.6L255.6 357.2L257.5 356.8L259.3 356.3L261.0 355.6L262.7 354.8L264.4 353.9L266.0 352.9L267.5 351.8L269.0 350.7L270.4 349.4L392.4 227.4L397.5 232.4L275.5 354.5L273.7 356.1L271.9 357.6L270.0 358.9L268.0 360.2L265.9 361.3L263.8 362.3L261.6 363.1L259.3 363.8L257.0 364.3L254.7 364.7L252.4 364.9L250.0 365.0L247.6 364.9L245.3 364.7L243.0 364.3L240.7 363.8L238.4 363.1L236.2 362.3L234.1 361.3L232.0 360.2L230.0 358.9L228.1 357.6L226.3 356.1L224.5 354.5L102.5 232.4Z" fill="#dceaf0" stroke="#193748" stroke-width="1.6"/>
+<path transform="translate(500 0)" d="M93.2 243.0L232.3 351.7L233.5 352.6L234.9 353.5L236.3 354.3L237.7 355.0L239.1 355.7L240.6 356.2L242.1 356.7L243.7 357.1L245.2 357.4L246.8 357.6L248.4 357.8L250.0 357.8L251.6 357.8L253.2 357.6L254.8 357.4L256.3 357.1L257.9 356.7L259.4 356.2L260.9 355.7L262.3 355.0L263.7 354.3L265.1 353.5L266.5 352.6L267.7 351.7L406.8 243.0L411.3 248.7L272.2 357.4L270.6 358.5L268.9 359.6L267.2 360.6L265.4 361.5L263.6 362.3L261.7 363.0L259.8 363.6L257.9 364.1L255.9 364.5L254.0 364.8L252.0 364.9L250.0 365.0L248.0 364.9L246.0 364.8L244.1 364.5L242.1 364.1L240.2 363.6L238.3 363.0L236.4 362.3L234.6 361.5L232.8 360.6L231.1 359.6L229.4 358.5L227.8 357.4L88.7 248.7Z" fill="#84cdc9" stroke="#00797d" stroke-width="2"/>
+<text x="750.0" y="142.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">Under load</text>
+<path transform="translate(500 0)" d="M296 150L388 222" fill="none" stroke="#193748" stroke-width="1.7" marker-end="url(#n)"/>
+<text x="896.0" y="352.0" text-anchor="middle" font-size="20" fill="#00797d" font-weight="400">After release</text>
+<path transform="translate(500 0)" d="M392 331L374 293" fill="none" stroke="#00797d" stroke-width="1.7" marker-end="url(#t)"/>
+<path transform="translate(500 0)" d="M118 196Q104 208 96 222" fill="none" stroke="#b2552d" stroke-width="3" marker-end="url(#o)"/>
+<path transform="translate(500 0)" d="M205 324Q250 262 295 324" fill="none" stroke="#b2552d" stroke-width="2.4"/>
+<text x="750.0" y="268.0" text-anchor="middle" font-size="26" fill="#b2552d" font-weight="600">α</text>
+<text x="750.0" y="470.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">The legs open after release.</text>
+<text x="750.0" y="498.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">A scanner measured the angle α.</text>
+<path transform="translate(500 0)" d="M476 300h46" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#t)"/>
+<text x="1040.0" y="53.0" text-anchor="start" font-size="21" fill="#00797d" font-weight="700">03</text>
+<text x="1087.0" y="54.0" text-anchor="start" font-size="28" fill="#193748" font-weight="700">Computational model</text>
+<path transform="translate(1000 0)" d="M40 76H460" fill="none" stroke="#b6d2d6" stroke-width="2"/>
+<path transform="translate(1000 0)" d="M40 76h36" fill="none" stroke="#00797d" stroke-width="4"/>
+<path transform="translate(1000 0)" d="M110.0 443.4L110.0 393.0L113.0 392.9L116.1 392.6L119.1 392.2L122.1 391.5L125.0 390.7L127.9 389.7L130.7 388.6L133.4 387.2L136.1 385.7L138.6 384.1L141.1 382.3L143.4 380.3L145.6 378.2L184.7 339.2L186.3 337.7L188.0 336.3L189.9 335.0L191.8 333.9L193.8 332.8L195.9 332.0L198.0 331.3L200.2 330.7L202.4 330.3L204.7 330.1L206.9 330.0L311.6 330.0L311.6 443.4Z" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<path transform="translate(1000 0)" d="M110.0 319.9L112.5 319.8L114.9 319.6L117.3 319.2L119.8 318.7L122.1 318.1L124.5 317.2L126.7 316.3L128.9 315.2L131.1 314.0L133.1 312.6L135.1 311.2L137.0 309.6L138.8 307.9L217.1 228.1L217.1 165.1L110.0 165.1L110.0 166.2Z" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<path transform="translate(1000 0)" d="M110.0 330.0L425.0 330.0L425.0 319.9L110.0 319.9Z" fill="#84cdc9" stroke="#00797d" stroke-width="2"/>
+<path transform="translate(1000 0)" d="M125.8 330.0L125.8 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M141.5 330.0L141.5 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M157.2 330.0L157.2 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M173.0 330.0L173.0 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M188.8 330.0L188.8 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M204.5 330.0L204.5 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M220.2 330.0L220.2 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M236.0 330.0L236.0 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M251.8 330.0L251.8 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M267.5 330.0L267.5 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M283.2 330.0L283.2 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M299.0 330.0L299.0 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M314.8 330.0L314.8 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M330.5 330.0L330.5 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M346.2 330.0L346.2 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M362.0 330.0L362.0 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M377.8 330.0L377.8 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M393.5 330.0L393.5 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M409.2 330.0L409.2 319.9" fill="none" stroke="#00797d" stroke-width="1.2"/>
+<path transform="translate(1000 0)" d="M110 330H425M110 325H425" fill="none" stroke="#00797d" stroke-width="0.8"/>
+<path transform="translate(1000 0)" d="M110 128V452" fill="none" stroke="#bc4434" stroke-width="2.2" stroke-dasharray="9 7"/>
+<text x="1118.0" y="120.0" text-anchor="start" font-size="20" fill="#bc4434" font-weight="400">Symmetry plane</text>
+<text x="1342.0" y="190.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">Contact, friction</text>
+<path transform="translate(1000 0)" d="M296 201L146 317" fill="none" stroke="#193748" stroke-width="1.7" marker-end="url(#n)"/>
+<path transform="translate(1000 0)" d="M340 201L206 329" fill="none" stroke="#193748" stroke-width="1.7" marker-end="url(#n)"/>
+<text x="1377.0" y="300.0" text-anchor="middle" font-size="20" fill="#00797d" font-weight="400">Sheet 0.8 mm</text>
+<text x="1250.0" y="484.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">I calculate half the section.</text>
+<text x="1250.0" y="512.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">Sheet and tools both deform.</text>
+</svg>

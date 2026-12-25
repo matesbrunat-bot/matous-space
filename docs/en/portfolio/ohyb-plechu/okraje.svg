@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 628" stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><title>Boundary conditions</title><rect width="100%" height="100%" fill="white"/><defs><marker id="n" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#193748"/></marker><marker id="t" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#00797d"/></marker><marker id="b" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#0877aa"/></marker><marker id="o" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#b2552d"/></marker><marker id="r" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#bc4434"/></marker><marker id="g" orient="auto-start-reverse" markerWidth="7" markerHeight="7" refX="6" refY="3" viewBox="0 0 7 6"><path d="M0 0L7 3L0 6L2 3Z" fill="#b6d2d6"/></marker></defs>
+<text x="40.0" y="53.0" text-anchor="start" font-size="21" fill="#00797d" font-weight="700">01</text>
+<text x="87.0" y="54.0" text-anchor="start" font-size="28" fill="#193748" font-weight="700">Test</text>
+<path transform="translate(0 0)" d="M40 76H680" fill="none" stroke="#b6d2d6" stroke-width="2"/>
+<path transform="translate(0 0)" d="M40 76h36" fill="none" stroke="#00797d" stroke-width="4"/>
+<path transform="translate(0 0)" d="M158.0 478.0L158.0 370.0L257.7 370.0L259.8 370.1L262.0 370.3L264.1 370.7L266.1 371.2L268.2 371.9L270.2 372.7L272.1 373.7L273.9 374.8L275.7 376.0L277.3 377.3L278.9 378.8L316.1 415.9L318.2 417.9L320.4 419.8L322.7 421.5L325.2 423.1L327.7 424.5L330.3 425.8L333.0 426.9L335.7 427.8L338.5 428.6L341.3 429.2L344.2 429.7L347.1 429.9L350.0 430.0L352.9 429.9L355.8 429.7L358.7 429.2L361.5 428.6L364.3 427.8L367.0 426.9L369.7 425.8L372.3 424.5L374.8 423.1L377.3 421.5L379.6 419.8L381.8 417.9L383.9 415.9L421.1 378.8L422.7 377.3L424.3 376.0L426.1 374.8L427.9 373.7L429.8 372.7L431.8 371.9L433.9 371.2L435.9 370.7L438.0 370.3L440.2 370.1L442.3 370.0L542.0 370.0L542.0 478.0Z" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<path transform="translate(0 0)" d="M62.0 370.0L638.0 370.0L638.0 360.4L62.0 360.4Z" fill="#84cdc9" stroke="#00797d" stroke-width="2"/>
+<path transform="translate(0 0)" d="M350.0 213.0L248.0 213.0L248.0 273.0L322.6 348.9L324.3 350.5L326.1 352.0L328.0 353.5L329.9 354.7L332.0 355.9L334.1 356.9L336.2 357.8L338.5 358.6L340.7 359.3L343.0 359.8L345.3 360.1L347.7 360.3L350.0 360.4L352.3 360.3L354.7 360.1L357.0 359.8L359.3 359.3L361.5 358.6L363.8 357.8L365.9 356.9L368.0 355.9L370.1 354.7L372.0 353.5L373.9 352.0L375.7 350.5L377.4 348.9L452.0 273.0L452.0 213.0L350.0 213.0Z" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<path transform="translate(0 0)" d="M350 130L350 208" fill="none" stroke="#b2552d" stroke-width="4" marker-end="url(#o)"/>
+<circle cx="395" cy="140" r="17" fill="#b2552d"/>
+<text x="395.0" y="147.0" text-anchor="middle" font-size="20" fill="white" font-weight="700">A</text>
+<text x="424.0" y="147.0" text-anchor="start" font-size="21" fill="#b2552d" font-weight="700">Punch</text>
+<circle cx="82" cy="320" r="17" fill="#00797d"/>
+<text x="82.0" y="327.0" text-anchor="middle" font-size="20" fill="white" font-weight="700">C</text>
+<text x="111.0" y="327.0" text-anchor="start" font-size="21" fill="#00797d" font-weight="700">Sheet</text>
+<circle cx="255" cy="520" r="17" fill="#193748"/>
+<text x="255.0" y="527.0" text-anchor="middle" font-size="20" fill="white" font-weight="700">B</text>
+<text x="284.0" y="527.0" text-anchor="start" font-size="21" fill="#193748" font-weight="700">Die</text>
+<path transform="translate(0 0)" d="M274 503L290 480" fill="none" stroke="#193748" stroke-width="1.7" marker-end="url(#n)"/>
+<circle cx="505" cy="300" r="17" fill="#0877aa"/>
+<text x="505.0" y="307.0" text-anchor="middle" font-size="20" fill="white" font-weight="700">D</text>
+<text x="534.0" y="307.0" text-anchor="start" font-size="21" fill="#0877aa" font-weight="700">Contact</text>
+<path transform="translate(0 0)" d="M492 314L452 362" fill="none" stroke="#0877aa" stroke-width="1.7" marker-end="url(#b)"/>
+<text x="360.0" y="584.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">The press reaches the set force and then returns.</text>
+<path transform="translate(0 0)" d="M694 330h46" fill="none" stroke="#00797d" stroke-width="3" marker-end="url(#t)"/>
+<text x="780.0" y="53.0" text-anchor="start" font-size="21" fill="#00797d" font-weight="700">02</text>
+<text x="827.0" y="54.0" text-anchor="start" font-size="28" fill="#193748" font-weight="700">Half of the section</text>
+<path transform="translate(740 0)" d="M40 76H660" fill="none" stroke="#b6d2d6" stroke-width="2"/>
+<path transform="translate(740 0)" d="M40 76h36" fill="none" stroke="#00797d" stroke-width="4"/>
+<path transform="translate(740 0)" d="M120.0 505.0L120.0 445.0L123.6 444.9L127.2 444.6L130.8 444.0L134.4 443.3L137.8 442.3L141.3 441.1L144.6 439.7L147.9 438.1L151.0 436.3L154.1 434.4L157.0 432.2L159.8 429.9L162.4 427.4L208.9 381.0L210.8 379.2L212.9 377.5L215.1 376.0L217.4 374.6L219.8 373.4L222.3 372.4L224.8 371.5L227.4 370.9L230.1 370.4L232.7 370.1L235.4 370.0L360.0 370.0L360.0 505.0Z" fill="#dceaf0" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M120.0 370.0L570.0 370.0L570.0 358.0L120.0 358.0Z" fill="#84cdc9" stroke="#00797d" stroke-width="2"/>
+<path transform="translate(740 0)" d="M120.0 358.0L122.9 357.9L125.8 357.6L128.7 357.2L131.6 356.6L134.4 355.8L137.2 354.8L139.9 353.7L142.5 352.4L145.1 350.9L147.5 349.3L149.9 347.6L152.1 345.7L154.2 343.6L247.5 248.7L247.5 173.7L120.0 173.7L120.0 173.5Z" fill="#f4cba7" stroke="#b2552d" stroke-width="2"/>
+<path transform="translate(740 0)" d="M134.0 130L134.0 164" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#o)"/>
+<path transform="translate(740 0)" d="M155.0 130L155.0 164" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#o)"/>
+<path transform="translate(740 0)" d="M176.0 130L176.0 164" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#o)"/>
+<path transform="translate(740 0)" d="M197.0 130L197.0 164" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#o)"/>
+<path transform="translate(740 0)" d="M218.0 130L218.0 164" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#o)"/>
+<path transform="translate(740 0)" d="M239.0 130L239.0 164" fill="none" stroke="#b2552d" stroke-width="2" marker-end="url(#o)"/>
+<circle cx="1030" cy="150" r="17" fill="#b2552d"/>
+<text x="1030.0" y="157.0" text-anchor="middle" font-size="20" fill="white" font-weight="700">A</text>
+<text x="1059.0" y="157.0" text-anchor="start" font-size="21" fill="#b2552d" font-weight="700">u<tspan font-size="15" dy="5">y</tspan><tspan dy="-5"> = −s</tspan></text>
+<path transform="translate(740 0)" d="M120 112V522" fill="none" stroke="#bc4434" stroke-width="2.4" stroke-dasharray="9 7"/>
+<circle cx="800" cy="250" r="17" fill="#bc4434"/>
+<text x="800.0" y="257.0" text-anchor="middle" font-size="20" fill="white" font-weight="700">E</text>
+<path transform="translate(740 0)" d="M80 250L114 250" fill="none" stroke="#bc4434" stroke-width="1.7" marker-end="url(#r)"/>
+<path transform="translate(740 0)" d="M120 505H360" fill="none" stroke="#193748" stroke-width="3"/>
+<path transform="translate(740 0)" d="M136 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M154 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M172 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M190 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M208 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M226 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M244 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M262 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M280 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M298 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M316 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M334 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<path transform="translate(740 0)" d="M352 505l-12 14" fill="none" stroke="#193748" stroke-width="2"/>
+<circle cx="1145" cy="506" r="17" fill="#193748"/>
+<text x="1145.0" y="513.0" text-anchor="middle" font-size="20" fill="white" font-weight="700">B</text>
+<text x="1174.0" y="513.0" text-anchor="start" font-size="21" fill="#193748" font-weight="700">u = 0 mm</text>
+<circle cx="1160" cy="250" r="17" fill="#0877aa"/>
+<text x="1160.0" y="257.0" text-anchor="middle" font-size="20" fill="white" font-weight="700">D</text>
+<text x="1189.0" y="257.0" text-anchor="start" font-size="21" fill="#0877aa" font-weight="700">Contact, friction 0.1</text>
+<path transform="translate(740 0)" d="M404 262L156 356" fill="none" stroke="#0877aa" stroke-width="1.7" marker-end="url(#b)"/>
+<path transform="translate(740 0)" d="M414 268L250 370" fill="none" stroke="#0877aa" stroke-width="1.7" marker-end="url(#b)"/>
+<circle cx="1260" cy="322" r="17" fill="#00797d"/>
+<text x="1260.0" y="329.0" text-anchor="middle" font-size="20" fill="white" font-weight="700">C</text>
+<text x="1289.0" y="329.0" text-anchor="start" font-size="21" fill="#00797d" font-weight="700">DC04</text>
+<text x="1090.0" y="584.0" text-anchor="middle" font-size="20" fill="#193748" font-weight="400">The vertical axis is the symmetry plane E.</text>
+</svg>
