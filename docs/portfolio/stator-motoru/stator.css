@@ -1,0 +1,18 @@
+.vlab-fig canvas.v3d{height:clamp(19rem,40vw,34rem);cursor:grab;touch-action:pan-y}
+.vlab-fig canvas.v3d:active{cursor:grabbing}
+.klic{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;margin:0 0 .8rem;font-size:.98rem;color:#3d524a}
+.klic span{display:inline-flex;align-items:center;gap:.55rem}
+.klic i{display:inline-block;flex:none}
+.klic .cara{width:1.9rem;height:0;border-top:3px solid}
+.klic .carka{width:1.9rem;height:0;border-top:3px dashed}
+.klic .bod{width:.85rem;height:.85rem;border-radius:50%}
+.klic .blok{width:1rem;height:1rem;border-radius:.15rem}
+.zuby{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.zuby svg{display:block;width:100%;height:auto}
+.zuby text{font:19px var(--sans);fill:#3d524a}
+.zuby .g{stroke:#d7ded9;fill:none}
+.study-page .gallery img{background:#061925}
+@media(max-width:42rem){.zuby{grid-template-columns:1fr}.zuby text{font-size:21px}}
+.osa{font:.98rem var(--sans);color:#3d524a;margin-bottom:.2rem}
+@media(min-width:42.01rem){#galerie .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#kmity .vkey{margin-bottom:.9rem}

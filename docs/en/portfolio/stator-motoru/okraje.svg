@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="628" viewBox="0 0 1440 628" lang="en" role="img" aria-labelledby="tit"><title id="tit">Boundary conditions of the stator</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1440" height="628" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><text x="34" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">01</text><text x="89" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Experiment · test assembly</text><path d="M34 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" /><path d="M34 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<text x="754" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">02</text><text x="809" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Model · the same section</text><path d="M754 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" /><path d="M754 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="96.86000000000001" y="147.2" width="56.8" height="94.42999999999999" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="96.86000000000001" y="308.37" width="56.8" height="148.39" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="96.86000000000001" y="456.76" width="56.8" height="45.44" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="149.4" y="171.34" width="85.19999999999999" height="7.1" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="149.4" y="157.14" width="14.2" height="21.299999999999997" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="220.4" y="157.14" width="14.2" height="21.299999999999997" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="433.4" y="171.34" width="85.19999999999999" height="7.1" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="433.4" y="157.14" width="14.2" height="21.299999999999997" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="504.4" y="157.14" width="14.2" height="21.299999999999997" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="234.60000000000002" y="157.14" width="198.79999999999998" height="49.699999999999996" fill="#c9d6dc" stroke="#193748" stroke-width="2.2" />
+<rect x="203.36" y="164.098" width="261.28" height="4.543999999999984" fill="#8b9ba3" stroke="#193748" stroke-width="2.2" />
+<rect x="209.04000000000002" y="159.27" width="11.36" height="14.2" fill="#8b9ba3" stroke="#193748" stroke-width="2.2" />
+<rect x="447.6" y="159.27" width="11.36" height="14.2" fill="#8b9ba3" stroke="#193748" stroke-width="2.2" />
+<rect x="149.4" y="371.56" width="85.19999999999999" height="7.1" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="149.4" y="371.56" width="14.2" height="21.299999999999997" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="220.4" y="371.56" width="14.2" height="21.299999999999997" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="433.4" y="371.56" width="85.19999999999999" height="7.1" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="433.4" y="371.56" width="14.2" height="21.299999999999997" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="504.4" y="371.56" width="14.2" height="21.299999999999997" fill="#e6ecef" stroke="#193748" stroke-width="2.2" />
+<rect x="234.60000000000002" y="343.15999999999997" width="198.79999999999998" height="49.699999999999996" fill="#c9d6dc" stroke="#193748" stroke-width="2.2" />
+<rect x="203.36" y="381.358" width="261.28" height="4.543999999999984" fill="#8b9ba3" stroke="#193748" stroke-width="2.2" />
+<rect x="209.04000000000002" y="376.53" width="11.36" height="14.2" fill="#8b9ba3" stroke="#193748" stroke-width="2.2" />
+<rect x="447.6" y="376.53" width="11.36" height="14.2" fill="#8b9ba3" stroke="#193748" stroke-width="2.2" />
+<rect x="57.10000000000002" y="502.2" width="582.1999999999999" height="17.04" fill="#dfe5e1" stroke="#193748" stroke-width="2.2" />
+<text x="334.0" y="282.0" fill="#193748" font-size="21" font-weight="600" text-anchor="middle">Stator</text>
+<text x="592.44" y="135.84" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Ring</text>
+<path d="M575 144L513 163" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="125.26000000000002" y="135.84" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Shield</text>
+<text x="476.0" y="476.64" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Base plate</text>
+<text x="468.9" y="428.36" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Bolt</text>
+<path d="M459 413L453 391" stroke="#193748" stroke-width="1.7" fill="none" />
+<rect x="816.86" y="147.2" width="56.8" height="94.42999999999999" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="816.86" y="308.37" width="56.8" height="148.39" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="816.86" y="456.76" width="56.8" height="45.44" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="869.4" y="171.34" width="85.19999999999999" height="7.1" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="869.4" y="157.14" width="14.2" height="21.299999999999997" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="940.4" y="157.14" width="14.2" height="21.299999999999997" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="1153.4" y="171.34" width="85.19999999999999" height="7.1" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="1153.4" y="157.14" width="14.2" height="21.299999999999997" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="1224.4" y="157.14" width="14.2" height="21.299999999999997" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="954.6" y="157.14" width="198.79999999999998" height="49.699999999999996" fill="#d6ecea" stroke="#193748" stroke-width="2.2" />
+<rect x="869.4" y="371.56" width="85.19999999999999" height="7.1" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="869.4" y="371.56" width="14.2" height="21.299999999999997" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="940.4" y="371.56" width="14.2" height="21.299999999999997" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="1153.4" y="371.56" width="85.19999999999999" height="7.1" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="1153.4" y="371.56" width="14.2" height="21.299999999999997" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="1224.4" y="371.56" width="14.2" height="21.299999999999997" fill="#eef5f4" stroke="#193748" stroke-width="2.2" />
+<rect x="954.6" y="343.15999999999997" width="198.79999999999998" height="49.699999999999996" fill="#d6ecea" stroke="#193748" stroke-width="2.2" />
+<path d="M816.86 502.2H873.66" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M817 505l-8 11" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M828 505l-8 11" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M840 505l-8 11" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M851 505l-8 11" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M862 505l-8 11" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M874 505l-8 11" stroke="#bc4434" stroke-width="2" fill="none" />
+<path d="M954.6 178.44V157.14" stroke="#00797d" stroke-width="6" fill="none" />
+<path d="M1153.4 178.44V157.14" stroke="#00797d" stroke-width="6" fill="none" />
+<path d="M869.4 178.44V157.14" stroke="#b2552d" stroke-width="6" fill="none" />
+<path d="M954.6 371.56V392.86" stroke="#00797d" stroke-width="6" fill="none" />
+<path d="M1153.4 371.56V392.86" stroke="#00797d" stroke-width="6" fill="none" />
+<path d="M869.4 371.56V392.86" stroke="#b2552d" stroke-width="6" fill="none" />
+<circle cx="912.0" cy="488.0" r="17" fill="#bc4434"/><text x="912.0" y="495.0" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<path d="M895 488L876 499" stroke="#bc4434" stroke-width="1.8" fill="none" />
+<circle cx="980.16" cy="124.48000000000002" r="17" fill="#00797d"/><text x="980.16" y="131.48000000000002" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<path d="M976 141L956 156" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="1178.96" cy="124.48000000000002" r="17" fill="#00797d"/><text x="1178.96" y="131.48000000000002" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<path d="M1176 141L1155 156" stroke="#00797d" stroke-width="1.8" fill="none" />
+<circle cx="900.64" cy="124.48000000000002" r="17" fill="#b2552d"/><text x="900.64" y="131.48000000000002" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<path d="M896 141L871 156" stroke="#b2552d" stroke-width="1.8" fill="none" />
+<circle cx="1288.3" cy="275.0" r="17" fill="#193748"/><text x="1288.3" y="282.0" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">D</text>
+<path d="M1271 275L1240 178" stroke="#193748" stroke-width="1.8" fill="none" />
+<text x="1054.0" y="282.0" fill="#193748" font-size="21" font-weight="600" text-anchor="middle">Sheet stack</text>
+<text x="360" y="560" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">Bolts clamp the stator between the rings.</text>
+<text x="1080" y="560" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">Seating faces are joined, feet are fixed.</text></g></svg>
