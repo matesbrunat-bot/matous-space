@@ -1,0 +1,8 @@
+.vkey i.pm{background:linear-gradient(90deg,#3fb6e8,#17637f,#0a2230,#8a3f22,#ff9a5c)}
+.vread.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vlab-fig canvas{height:auto;aspect-ratio:1.55}
+.vlab-fig button{white-space:nowrap}
+.study-page .gallery.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.study-page .gallery.duo img{aspect-ratio:auto;height:auto}
+.leg{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin-bottom:.4rem}
+@media(max-width:42rem){.vread.two,.study-page .gallery.duo{grid-template-columns:1fr}.vlab-fig canvas{aspect-ratio:1.05}}

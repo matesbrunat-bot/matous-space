@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="en" role="img" aria-labelledby="tit"><title id="tit">Fan noise muffler</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" /><path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" />
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text><text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Breathing device</text><path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text><text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Measurement in a tube</text><path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text><text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Wave in the model</text><path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<rect x="62" y="250" width="170" height="130" fill="#eaf1f3" stroke="#193748" stroke-width="2.4" rx="14"/>
+<circle cx="120" cy="318" r="37" fill="#fff" stroke="#193748" stroke-width="2.2"/>
+<path d="M120 318Q140.0 330.0 151.0 318.0" stroke="#193748" stroke-width="2.4" fill="none" />
+<path d="M120 318Q119.6 341.3 135.5 344.8" stroke="#193748" stroke-width="2.4" fill="none" />
+<path d="M120 318Q99.6 329.3 104.5 344.8" stroke="#193748" stroke-width="2.4" fill="none" />
+<path d="M120 318Q100.0 306.0 89.0 318.0" stroke="#193748" stroke-width="2.4" fill="none" />
+<path d="M120 318Q120.4 294.7 104.5 291.2" stroke="#193748" stroke-width="2.4" fill="none" />
+<path d="M120 318Q140.4 306.7 135.5 291.2" stroke="#193748" stroke-width="2.4" fill="none" />
+<circle cx="120" cy="318" r="6" fill="#193748"/>
+<rect x="176" y="298" width="42" height="40" fill="#cde5e2" stroke="#00797d" stroke-width="2.8" />
+<path d="M232 318C300 318 262 210 330 214" stroke="#193748" stroke-width="15" fill="none" />
+<path d="M232 318C300 318 262 210 330 214" stroke="#fff" stroke-width="10.5" fill="none" />
+<path d="M352 152C392 132 442 150 446 200C449 236 432 252 432 290M352 152C346 168 348 180 342 192L334 206M346 236L350 252C352 264 366 266 384 264L388 290" stroke="#193748" stroke-width="2.4" fill="none" />
+<rect x="326" y="196" width="24" height="44" fill="#d9ecf5" stroke="#0877aa" stroke-width="2.4" rx="8"/>
+<text x="148" y="234" fill="#193748" font-size="20" font-weight="600" text-anchor="middle">Device</text>
+<text x="120" y="410" fill="#193748" font-size="20" font-weight="600" text-anchor="middle">Fan</text>
+<path d="M120 393V362" stroke="#193748" stroke-width="1.8" fill="none" marker-end="url(#m193748)"/>
+<text x="250" y="440" fill="#00797d" font-size="21" font-weight="600" text-anchor="middle">Muffler</text>
+<path d="M240 421L203 344" stroke="#00797d" stroke-width="1.8" fill="none" marker-end="url(#m00797d)"/>
+<text x="300" y="178" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">Mask</text>
+<text x="304" y="300" fill="#193748" font-size="20" font-weight="400" text-anchor="start">Hose</text>
+<text x="250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Fan noise travels along the hose.</text>
+<text x="250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The muffler should send it back.</text>
+<rect x="552" y="263" width="230" height="14" fill="#eaf1f3" stroke="#193748" stroke-width="2.2" />
+<rect x="862" y="263" width="96" height="14" fill="#eaf1f3" stroke="#193748" stroke-width="2.2" />
+<rect x="782" y="242" width="80" height="56" fill="#cde5e2" stroke="#00797d" stroke-width="2.8" />
+<path d="M560 263L548 230H588L576 263" stroke="#b2552d" stroke-width="2.4" fill="#f8ebe6" />
+<rect x="652" y="233" width="14" height="30" fill="#fff" stroke="#0877aa" stroke-width="2.2" />
+<rect x="876" y="233" width="14" height="30" fill="#fff" stroke="#0877aa" stroke-width="2.2" />
+<text x="572" y="216" fill="#b2552d" font-size="20" font-weight="600" text-anchor="middle">Sound drivers</text>
+<text x="659" y="180" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">Microphone 1</text>
+<path d="M659 188V228" stroke="#0877aa" stroke-width="1.5" fill="none" />
+<text x="883" y="180" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">Microphone 2</text>
+<path d="M883 188V228" stroke="#0877aa" stroke-width="1.5" fill="none" />
+<text x="822" y="330" fill="#00797d" font-size="21" font-weight="600" text-anchor="middle">Chamber</text>
+<path d="M661 310H778" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="720" y="336" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">about 3 m</text>
+<text x="750" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The first microphone hears the incoming</text>
+<text x="750" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">wave, the second the transmitted one.</text>
+<path d="M1055 233H1140V190H1360V233H1445V267H1360V310H1140V267H1055Z" stroke="none" stroke-width="0" fill="#eaf4fa" />
+<path d="M1055 233H1140V190H1360V233H1445M1445 267H1360V310H1140V267H1055" stroke="#193748" stroke-width="2.8" fill="none" />
+<path d="M1060.0 250.0L1061.2 247.7L1062.5 245.5L1063.7 243.5L1064.9 241.8L1066.2 240.5L1067.4 239.5L1068.6 239.1L1069.9 239.1L1071.1 239.5L1072.3 240.5L1073.6 241.8L1074.8 243.5L1076.0 245.5L1077.3 247.7L1078.5 250.0L1079.7 252.3L1081.0 254.5L1082.2 256.5L1083.4 258.2L1084.7 259.5L1085.9 260.5L1087.1 260.9L1088.4 260.9L1089.6 260.5L1090.8 259.5L1092.1 258.2L1093.3 256.5L1094.5 254.5L1095.8 252.3L1097.0 250.0L1098.2 247.7L1099.5 245.5L1100.7 243.5L1101.9 241.8L1103.2 240.5L1104.4 239.5L1105.6 239.1L1106.9 239.1L1108.1 239.5L1109.3 240.5L1110.6 241.8L1111.8 243.5L1113.0 245.5L1114.3 247.7L1115.5 250.0L1116.7 252.3L1118.0 254.5L1119.2 256.5L1120.4 258.2L1121.7 259.5L1122.9 260.5L1124.1 260.9L1125.4 260.9L1126.6 260.5L1127.8 259.5L1129.1 258.2L1130.3 256.5L1131.5 254.5L1132.8 252.3L1134.0 250.0" stroke="#0877aa" stroke-width="3" fill="none" />
+<path d="M1366.0 250.0L1367.2 249.5L1368.5 248.9L1369.7 248.5L1370.9 248.1L1372.2 247.7L1373.4 247.5L1374.6 247.4L1375.9 247.4L1377.1 247.5L1378.3 247.7L1379.6 248.1L1380.8 248.5L1382.0 248.9L1383.3 249.5L1384.5 250.0L1385.7 250.5L1387.0 251.1L1388.2 251.5L1389.4 251.9L1390.7 252.3L1391.9 252.5L1393.1 252.6L1394.4 252.6L1395.6 252.5L1396.8 252.3L1398.1 251.9L1399.3 251.5L1400.5 251.1L1401.8 250.5L1403.0 250.0L1404.2 249.5L1405.5 248.9L1406.7 248.5L1407.9 248.1L1409.2 247.7L1410.4 247.5L1411.6 247.4L1412.9 247.4L1414.1 247.5L1415.3 247.7L1416.6 248.1L1417.8 248.5L1419.0 248.9L1420.3 249.5L1421.5 250.0L1422.7 250.5L1424.0 251.1L1425.2 251.5L1426.4 251.9L1427.7 252.3L1428.9 252.5L1430.1 252.6L1431.4 252.6L1432.6 252.5L1433.8 252.3L1435.1 251.9L1436.3 251.5L1437.5 251.1L1438.8 250.5L1440.0 250.0" stroke="#0877aa" stroke-width="3" fill="none" />
+<path d="M1060 212H1118" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#m0877aa)"/>
+<text x="1086" y="196" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">Incoming</text>
+<path d="M1118 290H1060" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#mbc4434)"/>
+<text x="1086" y="318" fill="#bc4434" font-size="20" font-weight="600" text-anchor="middle">Reflected</text>
+<path d="M1376 290H1412" stroke="#0877aa" stroke-width="2" fill="none" marker-end="url(#m0877aa)"/>
+<text x="1474" y="318" fill="#0877aa" font-size="20" font-weight="600" text-anchor="end">Transmitted</text>
+<path d="M1140 342H1360" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="1250" y="368" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">100 mm</text>
+<path d="M1300 193V307" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="1290" y="257" fill="#193748" font-size="20" font-weight="400" text-anchor="end">50 mm</text>
+<text x="1250" y="172" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Tube diameter 16.2 mm</text>
+<text x="1250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">I calculate the reflected and transmitted</text>
+<text x="1250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">waves every 10 Hz from 200 to 4,800 Hz.</text></g></svg>
