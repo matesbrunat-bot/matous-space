@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="628" viewBox="0 0 1440 628" lang="cs" role="img" aria-labelledby="tit"><title id="tit">Okrajové podmínky desky výměníku</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1440" height="628" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><text x="34" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">01</text><text x="89" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Pokus · zkušební trať</text><path d="M34 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" /><path d="M34 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<text x="754" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">02</text><text x="809" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Model · jedna deska</text><path d="M754 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" /><path d="M754 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="46" y="170" width="170" height="290" fill="#eaf4fa" stroke="#0877aa" stroke-width="2.4" rx="8"/>
+<text x="131" y="216" fill="#0877aa" font-size="21" font-weight="600" text-anchor="middle">Klimatická</text>
+<text x="131" y="242" fill="#0877aa" font-size="21" font-weight="600" text-anchor="middle">komora 1</text>
+<text x="131" y="282" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">venku</text>
+<text x="131" y="312" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">−7 … 30 °C</text>
+<rect x="504" y="170" width="170" height="290" fill="#fbebe8" stroke="#bc4434" stroke-width="2.4" rx="8"/>
+<text x="589" y="216" fill="#bc4434" font-size="21" font-weight="600" text-anchor="middle">Klimatická</text>
+<text x="589" y="242" fill="#bc4434" font-size="21" font-weight="600" text-anchor="middle">komora 2</text>
+<text x="589" y="282" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">dům</text>
+<text x="589" y="312" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">21 °C</text>
+<rect x="282" y="222" width="156" height="186" fill="#f3efe4" stroke="#a99a72" stroke-width="2.2" rx="6"/>
+<path d="M360 246L410 268V362L360 384L310 362V268Z" stroke="#00797d" stroke-width="2.8" fill="#cde5e2" />
+<path d="M216 256H308" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M412 372H500" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M504 256H414" stroke="#bc4434" stroke-width="4" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M308 372H222" stroke="#bc4434" stroke-width="4" fill="none" marker-end="url(#mbc4434)"/>
+<circle cx="250" cy="256" r="8" fill="#fff" stroke="#b2552d" stroke-width="2.6"/>
+<circle cx="470" cy="256" r="8" fill="#fff" stroke="#b2552d" stroke-width="2.6"/>
+<circle cx="250" cy="372" r="8" fill="#fff" stroke="#b2552d" stroke-width="2.6"/>
+<circle cx="470" cy="372" r="8" fill="#fff" stroke="#b2552d" stroke-width="2.6"/>
+<text x="360" y="204" fill="#76683f" font-size="20" font-weight="600" text-anchor="middle">Izolace</text>
+<text x="360" y="322" fill="#00797d" font-size="20" font-weight="600" text-anchor="middle">Výměník</text>
+<circle cx="188" cy="507" r="8" fill="#fff" stroke="#b2552d" stroke-width="2.6"/>
+<text x="206" y="514" fill="#193748" font-size="20" font-weight="400" text-anchor="start">teplota, vlhkost a průtok (4 místa)</text>
+<text x="360" y="570" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Naměřené vstupy zadávám, výstupy předpovídám.</text>
+<path d="M905.0 479.1L905.0 277.1L1087.1 196.0L1269.1 277.1L1269.1 479.1L1087.1 560.1Z" stroke="none" stroke-width="0" fill="#f7ece6" />
+<path d="M905.0 277.1H1269.1M905.0 479.1H1269.1" stroke="#193748" stroke-width="1.4" fill="none" stroke-dasharray="7 6"/>
+<path d="M905.0 277.1L1087.1 196.0" stroke="#0877aa" stroke-width="5" fill="none" />
+<path d="M1087.1 560.1L1269.1 479.1" stroke="#00797d" stroke-width="5" fill="none" />
+<path d="M905.0 479.1L1087.1 560.1" stroke="#bc4434" stroke-width="5" fill="none" />
+<path d="M1087.1 196.0L1269.1 277.1" stroke="#00797d" stroke-width="5" fill="none" />
+<path d="M905.0 479.1L905.0 277.1" stroke="#193748" stroke-width="3.4" fill="none" />
+<path d="M1269.1 277.1L1269.1 479.1" stroke="#193748" stroke-width="3.4" fill="none" />
+<path d="M966 251L1025 277V479L1150 534" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M1058 546L1209 479V277L1233 265" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#mbc4434)"/>
+<circle cx="962.6" cy="212.32999999999998" r="17" fill="#0877aa"/><text x="962.6" y="219.32999999999998" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<text x="936.6" y="218.32999999999998" fill="#0877aa" font-size="20" font-weight="600" text-anchor="end">venkovní vzduch</text>
+<circle cx="962.6" cy="543.81" r="17" fill="#bc4434"/><text x="962.6" y="550.81" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<text x="936.6" y="551.81" fill="#bc4434" font-size="20" font-weight="600" text-anchor="end">vzduch z domu</text>
+<circle cx="1209.5" cy="212.32999999999998" r="17" fill="#00797d"/><text x="1209.5" y="219.32999999999998" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<text x="1235.5" y="218.32999999999998" fill="#00797d" font-size="20" font-weight="600" text-anchor="start">ven</text>
+<circle cx="1209.5" cy="543.81" r="17" fill="#00797d"/><text x="1209.5" y="550.81" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<text x="1235.5" y="551.81" fill="#00797d" font-size="20" font-weight="600" text-anchor="start">do domu</text>
+<circle cx="1114.1" cy="378.07" r="17" fill="#b2552d"/><text x="1114.1" y="385.07" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">D</text>
+<circle cx="875.0" cy="378.07" r="17" fill="#193748"/><text x="875.0" y="385.07" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">E</text>
+<circle cx="1299.1399999999999" cy="378.07" r="17" fill="#193748"/><text x="1299.1399999999999" y="385.07" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">E</text>
+<path d="M1335 277V479" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="1347.1399999999999" y="385.07" fill="#193748" font-size="20" font-weight="400" text-anchor="start">198 mm</text>
+<text x="1080" y="600" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Šířka 357 mm. V trojúhelnících se proudy kříží.</text></g></svg>

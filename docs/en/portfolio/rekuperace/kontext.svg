@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="en" role="img" aria-labelledby="tit"><title id="tit">Heat and moisture recovery</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" /><path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" />
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text><text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Ventilated home</text><path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text><text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Exchanger</text><path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text><text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Across the membrane</text><path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<path d="M150 440V250L275 160L400 250V440Z" stroke="#193748" stroke-width="2.6" fill="#f4f8f8" />
+<rect x="238" y="262" width="74" height="60" fill="#cde5e2" stroke="#00797d" stroke-width="2.8" rx="4"/>
+<path d="M238 322L312 262M238 262L312 322" stroke="#00797d" stroke-width="1.8" fill="none" />
+<text x="275" y="248" fill="#00797d" font-size="20" font-weight="600" text-anchor="middle">Exchanger</text>
+<path d="M62 276H226" stroke="#0877aa" stroke-width="5" fill="none" marker-end="url(#m0877aa)"/>
+<text x="60" y="252" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">Outdoor</text>
+<path d="M324 306H384V350" stroke="#0877aa" stroke-width="5" fill="none" marker-end="url(#m0877aa)"/>
+<text x="384" y="378" fill="#0877aa" font-size="20" font-weight="600" text-anchor="end">Supply</text>
+<path d="M200 400V352H232L246 334" stroke="#bc4434" stroke-width="5" fill="none" marker-end="url(#mbc4434)"/>
+<text x="200" y="426" fill="#bc4434" font-size="20" font-weight="600" text-anchor="middle">Extract</text>
+<path d="M236 308H66" stroke="#bc4434" stroke-width="5" fill="none" marker-end="url(#mbc4434)"/>
+<text x="60" y="340" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">Out</text>
+<text x="250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">In winter, heat and moisture leave.</text>
+<text x="250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The exchanger returns part of both.</text>
+<path d="M612.0 234.0L714.5 188.3L766.5 128.3L664.0 174.0Z" stroke="#193748" stroke-width="2.2" fill="#dcebf3" />
+<path d="M714.5 188.3L817.0 234.0L869.0 174.0L766.5 128.3Z" stroke="#193748" stroke-width="2.2" fill="#f6e3df" />
+<path d="M817.0 234.0L817.0 347.7L869.0 287.7L869.0 174.0Z" stroke="#193748" stroke-width="2.2" fill="#dde9ee" />
+<path d="M618.5 226.5L721.0 180.8L823.5 226.5V340.2" stroke="#193748" stroke-width="0.9" fill="none" />
+<path d="M625.0 219.0L727.5 173.3L830.0 219.0V332.7" stroke="#193748" stroke-width="0.9" fill="none" />
+<path d="M631.5 211.5L734.0 165.8L836.5 211.5V325.2" stroke="#193748" stroke-width="0.9" fill="none" />
+<path d="M638.0 204.0L740.5 158.3L843.0 204.0V317.7" stroke="#193748" stroke-width="0.9" fill="none" />
+<path d="M644.5 196.5L747.0 150.8L849.5 196.5V310.2" stroke="#193748" stroke-width="0.9" fill="none" />
+<path d="M651.0 189.0L753.5 143.3L856.0 189.0V302.7" stroke="#193748" stroke-width="0.9" fill="none" />
+<path d="M657.5 181.5L760.0 135.8L862.5 181.5V295.2" stroke="#193748" stroke-width="0.9" fill="none" />
+<path d="M612.0 234.0L714.5 188.3L817.0 234.0L817.0 347.7L714.5 393.3L612.0 347.7Z" stroke="#00797d" stroke-width="2.8" fill="#cde5e2" />
+<path d="M616 142L662 188" stroke="#0877aa" stroke-width="5" fill="none" marker-end="url(#m0877aa)"/>
+<text x="556" y="128" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">Outdoor</text>
+<path d="M776 378L810 420" stroke="#0877aa" stroke-width="5" fill="none" marker-end="url(#m0877aa)"/>
+<text x="820.0" y="423.5" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">Supply</text>
+<path d="M619 420L653 378" stroke="#bc4434" stroke-width="5" fill="none" marker-end="url(#mbc4434)"/>
+<text x="613.0" y="441.5" fill="#bc4434" font-size="20" font-weight="600" text-anchor="middle">Extract</text>
+<path d="M820 168L856 122" stroke="#bc4434" stroke-width="5" fill="none" marker-end="url(#mbc4434)"/>
+<text x="863.5" y="130.0" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">Out</text>
+<text x="714.5" y="302" fill="#00797d" font-size="21" font-weight="600" text-anchor="middle">78 plates</text>
+<path d="M612 240H817" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="714.5" y="264" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">357 mm</text>
+<text x="750" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The streams run in opposite directions</text>
+<text x="750" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">in alternating gaps between plates.</text>
+<rect x="1060" y="140" width="380" height="96" fill="#eaf4fa" stroke="none" stroke-width="0" />
+<rect x="1060" y="248" width="380" height="96" fill="#fbebe8" stroke="none" stroke-width="0" />
+<rect x="1060" y="236" width="380" height="12" fill="#e9c9b8" stroke="#b2552d" stroke-width="2.2" />
+<path d="M1060 140H1440M1060 344H1440" stroke="#b2552d" stroke-width="3" fill="none" />
+<path d="M1074 166H1210" stroke="#0877aa" stroke-width="4" fill="none" marker-end="url(#m0877aa)"/>
+<text x="1224" y="173" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">Supply</text>
+<path d="M1426 320H1290" stroke="#bc4434" stroke-width="4" fill="none" marker-end="url(#mbc4434)"/>
+<text x="1276" y="327" fill="#bc4434" font-size="20" font-weight="600" text-anchor="end">Exhaust</text>
+<path d="M1120 292V196" stroke="#bc4434" stroke-width="6" fill="none" marker-end="url(#mbc4434)"/>
+<text x="1138" y="222" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">Heat</text>
+<path d="M1330 292V196" stroke="#0877aa" stroke-width="6" fill="none" marker-end="url(#m0877aa)"/>
+<circle cx="1306" cy="284" r="5" fill="#0877aa"/>
+<circle cx="1316" cy="266" r="5" fill="#0877aa"/>
+<circle cx="1346" cy="282" r="5" fill="#0877aa"/>
+<circle cx="1354" cy="264" r="5" fill="#0877aa"/>
+<circle cx="1308" cy="216" r="5" fill="#0877aa"/>
+<circle cx="1350" cy="210" r="5" fill="#0877aa"/>
+<text x="1368" y="222" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">Vapour</text>
+<path d="M1084 248V372" stroke="#b2552d" stroke-width="1.5" fill="none" />
+<text x="1068" y="396" fill="#b2552d" font-size="20" font-weight="600" text-anchor="start">Membrane 0.1 mm</text>
+<path d="M1452 142V234" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="1440" y="428" fill="#193748" font-size="20" font-weight="400" text-anchor="end">channel height 2.4 mm</text>
+<text x="1250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Heat and vapour cross the membrane;</text>
+<text x="1250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">the air streams do not mix.</text></g></svg>
