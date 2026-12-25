@@ -62,6 +62,8 @@
 
 /* Ve Srovnání, na Mapě a v Časových řadách nad poli Téma a Položka. */
 .hledani-srovnani { max-width: 34rem; margin: 0 0 .9rem; }
+/* Hláška leží přes obsah, aby se stránka při psaní neposunula. */
+.hledani-srovnani .hledani-stav { position: absolute; z-index: 29; top: 100%; left: 0; right: 0; margin: .2rem 0 0; padding: .4rem .6rem; border: 1px solid #829fc5; background: #f8fbff; }
 
 /* Na úvodu v modrém pásu. */
 .uvod-hledani { max-width: 34rem; margin-top: 1.2rem; }

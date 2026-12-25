@@ -806,7 +806,9 @@
       if (!(cy >= top - 1 && cy <= bottom + 1)) continue;
       const line = svgNode('line', {class:'trend-limit', x1:left, x2:right, y1:cy, y2:cy});
       line.append(svgNode('title', {}, h.popis + ' · ' + h.zdroj));
-      drawing.append(line, svgNode('text', {class:'trend-limit-label', x:left + 6, y:cy - 5}, h.kratce));
+      const place = limitLabelPlace(h.kratce.length * 7.1, cy, trend.layout, columns ? [] : series);
+      drawing.append(line, svgNode('text', {class:'trend-limit-label', x:place.x, y:place.y}, h.kratce));
+      if (place.key) drawing.append(svgNode('line', {class:'trend-limit', x1:place.x - 20, x2:place.x - 5, y1:place.y - 4, y2:place.y - 4}));
     }
     if (opts.prepocet === 'index') {
       const cy = y(100);
@@ -901,6 +903,37 @@
     }
     el('trend-drawing').replaceChildren(drawing);
     inspectYear(trend.active);
+  }
+
+  // Popisek hranice: první místo nad čarou nebo pod ní, kterým neprochází žádná řada.
+  // Když u čáry místo není, dostane nejbližší volné místo v grafu a před text ukázku čáry (key).
+  function limitLabelPlace(width, cy, {x, y, left, right, top, bottom}, series) {
+    const segments = series.flatMap((s) => {
+      const marks = [...s.track].map(([year, e]) => e.value == null ? null : [x(year), y(e.value)]);
+      return marks.flatMap((mark, i) => mark ? [[mark, marks[i + 1] || mark]] : []);
+    });
+    const crossed = (x1, x2, y1, y2) => segments.some(([[ax, ay], [bx, by]]) => {
+      const from = Math.max(x1, ax), to = Math.min(x2, bx);
+      if (from > to) return false;
+      const at = (px) => bx === ax ? ay : ay + (px - ax) / (bx - ax) * (by - ay);
+      return Math.max(at(from), at(to)) >= y1 && Math.min(at(from), at(to)) <= y2;
+    });
+    const find = (bases, indent) => {
+      for (const base of bases) {
+        if (base - 11 < top || base + 3 > bottom) continue;
+        for (let px = left + indent; px + width <= right; px += 12) {
+          if (!crossed(px - indent + 2, px + width + 4, base - 13, base + 5)) return {x:px, y:base};
+        }
+      }
+      return null;
+    };
+    const near = find([cy - 5, cy + 14], 6);
+    if (near) return near;
+    const farther = [];
+    for (let d = 8; d < bottom - top; d += 8) farther.push(cy - 5 - d, cy + 14 + d);
+    const free = find(farther, 26);
+    if (free) return {...free, key:true};
+    return {x:left + 6, y:cy - 5};
   }
 
   // Bez vybraného ukazatele a bez kontextu z knihy začíná srovnání veřejným dluhem v % HDP.
