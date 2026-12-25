@@ -92,8 +92,8 @@ function paint(){
  seek.value=round(time*1000);seek.setAttribute('aria-valuetext',$('#phase').textContent)
 }
 function comparison(){
- const A=data.angles,[c,X,Y,B]=graph($('#compare0'),[[A.map((a,j)=>[j+1,a[2]]),'dots'],[A.map((a,j)=>[j+1,a[1]]),'dots','#00767b']],A.length+1,84,98,'','α (°)',null,true,1,7),el=$('#compare0');
- c.clearRect(0,B+5,el.clientWidth,40);A.forEach((a,j)=>{const s=a[0].split('|');label(c,s[en?1:0],X(j+1),B+16,'#314e55',el.clientWidth<420?10.5:12)});
+ const A=data.angles,[c,X,Y,B]=graph($('#compare0'),[[A.map((a,j)=>[j+1,a[2]]),'dots'],[A.map((a,j)=>[j+1,a[1]]),'dots','#00767b']],A.length+1,40,100,'','α (°)',null,true,1,6),el=$('#compare0');
+ c.clearRect(0,B+5,el.clientWidth,40);A.forEach((a,j)=>{const s=a[0].split('|');label(c,s[en?1:0],X(j+1),B+16,'#314e55',el.clientWidth<420?10.5:12);label(c,fmt(a[2],1),X(j+1),Y(a[2])-14,'#a3431f',12,'center',600);label(c,fmt(a[1],1),X(j+1),Y(a[1])+15,'#00616a',12,'center',600)});
  graph($('#compare1'),[[data.curve.map(a=>[a[0],a[1]]),'line'],[data.obs,'samples']],5,0,2000,tr('zdvih (mm)','stroke (mm)'),'F (N)',null,true,5);
 }
 const refresh=()=>{paint();comparison()},jump=t=>{pause(true);time=t;hold=9;paint()};axis();

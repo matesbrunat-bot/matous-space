@@ -44,3 +44,8 @@
 
 .signal-check>p+p{margin-top:1em}
 .scene .plot{margin-top:10px}
+.chart-legend{display:flex;gap:20px;flex-wrap:wrap;font:500 1rem/1.4 "Segoe UI",sans-serif;color:#314e55;margin:0 0 .5rem}
+.chart-legend span{display:inline-flex;align-items:center;gap:8px}
+.chart-legend i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.chart-legend i.line{width:24px;height:3px;border-radius:0}
+.chart-legend .calc{background:#00767b}.chart-legend .meas{background:#bc532b}
