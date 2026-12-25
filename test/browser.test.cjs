@@ -53,10 +53,6 @@ async function routedPage(t, options = {}) {
       const data = options.weather ? await options.weather(url) : forecast(url, () => ({ cloud_cover: 20 }));
       return route.fulfill({ json: data }).catch(() => {});
     }
-    if (url.pathname === "/v1/photos" && route.request().method() === "GET") {
-      return route.fulfill({ json: { photos: options.photos ? await options.photos() : [] } });
-    }
-    if (url.hostname === "challenges.cloudflare.com" && options.challenge) return options.challenge(route);
     return route.abort();
   });
   return page;
@@ -215,7 +211,7 @@ test("all three sections open directly and the atlas keeps its image addresses",
   assert.ok(new URL(await firstPhoto.evaluate(image => image.src)).pathname.startsWith("/photos/"));
   await page.getByRole("button", { name: /rozcestník/ }).click();
   const siteMenu = page.getByRole("navigation", { name: "Rozcestník matous.space" });
-  assert.deepEqual(await siteMenu.getByRole("link").evaluateAll(links => links.map(link => [link.textContent, new URL(link.href).pathname])),
+  assert.deepEqual(await siteMenu.locator(".site-menu-domov, .site-menu-sekce a").evaluateAll(links => links.map(link => [link.textContent, new URL(link.href).pathname])),
     [["matous.space", "/"], ["astronomie", "/vesmir/"], ["portfolio", "/portfolio/"], ["statistiky", "/statistiky/"]]);
   await siteMenu.getByRole("link", { name: "matous.space" }).click();
   const navigation = page.getByRole("navigation", { name: "Hlavní rozcestník" });
@@ -229,7 +225,7 @@ test("all three sections open directly and the atlas keeps its image addresses",
   assert.ok(Math.abs(title.x + title.width / 2 - width / 2) < 1);
   await gates.getByText("Portfolio", { exact: true }).click();
   await page.reload();
-  await page.getByRole("heading", { name: "Portfolio", exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Numerické simulace", exact: true }).waitFor();
   // Portfolio links to the other sections only through the site menu under the logo.
   await page.getByRole("button", { name: /rozcestník/ }).click();
   await page.getByRole("navigation", { name: "Rozcestník matous.space" }).getByRole("link", { name: "statistiky", exact: true }).click();
@@ -237,27 +233,109 @@ test("all three sections open directly and the atlas keeps its image addresses",
   await page.reload();
   await page.getByRole("heading", { name: "Statistiky", exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  await page.getByRole("link", { name: "Vesmír", exact: true }).click();
+  await page.getByRole("button", { name: /rozcestník/ }).click();
+  await page.getByRole("navigation", { name: "Rozcestník matous.space" }).getByRole("link", { name: "astronomie", exact: true }).click();
   await page.waitForFunction(() => typeof state !== "undefined" && state.catalog.targets.length === 650);
 });
 
-test("local gallery loads first and a new public photo respects the active target and selection", async (t) => {
-  const remote = deferred();
-  const page = await openAtlas(t, { photos: () => remote.promise });
+test("the gallery comes only from the repository and follows the selected catalogue target", async (t) => {
+  const page = await openAtlas(t);
   const cards = page.locator(".object-card");
   assert.equal(await cards.count(), photos.length);
+  // Fotky se přidávají jen přes GitHub, na stránce nesmí být žádné nahrávání.
+  assert.equal(await page.locator('input[type="file"]').count(), 0);
+  assert.equal(await page.getByText(/nahrát/i).count(), 0);
   await page.locator("#catalogSidebarTab").click();
   await page.locator("#catalogSearchInput").fill("M86");
   await page.locator(".catalog-result[data-target-id=NGC4406]").click();
   await page.locator("[data-catalog-action=photos]").click();
   assert.equal(await cards.count(), 1);
   assert.equal(await cards.first().getAttribute("data-id"), "markarians-chain");
-  const extra = { ...photos.find((record) => record.id === "markarians-chain"), id: "new-field", title: "Nové pole" };
-  remote.resolve([extra, extra]);
-  await page.waitForFunction(() => state.objects.some((photo) => photo.id === "new-field"));
-  assert.equal(await cards.count(), 2);
-  assert.equal(await page.evaluate(() => state.selectedId), "markarians-chain");
-  assert.equal(await page.evaluate(() => state.catalog.photoLinks.byTargetId.get("NGC4406").length), 2);
+});
+
+test("catalogue search keeps typed spaces, is forgotten on the next visit and recommendations cover the coming night", async (t) => {
+  const page = await openAtlas(t);
+  await page.locator("#catalogSidebarTab").click();
+  const search = page.locator("#catalogSearchInput");
+  await search.pressSequentially("Orion Nebula");
+  assert.equal(await search.inputValue(), "Orion Nebula");
+  assert.equal(await page.evaluate(() => state.selectedCatalogId), "NGC1976");
+  await page.locator("#recommendationsSidebarTab").click();
+  await page.locator("#recommendationResetButton").click();
+  assert.equal(await page.evaluate(() => document.activeElement.id), "recommendationFilterButton");
+  assert.equal(await search.inputValue(), "");
+  await page.evaluate(() => setAtlasDateTime(new Date("2026-06-21T10:00:00Z")));
+  assert.match(await page.locator("#recommendationTimeLabel").innerText(), /^21\. 6\. 23:0/);
+  // Panel Místo a čas musí ukazovat stejné okno jako Doporučení.
+  assert.equal(await page.locator("#timeWindowOutput").innerText(), `Doporučení pro ${await page.locator("#recommendationTimeLabel").innerText()}`);
+  assert.ok(await page.locator(".recommendation-result").count() > 0);
+  assert.equal(await page.evaluate(() => getVisibilityDate().toISOString()), "2026-06-21T10:00:00.000Z");
+  await page.locator("#catalogSidebarTab").click();
+  await search.fill("M1");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => typeof state !== "undefined" && state.catalog.status === "ready");
+  assert.equal(await page.evaluate(() => state.catalog.filtered.length), 650);
+});
+
+test("gallery search ignores accents, spaces and leading zeros, and the device filter ignores the lens", async (t) => {
+  const page = await openAtlas(t);
+  const cards = page.locator(".object-card");
+  const ids = () => cards.evaluateAll((items) => items.map((item) => item.dataset.id));
+  for (const [query, id] of [["orli", "m16-eagle-nebula"], ["M 31", "m31-andromeda"], ["NGC224", "m31-andromeda"],
+    ["labut", "c33-eastern-veil"], ["ic 5070", "ngc7000-north-america"], ["la palma", "milky-way-la-palma-2026"]]) {
+    await page.locator("#searchInput").fill(query);
+    assert.ok((await ids()).includes(id), query);
+  }
+  await page.locator("#searchInput").fill("");
+  await page.locator("#photoFiltersToggleButton").click();
+  await page.locator("#equipmentFilter").selectOption("Dwarf 3");
+  assert.equal(await cards.count(), photos.filter((photo) => photo.equipment.startsWith("Dwarf 3")).length);
+});
+
+test("gallery selection keeps focus and zoom, starts the detail at the top and brings an off-screen object into the map", async (t) => {
+  const page = await openAtlas(t);
+  await page.evaluate(() => {
+    zoomAt({ x: 1, y: 1 }, 6);
+    elements.detailPanel.scrollTop = 200;
+  });
+  const scale = await page.evaluate(() => state.view.scale);
+  await page.locator(".object-card[data-id=m27-dumbbell]").focus();
+  await page.keyboard.press("Enter");
+  const result = await page.evaluate(() => {
+    const point = toScreen(getObjectPosition(state.objects.find((item) => item.id === "m27-dumbbell")));
+    return { scale: state.view.scale, focus: document.activeElement.dataset.id, scrollTop: elements.detailPanel.scrollTop,
+      inside: point.x > 0 && point.y > 0 && point.x < state.size.width && point.y < state.size.height };
+  });
+  assert.deepEqual(result, { scale, focus: "m27-dumbbell", scrollTop: 0, inside: true });
+});
+
+test("gallery and map controls on a phone: a map tap never scrolls the page, a card shows its detail and centring shows the map", async (t) => {
+  const page = await openAtlas(t);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#collapseAllMapPanelsButton").click();
+  const point = await page.evaluate(() => {
+    const rect = elements.canvas.getBoundingClientRect();
+    for (let y = 10; y < rect.height; y += 4) for (let x = 10; x < rect.width; x += 4) {
+      const covered = document.elementFromPoint(rect.left + x, rect.top + y) !== elements.canvas;
+      if (!covered && findMapTargetAt({ x, y })?.kind === "catalog") return { x: rect.left + x, y: rect.top + y };
+    }
+  });
+  await page.mouse.click(point.x, point.y);
+  await page.waitForFunction(() => state.sidebarMode === "catalog");
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await page.locator("#photosSidebarTab").click();
+  await page.locator(".object-card[data-id=m13]").click();
+  await page.waitForFunction(() => {
+    const rect = document.querySelector("#detailPanel h1").getBoundingClientRect();
+    return rect.top >= 0 && rect.bottom < innerHeight / 2;
+  });
+  await page.locator("[data-detail-toggle]").click();
+  assert.equal(await page.locator(".meta-grid").isVisible(), true);
+  await page.locator("[data-detail-toggle]").click();
+  assert.equal(await page.locator(".meta-grid").isVisible(), false);
+  await page.locator("[data-action=center]").click();
+  await page.waitForFunction(() => Math.abs(document.querySelector(".sky-stage").getBoundingClientRect().top) < 2);
 });
 
 test("forecast distinguishes missing values, measured zero and partial model agreement during the current night", async (t) => {
@@ -285,6 +363,27 @@ test("forecast distinguishes missing values, measured zero and partial model agr
   assert.match(await page.locator("#forecastNightTabs button").first().innerText(), /Dnes/);
 });
 
+test("general forecast says which part of the day it covers and negative ranges stay readable", async (t) => {
+  let empty = false;
+  const page = await openAtlas(t, { weather: (url) => empty
+    ? {}
+    : forecast(url, (i) => i > 2 ? {} : { cloud_cover: 20, temperature_2m: -3, relative_humidity_2m: 80 }) });
+  // 14:45, hodina od 14:00 ještě běží.
+  await page.clock.setFixedTime(new Date("2026-11-30T13:45:00Z"));
+  await page.locator("[data-view-target=forecast]").click();
+  await page.locator("[data-forecast-kind=general]").click();
+  const text = (id) => page.locator(id).innerText();
+  assert.match(await text("#forecastSummaryLine"), /^Zbytek dne: .*vlhkost 80 %/);
+  assert.equal(await text("#forecastBestWindow"), "-3 °C");
+  assert.equal(await text("#forecastStatus"), "3 modely · 24 hodin");
+  await page.locator("#forecastNightTabs button").nth(1).click();
+  assert.match(await text("#forecastSummaryLine"), /^Celý den: /);
+  empty = true;
+  await page.locator("#forecastRefreshButton").click();
+  await page.waitForFunction(() => document.querySelector("#forecastRefreshNote").textContent.includes("Obnovení se nepovedlo"));
+  assert.equal(await text("#forecastBestWindow"), "-3 °C");
+});
+
 test("editing saved coordinates refetches weather and an older request cannot overwrite a cached place", async (t) => {
   const requested = deferred();
   const release = deferred();
@@ -299,15 +398,19 @@ test("editing saved coordinates refetches weather and an older request cannot ov
   await page.locator("[data-view-target=forecast]").click();
   await page.locator("[data-forecast-kind=general]").click();
   const place = page.locator("#forecastPlaceSelect");
-  const expectTemp = (value) => page.waitForFunction((v) => document.querySelector("#forecastBestWindow").textContent.startsWith(v + "–" + v), value);
+  const expectTemp = (value) => page.waitForFunction((v) => document.querySelector("#forecastBestWindow").textContent === v + " °C", value);
   await expectTemp(8);
   await place.selectOption("custom");
   await page.locator("#forecastPlaceNameInput").fill("Moje místo");
   for (const [lat, lon, expected] of [["50.1", "14.45", 8], ["49.2", "16.6", 21]]) {
+    // Po uložení se editor zavře, znovu ho otevře Upravit.
+    const edit = page.locator("#forecastEditPlaceButton");
+    if (await edit.isVisible()) await edit.click();
     await page.locator("#forecastLatitudeInput").fill(lat);
     await page.locator("#forecastLongitudeInput").fill(lon);
     await page.locator("#forecastApplyCoordinatesButton").click();
     await expectTemp(expected);
+    assert.equal(await page.locator("#forecastCoordinateEditor").isVisible(), false);
   }
   await place.selectOption("ostrava");
   await requested.promise;
@@ -318,42 +421,69 @@ test("editing saved coordinates refetches weather and an older request cannot ov
   assert.equal(await page.locator("#forecastVerdict").innerText(), "Polojasno");
 });
 
-test("upload retries the verification script and keeps the last selected file after older processing completes", async (t) => {
-  let attempts = 0;
-  const page = await openAtlas(t, { challenge: (route) => {
-    attempts++;
-    return route.abort();
-  } });
-  const open = page.locator("#uploadButton");
-  for (let i = 0; i < 2; i++) {
-    await open.click();
-    await page.locator("#publicUploadStatus.is-error").waitFor();
-    if (i === 0) await page.locator("#publicUploadClose").click();
-  }
-  assert.equal(attempts, 2);
-  await page.evaluate(() => {
-    const decode = window.createImageBitmap.bind(window);
-    window.createImageBitmap = async (file, ...options) => {
-      if (file.name !== "first.webp") return decode(file, ...options);
-      await new Promise((resolve) => { window.finishFirstFile = resolve; });
-      const bitmap = await decode(file, ...options);
-      const close = bitmap.close.bind(bitmap);
-      bitmap.close = () => { close(); window.firstFileClosed = true; };
-      return bitmap;
-    };
+test("forecast has its own address, Back returns to the untouched atlas and playback stops", async (t) => {
+  const page = await openAtlas(t);
+  const view = () => page.evaluate(() => [location.pathname + location.hash, document.querySelector("#forecastView").hidden]);
+  for (let i = 0; i < 4; i++) await page.locator("#zoomInButton").click();
+  const ratio = () => page.evaluate(() => state.view.scale / state.view.fitScale);
+  const zoomed = await ratio();
+  await page.evaluate(() => document.querySelector("#timePlaybackButton").click());
+  await page.locator("[data-view-target=forecast]").click();
+  assert.equal(await page.evaluate(() => state.time.playing), false);
+  await page.locator("[data-forecast-kind=general]").click();
+  assert.deepEqual(await view(), ["/vesmir/#podminky-obecna", false]);
+  await page.setViewportSize({ width: 1300, height: 768 });
+  await page.goBack();
+  assert.deepEqual(await view(), ["/vesmir/", true]);
+  assert.ok(Math.abs(await ratio() - zoomed) < 1e-6);
+  await page.goForward();
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector("#forecastTitle").offsetParent);
+  assert.equal(await page.locator("[data-forecast-kind=general]").getAttribute("aria-selected"), "true");
+});
+
+test("a failed forecast refresh keeps the last data and a returning tab catches up with the new day", async (t) => {
+  let fail = false;
+  const page = await openAtlas(t, {
+    weather: (url) => forecast(url, () => ({ cloud_cover: 10, precipitation: 0, visibility: 20000, temperature_2m: 5, dew_point_2m: -5 })),
   });
-  const picker = page.locator("#publicUploadFile");
-  for (const [index, name] of ["first.webp", "second.webp"].entries()) {
-    const buffer = await fs.readFile(path.join(docs, photos[index].thumbnail.split("?")[0]));
-    await picker.setInputFiles({ name, mimeType: "image/webp", buffer });
-    if (index === 0) await page.waitForFunction(() => typeof window.finishFirstFile === "function");
+  await page.locator("[data-view-target=forecast]").click();
+  const verdict = page.locator("#forecastVerdict");
+  await page.waitForFunction(() => document.querySelector("#forecastVerdict").textContent === "Výborné podmínky");
+  assert.match(await page.locator("#forecastNightTabs button").first().innerText(), /výborné/);
+  await page.locator("#forecastNightTabs button").nth(3).click();
+  const chosen = await page.locator("#forecastSummaryDate").innerText();
+  await page.route("https://api.open-meteo.com/**", (route) => fail ? route.abort() : route.fallback());
+  fail = true;
+  await page.locator("#forecastRefreshButton").click();
+  await page.waitForFunction(() => document.querySelector("#forecastRefreshNote").textContent.includes("platí předpověď z 02:30"));
+  assert.equal(await verdict.innerText(), "Výborné podmínky");
+  fail = false;
+  await page.clock.setFixedTime(new Date("2026-12-01T01:30:00Z"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await page.waitForFunction(() => document.querySelector("#forecastUpdated").textContent.includes("1. 12."));
+  assert.equal(await page.locator("#forecastRefreshNote").innerText(), "");
+  assert.equal(await page.locator("#forecastSummaryDate").innerText(), chosen);
+  assert.equal(await page.locator("#visibilityDate").inputValue(), "2026-12-01");
+});
+
+test("map controls: labels of all layers neither overlap nor leave the map", async (t) => {
+  const page = await openAtlas(t);
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    for (const zoom of [1, 1.6, 2.5]) {
+      const { count, problems } = await page.evaluate((factor) => {
+        fitView();
+        zoomAt({ x: state.size.width / 2, y: state.size.height / 2 }, factor);
+        const { photos, solar, catalog, ranks, stars, guides, grid, constellations } = mapLabels;
+        const all = [photos, solar, catalog, ranks, stars].flatMap((group) => [...group.values()]).concat(guides, grid, constellations);
+        const wrong = all.filter((label, index) => !labelFitsMap(label) || all.some((other, otherIndex) => otherIndex > index && rectanglesOverlap(label, other)));
+        return { count: all.length, problems: wrong.map((label) => label.text) };
+      }, zoom);
+      assert.ok(count > 10);
+      assert.deepEqual(problems, []);
+    }
   }
-  await page.waitForFunction(() => document.querySelector("#publicUploadPreviewName").textContent === "second.webp");
-  await page.evaluate(() => window.finishFirstFile());
-  await page.waitForFunction(() => window.firstFileClosed);
-  assert.equal(await page.locator("#publicUploadPreviewName").innerText(), "second.webp");
-  await picker.setInputFiles([]);
-  assert.equal(await page.locator("#publicUploadPreviewWrap").isHidden(), true);
 });
 
 test("map controls accept clicks at desktop and mobile sizes, and a one-hour step crosses both October 02:30s", async (t) => {
@@ -374,4 +504,74 @@ test("map controls accept clicks at desktop and mobile sizes, and a one-hour ste
     return result;
   });
   assert.deepEqual(times, ["2026-10-25T00:30:00.000Z", "2026-10-25T01:30:00.000Z", "2026-10-25T02:30:00.000Z"]);
+});
+
+test("map controls: only the time panel is open at first, the choice and the horizon layer are remembered", async (t) => {
+  const page = await openAtlas(t);
+  const open = () => page.evaluate(() => [".visibility-panel", "#layersPanel", "#orientationHud", "#mapHud"]
+    .filter(selector => document.querySelector(selector).offsetParent !== null));
+  await page.setViewportSize({ width: 1280, height: 720 });
+  assert.deepEqual(await open(), [".visibility-panel", "#mapHud"]);
+  await page.locator("#resetViewButton").click();
+  assert.equal(await page.evaluate(() => state.view.y >= elements.visibilityPanel.offsetTop + elements.visibilityPanel.offsetHeight), true);
+  await page.locator("#layersDockButton").click();
+  await page.locator("#orientationDockButton").click();
+  const overlaps = await page.evaluate(() => {
+    const boxes = [".visibility-panel", "#layersPanel", "#orientationHud", "#mapHud"].map(s => document.querySelector(s).getBoundingClientRect());
+    return boxes.some((a, i) => boxes.slice(i + 1).some(b => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+  });
+  assert.equal(overlaps, false);
+  await page.locator("#orientationHudToggle").click();
+  await page.locator("#visibilityToggle").uncheck();
+  await page.reload();
+  await page.waitForFunction(() => typeof state !== "undefined" && state.catalog.targets.length === 650);
+  assert.deepEqual(await open(), [".visibility-panel", "#layersPanel", "#mapHud"]);
+  assert.equal(await page.locator("#visibilityToggle").isChecked(), false);
+});
+
+test("map controls: choosing an object hidden under an open panel moves the map, a visible one does not", async (t) => {
+  const page = await openAtlas(t);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const result = await page.evaluate(() => {
+    fitView();
+    const record = state.objects.find((item) => item.id === "m13");
+    const move = () => { const before = state.view.y; selectRecord("m13", true); return state.view.y !== before; };
+    const visible = move();
+    state.view.y += 80 - toScreen(getObjectPosition(record)).y;
+    drawSky();
+    return { visible, covered: move() };
+  });
+  assert.deepEqual(result, { visible: false, covered: true });
+});
+
+test("map controls: full screen names the selected object, coordinates accept the printed form", async (t) => {
+  const page = await openAtlas(t);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#mapFullscreenButton").click();
+  await page.evaluate(() => selectMapTargetAt(state.solar.rendered.find(item => item.body.id === "Moon").point));
+  assert.match(await page.locator("#catalogSelectionPanel").innerText(), /Měsíc[^]*obzorem/);
+  await page.locator("#catalogClearSelectionButton").click();
+  assert.equal(await page.locator("#catalogSelectionPanel").isVisible(), false);
+  const parsed = await page.evaluate(() => [["49.5000° N", "15.0000° E"], ["49.8123, 14.5122", ""], ["49.8123,14.5122", "1"],
+    ["49,5 14,25", ""], ["49,5; 14,25", ""], ["33,9° S", "W 18,4"], ["−33,9", "18"], [50, 14.5]].map(([a, b]) => AstroLocation.validate(a, b)));
+  assert.deepEqual(parsed, [{ lat: 49.5, lon: 15 }, { lat: 49.8123, lon: 14.5122 }, { lat: 49.8123, lon: 14.5122 },
+    { lat: 49.5, lon: 14.25 }, { lat: 49.5, lon: 14.25 }, { lat: -33.9, lon: -18.4 }, { lat: -33.9, lon: 18 }, { lat: 50, lon: 14.5 }]);
+  assert.match(await page.evaluate(() => AstroLocation.validate("abc", "14").error), /třeba 50,0755/);
+});
+
+test("map controls: on a phone, search fields stay put while typing and the map leaves room to scroll", async (t) => {
+  const page = await openAtlas(t);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [mode, input] of [["catalog", "#catalogSearchInput"], ["photos", "#searchInput"]]) {
+    await page.locator(`[data-sidebar-mode="${mode}"]`).click();
+    await page.locator(input).click();
+    const top = () => page.locator(input).evaluate((element) => Math.round(element.getBoundingClientRect().top));
+    const before = await top();
+    for (const query of ["M31", "xxqq"]) {
+      await page.locator(input).fill(query);
+      assert.equal(await top(), before, `${mode} ${query}`);
+    }
+  }
+  await page.setViewportSize({ width: 844, height: 390 });
+  assert.ok(await page.locator("#skyCanvas").evaluate((canvas) => canvas.getBoundingClientRect().height < window.innerHeight - 80));
 });

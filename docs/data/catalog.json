@@ -12,7 +12,7 @@
     {
       "id": "galaxies",
       "label": "Galaxie",
-      "count": 301
+      "count": 302
     },
     {
       "id": "open-clusters",
@@ -32,7 +32,7 @@
     {
       "id": "nebulae",
       "label": "Mlhoviny",
-      "count": 27
+      "count": 67
     },
     {
       "id": "cluster-nebulae",
@@ -42,7 +42,7 @@
     {
       "id": "other",
       "label": "Ostatní",
-      "count": 46
+      "count": 5
     }
   ],
   "statistics": {
@@ -833,8 +833,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cyg",
       "coordinates": {
@@ -920,8 +920,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cyg",
       "coordinates": {
@@ -1003,8 +1003,8 @@
         "label": "pozůstatek supernovy"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cyg",
       "coordinates": {
@@ -1339,8 +1339,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Ori",
       "coordinates": {
@@ -1583,8 +1583,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cyg",
       "coordinates": {
@@ -2658,8 +2658,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Ori",
       "coordinates": {
@@ -3311,8 +3311,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Mon",
       "coordinates": {
@@ -3724,8 +3724,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Dor",
       "coordinates": {
@@ -3807,8 +3807,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cas",
       "coordinates": {
@@ -3974,8 +3974,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Car",
       "coordinates": {
@@ -8005,8 +8005,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cep",
       "coordinates": {
@@ -8088,8 +8088,8 @@
         "label": "pozůstatek supernovy"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Tau",
       "coordinates": {
@@ -9430,8 +9430,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Tau",
       "coordinates": {
@@ -9592,8 +9592,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Vel",
       "coordinates": {
@@ -9673,8 +9673,8 @@
         "label": "pozůstatek supernovy"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cyg",
       "coordinates": {
@@ -10688,8 +10688,8 @@
         "label": "pozůstatek supernovy"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Gem",
       "coordinates": {
@@ -13549,8 +13549,8 @@
         "label": "pozůstatek supernovy"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cyg",
       "coordinates": {
@@ -14693,8 +14693,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Tau",
       "coordinates": {
@@ -20256,8 +20256,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Mon",
       "coordinates": {
@@ -21120,8 +21120,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Ori",
       "coordinates": {
@@ -21554,8 +21554,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cas",
       "coordinates": {
@@ -24016,8 +24016,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cep",
       "coordinates": {
@@ -24094,8 +24094,8 @@
         "label": "temná mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Ori",
       "coordinates": {
@@ -25608,8 +25608,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Sgr",
       "coordinates": {
@@ -26023,8 +26023,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Sct",
       "coordinates": {
@@ -26108,8 +26108,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Car",
       "coordinates": {
@@ -26188,8 +26188,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Sco",
       "coordinates": {
@@ -27177,8 +27177,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Eri",
       "coordinates": {
@@ -29733,8 +29733,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Mon",
       "coordinates": {
@@ -29893,8 +29893,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Per",
       "coordinates": {
@@ -30051,8 +30051,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "CMa",
       "coordinates": {
@@ -30131,8 +30131,8 @@
         "label": "pozůstatek supernovy"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Sco",
       "coordinates": {
@@ -30292,8 +30292,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "CrA",
       "coordinates": {
@@ -40795,8 +40795,8 @@
         "label": "dvojice galaxií"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "galaxies",
+        "label": "Galaxie"
       },
       "constellation": "CVn",
       "coordinates": {
@@ -41140,8 +41140,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Mon",
       "coordinates": {
@@ -41226,8 +41226,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Tau",
       "coordinates": {
@@ -41570,8 +41570,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "CrA",
       "coordinates": {
@@ -46231,8 +46231,8 @@
         "label": "temná mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Cru",
       "coordinates": {
@@ -49051,8 +49051,8 @@
         "label": "emisní mlhovina / H II oblast"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Car",
       "coordinates": {
@@ -49885,8 +49885,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Ori",
       "coordinates": {
@@ -49967,8 +49967,8 @@
         "label": "reflexní mlhovina"
       },
       "mapGroup": {
-        "id": "other",
-        "label": "Ostatní"
+        "id": "nebulae",
+        "label": "Mlhoviny"
       },
       "constellation": "Ori",
       "coordinates": {

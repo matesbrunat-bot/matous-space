@@ -1,6 +1,8 @@
 (function attachConstellationAtlas(globalScope) {
   "use strict";
 
+  const { english, L } = globalScope.AtlasLanguage || require("./jazyk.js");
+
   const OFFICIAL_COUNT = 88;
 
   function finiteCoordinate(point) {
@@ -11,27 +13,27 @@
   }
 
   function validateDocument(document) {
-    if (!document || typeof document !== "object") throw new Error("Chybí data souhvězdí.");
+    if (!document || typeof document !== "object") throw new Error(L("Chybí data souhvězdí.", "The constellation data is missing."));
     if (!Array.isArray(document.constellations) || document.constellations.length !== OFFICIAL_COUNT) {
-      throw new Error(`Atlas musí obsahovat všech ${OFFICIAL_COUNT} souhvězdí IAU.`);
+      throw new Error(L(`Atlas musí obsahovat všech ${OFFICIAL_COUNT} souhvězdí IAU.`, `The atlas must contain all ${OFFICIAL_COUNT} IAU constellations.`));
     }
     if (!Array.isArray(document.boundarySegments) || !document.boundarySegments.length) {
-      throw new Error("Chybí oficiální hranice souhvězdí.");
+      throw new Error(L("Chybí oficiální hranice souhvězdí.", "The official constellation boundaries are missing."));
     }
     const abbreviations = new Set();
     const items = document.constellations.map((item) => {
       const abbreviation = String(item?.abbreviation || "");
       if (!/^[A-Z][A-Za-z]{2}$/.test(abbreviation) || abbreviations.has(abbreviation)) {
-        throw new Error(`Neplatná nebo duplicitní zkratka souhvězdí: ${abbreviation || "—"}.`);
+        throw new Error(L(`Neplatná nebo duplicitní zkratka souhvězdí: ${abbreviation || "—"}.`, `Invalid or duplicate constellation abbreviation: ${abbreviation || "—"}.`));
       }
       abbreviations.add(abbreviation);
       const labels = Array.isArray(item.labels) ? item.labels.filter((label) => (
         Number.isFinite(Number(label?.raDeg)) && Number.isFinite(Number(label?.decDeg))
-      )) : [];
+      )).map((label) => (english ? { ...label, name: label.latinName } : label)) : [];
       const lines = Array.isArray(item.lines)
         ? item.lines.map((path) => path.filter(finiteCoordinate)).filter((path) => path.length >= 2)
         : [];
-      if (!labels.length || !lines.length) throw new Error(`Neúplná geometrie souhvězdí ${abbreviation}.`);
+      if (!labels.length || !lines.length) throw new Error(L(`Neúplná geometrie souhvězdí ${abbreviation}.`, `Incomplete geometry of the constellation ${abbreviation}.`));
       return {
         abbreviation,
         czechName: String(item.czechName || item.latinName || abbreviation),
@@ -45,7 +47,7 @@
     const boundarySegments = document.boundarySegments
       .filter((segment) => Array.isArray(segment) && segment.length === 2 && segment.every(finiteCoordinate));
     if (boundarySegments.length !== document.boundarySegments.length) {
-      throw new Error("Některý úsek hranice má neplatné souřadnice.");
+      throw new Error(L("Některý úsek hranice má neplatné souřadnice.", "A boundary segment has invalid coordinates."));
     }
     return {
       metadata: {

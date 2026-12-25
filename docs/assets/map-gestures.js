@@ -52,7 +52,25 @@
     };
   }
 
-  const api = Object.freeze({ pointerDistance, pointerMidpoint, panTransform, pinchTransform });
+  // Střed plochy zůstává uvnitř oblohy, takže se mapa nedá odtáhnout pryč.
+  function clampView({ view, size, world }) {
+    const clampAxis = (offset, length, worldLength) =>
+      Math.max(length / 2 - worldLength * view.scale, Math.min(length / 2, offset));
+    return {
+      x: clampAxis(view.x, size.width, world.width),
+      y: clampAxis(view.y, size.height, world.height),
+    };
+  }
+
+  // Přiblížení odpovídá délce posunu, takže jemný touchpad nepřibližuje stejně prudce jako kolečko myši.
+  function wheelZoomFactor({ deltaY, deltaMode = 0, ctrlKey = false }) {
+    const pixels = Number(deltaY) * (deltaMode === 1 ? 33 : deltaMode === 2 ? 100 : 1);
+    if (!Number.isFinite(pixels)) return 1;
+    // Sevření prstů na touchpadu prohlížeč hlásí jako kolečko s Ctrl a malými čísly.
+    return Math.max(0.88, Math.min(1.14, Math.exp(-pixels * (ctrlKey ? 0.01 : 0.0013))));
+  }
+
+  const api = Object.freeze({ clampView, pointerDistance, pointerMidpoint, panTransform, pinchTransform, wheelZoomFactor });
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   globalScope.AstroMapGestures = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -4,9 +4,9 @@
   // uvádí ho v <link rel="alternate" hreflang>; jinak přepínač vede na úvodní rozcestník v tom jazyce.
   const LANG = document.documentElement.lang.startsWith("en") ? "en" : "cs";
 
-  // Cesty jsou vůči kořeni webu. Anglicky je zatím jen Portfolio, ostatní sekce vedou na českou verzi.
+  // Cesty jsou vůči kořeni webu. Statistiky anglickou verzi nemají a vedou na českou.
   const SEKCE = LANG === "en" ? [
-    ["vesmir", "astronomy", "vesmir/"],
+    ["vesmir", "astronomy", "en/vesmir/"],
     ["portfolio", "portfolio", "en/portfolio/"],
     ["statistiky", "statistics", "statistiky/"],
   ] : [
@@ -15,6 +15,13 @@
     ["statistiky", "statistiky", "statistiky/"],
   ];
   const alternate = (lang) => document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`)?.href;
+
+  // Přepnutí na tutéž stránku v druhém jazyce zachová místo v adrese (#podminky).
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.(".lang-switch a, .site-menu-jazyk a");
+    const target = link && alternate(link.hreflang);
+    if (target && link.pathname === new URL(target).pathname) link.hash = location.hash;
+  }, true);
 
   document.querySelectorAll(".site-logo").forEach((logo, index) => {
     const root = new URL(logo.getAttribute("href"), document.baseURI);

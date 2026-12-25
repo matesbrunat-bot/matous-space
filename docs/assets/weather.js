@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  const { english, locale, L, plural } = window.AtlasLanguage;
   const DEFAULT_TIME_ZONE = "Europe/Prague";
   const FORECAST_DAYS = 6;
   const CACHE_TTL = 20 * 60 * 1000;
@@ -10,13 +11,13 @@
     minLongitude: 12.0,
     maxLongitude: 18.9,
   };
-  const OUTSIDE_CZECH_MESSAGE = "Souřadnice jsou mimo podporovanou oblast předpovědi pro Česko.";
+  const OUTSIDE_CZECH_MESSAGE = L("Souřadnice jsou mimo podporovanou oblast předpovědi pro Česko.", "These coordinates are outside the area covered by the forecast (Czechia only).");
   const MODEL_LIST = [
-    { key: "chmi_aladin_cz_1km", label: "ALADIN CZ", detail: "1 km · 3 dny" },
-    { key: "dwd_icon_seamless", label: "ICON", detail: "2–11 km · 7 dní" },
-    { key: "dmi_harmonie_arome_europe", label: "HARMONIE", detail: "2 km · 2,5 dne" },
-    { key: "ecmwf_ifs", label: "ECMWF IFS", detail: "9 km · 15 dní" },
-    { key: "ncep_gfs_seamless", label: "GFS", detail: "13 km · 16 dní" },
+    { key: "chmi_aladin_cz_1km", label: "ALADIN CZ", detail: L("1 km · 3 dny", "1 km · 3 days") },
+    { key: "dwd_icon_seamless", label: "ICON", detail: L("2–11 km · 7 dní", "2–11 km · 7 days") },
+    { key: "dmi_harmonie_arome_europe", label: "HARMONIE", detail: L("2 km · 2,5 dne", "2 km · 2.5 days") },
+    { key: "ecmwf_ifs", label: "ECMWF IFS", detail: L("9 km · 15 dní", "9 km · 15 days") },
+    { key: "ncep_gfs_seamless", label: "GFS", detail: L("13 km · 16 dní", "13 km · 16 days") },
   ];
   const MODEL_GROUPS = [
     MODEL_LIST.map((model) => model.key),
@@ -40,21 +41,21 @@
     "wind_gusts_10m",
   ];
   const MODEL_METRICS = {
-    condition: { label: "Stav počasí" },
-    cloud: { label: "Oblačnost celkem" },
-    cloudLow: { label: "Nízká oblačnost" },
-    cloudMid: { label: "Střední oblačnost" },
-    cloudHigh: { label: "Vysoká oblačnost" },
-    precipitation: { label: "Srážky" },
-    fogRisk: { label: "Mlha" },
-    visibility: { label: "Dohlednost" },
-    temperature: { label: "Teplota" },
-    apparentTemperature: { label: "Pocitová teplota" },
-    humidity: { label: "Vlhkost" },
-    dewPoint: { label: "Rosný bod" },
-    dewGap: { label: "Odstup od rosného bodu" },
-    wind: { label: "Rychlost větru" },
-    gust: { label: "Nárazy větru" },
+    condition: { label: L("Stav počasí", "Weather") },
+    cloud: { label: L("Oblačnost celkem", "Total cloud cover") },
+    cloudLow: { label: L("Nízká oblačnost", "Low cloud") },
+    cloudMid: { label: L("Střední oblačnost", "Mid-level cloud") },
+    cloudHigh: { label: L("Vysoká oblačnost", "High cloud") },
+    precipitation: { label: L("Srážky", "Precipitation") },
+    fogRisk: { label: L("Mlha", "Fog") },
+    visibility: { label: L("Dohlednost", "Visibility") },
+    temperature: { label: L("Teplota", "Temperature") },
+    apparentTemperature: { label: L("Pocitová teplota", "Feels-like temperature") },
+    humidity: { label: L("Vlhkost", "Humidity") },
+    dewPoint: { label: L("Rosný bod", "Dew point") },
+    dewGap: { label: L("Odstup od rosného bodu", "Gap above dew point") },
+    wind: { label: L("Rychlost větru", "Wind speed") },
+    gust: { label: L("Nárazy větru", "Wind gusts") },
   };
   const MODEL_METRIC_ORDER = {
     astronomy: [
@@ -68,64 +69,64 @@
   };
   const MODEL_METRIC_GUIDES = {
     condition: {
-      term: "Stav počasí",
-      description: "Kategorie jako jasno, polojasno, zataženo, mlha nebo déšť vychází z WMO kódu a hodnot konkrétního modelu.",
+      term: L("Stav počasí", "Weather"),
+      description: L("Kategorie jako jasno, polojasno, zataženo, mlha nebo déšť vychází z WMO kódu a hodnot konkrétního modelu.", "Categories such as clear, partly cloudy, overcast, fog or rain come from the WMO weather code and the values of each model."),
     },
     cloud: {
-      term: "Oblačnost celkem (%)",
-      description: "Podíl oblohy zakrytý mraky: 0 % znamená jasno, 100 % úplně zataženo. N / S / V jsou nízká, střední a vysoká vrstva; vrstvy se mohou překrývat a nesčítají se.",
+      term: L("Oblačnost celkem (%)", "Total cloud cover (%)"),
+      description: L("Podíl oblohy zakrytý mraky: 0 % znamená jasno, 100 % úplně zataženo. Trojice menších čísel je nízká / střední / vysoká vrstva v %; vrstvy se mohou překrývat a nesčítají se.", "Share of the sky covered by cloud: 0% is clear, 100% fully overcast. The three smaller numbers are the low / mid / high layers in %; layers can overlap and do not add up."),
     },
     cloudLow: {
-      term: "Nízká oblačnost (%)",
-      description: "Podíl oblohy zakrytý nízkými mraky. Jde o pokrytí oblohy, nikoli pravděpodobnost výskytu mraků.",
+      term: L("Nízká oblačnost (%)", "Low cloud (%)"),
+      description: L("Podíl oblohy zakrytý nízkými mraky. Jde o pokrytí oblohy, nikoli pravděpodobnost výskytu mraků.", "Share of the sky covered by low cloud. This is sky coverage, not the chance of cloud."),
     },
     cloudMid: {
-      term: "Střední oblačnost (%)",
-      description: "Podíl oblohy zakrytý mraky ve střední výškové vrstvě. Vrstvy oblačnosti se mohou překrývat.",
+      term: L("Střední oblačnost (%)", "Mid-level cloud (%)"),
+      description: L("Podíl oblohy zakrytý mraky ve střední výškové vrstvě. Vrstvy oblačnosti se mohou překrývat.", "Share of the sky covered by cloud at middle heights. Cloud layers can overlap."),
     },
     cloudHigh: {
-      term: "Vysoká oblačnost (%)",
-      description: "Podíl oblohy zakrytý vysokými mraky. I tenká vysoká oblačnost může výrazně zhoršit astronomické snímání.",
+      term: L("Vysoká oblačnost (%)", "High cloud (%)"),
+      description: L("Podíl oblohy zakrytý vysokými mraky. I tenká vysoká oblačnost může výrazně zhoršit astronomické snímání.", "Share of the sky covered by high cloud. Even thin high cloud can badly affect astrophotography."),
     },
     precipitation: {
-      term: "Srážky (mm)",
-      description: "Úhrn vody za danou hodinu. 1 mm odpovídá jednomu litru vody na metr čtvereční; nejde o procentní pravděpodobnost deště.",
+      term: L("Srážky (mm)", "Precipitation (mm)"),
+      description: L("Úhrn vody za danou hodinu. 1 mm odpovídá jednomu litru vody na metr čtvereční; nejde o procentní pravděpodobnost deště.", "Amount of water in the given hour. 1 mm equals one litre per square metre; it is not a percentage chance of rain."),
     },
     fogRisk: {
-      term: "Mlha",
-      description: "Slovní riziko odvozené z oblačnosti u země a meteorologické dohlednosti. Není to procentní pravděpodobnost.",
+      term: L("Mlha", "Fog"),
+      description: L("Slovní riziko odvozené z oblačnosti u země a meteorologické dohlednosti. Není to procentní pravděpodobnost.", "Risk in words, derived from cloud at ground level and visibility. It is not a percentage chance."),
     },
     visibility: {
-      term: "Dohlednost (m / km)",
-      description: "Odhad vodorovné meteorologické dohlednosti. Vyšší hodnota je lepší; nízká může znamenat mlhu, opar nebo srážky.",
+      term: L("Dohlednost (m / km)", "Visibility (m / km)"),
+      description: L("Odhad vodorovné meteorologické dohlednosti. Vyšší hodnota je lepší; nízká může znamenat mlhu, opar nebo srážky.", "Estimated horizontal visibility. Higher is better; a low value can mean fog, mist or precipitation."),
     },
     temperature: {
-      term: "Teplota (°C)",
-      description: "Předpovězená teplota vzduchu ve výšce 2 m pro danou hodinu a konkrétní model.",
+      term: L("Teplota (°C)", "Temperature (°C)"),
+      description: L("Předpovězená teplota vzduchu ve výšce 2 m pro danou hodinu a konkrétní model.", "Air temperature 2 m above ground forecast by each model for the given hour."),
     },
     apparentTemperature: {
-      term: "Pocitová teplota (°C)",
-      description: "Vnímaná teplota kombinující skutečnou teplotu, vítr, vlhkost a sluneční záření.",
+      term: L("Pocitová teplota (°C)", "Feels-like temperature (°C)"),
+      description: L("Vnímaná teplota kombinující skutečnou teplotu, vítr, vlhkost a sluneční záření.", "How warm it feels, combining actual temperature, wind, humidity and sunshine."),
     },
     humidity: {
-      term: "Relativní vlhkost (%)",
-      description: "Nasycení vzduchu vodní párou při aktuální teplotě. 100 % znamená nasycený vzduch a vysoké riziko kondenzace.",
+      term: L("Relativní vlhkost (%)", "Relative humidity (%)"),
+      description: L("Nasycení vzduchu vodní párou při aktuální teplotě. 100 % znamená nasycený vzduch a vysoké riziko kondenzace.", "How close the air is to holding all the water vapour it can at its current temperature. 100% means saturated air and a high risk of condensation."),
     },
     dewPoint: {
-      term: "Rosný bod (°C)",
-      description: "Teplota, při které začne vodní pára kondenzovat. Čím blíže je skutečné teplotě, tím větší je riziko rosy nebo mlhy.",
+      term: L("Rosný bod (°C)", "Dew point (°C)"),
+      description: L("Teplota, při které začne vodní pára kondenzovat. Čím blíže je skutečné teplotě, tím větší je riziko rosy nebo mlhy.", "Temperature at which water vapour starts to condense. The closer it is to the actual temperature, the higher the risk of dew or fog."),
     },
     dewGap: {
-      term: "Odstup od rosného bodu (+°C)",
-      description: "Rozdíl teploty vzduchu a rosného bodu. 0–2 °C znamená vysoké riziko rosy, 2–4 °C opatrnost a nad 4 °C obvykle nižší riziko.",
+      term: L("Odstup od rosného bodu (+°C)", "Gap above dew point (+°C)"),
+      description: L("Rozdíl teploty vzduchu a rosného bodu. 0–2 °C znamená vysoké riziko rosy, 2–4 °C opatrnost a nad 4 °C obvykle nižší riziko.", "Difference between air temperature and dew point. 0–2 °C means a high risk of dew, 2–4 °C calls for caution, and above 4 °C the risk is usually lower."),
     },
     wind: {
-      term: "Vítr (km/h)",
-      description: "Průměrná rychlost větru ve výšce 10 m. Nižší hodnota znamená klidnější podmínky pro teleskop a stativ.",
+      term: L("Vítr (km/h)", "Wind (km/h)"),
+      description: L("Průměrná rychlost větru ve výšce 10 m. Nižší hodnota znamená klidnější podmínky pro teleskop a stativ.", "Average wind speed 10 m above ground. Lower values mean calmer conditions for a telescope and tripod."),
     },
     gust: {
-      term: "Nárazy (km/h)",
-      description: "Krátkodobé maximum větru ve výšce 10 m. Silný náraz může rozhýbat sestavu, i když je průměrný vítr slabý.",
+      term: L("Nárazy (km/h)", "Gusts (km/h)"),
+      description: L("Krátkodobé maximum větru ve výšce 10 m. Silný náraz může rozhýbat sestavu, i když je průměrný vítr slabý.", "Short peaks of wind 10 m above ground. A strong gust can shake your setup even when the average wind is light."),
     },
   };
   const COLORS = {
@@ -140,7 +141,7 @@
   };
 
   const locationManager = window.AstroLocation;
-  const places = locationManager?.presets || [{ id: "praha", name: "Praha", lat: 50.0755, lon: 14.4378 }];
+  const places = locationManager?.presets || [{ id: "praha", name: L("Praha", "Prague"), lat: 50.0755, lon: 14.4378 }];
 
   const forecastState = {
     placeId: locationManager?.getSelectedId() || "praha",
@@ -160,6 +161,7 @@
     requestId: 0,
     controller: null,
     outsideCoverage: false,
+    matrixPositionKey: null,
   };
 
   const forecastElements = {};
@@ -170,8 +172,11 @@
     cacheForecastElements();
     setupViewTabs();
     setupForecastControls();
+    setupStaleForecastRefresh();
     forecastState.outsideCoverage = !isWithinCzechWeatherArea(getSelectedPlace());
     rebuildNightKeys();
+    applyViewFromAddress();
+    window.addEventListener("popstate", applyViewFromAddress);
     renderForecast();
     loadForecast();
   }
@@ -179,10 +184,11 @@
   function cacheForecastElements() {
     forecastElements.atlasView = document.querySelector("#atlasView");
     forecastElements.forecastView = document.querySelector("#forecastView");
-    forecastElements.atlasControls = document.querySelector("[data-atlas-controls]");
     forecastElements.kicker = document.querySelector("#forecastKicker");
     forecastElements.title = document.querySelector("#forecastTitle");
     forecastElements.placeSelect = document.querySelector("#forecastPlaceSelect");
+    forecastElements.editPlaceButton = document.querySelector("#forecastEditPlaceButton");
+    forecastElements.refreshNote = document.querySelector("#forecastRefreshNote");
     forecastElements.coordinateEditor = document.querySelector("#forecastCoordinateEditor");
     forecastElements.placeNameInput = document.querySelector("#forecastPlaceNameInput");
     forecastElements.latitudeInput = document.querySelector("#forecastLatitudeInput");
@@ -206,37 +212,95 @@
     forecastElements.moonLabel = document.querySelector("#forecastMoonLabel");
     forecastElements.status = document.querySelector("#forecastStatus");
     forecastElements.matrix = document.querySelector("#forecastMatrix");
+    forecastElements.matrixScroll = document.querySelector(".forecast-matrix-scroll");
     forecastElements.updated = document.querySelector("#forecastUpdated");
     forecastElements.modelMetricControl = document.querySelector("#forecastModelMetricControl");
     forecastElements.modelMetric = document.querySelector("#forecastModelMetric");
+    forecastElements.modelMetricNote = document.querySelector("#forecastModelMetricNote");
     forecastElements.readingGuide = document.querySelector("#forecastReadingGuide");
     forecastElements.guideSummary = document.querySelector("#forecastGuideSummary");
     forecastElements.guideContent = document.querySelector("#forecastGuideContent");
-    forecastElements.readingGuide.open = !window.matchMedia("(max-width: 720px)").matches;
   }
 
   function setupViewTabs() {
     document.querySelectorAll("[data-view-target]").forEach((button) => {
-      button.addEventListener("click", () => activateView(button.dataset.viewTarget));
+      button.addEventListener("click", () => {
+        const view = button.dataset.viewTarget;
+        if (view === currentView()) return;
+        window.history.pushState(null, "", viewAddress(view));
+        activateView(view);
+      });
     });
+  }
+
+  function currentView() {
+    return forecastElements.forecastView.hidden ? "atlas" : "forecast";
+  }
+
+  // Stránka má <base href="../">, samotný „#podminky“ by proto vedl na rozcestník.
+  function viewAddress(view) {
+    const hash = view !== "forecast" ? "" : forecastState.kind === "general" ? "#podminky-obecna" : "#podminky";
+    return window.location.pathname + window.location.search + hash;
+  }
+
+  function applyViewFromAddress() {
+    const hash = window.location.hash;
+    const view = hash === "#podminky" || hash === "#podminky-obecna" ? "forecast" : "atlas";
+    if (view === "forecast") setForecastKind(hash === "#podminky-obecna" ? "general" : "astronomy");
+    if (view !== currentView()) activateView(view);
+    else if (view === "forecast") renderForecast();
   }
 
   function activateView(view) {
     const showForecast = view === "forecast";
     forecastElements.atlasView.hidden = showForecast;
     forecastElements.forecastView.hidden = !showForecast;
-    forecastElements.atlasControls.classList.toggle("is-hidden", showForecast);
     document.querySelectorAll("[data-view-target]").forEach((button) => {
       const active = button.dataset.viewTarget === view;
       button.classList.toggle("is-active", active);
-      button.setAttribute("aria-selected", String(active));
+      if (active) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
     });
+    window.dispatchEvent(new CustomEvent("astroatlas:viewchange", { detail: { view } }));
     if (showForecast) {
+      forecastState.matrixPositionKey = null;
       rebuildNightKeys();
       renderForecast();
+      refreshStaleForecast();
     } else {
       window.dispatchEvent(new Event("resize"));
     }
+  }
+
+  function setupStaleForecastRefresh() {
+    const handleReturn = () => {
+      if (!document.hidden && currentView() === "forecast") refreshStaleForecast();
+    };
+    document.addEventListener("visibilitychange", handleReturn);
+    window.addEventListener("focus", handleReturn);
+  }
+
+  function refreshStaleForecast() {
+    if (forecastState.loading) return;
+    const age = forecastState.fetchedAt ? Date.now() - forecastState.fetchedAt.getTime() : null;
+    const outdated = forecastState.forecast ? age > CACHE_TTL : Boolean(forecastState.error);
+    if (!outdated) return;
+    forecastState.matrixPositionKey = null;
+    rebuildNightKeys();
+    renderForecast();
+    loadForecast();
+  }
+
+  function setForecastKind(kind) {
+    if (kind === forecastState.kind) return;
+    forecastState.kind = kind;
+    rebuildNightKeys();
+    document.querySelectorAll("[data-forecast-kind]").forEach((item) => {
+      const active = item.dataset.forecastKind === kind;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    syncForecastModelMetricControl();
   }
 
   function setupForecastControls() {
@@ -245,6 +309,7 @@
     forecastElements.placeSelect.addEventListener("change", handleForecastPlaceSelection);
     forecastElements.applyCoordinatesButton.addEventListener("click", applyForecastCoordinates);
     forecastElements.deletePlaceButton.addEventListener("click", deleteForecastPlace);
+    forecastElements.editPlaceButton.addEventListener("click", toggleForecastPlaceEditor);
     for (const input of [forecastElements.placeNameInput, forecastElements.latitudeInput, forecastElements.longitudeInput]) {
       input.addEventListener("keydown", (event) => {
         if (event.key === "Enter") applyForecastCoordinates();
@@ -257,15 +322,8 @@
 
     document.querySelectorAll("[data-forecast-kind]").forEach((button) => {
       button.addEventListener("click", () => {
-        forecastState.kind = button.dataset.forecastKind;
-        forecastState.nightIndex = 0;
-        rebuildNightKeys();
-        document.querySelectorAll("[data-forecast-kind]").forEach((item) => {
-          const active = item.dataset.forecastKind === forecastState.kind;
-          item.classList.toggle("is-active", active);
-          item.setAttribute("aria-selected", String(active));
-        });
-        syncForecastModelMetricControl();
+        setForecastKind(button.dataset.forecastKind);
+        window.history.replaceState(null, "", viewAddress("forecast"));
         renderForecast();
       });
     });
@@ -284,10 +342,15 @@
     });
     forecastElements.modelMetric.addEventListener("change", () => {
       forecastState.modelMetricByKind[forecastState.kind] = forecastElements.modelMetric.value;
+      syncForecastModelMetricNote();
       renderForecastReadingGuide();
       renderForecastMatrix(getSelectedNight());
     });
     syncForecastModelMetricControl();
+  }
+
+  function syncForecastModelMetricNote() {
+    forecastElements.modelMetricNote.hidden = forecastState.modelMetricByKind[forecastState.kind] !== "cloud";
   }
 
   function syncForecastModelMetricControl() {
@@ -302,6 +365,7 @@
       forecastElements.modelMetric.append(option);
     }
     forecastElements.modelMetric.value = selectedMetric;
+    syncForecastModelMetricNote();
     renderForecastReadingGuide();
   }
 
@@ -312,16 +376,16 @@
       ? modelForecastGuideItems(metricKey)
       : summaryForecastGuideItems();
     forecastElements.guideSummary.textContent = modelView
-      ? `${MODEL_METRICS[metricKey].label} · samostatné hodnoty pěti modelů`
+      ? L(`${MODEL_METRICS[metricKey].label} · samostatné hodnoty pěti modelů`, `${MODEL_METRICS[metricKey].label} · separate values from five models`)
       : forecastState.kind === "general"
-        ? "Souhrn pěti modelů pro běžné počasí"
-        : "Souhrn pěti modelů a astronomických výpočtů";
+        ? L("Souhrn pěti modelů pro běžné počasí", "Summary of five models for everyday weather")
+        : L("Souhrn pěti modelů a astronomických výpočtů", "Summary of five models and astronomical calculations");
 
     const intro = document.createElement("p");
     intro.className = "forecast-guide-intro";
     intro.textContent = modelView
-      ? "Každý řádek je jeden předpovědní model a každý sloupec jedna hodina. Hodnoty v této tabulce se mezi modely neprůměrují."
-      : "Každý sloupec představuje jednu hodinu. Souhrn kombinuje dostupné modely tak, aby ukázal typickou hodnotu i rizikovější odchylky.";
+      ? L("Každý řádek je jeden předpovědní model a každý sloupec jedna hodina. Hodnoty v této tabulce se mezi modely neprůměrují.", "Each row is one forecast model and each column is one hour. Values in this table are not averaged across models.")
+      : L("Každý sloupec představuje jednu hodinu. Souhrn kombinuje dostupné modely tak, aby ukázal typickou hodnotu i rizikovější odchylky.", "Each column is one hour. The summary combines the available models to show both the typical value and the riskier outliers.");
 
     const terms = document.createElement("dl");
     terms.className = "forecast-guide-grid";
@@ -337,7 +401,7 @@
 
     const colors = document.createElement("div");
     colors.className = "forecast-guide-colors";
-    colors.setAttribute("aria-label", "Význam barev");
+    colors.setAttribute("aria-label", L("Význam barev", "Colour key"));
     for (const [className, label] of forecastColorGuide(metricKey, modelView)) {
       const item = document.createElement("span");
       const swatch = document.createElement("i");
@@ -353,34 +417,34 @@
   function summaryForecastGuideItems() {
     const common = [
       {
-        term: "x/5 modelů",
-        description: "Počet modelů, které daný jev předpovídají. Například 3/5 znamená shodu tří modelů, nikoli 60% pravděpodobnost.",
+        term: L("x/5 modelů", "x/5 models"),
+        description: L("Počet modelů, které daný jev předpovídají. Například 3/5 znamená shodu tří modelů, nikoli 60% pravděpodobnost.", "How many models forecast it. For example, 3/5 means three models agree, not a 60% chance."),
       },
       {
-        term: "± rozptyl",
-        description: "Polovina rozdílu mezi nejnižší a nejvyšší předpovědí modelů. Není to statistická chyba ani interval spolehlivosti.",
+        term: L("± rozptyl", "± spread"),
+        description: L("Polovina rozdílu mezi nejnižší a nejvyšší předpovědí modelů. Není to statistická chyba ani interval spolehlivosti.", "Half the difference between the lowest and highest model forecast. It is not a statistical error or a confidence interval."),
       },
     ];
     if (forecastState.kind === "general") {
       return [
-        { term: "Počasí", description: "Nejčastější stav mezi dostupnými modely; údaj x/5 ukazuje, kolik modelů se na něm shoduje." },
-        { term: "Teplota / Pocitová", description: "Medián dostupných modelů v °C. Pocitová teplota navíc zohledňuje vítr, vlhkost a sluneční záření." },
-        { term: "Srážky", description: "Nejvyšší hodinový úhrn z dostupných modelů v mm a počet modelů, které srážky očekávají." },
-        { term: "Mraky (%) · N / S / V", description: "Medián pokrytí oblohy. N = nízká, S = střední a V = vysoká oblačnost; vrstvy se nesčítají." },
-        { term: "Vítr / náraz", description: "Typická rychlost větru v km/h a nejsilnější náraz, který ukazuje některý z modelů." },
-        { term: "Vlhkost (%)", description: "Medián relativní vlhkosti. Hodnoty blízko 100 % znamenají téměř nasycený vzduch." },
+        { term: L("Počasí", "Weather"), description: L("Nejčastější stav mezi dostupnými modely; údaj x/5 ukazuje, kolik modelů se na něm shoduje.", "The most common weather among the available models; x/5 shows how many of them agree.") },
+        { term: L("Teplota / Pocitová", "Temperature / Feels like"), description: L("Medián dostupných modelů v °C. Pocitová teplota navíc zohledňuje vítr, vlhkost a sluneční záření.", "Median of the available models in °C. Feels-like temperature also takes wind, humidity and sunshine into account.") },
+        { term: L("Srážky", "Precipitation"), description: L("Nejvyšší hodinový úhrn z dostupných modelů v mm a počet modelů, které srážky očekávají.", "Highest hourly amount from the available models in mm, and how many models expect precipitation.") },
+        { term: L("Mraky (%)", "Cloud (%)"), description: L("Medián pokrytí oblohy. Trojice menších čísel je nízká / střední / vysoká oblačnost v %; vrstvy se nesčítají.", "Median sky coverage. The three smaller numbers are low / mid / high cloud in %; the layers do not add up.") },
+        { term: L("Vítr / náraz", "Wind / gusts"), description: L("Typická rychlost větru v km/h a nejsilnější náraz, který ukazuje některý z modelů.", "Typical wind speed in km/h and the strongest gust shown by any of the models.") },
+        { term: L("Vlhkost (%)", "Humidity (%)"), description: L("Medián relativní vlhkosti. Hodnoty blízko 100 % znamenají téměř nasycený vzduch.", "Median relative humidity. Values close to 100% mean the air is almost saturated.") },
         ...common,
       ];
     }
     return [
-      { term: "Mraky (%) · N / S / V", description: "Medián pokrytí oblohy. 0 % je jasno a 100 % zataženo; N = nízká, S = střední a V = vysoká vrstva." },
-      { term: "Déšť (mm)", description: "Nejvyšší hodinový úhrn z dostupných modelů a počet modelů, které srážky očekávají." },
-      { term: "Mlha", description: "Nejvyšší odvozené riziko a nejhorší dohlednost z dostupných modelů; nejde o procentní pravděpodobnost." },
-      { term: "Rosa (+°C)", description: "Medián odstupu teploty od rosného bodu. Čím menší číslo, tím vyšší riziko kondenzace na optice." },
-      { term: "Vítr / náraz", description: "Typická rychlost větru v km/h a nejsilnější náraz, který ukazuje některý z modelů." },
-      { term: "Tma", description: "Vypočtená poloha Slunce: civilní pod −6°, nautická pod −12° a astronomická tma pod −18°. Nejde o předpovědní model." },
-      { term: "Měsíc (%) / výška", description: "Procento osvětlené části měsíčního kotouče a výška ve stupních nad obzorem. Jde o astronomický výpočet." },
-      { term: "Hodnocení hodiny", description: "Slabé, smíšené, dobré nebo výborné spojuje mraky, déšť, mlhu, rosu, vítr, tmu a Měsíc." },
+      { term: L("Mraky (%)", "Cloud (%)"), description: L("Medián pokrytí oblohy. 0 % je jasno a 100 % zataženo; trojice menších čísel je nízká / střední / vysoká vrstva v %.", "Median sky coverage. 0% is clear and 100% overcast; the three smaller numbers are the low / mid / high layers in %.") },
+      { term: L("Déšť (mm)", "Rain (mm)"), description: L("Nejvyšší hodinový úhrn z dostupných modelů a počet modelů, které srážky očekávají.", "Highest hourly amount from the available models, and how many models expect precipitation.") },
+      { term: L("Mlha", "Fog"), description: L("Nejvyšší odvozené riziko a nejhorší dohlednost z dostupných modelů; nejde o procentní pravděpodobnost.", "Highest derived risk and worst visibility among the available models; it is not a percentage chance.") },
+      { term: L("Rosa (+°C)", "Dew (+°C)"), description: L("Medián odstupu teploty od rosného bodu. Čím menší číslo, tím vyšší riziko kondenzace na optice.", "Median gap between temperature and dew point. The smaller the number, the higher the risk of condensation on your optics.") },
+      { term: L("Vítr / náraz", "Wind / gusts"), description: L("Typická rychlost větru v km/h a nejsilnější náraz, který ukazuje některý z modelů.", "Typical wind speed in km/h and the strongest gust shown by any of the models.") },
+      { term: L("Tma", "Darkness"), description: L("Vypočtená poloha Slunce: civilní pod −6°, nautická pod −12° a astronomická tma pod −18°. Nejde o předpovědní model.", "Calculated position of the Sun: civil twilight below −6°, nautical below −12° and astronomical darkness below −18°. It is not a forecast model.") },
+      { term: L("Měsíc (%) / výška", "Moon (%) / altitude"), description: L("Procento osvětlené části měsíčního kotouče a výška ve stupních nad obzorem. Jde o astronomický výpočet.", "Lit share of the Moon’s disc in % and its altitude in degrees above the horizon. This is an astronomical calculation.") },
+      { term: L("Hodnocení hodiny", "Hour rating"), description: L("Nevhodné, slabé, proměnlivé, dobré nebo výborné spojuje mraky, déšť, mlhu, rosu, vítr, tmu a Měsíc.", "Unsuitable, poor, mixed, good or excellent, combining cloud, rain, fog, dew, wind, darkness and the Moon.") },
       ...common,
     ];
   }
@@ -389,12 +453,12 @@
     return [
       MODEL_METRIC_GUIDES[metricKey],
       {
-        term: "Pět modelů",
-        description: "ALADIN CZ (ČHMÚ), ICON (DWD), HARMONIE (DMI), IFS (ECMWF) a GFS (NOAA). Rozlišení a délka výhledu jsou uvedeny pod názvem modelu.",
+        term: L("Pět modelů", "Five models"),
+        description: L("ALADIN CZ (ČHMÚ), ICON (DWD), HARMONIE (DMI), IFS (ECMWF) a GFS (NOAA). Rozlišení a délka výhledu jsou uvedeny pod názvem modelu.", "ALADIN CZ (CHMI), ICON (DWD), HARMONIE (DMI), IFS (ECMWF) and GFS (NOAA). Resolution and forecast length are shown below each model name."),
       },
       {
-        term: "mimo výhled",
-        description: "Model pro danou hodinu neposkytl hodnotu, obvykle kvůli kratší délce své předpovědi. Nula by zde byla zavádějící.",
+        term: L("mimo výhled", "out of range"),
+        description: L("Model pro danou hodinu neposkytl hodnotu, obvykle kvůli kratší délce své předpovědi. Nula by zde byla zavádějící.", "The model gave no value for that hour, usually because its forecast is shorter. A zero here would be misleading."),
       },
     ];
   }
@@ -403,40 +467,40 @@
     const temperatureMetrics = ["temperature", "apparentTemperature", "dewPoint"];
     if (modelView && temperatureMetrics.includes(metricKey)) {
       return [
-        ["is-cold", "chladno"],
-        ["is-good", "mírná teplota"],
-        ["is-fair", "teplo"],
-        ["is-poor", "horko"],
+        ["is-cold", L("chladno", "cold")],
+        ["is-good", L("mírná teplota", "mild")],
+        ["is-fair", L("teplo", "warm")],
+        ["is-poor", L("horko", "hot")],
       ];
     }
     if (modelView && metricKey === "dewGap") {
       return [
-        ["is-excellent", "nízké riziko rosy"],
-        ["is-fair", "pozor na rosu"],
-        ["is-poor", "vysoké riziko rosy"],
+        ["is-excellent", L("nízké riziko rosy", "low dew risk")],
+        ["is-fair", L("pozor na rosu", "watch for dew")],
+        ["is-poor", L("vysoké riziko rosy", "high dew risk")],
       ];
     }
     if (modelView && metricKey === "humidity") {
       return [
-        ["is-good", "běžná vlhkost"],
-        ["is-fair", "vlhko"],
-        ["is-poor", "velmi vlhko"],
+        ["is-good", L("běžná vlhkost", "normal humidity")],
+        ["is-fair", L("vlhko", "humid")],
+        ["is-poor", L("velmi vlhko", "very humid")],
       ];
     }
     if (modelView) {
       return [
-        ["is-excellent", "příznivé / jasno"],
-        ["is-good", "dobré / mírné"],
-        ["is-fair", "pozor"],
-        ["is-poor", "nepříznivé"],
+        ["is-excellent", L("příznivé / jasno", "favourable / clear")],
+        ["is-good", L("dobré / mírné", "good / moderate")],
+        ["is-fair", L("pozor", "caution")],
+        ["is-poor", L("nepříznivé", "unfavourable")],
       ];
     }
     return [
-      ["is-excellent", "příznivé / jasno"],
-      ["is-good", "dobré / mírné"],
-      ["is-fair", "pozor"],
-      ["is-poor", "nepříznivé"],
-      ["is-dark", "astronomická tma nebo chlad"],
+      ["is-excellent", L("příznivé / jasno", "favourable / clear")],
+      ["is-good", L("dobré / mírné", "good / moderate")],
+      ["is-fair", L("pozor", "caution")],
+      ["is-poor", L("nepříznivé", "unfavourable")],
+      ["is-dark", L("astronomická tma nebo chlad", "astronomical darkness or cold")],
     ];
   }
 
@@ -455,12 +519,12 @@
       const savedPlaces = locationManager.getSavedPlaces();
       if (savedPlaces.length) {
         const group = document.createElement("optgroup");
-        group.label = "Moje místa";
+        group.label = L("Moje místa", "My places");
         for (const place of savedPlaces) {
           const option = document.createElement("option");
           const supported = isWithinCzechWeatherArea(place);
           option.value = place.id;
-          option.textContent = supported ? place.name : `${place.name} · mimo Česko`;
+          option.textContent = supported ? place.name : L(`${place.name} · mimo Česko`, `${place.name} · outside Czechia`);
           option.disabled = !supported;
           group.append(option);
         }
@@ -485,6 +549,7 @@
   function showForecastPlaceEditor(place, id) {
     forecastPlaceEditorId = id;
     forecastElements.coordinateEditor.hidden = false;
+    forecastElements.editPlaceButton.setAttribute("aria-expanded", "true");
     fillForecastCoordinateInputs(place);
     if (id === locationManager.customId) forecastElements.placeNameInput.value = "";
     forecastElements.deletePlaceButton.hidden = id === locationManager.customId;
@@ -497,15 +562,27 @@
     forecastElements.placeSelect.value = forecastState.placeId;
     const saved = locationManager?.getSavedPlaces().find((place) => place.id === forecastState.placeId);
     forecastPlaceEditorId = saved?.id || null;
-    forecastElements.coordinateEditor.hidden = !saved;
+    forecastElements.coordinateEditor.hidden = true;
+    forecastElements.coordinateError.textContent = "";
+    forecastElements.editPlaceButton.hidden = !saved;
+    forecastElements.editPlaceButton.setAttribute("aria-expanded", "false");
     forecastElements.deletePlaceButton.hidden = !saved;
     forecastElements.placeCount.textContent = `${locationManager?.getSavedPlaces().length || 0}/${locationManager?.limit || 50}`;
     if (saved) fillForecastCoordinateInputs(saved);
   }
 
+  function toggleForecastPlaceEditor() {
+    if (forecastElements.coordinateEditor.hidden) {
+      showForecastPlaceEditor(getSelectedPlace(), forecastState.placeId);
+    } else {
+      syncForecastLocationControls();
+    }
+  }
+
   function handleForecastPlaceSelection() {
     forecastElements.coordinateError.textContent = "";
     if (forecastElements.placeSelect.value === locationManager?.customId) {
+      forecastElements.editPlaceButton.hidden = true;
       showForecastPlaceEditor(getSelectedPlace(), locationManager.customId);
       return;
     }
@@ -536,13 +613,13 @@
       "forecast",
     );
     forecastElements.coordinateError.textContent = result.error || "";
-    if (result.place) showForecastPlaceEditor(result.place, result.place.id);
+    if (result.place) forecastElements.editPlaceButton.focus({ preventScroll: true });
   }
 
   function deleteForecastPlace() {
     if (!locationManager?.isSavedId(forecastPlaceEditorId)) return;
     const place = locationManager.getPlace(forecastPlaceEditorId);
-    if (!window.confirm(`Smazat uložené místo „${place.name}“?`)) return;
+    if (!window.confirm(L(`Smazat uložené místo „${place.name}“?`, `Delete the saved place “${place.name}”?`))) return;
     const result = locationManager.deletePlace(forecastPlaceEditorId, "forecast");
     forecastElements.coordinateError.textContent = result.error || "";
   }
@@ -552,6 +629,7 @@
     forecastState.timeZone = getSelectedPlace().timeZone || DEFAULT_TIME_ZONE;
     forecastState.forecast = null;
     forecastState.error = null;
+    forecastState.fetchedAt = null;
     forecastState.nightIndex = 0;
     forecastState.outsideCoverage = !isWithinCzechWeatherArea(getSelectedPlace());
     syncForecastLocationControls();
@@ -577,8 +655,9 @@
     const today = dateKeyAtLocation(now);
     const first = forecastState.kind === "astronomy" && sunAltitudeAt(now, getSelectedPlace()) < -0.833
       ? nightKeyForDate(now) : today;
+    const chosenKey = forecastState.nightIndex > 0 ? forecastState.nightKeys[forecastState.nightIndex] : null;
     forecastState.nightKeys = Array.from({ length: 5 }, (_, index) => addDaysToKey(first, index));
-    forecastState.nightIndex = clamp(forecastState.nightIndex, 0, forecastState.nightKeys.length - 1);
+    forecastState.nightIndex = Math.max(0, forecastState.nightKeys.indexOf(chosenKey));
   }
 
   async function loadForecast(force = false, replaceActive = false) {
@@ -613,6 +692,8 @@
     forecastState.loading = true;
     forecastState.error = null;
     updateForecastLoading();
+    if (forecastState.forecast) renderForecastRefreshNote();
+    else renderForecast();
 
     const params = new URLSearchParams({
       latitude: String(place.lat),
@@ -639,8 +720,8 @@
       rebuildNightKeys();
     } catch (error) {
       if (requestId !== forecastState.requestId) return;
+      // Dosavadní předpověď je pro stejné místo, proto zůstává. renderForecast k ní připíše upozornění.
       forecastState.error = error;
-      forecastState.forecast = null;
     } finally {
       window.clearTimeout(timeout);
       if (requestId === forecastState.requestId) {
@@ -657,7 +738,12 @@
     for (const modelKeys of MODEL_GROUPS) {
       params.set("models", modelKeys.join(","));
       const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal });
-      if (response.ok) return response.json();
+      if (response.ok) {
+        const data = await response.json();
+        // Prázdná odpověď nesmí nahradit dosavadní předpověď ani se uložit.
+        if (!data.hourly?.time?.length) throw new Error("Open-Meteo bez dat");
+        return data;
+      }
       lastStatus = response.status;
       if (![400, 422].includes(response.status)) break;
     }
@@ -800,16 +886,16 @@
 
   function weatherCodeCondition(code) {
     if (!Number.isFinite(code)) return null;
-    if (code === 0) return { id: "clear", label: "jasno", color: COLORS.excellent, severity: 0 };
-    if (code <= 2) return { id: "partly-cloudy", label: "polojasno", color: COLORS.good, severity: 1 };
-    if (code === 3) return { id: "cloudy", label: "zataženo", color: COLORS.fair, severity: 2 };
-    if (code === 45 || code === 48) return { id: "fog", label: "mlha", color: COLORS.fair, severity: 4 };
-    if (code >= 51 && code <= 57) return { id: "drizzle", label: "mrholení", color: COLORS.fair, severity: 5 };
-    if (code >= 61 && code <= 67) return { id: "rain", label: "déšť", color: COLORS.poor, severity: 7 };
-    if (code >= 71 && code <= 77) return { id: "snow", label: "sněžení", color: COLORS.cold, severity: 7 };
-    if (code >= 80 && code <= 82) return { id: "showers", label: "přeháňky", color: COLORS.poor, severity: 6 };
-    if (code >= 85 && code <= 86) return { id: "snow-showers", label: "sněhové přeháňky", color: COLORS.cold, severity: 7 };
-    if (code >= 95) return { id: "storm", label: "bouřky", color: COLORS.poor, severity: 9 };
+    if (code === 0) return { id: "clear", label: L("jasno", "clear"), color: COLORS.excellent, severity: 0 };
+    if (code <= 2) return { id: "partly-cloudy", label: L("polojasno", "partly cloudy"), color: COLORS.good, severity: 1 };
+    if (code === 3) return { id: "cloudy", label: L("zataženo", "overcast"), color: COLORS.fair, severity: 2 };
+    if (code === 45 || code === 48) return { id: "fog", label: L("mlha", "fog"), color: COLORS.fair, severity: 4 };
+    if (code >= 51 && code <= 57) return { id: "drizzle", label: L("mrholení", "drizzle"), color: COLORS.fair, severity: 5 };
+    if (code >= 61 && code <= 67) return { id: "rain", label: L("déšť", "rain"), color: COLORS.poor, severity: 7 };
+    if (code >= 71 && code <= 77) return { id: "snow", label: L("sněžení", "snow"), color: COLORS.cold, severity: 7 };
+    if (code >= 80 && code <= 82) return { id: "showers", label: L("přeháňky", "showers"), color: COLORS.poor, severity: 6 };
+    if (code >= 85 && code <= 86) return { id: "snow-showers", label: L("sněhové přeháňky", "snow showers"), color: COLORS.cold, severity: 7 };
+    if (code >= 95) return { id: "storm", label: L("bouřky", "storms"), color: COLORS.poor, severity: 9 };
     return null;
   }
 
@@ -817,16 +903,16 @@
     const coded = weatherCodeCondition(model.weatherCode);
     if (coded) return coded;
     if (Number.isFinite(model.precipitation) && model.precipitation >= 0.05) {
-      return { id: "rain", label: "déšť", color: COLORS.poor, severity: 7 };
+      return { id: "rain", label: L("déšť", "rain"), color: COLORS.poor, severity: 7 };
     }
     const fogRisk = modelFogRisk(model);
     if (Number.isFinite(fogRisk) && fogRisk >= 2) {
-      return { id: "fog", label: "mlha", color: COLORS.fair, severity: 4 };
+      return { id: "fog", label: L("mlha", "fog"), color: COLORS.fair, severity: 4 };
     }
     if (!Number.isFinite(model.cloud)) return null;
-    if (model.cloud <= 20) return { id: "clear", label: "jasno", color: COLORS.excellent, severity: 0 };
-    if (model.cloud <= 65) return { id: "partly-cloudy", label: "polojasno", color: COLORS.good, severity: 1 };
-    return { id: "cloudy", label: "zataženo", color: COLORS.fair, severity: 2 };
+    if (model.cloud <= 20) return { id: "clear", label: L("jasno", "clear"), color: COLORS.excellent, severity: 0 };
+    if (model.cloud <= 65) return { id: "partly-cloudy", label: L("polojasno", "partly cloudy"), color: COLORS.good, severity: 1 };
+    return { id: "cloudy", label: L("zataženo", "overcast"), color: COLORS.fair, severity: 2 };
   }
 
   function mostCommonCondition(conditions) {
@@ -842,48 +928,65 @@
   function combinedWeatherCondition(models) {
     return mostCommonCondition(models.map(modelWeatherCondition)) || {
       id: "unknown",
-      label: "bez dat",
+      label: L("bez dat", "no data"),
       color: COLORS.muted,
       severity: -1,
       count: 0,
     };
   }
 
+  function hoursForNight(key) {
+    const rows = forecastState.forecast?.rows || [];
+    return forecastState.kind === "general"
+      ? rows.filter((row) => dateKeyAtLocation(row.date) === key)
+      : rows.filter((row) => row.sunAltitude < -0.833 && nightKeyForDate(row.date) === key);
+  }
+
   function getSelectedNight() {
     const key = forecastState.nightKeys[forecastState.nightIndex];
-    const rows = forecastState.forecast?.rows || [];
-    const hours = forecastState.kind === "general"
-      ? rows.filter((row) => dateKeyAtLocation(row.date) === key)
-      : rows.filter((row) => nightKeyForDate(row.date) === key && row.sunAltitude < -0.833);
-    return { key, hours };
+    return { key, hours: hoursForNight(key) };
+  }
+
+  function renderForecastRefreshNote() {
+    const failed = Boolean(forecastState.error && forecastState.forecast && forecastState.fetchedAt);
+    if (!failed) {
+      forecastElements.refreshNote.textContent = "";
+      return;
+    }
+    const sameDay = dateKeyAtLocation(forecastState.fetchedAt) === dateKeyAtLocation(new Date());
+    const time = sameDay ? formatTime(forecastState.fetchedAt) : formatDateTime(forecastState.fetchedAt);
+    forecastElements.refreshNote.textContent = L(`Obnovení se nepovedlo, platí předpověď z ${time}.`, `Refresh failed, showing the forecast from ${time}.`);
   }
 
   function renderForecast() {
     const place = getSelectedPlace();
-    forecastElements.kicker.textContent = forecastState.kind === "general" ? "Obecná předpověď" : "Pozorovací podmínky";
+    forecastElements.kicker.textContent = forecastState.kind === "general" ? L("Obecná předpověď", "General forecast") : L("Pozorovací podmínky", "Observing conditions");
     forecastElements.title.textContent = locationManager?.formatPlace(place, true) || place.name;
     renderNightTabs();
+    renderForecastRefreshNote();
     const night = getSelectedNight();
 
     if (forecastState.outsideCoverage) {
       forecastElements.matrix.dataset.error = "outside-czech-weather-area";
       renderForecastPlaceholder(OUTSIDE_CZECH_MESSAGE, true);
-      forecastElements.verdict.textContent = "Mimo oblast Česka";
-      forecastElements.status.textContent = "Předpověď pouze pro Česko";
+      forecastElements.verdict.textContent = L("Mimo oblast Česka", "Outside Czechia");
+      forecastElements.status.textContent = L("Předpověď pouze pro Česko", "Forecast for Czechia only");
       return;
     }
     if (forecastState.loading && !forecastState.forecast) {
-      renderForecastPlaceholder("Načítám pět předpovědních modelů…");
+      renderForecastPlaceholder(L("Načítám pět předpovědních modelů…", "Loading five forecast models…"));
       return;
     }
-    if (forecastState.error || !forecastState.forecast) {
+    if (!forecastState.forecast) {
       forecastElements.matrix.dataset.error = forecastState.error?.message || "Bez dat předpovědi";
-      renderForecastPlaceholder("Předpověď se nepodařilo načíst. Zkus ji obnovit.", true);
+      renderForecastPlaceholder(L("Předpověď se nepodařilo načíst. Zkus ji obnovit.", "The forecast could not be loaded. Try refreshing it."), true);
       return;
     }
     delete forecastElements.matrix.dataset.error;
     if (!night.hours.length) {
-      renderForecastPlaceholder("Pro tuto noc zatím nejsou dostupná hodinová data.", true);
+      renderForecastPlaceholder(forecastState.kind === "general"
+        ? L("Pro tento den zatím nejsou dostupná hodinová data.", "No hourly data for this day yet.")
+        : L("Pro tuto noc zatím nejsou dostupná hodinová data.", "No hourly data for this night yet."), true);
       return;
     }
 
@@ -891,17 +994,19 @@
     renderForecastSummary(night, bestWindow);
     renderForecastMatrix(night);
     const modelCount = maximum(night.hours.map((hour) => hour.cloudModelCount)) || 0;
-    forecastElements.status.textContent = `${modelCount} modelů · ${night.hours.length} hodin`;
+    const modelWord = plural(modelCount, ["model", "modely", "modelů"], ["model", "models"]);
+    forecastElements.status.textContent = `${modelCount} ${modelWord} · ${night.hours.length} ${L("hodin", plural(night.hours.length, [], ["hour", "hours"]))}`;
     forecastElements.updated.textContent = forecastState.fetchedAt
-      ? `Aktualizováno ${formatDateTime(forecastState.fetchedAt)}`
+      ? L(`Aktualizováno ${formatDateTime(forecastState.fetchedAt)}`, `Updated ${formatDateTime(forecastState.fetchedAt)}`)
       : "--";
   }
 
   function renderNightTabs() {
+    const hadFocus = forecastElements.nightTabs.contains(document.activeElement);
     forecastElements.nightTabs.replaceChildren();
     forecastElements.nightTabs.setAttribute(
       "aria-label",
-      forecastState.kind === "general" ? "Den předpovědi" : "Pozorovací noc",
+      forecastState.kind === "general" ? L("Den předpovědi", "Forecast day") : L("Pozorovací noc", "Observing night"),
     );
     const today = dateKeyAtLocation(new Date());
     const yesterday = addDaysToKey(today, -1);
@@ -913,22 +1018,41 @@
       button.role = "tab";
       button.setAttribute("aria-selected", String(index === forecastState.nightIndex));
       const label = forecastState.kind === "general"
-        ? index === 0 ? "Dnes" : index === 1 ? "Zítra" : weekdayForKey(key)
-        : key === yesterday ? "Probíhající noc" : key === today ? "Dnešní noc" : key === tomorrow ? "Zítřejší noc" : weekdayForKey(key);
+        ? index === 0 ? L("Dnes", "Today") : index === 1 ? L("Zítra", "Tomorrow") : weekdayForKey(key)
+        : key === yesterday ? L("Probíhající noc", "Current night") : key === today ? L("Dnešní noc", "Tonight") : key === tomorrow ? L("Zítřejší noc", "Tomorrow night") : weekdayForKey(key);
       button.innerHTML = `<strong>${label}</strong><span>${shortDateForKey(key)}</span>`;
+      const score = forecastState.kind === "astronomy" ? findBestWindow(hoursForNight(key))?.score : null;
+      if (Number.isFinite(score)) {
+        const rating = document.createElement("b");
+        rating.textContent = shortScoreLabel(score);
+        rating.style.color = colorForScore(score);
+        button.lastElementChild.append(" · ", rating);
+      }
       button.addEventListener("click", () => {
         forecastState.nightIndex = index;
         renderForecast();
       });
       forecastElements.nightTabs.append(button);
     });
+    const active = forecastElements.nightTabs.children[forecastState.nightIndex];
+    if (hadFocus) active?.focus({ preventScroll: true });
+    revealNightTab(active);
+  }
+
+  // Posouvá jen pruh nocí; scrollIntoView by hýbalo celou stránkou.
+  function revealNightTab(tab) {
+    if (!tab) return;
+    const strip = forecastElements.nightTabs.getBoundingClientRect();
+    const rect = tab.getBoundingClientRect();
+    if (rect.left < strip.left) forecastElements.nightTabs.scrollLeft -= strip.left - rect.left;
+    else if (rect.right > strip.right) forecastElements.nightTabs.scrollLeft += rect.right - strip.right;
   }
 
   function renderForecastPlaceholder(message, isError = false) {
     forecastElements.summaryDate.textContent = fullDateForKey(forecastState.nightKeys[forecastState.nightIndex]);
     forecastElements.verdict.textContent = isError
-      ? "Data nejsou dostupná"
-      : forecastState.kind === "general" ? "Počítám počasí" : "Počítám oblohu";
+      ? L("Data nejsou dostupná", "No data available")
+      : forecastState.kind === "general" ? L("Počítám počasí", "Working out the weather") : L("Počítám oblohu", "Working out the sky");
     forecastElements.verdict.style.color = "";
     forecastElements.summaryLine.textContent = message;
     setForecastSummaryLabels();
@@ -936,7 +1060,7 @@
     forecastElements.agreement.textContent = "--";
     forecastElements.darkness.textContent = "--";
     forecastElements.moon.textContent = "--";
-    forecastElements.status.textContent = forecastState.loading ? "Načítám" : "Open-Meteo";
+    forecastElements.status.textContent = forecastState.loading ? L("Načítám", "Loading") : "Open-Meteo";
     forecastElements.updated.textContent = "--";
     forecastElements.matrix.style.setProperty("--forecast-hours", "1");
     forecastElements.matrix.replaceChildren();
@@ -948,11 +1072,11 @@
 
   function riskSummary(hours, countKey, totalKey, label, clearLabel) {
     const available = hours.filter((hour) => hour[totalKey] > 0);
-    if (!available.length) return `${label} – bez dat`;
+    if (!available.length) return L(`${label} – bez dat`, `${label}: no data`);
     const peak = available.reduce((best, hour) =>
       hour[countKey] / hour[totalKey] > best[countKey] / best[totalKey] ? hour : best);
-    if (peak[countKey]) return `${label} podle ${peak[countKey]}/${peak[totalKey]} modelů`;
-    return available.length === hours.length ? clearLabel : `${clearLabel} v dostupných hodinách`;
+    if (peak[countKey]) return L(`${label} podle ${peak[countKey]}/${peak[totalKey]} modelů`, `${label} in ${peak[countKey]}/${peak[totalKey]} models`);
+    return available.length === hours.length ? clearLabel : L(`${clearLabel} v dostupných hodinách`, `${clearLabel} in the hours available`);
   }
 
   function renderForecastSummary(night, bestWindow) {
@@ -961,35 +1085,45 @@
       return;
     }
     setForecastSummaryLabels();
-    const bestHours = bestWindow?.hours || night.hours.filter((hour) => hour.date.getTime() + 3600000 > Date.now());
+    const remainingHours = night.hours.filter((hour) => hour.date.getTime() + 3600000 > Date.now());
     const score = bestWindow?.score ?? null;
-    const agreement = modelAgreement(bestHours);
-    const minDewGap = minimum(bestHours.map((hour) => hour.dewGap));
+    // Ve slabé noci se žádné okno nenabízí a souhrn pak popisuje celou noc.
+    const usableWindow = Number.isFinite(score) && score >= 35 ? bestWindow : null;
+    const hours = usableWindow?.hours || (remainingHours.length ? remainingHours : night.hours);
+    const windowText = usableWindow
+      ? `${formatTime(usableWindow.start)}–${formatTime(usableWindow.end)}`
+      : null;
+    const periodText = windowText || (hours.length < night.hours.length ? L("Zbytek noci", "Rest of the night") : L("Celá noc", "Whole night"));
     const details = [
-      riskSummary(bestHours, "rainCount", "rainModelCount", "srážky", "bez srážek"),
-      riskSummary(bestHours, "fogCount", "fogModelCount", "mlha", "bez mlhy"),
-      dewSummary(minDewGap),
+      riskSummary(hours, "rainCount", "rainModelCount", L("srážky", "precipitation"), L("bez srážek", "no precipitation")),
+      riskSummary(hours, "fogCount", "fogModelCount", L("mlha", "fog"), L("bez mlhy", "no fog")),
+      dewSummary(minimum(hours.map((hour) => hour.dewGap))),
     ];
-    const middleHour = bestHours[Math.floor(bestHours.length / 2)] || night.hours[Math.floor(night.hours.length / 2)];
 
     forecastElements.summaryDate.textContent = fullDateForKey(night.key);
     forecastElements.verdict.textContent = verdictForScore(score);
     forecastElements.verdict.style.color = colorForScore(score);
-    forecastElements.summaryLine.textContent = details.join(" · ");
-    forecastElements.bestWindow.textContent = bestWindow
-      ? `${formatTime(bestWindow.start)}–${formatTime(bestWindow.end)}`
-      : "--";
-    forecastElements.agreement.textContent = agreement;
+    forecastElements.summaryLine.textContent = `${periodText}: ${details.join(" · ")}`;
+    forecastElements.bestWindow.textContent = windowText || (bestWindow ? L("žádné vhodné", "None suitable") : "--");
+    forecastElements.agreement.textContent = modelAgreement(hours);
     forecastElements.darkness.textContent = darknessWindow(night.hours);
-    forecastElements.moon.textContent = middleHour
-      ? `${moonPhaseName(middleHour.moon.age)} · ${Math.round(middleHour.moon.illumination * 100)} % · ${middleHour.moon.altitude > 0 ? "nad obzorem" : "pod obzorem"}`
-      : "--";
+    forecastElements.moon.textContent = moonSummary(hours, Boolean(usableWindow));
+  }
+
+  function moonSummary(hours, inWindow) {
+    const middleHour = hours[Math.floor(hours.length / 2)];
+    if (!middleHour) return "--";
+    const aboveCount = hours.filter((hour) => hour.moon.altitude > 0).length;
+    const position = inWindow
+      ? aboveCount === 0 ? L("v okně pod obzorem", "below the horizon during the window") : aboveCount === hours.length ? L("v okně nad obzorem", "above the horizon during the window") : L("část okna nad obzorem", "above the horizon for part of the window")
+      : aboveCount === 0 ? L("celou dobu pod obzorem", "below the horizon throughout") : aboveCount === hours.length ? L("celou dobu nad obzorem", "above the horizon throughout") : L("část noci nad obzorem", "above the horizon for part of the night");
+    return `${moonPhaseName(middleHour.moon.age)} · ${percent(middleHour.moon.illumination * 100)} · ${position}`;
   }
 
   function setForecastSummaryLabels(labels = null) {
     const defaults = forecastState.kind === "general"
-      ? { bestWindow: "Teplota", agreement: "Shoda modelů", darkness: "Srážky", moon: "Vítr" }
-      : { bestWindow: "Nejlepší okno", agreement: "Shoda modelů", darkness: "Astronomická tma", moon: "Měsíc" };
+      ? { bestWindow: L("Teplota", "Temperature"), agreement: L("Shoda modelů", "Model agreement"), darkness: L("Srážky", "Precipitation"), moon: L("Vítr", "Wind") }
+      : { bestWindow: L("Nejlepší okno", "Best window"), agreement: L("Shoda modelů", "Model agreement"), darkness: L("Astronomická tma", "Astronomical darkness"), moon: L("Měsíc", "Moon") };
     const resolved = { ...defaults, ...(labels || {}) };
     forecastElements.bestWindowLabel.textContent = resolved.bestWindow;
     forecastElements.agreementLabel.textContent = resolved.agreement;
@@ -998,13 +1132,18 @@
   }
 
   function relevantGeneralHours(hours) {
-    const future = hours.filter((hour) => hour.date.getTime() >= Date.now() - 30 * 60 * 1000);
+    const future = hours.filter((hour) => hour.date.getTime() + 3600000 > Date.now());
     return future.length ? future : hours;
   }
 
-  function formatTemperatureRange(minimumValue, maximumValue) {
+  function formatRange(minimumValue, maximumValue, unit) {
     if (!Number.isFinite(minimumValue) || !Number.isFinite(maximumValue)) return "--";
-    return `${Math.round(minimumValue)}–${Math.round(maximumValue)} °C`;
+    const low = Math.round(minimumValue);
+    const high = Math.round(maximumValue);
+    const suffix = english && unit === "%" ? unit : ` ${unit}`;
+    if (low === high) return `${low}${suffix}`;
+    // U záporných hodnot by pomlčka splynula se znaménkem.
+    return low < 0 ? L(`${low} až ${high}${suffix}`, `${low} to ${high}${suffix}`) : `${low}–${high}${suffix}`;
   }
 
   function renderGeneralForecastSummary(period) {
@@ -1013,7 +1152,7 @@
     const apparentTemperatures = hours.map((hour) => hour.apparentTemperature);
     const humidities = hours.map((hour) => hour.humidity);
     const condition = mostCommonCondition(hours.map((hour) => hour.condition)) || {
-      label: "bez dat",
+      label: L("bez dat", "no data"),
       color: COLORS.muted,
     };
     const maxRain = maximum(hours.map((hour) => hour.precipitationMax));
@@ -1025,26 +1164,27 @@
     const cloud = average(hours.map((hour) => hour.cloud));
 
     setForecastSummaryLabels({
-      bestWindow: "Teplota",
-      agreement: "Shoda modelů",
-      darkness: "Srážky",
-      moon: "Vítr",
+      bestWindow: L("Teplota", "Temperature"),
+      agreement: L("Shoda modelů", "Model agreement"),
+      darkness: L("Srážky", "Precipitation"),
+      moon: L("Vítr", "Wind"),
     });
     forecastElements.summaryDate.textContent = fullDateForKey(period.key);
     forecastElements.verdict.textContent = condition.label.charAt(0).toUpperCase() + condition.label.slice(1);
     forecastElements.verdict.style.color = condition.color;
-    forecastElements.summaryLine.textContent = [
-      `pocitově ${formatTemperatureRange(minimum(apparentTemperatures), maximum(apparentTemperatures))}`,
-      `vlhkost ${roundValue(minimum(humidities))}–${roundValue(maximum(humidities))} %`,
-      `oblačnost průměrně ${roundValue(cloud)} %`,
-    ].join(" · ");
-    forecastElements.bestWindow.textContent = formatTemperatureRange(minimum(temperatures), maximum(temperatures));
-    forecastElements.agreement.textContent = Number.isFinite(spread) ? `rozptyl ±${(spread / 2).toFixed(1)} °C` : "--";
+    const periodText = hours.length < period.hours.length ? L("Zbytek dne", "Rest of the day") : L("Celý den", "Whole day");
+    forecastElements.summaryLine.textContent = `${periodText}: ${[
+      L(`pocitově ${formatRange(minimum(apparentTemperatures), maximum(apparentTemperatures), "°C")}`, `feels like ${formatRange(minimum(apparentTemperatures), maximum(apparentTemperatures), "°C")}`),
+      L(`vlhkost ${formatRange(minimum(humidities), maximum(humidities), "%")}`, `humidity ${formatRange(minimum(humidities), maximum(humidities), "%")}`),
+      L(`oblačnost průměrně ${roundValue(cloud)} %`, `average cloud cover ${roundValue(cloud)}%`),
+    ].join(" · ")}`;
+    forecastElements.bestWindow.textContent = formatRange(minimum(temperatures), maximum(temperatures), "°C");
+    forecastElements.agreement.textContent = Number.isFinite(spread) ? L(`rozptyl ±${formatDecimal(spread / 2)} °C`, `Spread ±${formatDecimal(spread / 2)} °C`) : "--";
     forecastElements.darkness.textContent = Number.isFinite(maxRain)
-      ? `${maxRain < 0.05 ? "0" : maxRain.toFixed(1)} mm/h · ${maxRainModels}/${rainModelCount} modelů`
+      ? L(`${maxRain < 0.05 ? "0" : formatDecimal(maxRain)} mm/h · ${maxRainModels}/${rainModelCount} modelů`, `${maxRain < 0.05 ? "0" : formatDecimal(maxRain)} mm/h · ${maxRainModels}/${rainModelCount} models`)
       : "--";
     forecastElements.moon.textContent = Number.isFinite(maxWind)
-      ? `max ${Math.round(maxWind)} · náraz ${roundValue(maxGust)} km/h`
+      ? L(`max ${Math.round(maxWind)} km/h · náraz ${roundValue(maxGust)} km/h`, `Max ${Math.round(maxWind)} km/h · gusts ${roundValue(maxGust)} km/h`)
       : "--";
   }
 
@@ -1078,16 +1218,21 @@
     if (!averages.length) return "--";
     const clear = averages.filter((item) => item.cloud <= 25).length;
     const cloudy = averages.filter((item) => item.cloud >= 70).length;
-    if (clear === averages.length) return `${clear}/${averages.length} jasno`;
-    if (cloudy === averages.length) return `${cloudy}/${averages.length} oblačno`;
-    return `${clear}/${averages.length} jasno`;
+    if (clear === averages.length) return L(`${clear}/${averages.length} jasno`, `${clear}/${averages.length} clear`);
+    if (cloudy === averages.length) return L(`${cloudy}/${averages.length} oblačno`, `${cloudy}/${averages.length} cloudy`);
+    return L(`${clear}/${averages.length} jasno`, `${clear}/${averages.length} clear`);
   }
 
   function darknessWindow(hours) {
-    const dark = hours.filter((hour) => hour.sunAltitude <= -18);
-    if (!dark.length) return "nenastane";
-    const end = new Date(dark[dark.length - 1].date.getTime() + 60 * 60 * 1000);
-    return `${formatTime(dark[0].date)}–${formatTime(end)}`;
+    const place = forecastState.forecast.place;
+    const minute = 60000;
+    const isDark = (time) => sunAltitudeAt(new Date(time), place) <= -18;
+    let start = hours[0].date.getTime() - 60 * minute;
+    let end = hours[hours.length - 1].date.getTime() + 60 * minute;
+    while (start <= end && !isDark(start)) start += minute;
+    if (start > end) return L("nenastane", "None");
+    while (!isDark(end)) end -= minute;
+    return `${formatTime(new Date(start))}–${formatTime(new Date(end))}`;
   }
 
   function renderForecastMatrix(night) {
@@ -1096,6 +1241,25 @@
     forecastElements.matrix.replaceChildren();
     forecastElements.matrix.style.setProperty("--forecast-hours", String(hours.length));
     appendMatrixHeader(hours, night.key);
+    appendMatrixBody(hours);
+    positionForecastMatrix(night.key);
+  }
+
+  // Po otevření a změně noci, druhu nebo místa začne tabulka aktuální hodinou, jinak posun zůstává.
+  function positionForecastMatrix(nightKey) {
+    if (forecastElements.forecastView.hidden) return;
+    const positionKey = [forecastState.kind, nightKey, forecastState.placeId].join("|");
+    if (forecastState.matrixPositionKey === positionKey) return;
+    forecastState.matrixPositionKey = positionKey;
+    const [corner, ...hourCells] = forecastElements.matrix.querySelectorAll(".forecast-time-cell");
+    const current = hourCells.find((cell) => !cell.classList.contains("is-past"));
+    forecastElements.matrixScroll.scrollLeft = 0;
+    if (current) {
+      forecastElements.matrixScroll.scrollLeft = current.getBoundingClientRect().left - corner.getBoundingClientRect().right;
+    }
+  }
+
+  function appendMatrixBody(hours) {
     if (forecastState.mode === "models") {
       const metricKey = forecastState.modelMetricByKind[forecastState.kind];
       MODEL_LIST.forEach((model, index) => {
@@ -1111,22 +1275,22 @@
 
     const rows = forecastState.kind === "general"
       ? [
-        ["Počasí", "společný výsledek modelů", (hour) => generalConditionCell(hour)],
-        ["Teplota", "medián · rozptyl modelů", (hour) => temperatureCell(hour)],
-        ["Pocitová", "vítr · vlhkost · slunce", (hour) => apparentTemperatureCell(hour)],
-        ["Srážky", "maximum · počet modelů", (hour) => rainCell(hour)],
-        ["Mraky", "celkem · nízká / střední / vysoká", (hour) => cloudCell(hour)],
-        ["Vítr", "rychlost · nejsilnější náraz", (hour) => windCell(hour)],
-        ["Vlhkost", "relativní vlhkost ve 2 m", (hour) => humidityCell(hour)],
+        [L("Počasí", "Weather"), L("společný výsledek modelů", "combined model result"), (hour) => generalConditionCell(hour)],
+        [L("Teplota", "Temperature"), L("medián · rozptyl modelů", "median · model spread"), (hour) => temperatureCell(hour)],
+        [L("Pocitová", "Feels like"), L("vítr · vlhkost · slunce", "wind · humidity · sun"), (hour) => apparentTemperatureCell(hour)],
+        [L("Srážky", "Precipitation"), L("maximum · počet modelů", "maximum · number of models"), (hour) => rainCell(hour)],
+        [L("Mraky", "Cloud"), L("celkem · nízká / střední / vysoká v %", "total · low / mid / high in %"), (hour) => cloudCell(hour)],
+        [L("Vítr", "Wind"), L("rychlost · nejsilnější náraz v km/h", "speed · strongest gust in km/h"), (hour) => windCell(hour)],
+        [L("Vlhkost", "Humidity"), L("relativní vlhkost ve 2 m", "relative humidity at 2 m"), (hour) => humidityCell(hour)],
       ]
       : [
-        ["Mraky", "celkem · nízká / střední / vysoká", (hour) => cloudCell(hour)],
-        ["Déšť", "maximum · počet modelů", (hour) => rainCell(hour)],
-        ["Mlha", "riziko · nejhorší dohlednost", (hour) => fogCell(hour)],
-        ["Rosa", "teplota nad rosným bodem", (hour) => dewCell(hour)],
-        ["Vítr", "rychlost · nejsilnější náraz", (hour) => windCell(hour)],
-        ["Tma", "astronomický soumrak", (hour) => darknessCell(hour)],
-        ["Měsíc", "osvětlení · výška", (hour) => moonCell(hour)],
+        [L("Mraky", "Cloud"), L("celkem · nízká / střední / vysoká v %", "total · low / mid / high in %"), (hour) => cloudCell(hour)],
+        [L("Déšť", "Rain"), L("maximum · počet modelů", "maximum · number of models"), (hour) => rainCell(hour)],
+        [L("Mlha", "Fog"), L("riziko · nejhorší dohlednost", "risk · worst visibility"), (hour) => fogCell(hour)],
+        [L("Rosa", "Dew"), L("teplota nad rosným bodem", "temperature above dew point"), (hour) => dewCell(hour)],
+        [L("Vítr", "Wind"), L("rychlost · nejsilnější náraz v km/h", "speed · strongest gust in km/h"), (hour) => windCell(hour)],
+        [L("Tma", "Darkness"), L("astronomický soumrak", "astronomical twilight"), (hour) => darknessCell(hour)],
+        [L("Měsíc", "Moon"), L("osvětlení · výška", "illumination · altitude"), (hour) => moonCell(hour)],
       ];
     rows.forEach(([label, detail, factory], index) => {
       appendMatrixRow(label, detail, hours.map(factory), index === rows.length - 1);
@@ -1135,7 +1299,7 @@
 
   function appendMatrixHeader(hours, key) {
     const corner = createMatrixCell("forecast-corner forecast-time-cell");
-    corner.innerHTML = `<strong>Hodina</strong><small>${shortDateForKey(key)}</small>`;
+    corner.innerHTML = `<strong>${L("Hodina", "Hour")}</strong><small>${shortDateForKey(key)}</small>`;
     forecastElements.matrix.append(corner);
     hours.forEach((hour, index) => {
       const cell = createMatrixCell("forecast-time-cell");
@@ -1184,115 +1348,119 @@
   function generalConditionCell(hour) {
     const condition = hour.condition;
     if (!condition || condition.id === "unknown") {
-      return baseCell(hour, "--", "bez dat", COLORS.muted, "Počasí: bez dat", true);
+      return baseCell(hour, "--", L("bez dat", "no data"), COLORS.muted, L("Počasí: bez dat", "Weather: no data"), true);
     }
     const modelCount = hour.models.map(modelWeatherCondition).filter(Boolean).length;
     return baseCell(
       hour,
       condition.label,
-      `${condition.count || 0}/${modelCount} modelů`,
+      L(`${condition.count || 0}/${modelCount} modelů`, `${condition.count || 0}/${modelCount} models`),
       condition.color,
-      `${condition.label}, shoduje se ${condition.count || 0} z ${modelCount} dostupných modelů`,
+      L(`${condition.label}, shoduje se ${condition.count || 0} z ${modelCount} dostupných modelů`, `${condition.label}, ${condition.count || 0} of ${modelCount} available models agree`),
     );
   }
 
   function temperatureCell(hour) {
     if (!Number.isFinite(hour.temperature)) {
-      return baseCell(hour, "--", "bez dat", COLORS.muted, "Teplota: bez dat", true);
+      return baseCell(hour, "--", L("bez dat", "no data"), COLORS.muted, L("Teplota: bez dat", "Temperature: no data"), true);
     }
-    const spread = Number.isFinite(hour.temperatureSpread) ? `±${(hour.temperatureSpread / 2).toFixed(1)} °C` : "rozptyl --";
+    const spread = Number.isFinite(hour.temperatureSpread) ? `±${formatDecimal(hour.temperatureSpread / 2)} °C` : L("rozptyl --", "spread --");
     return baseCell(
       hour,
       `${Math.round(hour.temperature)} °C`,
       spread,
       colorForTemperature(hour.temperature),
-      `Teplota ${hour.temperature.toFixed(1)} °C, rozptyl modelů ${spread}`,
+      L(`Teplota ${formatDecimal(hour.temperature)} °C, rozptyl modelů ${spread}`, `Temperature ${formatDecimal(hour.temperature)} °C, model spread ${spread}`),
     );
   }
 
   function apparentTemperatureCell(hour) {
     if (!Number.isFinite(hour.apparentTemperature)) {
-      return baseCell(hour, "--", "bez dat", COLORS.muted, "Pocitová teplota: bez dat", true);
+      return baseCell(hour, "--", L("bez dat", "no data"), COLORS.muted, L("Pocitová teplota: bez dat", "Feels-like temperature: no data"), true);
     }
     const difference = Number.isFinite(hour.temperature)
-      ? `${hour.apparentTemperature - hour.temperature >= 0 ? "+" : ""}${(hour.apparentTemperature - hour.temperature).toFixed(1)} °C`
-      : "oproti teplotě --";
+      ? `${hour.apparentTemperature - hour.temperature >= 0 ? "+" : ""}${formatDecimal(hour.apparentTemperature - hour.temperature)} °C`
+      : L("oproti teplotě --", "vs temperature --");
     return baseCell(
       hour,
       `${Math.round(hour.apparentTemperature)} °C`,
       difference,
       colorForTemperature(hour.apparentTemperature),
-      `Pocitová teplota ${hour.apparentTemperature.toFixed(1)} °C, ${difference} oproti teplotě vzduchu`,
+      L(`Pocitová teplota ${formatDecimal(hour.apparentTemperature)} °C, ${difference} oproti teplotě vzduchu`, `Feels-like temperature ${formatDecimal(hour.apparentTemperature)} °C, ${difference} compared with air temperature`),
     );
   }
 
   function humidityCell(hour) {
     if (!Number.isFinite(hour.humidity)) {
-      return baseCell(hour, "--", "bez dat", COLORS.muted, "Vlhkost: bez dat", true);
+      return baseCell(hour, "--", L("bez dat", "no data"), COLORS.muted, L("Vlhkost: bez dat", "Humidity: no data"), true);
     }
-    const label = hour.humidity < 35 ? "sucho" : hour.humidity <= 75 ? "běžná" : hour.humidity <= 90 ? "vlhko" : "velmi vlhko";
+    const label = hour.humidity < 35 ? L("sucho", "dry") : hour.humidity <= 75 ? L("běžná", "normal") : hour.humidity <= 90 ? L("vlhko", "humid") : L("velmi vlhko", "very humid");
     const color = hour.humidity <= 75 ? COLORS.good : hour.humidity <= 90 ? COLORS.fair : COLORS.poor;
-    return baseCell(hour, `${Math.round(hour.humidity)} %`, label, color, `Relativní vlhkost ${Math.round(hour.humidity)} %, ${label}`);
+    return baseCell(hour, percent(hour.humidity), label, color, L(`Relativní vlhkost ${Math.round(hour.humidity)} %, ${label}`, `Relative humidity ${Math.round(hour.humidity)}%, ${label}`));
+  }
+
+  function cloudLayersText({ cloudLow, cloudMid, cloudHigh }) {
+    return [cloudLow, cloudMid, cloudHigh].map(roundValue).join("/");
   }
 
   function cloudCell(hour) {
-    if (!Number.isFinite(hour.cloud)) return baseCell(hour, "--", "bez dat", COLORS.muted, "Mraky: bez dat", true);
-    const layers = `N ${roundValue(hour.cloudLow)} · S ${roundValue(hour.cloudMid)} · V ${roundValue(hour.cloudHigh)}`;
+    if (!Number.isFinite(hour.cloud)) return baseCell(hour, "--", L("bez dat", "no data"), COLORS.muted, L("Mraky: bez dat", "Cloud: no data"), true);
+    const layers = cloudLayersText(hour);
     return baseCell(
       hour,
-      `${Math.round(hour.cloud)} %`,
+      percent(hour.cloud),
       layers,
       colorForCloud(hour.cloud),
-      `Mraky ${Math.round(hour.cloud)} %, nízké ${roundValue(hour.cloudLow)} %, střední ${roundValue(hour.cloudMid)} %, vysoké ${roundValue(hour.cloudHigh)} %`,
+      L(`Mraky ${Math.round(hour.cloud)} %, nízké ${roundValue(hour.cloudLow)} %, střední ${roundValue(hour.cloudMid)} %, vysoké ${roundValue(hour.cloudHigh)} %`, `Cloud ${Math.round(hour.cloud)}%, low ${roundValue(hour.cloudLow)}%, mid ${roundValue(hour.cloudMid)}%, high ${roundValue(hour.cloudHigh)}%`),
     );
   }
 
   function rainCell(hour) {
-    if (!Number.isFinite(hour.precipitationMax)) return baseCell(hour, "--", "bez dat", COLORS.muted, "Déšť: bez dat", true);
-    const amount = hour.precipitationMax < 0.05 ? "0 mm" : `${hour.precipitationMax.toFixed(1)} mm`;
+    if (!Number.isFinite(hour.precipitationMax)) return baseCell(hour, "--", L("bez dat", "no data"), COLORS.muted, L("Déšť: bez dat", "Rain: no data"), true);
+    const amount = hour.precipitationMax < 0.05 ? "0 mm" : `${formatDecimal(hour.precipitationMax)} mm`;
     return baseCell(
       hour,
       amount,
-      `${hour.rainCount}/${hour.rainModelCount} modelů`,
+      L(`${hour.rainCount}/${hour.rainModelCount} modelů`, `${hour.rainCount}/${hour.rainModelCount} models`),
       hour.rainCount === 0 ? COLORS.excellent : hour.precipitationMax < 0.5 ? COLORS.fair : COLORS.poor,
-      `Maximum srážek ${amount}, srážky ukazuje ${hour.rainCount} z ${hour.rainModelCount} modelů`,
+      L(`Maximum srážek ${amount}, srážky ukazuje ${hour.rainCount} z ${hour.rainModelCount} modelů`, `Maximum precipitation ${amount}, shown by ${hour.rainCount} of ${hour.rainModelCount} models`),
     );
   }
 
   function fogCell(hour) {
-    if (!Number.isFinite(hour.fogRisk)) return baseCell(hour, "--", "bez dat", COLORS.muted, "Mlha: bez dat", true);
-    const labels = ["bez mlhy", "opar", "možná", "vysoké"];
+    if (!Number.isFinite(hour.fogRisk)) return baseCell(hour, "--", L("bez dat", "no data"), COLORS.muted, L("Mlha: bez dat", "Fog: no data"), true);
+    const labels = [L("bez mlhy", "no fog"), L("opar", "mist"), L("možná", "possible"), L("vysoké", "high risk")];
     const visibility = Number.isFinite(hour.visibilityMin) ? `min ${formatDistance(hour.visibilityMin)}` : `${hour.fogCount}/${hour.fogModelCount}`;
     return baseCell(
       hour,
       labels[hour.fogRisk],
       visibility,
       [COLORS.excellent, COLORS.good, COLORS.fair, COLORS.poor][hour.fogRisk],
-      `Mlha: ${labels[hour.fogRisk]}, nejhorší dohlednost ${Number.isFinite(hour.visibilityMin) ? formatDistance(hour.visibilityMin) : "neznámá"}`,
+      L(`Mlha: ${labels[hour.fogRisk]}, nejhorší dohlednost ${Number.isFinite(hour.visibilityMin) ? formatDistance(hour.visibilityMin) : "neznámá"}`, `Fog: ${labels[hour.fogRisk]}, worst visibility ${Number.isFinite(hour.visibilityMin) ? formatDistance(hour.visibilityMin) : "unknown"}`),
     );
   }
 
   function dewCell(hour) {
-    if (!Number.isFinite(hour.dewGap)) return baseCell(hour, "--", "bez dat", COLORS.muted, "Rosa: bez dat", true);
+    if (!Number.isFinite(hour.dewGap)) return baseCell(hour, "--", L("bez dat", "no data"), COLORS.muted, L("Rosa: bez dat", "Dew: no data"), true);
     const label = dewRiskLabel(hour.dewGap);
     return baseCell(
       hour,
-      `+${Math.max(0, hour.dewGap).toFixed(1)} °C`,
+      `+${formatDecimal(Math.max(0, hour.dewGap))} °C`,
       label,
       hour.dewGap < 2 ? COLORS.poor : hour.dewGap < 4 ? COLORS.fair : COLORS.excellent,
-      `Teplota je ${Math.max(0, hour.dewGap).toFixed(1)} °C nad rosným bodem, ${label.toLowerCase()}`,
+      L(`Teplota je ${formatDecimal(Math.max(0, hour.dewGap))} °C nad rosným bodem, ${label.toLowerCase()}`, `Temperature is ${formatDecimal(Math.max(0, hour.dewGap))} °C above the dew point, ${label.toLowerCase()}`),
     );
   }
 
   function windCell(hour) {
-    if (!Number.isFinite(hour.wind)) return baseCell(hour, "--", "bez dat", COLORS.muted, "Vítr: bez dat", true);
-    const gust = Number.isFinite(hour.gust) ? `náraz ${Math.round(hour.gust)}` : "náraz --";
+    if (!Number.isFinite(hour.wind)) return baseCell(hour, "--", L("bez dat", "no data"), COLORS.muted, L("Vítr: bez dat", "Wind: no data"), true);
+    const gust = Number.isFinite(hour.gust) ? L(`náraz ${Math.round(hour.gust)}`, `gusts ${Math.round(hour.gust)}`) : L("náraz --", "gusts --");
     return baseCell(
       hour,
       `${Math.round(hour.wind)} km/h`,
       gust,
       hour.wind < 12 ? COLORS.excellent : hour.wind < 20 ? COLORS.good : hour.wind < 30 ? COLORS.fair : COLORS.poor,
-      `Vítr ${Math.round(hour.wind)} km/h, ${gust} km/h`,
+      L(`Vítr ${Math.round(hour.wind)} km/h, ${gust} km/h`, `Wind ${Math.round(hour.wind)} km/h, ${gust} km/h`),
     );
   }
 
@@ -1301,98 +1469,98 @@
     return baseCell(
       hour,
       darkness.label,
-      `Slunce ${Math.round(hour.sunAltitude)}°`,
+      L(`Slunce ${Math.round(hour.sunAltitude)}°`, `Sun ${Math.round(hour.sunAltitude)}°`),
       darkness.color,
-      `${darkness.longLabel}, Slunce ${Math.round(hour.sunAltitude)}° pod obzorem`,
+      L(`${darkness.longLabel}, Slunce ${Math.abs(Math.round(hour.sunAltitude))}° pod obzorem`, `${darkness.longLabel}, Sun ${Math.abs(Math.round(hour.sunAltitude))}° below the horizon`),
     );
   }
 
   function moonCell(hour) {
     const illumination = Math.round(hour.moon.illumination * 100);
     const above = hour.moon.altitude > 0;
-    const secondary = above ? `výška ${Math.round(hour.moon.altitude)}°` : "pod obzorem";
+    const secondary = above ? L(`výška ${Math.round(hour.moon.altitude)}°`, `altitude ${Math.round(hour.moon.altitude)}°`) : L("pod obzorem", "below horizon");
     const color = !above ? COLORS.excellent : illumination < 25 ? COLORS.good : illumination < 65 ? COLORS.fair : COLORS.poor;
-    return baseCell(hour, `${illumination} %`, secondary, color, `Měsíc ${illumination} %, ${secondary}`);
+    return baseCell(hour, percent(illumination), secondary, color, L(`Měsíc ${illumination} %, ${secondary}`, `Moon ${illumination}%, ${secondary}`));
   }
 
   function modelMetricCell(hour, modelKey, metricKey) {
     const model = hour.models.find((item) => item.key === modelKey);
     if (!model) {
-      return baseCell(hour, "--", "mimo výhled", COLORS.muted, "Model nemá pro tuto hodinu data", true);
+      return baseCell(hour, "--", L("mimo výhled", "out of range"), COLORS.muted, L("Model nemá pro tuto hodinu data", "The model has no data for this hour"), true);
     }
 
     if (metricKey === "condition") {
       const condition = modelWeatherCondition(model);
       if (!condition) return missingModelMetricCell(hour, model);
       const precipitation = formatModelPrecipitation(model.precipitation);
-      return baseCell(hour, condition.label, precipitation, condition.color, `${model.label}: ${condition.label}, srážky ${precipitation}`);
+      return baseCell(hour, condition.label, precipitation, condition.color, L(`${model.label}: ${condition.label}, srážky ${precipitation}`, `${model.label}: ${condition.label}, precipitation ${precipitation}`));
     }
 
     const cloudMetrics = {
-      cloud: ["celková", model.cloud],
-      cloudLow: ["nízká vrstva", model.cloudLow],
-      cloudMid: ["střední vrstva", model.cloudMid],
-      cloudHigh: ["vysoká vrstva", model.cloudHigh],
+      cloud: [L("celková", "total cloud cover"), model.cloud],
+      cloudLow: [L("nízká vrstva", "low cloud"), model.cloudLow],
+      cloudMid: [L("střední vrstva", "mid cloud"), model.cloudMid],
+      cloudHigh: [L("vysoká vrstva", "high cloud"), model.cloudHigh],
     };
     if (cloudMetrics[metricKey]) {
       const [label, value] = cloudMetrics[metricKey];
       if (!Number.isFinite(value)) return missingModelMetricCell(hour, model);
       const secondary = metricKey === "cloud"
-        ? `N ${roundValue(model.cloudLow)} · S ${roundValue(model.cloudMid)} · V ${roundValue(model.cloudHigh)}`
+        ? cloudLayersText(model)
         : label;
-      return baseCell(hour, `${Math.round(value)} %`, secondary, colorForCloud(value), `${model.label}: ${label} oblačnost ${Math.round(value)} %`);
+      return baseCell(hour, percent(value), secondary, colorForCloud(value), L(`${model.label}: ${label} oblačnost ${Math.round(value)} %`, `${model.label}: ${label} ${Math.round(value)}%`));
     }
 
     if (metricKey === "precipitation") {
       if (!Number.isFinite(model.precipitation)) return missingModelMetricCell(hour, model);
       const amount = formatModelPrecipitation(model.precipitation);
       const color = model.precipitation < 0.05 ? COLORS.excellent : model.precipitation < 0.5 ? COLORS.fair : COLORS.poor;
-      return baseCell(hour, amount, model.precipitation < 0.05 ? "beze srážek" : "za hodinu", color, `${model.label}: srážky ${amount}`);
+      return baseCell(hour, amount, model.precipitation < 0.05 ? L("bez srážek", "none") : L("za hodinu", "per hour"), color, L(`${model.label}: srážky ${amount}`, `${model.label}: precipitation ${amount}`));
     }
 
     if (metricKey === "fogRisk") {
       const risk = modelFogRisk(model);
       if (!Number.isFinite(risk)) return missingModelMetricCell(hour, model);
-      const labels = ["bez mlhy", "opar", "možná", "vysoké"];
-      const visibility = Number.isFinite(model.visibility) ? formatDistance(model.visibility) : "dohlednost --";
-      return baseCell(hour, labels[risk], visibility, [COLORS.excellent, COLORS.good, COLORS.fair, COLORS.poor][risk], `${model.label}: mlha ${labels[risk]}, dohlednost ${visibility}`);
+      const labels = [L("bez mlhy", "no fog"), L("opar", "mist"), L("možná", "possible"), L("vysoké", "high risk")];
+      const visibility = Number.isFinite(model.visibility) ? formatDistance(model.visibility) : L("dohlednost --", "visibility --");
+      return baseCell(hour, labels[risk], visibility, [COLORS.excellent, COLORS.good, COLORS.fair, COLORS.poor][risk], L(`${model.label}: mlha ${labels[risk]}, dohlednost ${visibility}`, `${model.label}: fog: ${labels[risk]}, ${Number.isFinite(model.visibility) ? "visibility " : ""}${visibility}`));
     }
 
     if (metricKey === "visibility") {
       if (!Number.isFinite(model.visibility)) return missingModelMetricCell(hour, model);
       const color = model.visibility >= 10000 ? COLORS.excellent : model.visibility >= 5000 ? COLORS.good : model.visibility >= 2000 ? COLORS.fair : COLORS.poor;
-      return baseCell(hour, formatDistance(model.visibility), "dohlednost", color, `${model.label}: dohlednost ${formatDistance(model.visibility)}`);
+      return baseCell(hour, formatDistance(model.visibility), L("dohlednost", "visibility"), color, L(`${model.label}: dohlednost ${formatDistance(model.visibility)}`, `${model.label}: visibility ${formatDistance(model.visibility)}`));
     }
 
     if (metricKey === "temperature" || metricKey === "apparentTemperature" || metricKey === "dewPoint") {
       const value = model[metricKey];
       if (!Number.isFinite(value)) return missingModelMetricCell(hour, model);
-      const labels = { temperature: "teplota", apparentTemperature: "pocitová", dewPoint: "rosný bod" };
+      const labels = { temperature: L("teplota", "temperature"), apparentTemperature: L("pocitová", "feels like"), dewPoint: L("rosný bod", "dew point") };
       let secondary = labels[metricKey];
       if (metricKey === "apparentTemperature" && Number.isFinite(model.temperature)) {
-        secondary = `${formatSignedValue(value - model.temperature)} proti teplotě`;
+        secondary = L(`${formatSignedValue(value - model.temperature)} proti teplotě`, `${formatSignedValue(value - model.temperature)} vs air`);
       }
-      return baseCell(hour, `${value.toFixed(1)} °C`, secondary, colorForTemperature(value), `${model.label}: ${labels[metricKey]} ${value.toFixed(1)} °C`);
+      return baseCell(hour, `${formatDecimal(value)} °C`, secondary, colorForTemperature(value), `${model.label}: ${labels[metricKey]} ${formatDecimal(value)} °C`);
     }
 
     if (metricKey === "humidity") {
       if (!Number.isFinite(model.humidity)) return missingModelMetricCell(hour, model);
-      const label = model.humidity <= 75 ? "běžná" : model.humidity <= 90 ? "vlhko" : "velmi vlhko";
+      const label = model.humidity <= 75 ? L("běžná", "normal") : model.humidity <= 90 ? L("vlhko", "humid") : L("velmi vlhko", "very humid");
       const color = model.humidity <= 75 ? COLORS.good : model.humidity <= 90 ? COLORS.fair : COLORS.poor;
-      return baseCell(hour, `${Math.round(model.humidity)} %`, label, color, `${model.label}: relativní vlhkost ${Math.round(model.humidity)} %`);
+      return baseCell(hour, percent(model.humidity), label, color, L(`${model.label}: relativní vlhkost ${Math.round(model.humidity)} %`, `${model.label}: relative humidity ${Math.round(model.humidity)}%`));
     }
 
     if (metricKey === "dewGap") {
       if (!Number.isFinite(model.temperature) || !Number.isFinite(model.dewPoint)) return missingModelMetricCell(hour, model);
       const gap = model.temperature - model.dewPoint;
       const color = gap < 2 ? COLORS.poor : gap < 4 ? COLORS.fair : COLORS.excellent;
-      return baseCell(hour, formatSignedValue(gap), dewRiskLabel(gap), color, `${model.label}: teplota je ${gap.toFixed(1)} °C nad rosným bodem`);
+      return baseCell(hour, formatSignedValue(gap), dewRiskLabel(gap), color, L(`${model.label}: teplota je ${formatDecimal(gap)} °C nad rosným bodem`, `${model.label}: temperature is ${formatDecimal(gap)} °C above the dew point`));
     }
 
     if (metricKey === "wind" || metricKey === "gust") {
       const value = model[metricKey];
       if (!Number.isFinite(value)) return missingModelMetricCell(hour, model);
-      const label = metricKey === "wind" ? "rychlost větru" : "nárazy";
+      const label = metricKey === "wind" ? L("rychlost větru", "wind speed") : L("nárazy", "gusts");
       const color = value < 12 ? COLORS.excellent : value < 20 ? COLORS.good : value < 30 ? COLORS.fair : COLORS.poor;
       return baseCell(hour, `${Math.round(value)} km/h`, label, color, `${model.label}: ${label} ${Math.round(value)} km/h`);
     }
@@ -1401,16 +1569,16 @@
   }
 
   function missingModelMetricCell(hour, model) {
-    return baseCell(hour, "--", "mimo výhled", COLORS.muted, `${model.label}: pro tuto hodinu nejsou dostupná data`, true);
+    return baseCell(hour, "--", L("mimo výhled", "out of range"), COLORS.muted, L(`${model.label}: pro tuto hodinu nejsou dostupná data`, `${model.label}: no data for this hour`), true);
   }
 
   function formatModelPrecipitation(value) {
     if (!Number.isFinite(value) || value < 0.05) return "0 mm";
-    return `${value.toFixed(1)} mm`;
+    return `${formatDecimal(value)} mm`;
   }
 
   function formatSignedValue(value) {
-    return `${value >= 0 ? "+" : ""}${value.toFixed(1)} °C`;
+    return `${value >= 0 ? "+" : ""}${formatDecimal(value)} °C`;
   }
 
   function updateForecastLoading() {
@@ -1449,15 +1617,19 @@
     return forecastState.forecast?.timeZone || forecastState.timeZone || DEFAULT_TIME_ZONE;
   }
 
+  const datePartFormatters = new Map();
+
   function datePartsAtLocation(date) {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: getForecastTimeZone(),
+    const timeZone = getForecastTimeZone();
+    if (!datePartFormatters.has(timeZone)) datePartFormatters.set(timeZone, new Intl.DateTimeFormat("en-CA", {
+      timeZone,
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
       hour: "2-digit",
       hourCycle: "h23",
-    }).formatToParts(date);
+    }));
+    const parts = datePartFormatters.get(timeZone).formatToParts(date);
     return Object.fromEntries(parts.map((part) => [part.type, part.value]));
   }
 
@@ -1483,29 +1655,37 @@
   }
 
   function shortDateForKey(key) {
-    return new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric", timeZone: "UTC" }).format(keyAsDate(key));
+    return new Intl.DateTimeFormat(locale, { day: "numeric", month: L("numeric", "short"), timeZone: "UTC" }).format(keyAsDate(key));
   }
 
   function fullDateForKey(key) {
-    return new Intl.DateTimeFormat("cs-CZ", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(keyAsDate(key));
+    return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(keyAsDate(key));
   }
 
   function weekdayForKey(key) {
-    const value = new Intl.DateTimeFormat("cs-CZ", { weekday: "long", timeZone: "UTC" }).format(keyAsDate(key));
+    const value = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(keyAsDate(key));
     return value.charAt(0).toUpperCase() + value.slice(1);
   }
 
   function formatTime(date) {
-    return new Intl.DateTimeFormat("cs-CZ", { hour: "2-digit", minute: "2-digit", timeZone: getForecastTimeZone() }).format(date);
+    return new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: getForecastTimeZone() }).format(date);
   }
 
   function formatDateTime(date) {
-    return new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", timeZone: getForecastTimeZone() }).format(date);
+    return new Intl.DateTimeFormat(locale, { day: "numeric", month: L("numeric", "short"), hour: "2-digit", minute: "2-digit", timeZone: getForecastTimeZone() }).format(date);
+  }
+
+  function formatDecimal(value, digits = 1) {
+    return L(value.toFixed(digits).replace(".", ","), value.toFixed(digits));
+  }
+
+  function percent(value) {
+    return L(`${Math.round(value)} %`, `${Math.round(value)}%`);
   }
 
   function formatDistance(metres) {
     if (metres < 1000) return `${Math.round(metres / 100) * 100} m`;
-    return `${(metres / 1000).toFixed(metres < 10000 ? 1 : 0)} km`;
+    return `${formatDecimal(metres / 1000, metres < 10000 ? 1 : 0)} km`;
   }
 
   function roundValue(value) {
@@ -1513,24 +1693,24 @@
   }
 
   function dewRiskLabel(gap) {
-    if (!Number.isFinite(gap)) return "riziko neznámé";
-    if (gap < 2) return "vysoké riziko";
-    if (gap < 4) return "pozor na rosu";
-    return "nízké riziko";
+    if (!Number.isFinite(gap)) return L("riziko neznámé", "risk unknown");
+    if (gap < 2) return L("vysoké riziko", "high risk");
+    if (gap < 4) return L("pozor na rosu", "some risk");
+    return L("nízké riziko", "low risk");
   }
 
   function dewSummary(gap) {
-    if (!Number.isFinite(gap)) return "rosa neznámá";
-    if (gap < 2) return "vysoké riziko rosy";
-    if (gap < 4) return "možná rosa";
-    return "nízké riziko rosy";
+    if (!Number.isFinite(gap)) return L("rosa neznámá", "dew unknown");
+    if (gap < 2) return L("vysoké riziko rosy", "high dew risk");
+    if (gap < 4) return L("možná rosa", "dew possible");
+    return L("nízké riziko rosy", "low dew risk");
   }
 
   function darknessLabel(altitude) {
-    if (altitude <= -18) return { label: "astro", longLabel: "astronomická tma", color: COLORS.dark };
-    if (altitude <= -12) return { label: "nautická", longLabel: "nautický soumrak", color: COLORS.good };
-    if (altitude <= -6) return { label: "civilní", longLabel: "civilní soumrak", color: COLORS.fair };
-    return { label: "soumrak", longLabel: "Slunce těsně pod obzorem", color: COLORS.poor };
+    if (altitude <= -18) return { label: "astro", longLabel: L("astronomická tma", "astronomical darkness"), color: COLORS.dark };
+    if (altitude <= -12) return { label: L("nautická", "nautical"), longLabel: L("nautický soumrak", "nautical twilight"), color: COLORS.good };
+    if (altitude <= -6) return { label: L("civilní", "civil"), longLabel: L("civilní soumrak", "civil twilight"), color: COLORS.fair };
+    return { label: L("soumrak", "twilight"), longLabel: L("Slunce těsně pod obzorem", "Sun just below the horizon"), color: COLORS.poor };
   }
 
   function colorForCloud(cloud) {
@@ -1558,20 +1738,22 @@
   }
 
   function verdictForScore(score) {
-    if (!Number.isFinite(score)) return "Nedostatek dat";
-    if (score >= 75) return "Výborné podmínky";
-    if (score >= 55) return "Dobré podmínky";
-    if (score >= 35) return "Proměnlivé podmínky";
-    if (score >= 20) return "Slabé podmínky";
-    return "Nevhodné podmínky";
+    if (!Number.isFinite(score)) return L("Nedostatek dat", "Not enough data");
+    if (score >= 75) return L("Výborné podmínky", "Excellent conditions");
+    if (score >= 55) return L("Dobré podmínky", "Good conditions");
+    if (score >= 35) return L("Proměnlivé podmínky", "Mixed conditions");
+    if (score >= 20) return L("Slabé podmínky", "Poor conditions");
+    return L("Nevhodné podmínky", "Unsuitable conditions");
   }
 
+  // Stejné stupně jako verdictForScore, jen jedním slovem.
   function shortScoreLabel(score) {
-    if (!Number.isFinite(score)) return "bez dat";
-    if (score >= 75) return "výborné";
-    if (score >= 55) return "dobré";
-    if (score >= 35) return "smíšené";
-    return "slabé";
+    if (!Number.isFinite(score)) return L("bez dat", "no data");
+    if (score >= 75) return L("výborné", "excellent");
+    if (score >= 55) return L("dobré", "good");
+    if (score >= 35) return L("proměnlivé", "mixed");
+    if (score >= 20) return L("slabé", "poor");
+    return L("nevhodné", "unsuitable");
   }
 
   function median(values) {
@@ -1684,15 +1866,15 @@
   }
 
   function moonPhaseName(age) {
-    if (age < 1.84566) return "nov";
-    if (age < 5.53699) return "dorůstající srpek";
-    if (age < 9.22831) return "první čtvrť";
-    if (age < 12.91963) return "dorůstající";
-    if (age < 16.61096) return "úplněk";
-    if (age < 20.30228) return "couvající";
-    if (age < 23.99361) return "poslední čtvrť";
-    if (age < 27.68493) return "ubývající srpek";
-    return "nov";
+    if (age < 1.84566) return L("nov", "New moon");
+    if (age < 5.53699) return L("dorůstající srpek", "Waxing crescent");
+    if (age < 9.22831) return L("první čtvrť", "First quarter");
+    if (age < 12.91963) return L("dorůstající", "Waxing gibbous");
+    if (age < 16.61096) return L("úplněk", "Full moon");
+    if (age < 20.30228) return L("ubývající", "Waning gibbous");
+    if (age < 23.99361) return L("poslední čtvrť", "Last quarter");
+    if (age < 27.68493) return L("ubývající srpek", "Waning crescent");
+    return L("nov", "New moon");
   }
 
   function julianDay(date) {

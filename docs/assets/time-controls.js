@@ -74,21 +74,39 @@
     return PLAYBACK_STEPS.includes(number) ? number : 60;
   }
 
-  function windowSegments(startMinuteValue, durationMinutesValue) {
-    const startMinute = Math.max(0, Math.min(MINUTES_PER_DAY, Number(startMinuteValue) || 0));
-    const durationMinutes = Math.max(0, Math.min(MINUTES_PER_DAY, Number(durationMinutesValue) || 0));
-    const firstDuration = Math.min(durationMinutes, MINUTES_PER_DAY - startMinute);
-    const overflowDuration = Math.max(0, durationMinutes - firstDuration);
+  // Osa vede od poledne do poledne, aby noc zůstala vcelku.
+  function minuteFromNoon(value) {
+    const minute = minuteOfDay(value);
+    return minute === null ? null : (minute + MINUTES_PER_DAY / 2) % MINUTES_PER_DAY;
+  }
+
+  function noonBefore(value) {
+    const date = validDate(value);
+    if (!date) return null;
+    if (date.getHours() < 12) date.setDate(date.getDate() - 1);
+    date.setHours(12, 0, 0, 0);
+    return date;
+  }
+
+  function atMinuteFromNoon(value, minuteValue) {
+    const date = validDate(value);
+    if (!date) return null;
+    const minute = Math.max(0, Math.min(MINUTES_PER_DAY - 1, Math.round(Number(minuteValue) || 0)));
+    const day = noonBefore(date);
+    if (minute >= MINUTES_PER_DAY / 2) day.setDate(day.getDate() + 1);
+    const clock = (minute + MINUTES_PER_DAY / 2) % MINUTES_PER_DAY;
+    const time = `${pad(Math.floor(clock / 60))}:${pad(clock % 60)}`;
+    const candidate = addElapsedMinutes(date, minute - minuteFromNoon(date));
+    // Při jarním posunu hodin čas 02:30 neexistuje, pak platí nejbližší skutečný okamžik.
+    return parseLocal(toInputValues(day).date, time, candidate) || candidate;
+  }
+
+  function windowSegment(startMinuteValue, durationMinutesValue) {
+    const start = Math.max(0, Math.min(MINUTES_PER_DAY, Number(startMinuteValue) || 0));
+    const duration = Math.max(0, Math.min(MINUTES_PER_DAY - start, Number(durationMinutesValue) || 0));
     return {
-      primary: {
-        leftPercent: startMinute / MINUTES_PER_DAY * 100,
-        widthPercent: firstDuration / MINUTES_PER_DAY * 100,
-      },
-      overflow: {
-        leftPercent: 0,
-        widthPercent: overflowDuration / MINUTES_PER_DAY * 100,
-      },
-      crossesMidnight: overflowDuration > 0,
+      leftPercent: start / MINUTES_PER_DAY * 100,
+      widthPercent: duration / MINUTES_PER_DAY * 100,
     };
   }
 
@@ -97,12 +115,15 @@
     PLAYBACK_STEPS,
     addCalendarDays,
     addElapsedMinutes,
+    atMinuteFromNoon,
     atMinuteOfDay,
+    minuteFromNoon,
     minuteOfDay,
+    noonBefore,
     normalizePlaybackStep,
     parseLocal,
     toInputValues,
-    windowSegments,
+    windowSegment,
   });
 
   globalScope.AstroTimeControls = api;

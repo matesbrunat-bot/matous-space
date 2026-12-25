@@ -1,3 +1,5 @@
+const { L, plural, locale: LOCALE, localizePhoto } = window.AtlasLanguage;
+
 const BASE_WIDTH = 2400;
 const BASE_HEIGHT = 1200;
 const MIN_ZOOM = 0.28;
@@ -17,6 +19,10 @@ const RECOMMENDATION_MAP_LIMIT = 12;
 const catalogVisibilityApi = window.CatalogVisibility;
 if (!catalogVisibilityApi) {
   throw new Error("Chybí modul dynamické viditelnosti katalogu.");
+}
+const catalogNamesApi = window.CatalogNames;
+if (!catalogNamesApi) {
+  throw new Error("Chybí modul názvů katalogových cílů.");
 }
 const catalogRecommendationsApi = window.CatalogRecommendations;
 if (!catalogRecommendationsApi) {
@@ -40,7 +46,7 @@ if (!constellationAtlasApi) {
 }
 
 const OBSERVING_PLACES = [
-  { id: "praha", name: "Praha", lat: 50.0755, lon: 14.4378 },
+  { id: "praha", name: L("Praha", "Prague"), lat: 50.0755, lon: 14.4378 },
   { id: "brno", name: "Brno", lat: 49.1951, lon: 16.6068 },
   { id: "ostrava", name: "Ostrava", lat: 49.8209, lon: 18.2625 },
   { id: "plzen", name: "Plzeň", lat: 49.7384, lon: 13.3736 },
@@ -57,6 +63,7 @@ const MOBILE_VISIBILITY_PANEL_KEY = "astroAtlas.mobile.visibilityPanelCollapsed"
 const MOBILE_ORIENTATION_PANEL_KEY = "astroAtlas.mobile.orientationPanelCollapsed";
 const MOBILE_LAYERS_PANEL_KEY = "astroAtlas.mobile.layersPanelCollapsed";
 const MAP_STATUS_PANEL_KEY = "astroAtlas.map.statusPanelCollapsed";
+const HORIZON_STORAGE_KEY = "astroAtlas.layers.horizon";
 const PHOTO_LAYER_STORAGE_KEY = "astroAtlas.layers.photos";
 const CATALOG_LAYER_STORAGE_KEY = "astroAtlas.layers.catalog";
 const SOLAR_LAYER_STORAGE_KEY = "astroAtlas.layers.solarSystem";
@@ -72,6 +79,9 @@ const TIME_PLAYBACK_STEP_STORAGE_KEY = "astroAtlas.time.playbackStep";
 const TIME_PLAYBACK_INTERVAL_MS = 850;
 const TIMELINE_RENDER_DELAY_MS = 90;
 const MOBILE_LAYOUT_QUERY = "(max-width: 720px)";
+const NARROW_LAYOUT_QUERY = "(max-width: 1180px)";
+// Mapa, detail a seznam jsou pod sebou (stejná šířka jako ve styles.css).
+const stackedLayout = window.matchMedia("(max-width: 1180px)");
 const COMPACT_FULLSCREEN_QUERY = "(max-width: 920px)";
 const MAP_FULLSCREEN_CHANGE_EVENT = "astroAtlas:mapfullscreenchange";
 const PHOTO_VIEWER_MAX_SCALE = 6;
@@ -128,39 +138,55 @@ function readCatalogFiltersPreference() {
   return catalogMapApi.normalizeCatalogFilters({
     ...(stored && typeof stored === "object" ? stored : {}),
     photoStatus: stored?.photoStatus || legacyPhotoStatus,
+    query: "",
   });
 }
 
+// Přijímá i tvary „49,5000° N“ a „W 3.7“.
 function parseLocationCoordinate(value) {
-  const normalized = String(value ?? "").trim().replace(",", ".");
-  if (!normalized) return null;
-  const number = Number(normalized);
-  return Number.isFinite(number) ? number : null;
+  const match = /^([NSEW])?\s*([+-]?)\s*(\d+(?:[.,]\d+)?)\s*°?\s*([NSEW])?$/i
+    .exec(String(value ?? "").trim().replace(/[−–]/g, "-"));
+  if (!match) return null;
+  const number = Number(match[3].replace(",", "."));
+  const negative = match[2] === "-" || /[SW]/i.test(match[1] || match[4] || "");
+  return negative ? -number : number;
+}
+
+// Dvojice zkopírovaná z map do jednoho pole: „49.8123, 14.5122“.
+function splitCoordinatePair(value) {
+  const text = String(value ?? "").trim();
+  const match = /^([^;]+);([^;]+)$/.exec(text)
+    || /^(.+?),\s+(.+)$/.exec(text)
+    || /^([^,;]*\d\.\d[^,;]*),([^,;]+)$/.exec(text)
+    || /^(\S+(?:\s*[°NSEW]+)?)\s+(\S+(?:\s*[°NSEW]+)?)$/i.exec(text);
+  const parts = match?.slice(1);
+  return parts?.every((part) => parseLocationCoordinate(part) !== null) ? parts : null;
 }
 
 function validateLocationCoordinates(latitude, longitude) {
-  const lat = parseLocationCoordinate(latitude);
-  const lon = parseLocationCoordinate(longitude);
+  const [latitudeValue, longitudeValue] = splitCoordinatePair(latitude) || [latitude, longitude];
+  const lat = parseLocationCoordinate(latitudeValue);
+  const lon = parseLocationCoordinate(longitudeValue);
   if (lat === null || lon === null) {
-    return { error: "Zadej obě souřadnice jako čísla." };
+    return { error: L("Zadej souřadnice jako čísla, třeba 50,0755 a 14,4378.", "Enter the coordinates as numbers, such as 50.0755 and 14.4378.") };
   }
   if (lat < -90 || lat > 90) {
-    return { error: "Zeměpisná šířka musí být od −90 do 90°." };
+    return { error: L("Zeměpisná šířka musí být od −90 do 90°.", "Latitude must be between −90 and 90°.") };
   }
   if (lon < -180 || lon > 180) {
-    return { error: "Zeměpisná délka musí být od −180 do 180°." };
+    return { error: L("Zeměpisná délka musí být od −180 do 180°.", "Longitude must be between −180 and 180°.") };
   }
   return { lat, lon };
 }
 
 function coordinateText(value, positive, negative) {
-  return `${Math.abs(value).toFixed(4)}° ${value >= 0 ? positive : negative}`;
+  return `${Math.abs(value).toFixed(4).replace(".", L(",", "."))}° ${value >= 0 ? positive : negative}`;
 }
 
 function normalizePlaceName(value) {
   const name = String(value ?? "").trim().replace(/\s+/g, " ");
-  if (!name) return { error: "Zadej název místa." };
-  if (name.length > 50) return { error: "Název místa může mít nejvýše 50 znaků." };
+  if (!name) return { error: L("Zadej název místa.", "Enter a name for the place.") };
+  if (name.length > 50) return { error: L("Název místa může mít nejvýše 50 znaků.", "The name can have at most 50 characters.") };
   return { name };
 }
 
@@ -171,7 +197,7 @@ function readLegacyCustomObservingPlace() {
     if (validation.error) return null;
     return {
       id: "saved:legacy",
-      name: "Vlastní místo",
+      name: L("Vlastní místo", "My place"),
       lat: validation.lat,
       lon: validation.lon,
     };
@@ -265,7 +291,7 @@ const AstroLocation = {
     return `${place.name} · ${coordinateText(place.lat, "N", "S")} · ${coordinateText(place.lon, "E", "W")}`;
   },
   customOptionLabel() {
-    return "Přidat vlastní místo…";
+    return L("Přidat vlastní místo…", "Add your own place…");
   },
   select(id, source = "unknown") {
     if (id === CUSTOM_PLACE_ID) return this.getPlace(this.getSelectedId());
@@ -283,12 +309,12 @@ const AstroLocation = {
     const places = readSavedObservingPlaces();
     const existingIndex = id ? places.findIndex((place) => place.id === id) : -1;
     if (existingIndex < 0 && places.length >= MAX_SAVED_PLACES) {
-      return { error: `Lze uložit nejvýše ${MAX_SAVED_PLACES} míst.` };
+      return { error: L(`Lze uložit nejvýše ${MAX_SAVED_PLACES} míst.`, `You can save at most ${MAX_SAVED_PLACES} places.`) };
     }
     const duplicateName = places.some((place, index) => (
-      index !== existingIndex && place.name.localeCompare(name.name, "cs", { sensitivity: "base" }) === 0
+      index !== existingIndex && place.name.localeCompare(name.name, LOCALE, { sensitivity: "base" }) === 0
     ));
-    if (duplicateName) return { error: "Místo s tímto názvem už existuje." };
+    if (duplicateName) return { error: L("Místo s tímto názvem už existuje.", "A place with this name already exists.") };
     const place = {
       id: existingIndex >= 0 ? places[existingIndex].id : createSavedPlaceId(),
       name: name.name,
@@ -305,12 +331,12 @@ const AstroLocation = {
     return { place, count: places.length };
   },
   saveCustom(latitude, longitude, source = "unknown") {
-    return this.savePlace("Vlastní místo", latitude, longitude, null, source);
+    return this.savePlace(L("Vlastní místo", "My place"), latitude, longitude, null, source);
   },
   deletePlace(id, source = "unknown") {
     const places = readSavedObservingPlaces();
     const deleted = places.find((place) => place.id === id);
-    if (!deleted) return { error: "Uložené místo nebylo nalezeno." };
+    if (!deleted) return { error: L("Uložené místo nebylo nalezeno.", "The saved place was not found.") };
     persistSavedObservingPlaces(places.filter((place) => place.id !== id));
     const selectedId = this.getSelectedId();
     const place = this.getPlace(selectedId);
@@ -329,6 +355,7 @@ const state = {
   objectsLoadVersion: 0,
   filtered: [],
   catalog: {
+    status: "loading",
     metadata: null,
     targets: [],
     filtered: [],
@@ -356,8 +383,6 @@ const state = {
   hoveredSolarId: null,
   sidebarMode: "photos",
   photoTargetFilterId: null,
-  dialogMode: "create",
-  editingId: null,
   photoViewer: {
     scale: 1,
     x: 0,
@@ -376,6 +401,10 @@ const state = {
     active: false,
     native: false,
   },
+  selectionSummary: {
+    tappedKey: null,
+    dismissedKey: null,
+  },
   view: { scale: 1, fitScale: 1, x: 0, y: 0 },
   dragging: false,
   dragMoved: false,
@@ -383,7 +412,7 @@ const state = {
   dpr: 1,
   size: { width: 0, height: 0 },
   visibility: {
-    enabled: true,
+    enabled: readBooleanPreference(HORIZON_STORAGE_KEY, true),
     placeId: AstroLocation.getSelectedId(),
   },
   layers: {
@@ -411,11 +440,15 @@ const state = {
     limit: readNumberPreference(RECOMMENDATION_LIMIT_STORAGE_KEY, 20, 5, 30),
     skyTimeline: null,
     skyKey: "",
+    startsLater: false,
+    visibility: { byId: new Map(), calculationKey: "" },
     calculationKey: "",
     error: null,
   },
   time: {
     instant: null,
+    // Čas nikdo ručně neměnil, po návratu na kartu se proto smí posunout na aktuální.
+    followsNow: true,
     playing: false,
     timerId: null,
     timelineRenderId: null,
@@ -434,7 +467,6 @@ const elements = {
   yearFilter: document.querySelector("#yearFilter"),
   equipmentFilter: document.querySelector("#equipmentFilter"),
   resetViewButton: document.querySelector("#resetViewButton"),
-  uploadButton: document.querySelector("#uploadButton"),
   mapPanelDock: document.querySelector("#mapPanelDock"),
   visibilityDockButton: document.querySelector("#visibilityDockButton"),
   layersDockButton: document.querySelector("#layersDockButton"),
@@ -495,7 +527,7 @@ const elements = {
   timeTimeline: document.querySelector("#timeTimeline"),
   timeWindowTrack: document.querySelector("#timeWindowTrack"),
   timeWindowPrimary: document.querySelector("#timeWindowPrimary"),
-  timeWindowOverflow: document.querySelector("#timeWindowOverflow"),
+  timeAxisMidnight: document.querySelector("#timeAxisMidnight"),
   timeWindowOutput: document.querySelector("#timeWindowOutput"),
   orientationHud: document.querySelector("#orientationHud"),
   orientationHudToggle: document.querySelector("#orientationHudToggle"),
@@ -528,9 +560,11 @@ const elements = {
   recommendationResultsCount: document.querySelector("#recommendationResultsCount"),
   recommendationResultsList: document.querySelector("#recommendationResultsList"),
   recommendationFilterButton: document.querySelector("#recommendationFilterButton"),
+  recommendationResetButton: document.querySelector("#recommendationResetButton"),
   recommendationPlaceLabel: document.querySelector("#recommendationPlaceLabel"),
   recommendationTimeLabel: document.querySelector("#recommendationTimeLabel"),
   recommendationWindowLabel: document.querySelector("#recommendationWindowLabel"),
+  recommendationLimitsLabel: document.querySelector("#recommendationLimitsLabel"),
   recommendationPhotoStatusInputs: [...document.querySelectorAll('input[name="recommendationPhotoStatus"]')],
   recommendationLimit: document.querySelector("#recommendationLimit"),
   recommendationLimitOutput: document.querySelector("#recommendationLimitOutput"),
@@ -548,6 +582,7 @@ const elements = {
   catalogFiltersCloseButton: document.querySelector("#catalogFiltersCloseButton"),
   catalogFiltersCancelButton: document.querySelector("#catalogFiltersCancelButton"),
   catalogFiltersResetButton: document.querySelector("#catalogFiltersResetButton"),
+  catalogVisibilityHint: document.querySelector("#catalogVisibilityHint"),
   catalogGroupFilter: document.querySelector("#catalogGroupFilter"),
   catalogTypeFilter: document.querySelector("#catalogTypeFilter"),
   catalogPriorityInputs: [...document.querySelectorAll('input[name="catalogPriority"]')],
@@ -578,16 +613,6 @@ const elements = {
   catalogHorizonProfile: document.querySelector("#catalogHorizonProfile"),
   catalogHorizonInputs: [...document.querySelectorAll("[data-horizon-direction]")],
   catalogPolarVisibilityStatus: document.querySelector("#catalogPolarVisibilityStatus"),
-  dialog: document.querySelector("#objectDialog"),
-  form: document.querySelector("#objectForm"),
-  dialogTitle: document.querySelector("#dialogTitle"),
-  dialogMode: document.querySelector("#dialogMode"),
-  closeDialogButton: document.querySelector("#closeDialogButton"),
-  cancelButton: document.querySelector("#cancelButton"),
-  deleteButton: document.querySelector("#deleteButton"),
-  fileField: document.querySelector("#fileField"),
-  photoInput: document.querySelector("#photoInput"),
-  constellationOptions: document.querySelector("#constellationOptions"),
   photoViewerDialog: document.querySelector("#photoViewerDialog"),
   photoViewerTitle: document.querySelector("#photoViewerTitle"),
   photoViewerDimensions: document.querySelector("#photoViewerDimensions"),
@@ -599,22 +624,6 @@ const elements = {
   photoViewerZoomIn: document.querySelector("#photoViewerZoomIn"),
   photoViewerReset: document.querySelector("#photoViewerReset"),
   photoViewerClose: document.querySelector("#photoViewerClose"),
-};
-
-const fields = {
-  catalogTargetId: document.querySelector("#catalogTargetIdInput"),
-  title: document.querySelector("#titleInput"),
-  objectId: document.querySelector("#objectIdInput"),
-  commonName: document.querySelector("#commonNameInput"),
-  type: document.querySelector("#typeInput"),
-  constellation: document.querySelector("#constellationInput"),
-  ra: document.querySelector("#raInput"),
-  dec: document.querySelector("#decInput"),
-  date: document.querySelector("#dateInput"),
-  equipment: document.querySelector("#equipmentInput"),
-  exposure: document.querySelector("#exposureInput"),
-  location: document.querySelector("#locationInput"),
-  notes: document.querySelector("#notesInput"),
 };
 
 function readPanelCollapsedPreference(key) {
@@ -642,6 +651,7 @@ function setMapPanelCollapsed(config, collapsed) {
 
 function setupCollapsibleMapPanels() {
   const mobileLayout = window.matchMedia(MOBILE_LAYOUT_QUERY);
+  const narrowLayout = window.matchMedia(NARROW_LAYOUT_QUERY);
   const compactFullscreenLayout = window.matchMedia(COMPACT_FULLSCREEN_QUERY);
   const panels = [
     {
@@ -650,9 +660,10 @@ function setupCollapsibleMapPanels() {
       dockButton: elements.visibilityDockButton,
       storageKey: MOBILE_VISIBILITY_PANEL_KEY,
       mobileExclusive: true,
+      openByDefault: true,
       labels: {
-        show: "Zobrazit panel Místo a čas",
-        hide: "Minimalizovat panel Místo a čas do lišty",
+        show: L("Zobrazit panel Místo a čas", "Show the Place & time panel"),
+        hide: L("Minimalizovat panel Místo a čas do lišty", "Minimise the Place & time panel to the bar"),
       },
     },
     {
@@ -662,8 +673,8 @@ function setupCollapsibleMapPanels() {
       storageKey: MOBILE_ORIENTATION_PANEL_KEY,
       mobileExclusive: true,
       labels: {
-        show: "Zobrazit panel Orientace",
-        hide: "Minimalizovat panel Orientace do lišty",
+        show: L("Zobrazit panel Orientace", "Show the Directions panel"),
+        hide: L("Minimalizovat panel Orientace do lišty", "Minimise the Directions panel to the bar"),
       },
     },
     {
@@ -673,8 +684,8 @@ function setupCollapsibleMapPanels() {
       storageKey: MOBILE_LAYERS_PANEL_KEY,
       mobileExclusive: true,
       labels: {
-        show: "Zobrazit panel Vrstvy",
-        hide: "Minimalizovat panel Vrstvy do lišty",
+        show: L("Zobrazit panel Vrstvy", "Show the Layers panel"),
+        hide: L("Minimalizovat panel Vrstvy do lišty", "Minimise the Layers panel to the bar"),
       },
     },
     {
@@ -683,9 +694,10 @@ function setupCollapsibleMapPanels() {
       dockButton: elements.statusDockButton,
       storageKey: MAP_STATUS_PANEL_KEY,
       mobileExclusive: false,
+      openByDefault: true,
       labels: {
-        show: "Zobrazit stav mapy",
-        hide: "Skrýt stav mapy",
+        show: L("Zobrazit stav mapy", "Show map status"),
+        hide: L("Skrýt stav mapy", "Hide map status"),
       },
     },
   ];
@@ -716,7 +728,8 @@ function setupCollapsibleMapPanels() {
 
   for (const config of panels) {
     const preference = readPanelCollapsedPreference(config.storageKey);
-    const initialCollapsed = preference ?? mobileLayout.matches;
+    // Bez uložené volby má být vidět hlavně obloha.
+    const initialCollapsed = preference ?? (narrowLayout.matches || !config.openByDefault);
     setMapPanelCollapsed(config, initialCollapsed);
 
     config.dockButton.addEventListener("click", () => {
@@ -777,9 +790,9 @@ function updateMapFullscreenInterface() {
   elements.mapFullscreenButton.setAttribute("aria-pressed", String(active));
   elements.mapFullscreenButton.setAttribute(
     "aria-label",
-    active ? "Ukončit celou obrazovku mapy" : "Roztáhnout mapu na celou obrazovku",
+    active ? L("Ukončit celou obrazovku mapy", "Exit full-screen map") : L("Roztáhnout mapu na celou obrazovku", "Expand the map to full screen"),
   );
-  elements.mapFullscreenButton.title = active ? "Ukončit celou obrazovku" : "Celá obrazovka";
+  elements.mapFullscreenButton.title = active ? L("Ukončit celou obrazovku", "Exit full screen") : L("Celá obrazovka", "Full screen");
   elements.mapFullscreenButton.querySelector("span").textContent = active ? "×" : "⛶";
 }
 
@@ -844,6 +857,9 @@ let visibilityMaskKey = "";
 let horizonFrame = null;
 let milkyWayMaskReady = false;
 let altitudeContourCache = { key: "", segments: [] };
+
+let mapLabels = null;
+const labelWidths = new Map();
 
 const STAR_CATALOG = [
   { name: "Sirius", ra: "06h 45m 08s", dec: "-16° 42' 58\"", mag: -1.46, con: "Canis Major" },
@@ -1028,7 +1044,7 @@ function formatSiderealTime(deg) {
   const totalMinutes = Math.round((normalizeDegrees(deg) / 15) * 60) % (24 * 60);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  return `${hours}h ${String(minutes).padStart(2, "0")}m`;
+  return `${hours} h ${String(minutes).padStart(2, "0")} min`;
 }
 
 function getSelectedPlace() {
@@ -1116,7 +1132,10 @@ function toWorld(point) {
 }
 
 function compassDirectionName(azimuthDeg) {
-  const directions = ["sever", "severovýchod", "východ", "jihovýchod", "jih", "jihozápad", "západ", "severozápad"];
+  const directions = L(
+    ["sever", "severovýchod", "východ", "jihovýchod", "jih", "jihozápad", "západ", "severozápad"],
+    ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"],
+  );
   return directions[Math.round(normalizeDegrees(azimuthDeg) / 45) % directions.length];
 }
 
@@ -1137,14 +1156,14 @@ function updateMapPositionReadout(point = null) {
   if (elements.meridianLegend) elements.meridianLegend.hidden = !stableDirections;
   if (elements.zenithLegend) elements.zenithLegend.hidden = !stableDirections;
   if (!visibilityContext || !point) {
-    elements.mapPositionReadout.textContent = "Výška — · azimut —";
+    elements.mapPositionReadout.textContent = L("Výška — · azimut —", "Altitude — · azimuth —");
     elements.mapPositionReadout.classList.remove("is-below");
     return;
   }
 
   const skyPosition = skyPositionAtScreenPoint(point);
   if (!skyPosition) {
-    elements.mapPositionReadout.textContent = "Výška — · azimut —";
+    elements.mapPositionReadout.textContent = L("Výška — · azimut —", "Altitude — · azimuth —");
     elements.mapPositionReadout.classList.remove("is-below");
     return;
   }
@@ -1154,8 +1173,8 @@ function updateMapPositionReadout(point = null) {
   const azimuth = Math.round(horizontal.az) % 360;
   const altitudeLabel = `${altitude > 0 ? "+" : ""}${altitude}°`;
   elements.mapPositionReadout.textContent = stableDirections
-    ? `Výška ${altitudeLabel} · azimut ${azimuth}° · ${compassDirectionName(horizontal.az)}`
-    : `Výška ${altitudeLabel} · světové strany na pólu neurčité`;
+    ? L(`Výška ${altitudeLabel} · azimut ${azimuth}° · ${compassDirectionName(horizontal.az)}`, `Altitude ${altitudeLabel} · azimuth ${azimuth}° · ${compassDirectionName(horizontal.az)}`)
+    : L(`Výška ${altitudeLabel} · světové strany na pólu neurčité`, `Altitude ${altitudeLabel} · no compass directions at the pole`);
   elements.mapPositionReadout.classList.toggle("is-below", horizontal.alt < 0);
 }
 
@@ -1185,7 +1204,7 @@ function display(value, fallback = "—") {
 function formatDecimal(value, digits = 1) {
   const number = Number(value);
   if (!Number.isFinite(number)) return "—";
-  return number.toLocaleString("cs-CZ", { maximumFractionDigits: digits });
+  return number.toLocaleString(LOCALE, { maximumFractionDigits: digits });
 }
 
 function getObjectPosition(record) {
@@ -1225,60 +1244,75 @@ function validateCatalogPayload(payload) {
   }
 }
 
+function applyCatalogNames() {
+  catalogNamesApi.applyNames(state.catalog.targets, document.documentElement.lang, state.constellations.items);
+}
+
 async function loadCatalog() {
-  const response = await fetch("data/catalog.json");
-  if (!response.ok) {
-    throw new Error("Nepovedlo se načíst katalog objektů.");
+  let payload;
+  try {
+    const response = await fetch("data/catalog.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Katalog objektů: HTTP ${response.status}.`);
+    payload = await response.json();
+    validateCatalogPayload(payload);
+  } catch (error) {
+    console.error(error);
+    state.catalog.status = "error";
+    renderAll();
+    return;
   }
-  const payload = await response.json();
-  validateCatalogPayload(payload);
   const { targets, ...metadata } = payload;
   state.catalog.metadata = metadata;
   state.catalog.targets = targets;
   state.catalog.filtered = targets;
   state.catalog.byId = new Map(targets.map((target) => [target.targetId, target]));
+  state.catalog.status = "ready";
+  applyCatalogNames();
   refreshPhotoLinkIndex();
-  populateCatalogTargetSelect();
   populateCatalogFilterOptions();
   syncCatalogFilterControls();
-  applyCatalogFilters({ preserveSelection: true, render: false });
+  applyCatalogFilters({ preserveSelection: state.sidebarMode !== "catalog", render: false });
   updateLayerPanel();
 }
 
 async function loadConstellations() {
   const response = await fetch("data/constellations.json");
   if (!response.ok) {
-    throw new Error("Nepovedlo se načíst souhvězdný atlas.");
+    throw new Error(L("Nepovedlo se načíst souhvězdný atlas.", "The constellation atlas could not be loaded."));
   }
   const normalized = constellationAtlasApi.validateDocument(await response.json());
   state.constellations.metadata = normalized.metadata;
   state.constellations.items = normalized.items;
   state.constellations.boundarySegments = normalized.boundarySegments;
   state.constellations.error = null;
+  applyCatalogNames();
+  state.solar.calculationKey = "";
+  rebuildFilters();
+}
+
+// Přijme zkratku (Cyg) i latinské jméno (Cygnus). Had má v katalogu dvě části Se1 a Se2.
+function constellationName(value) {
+  const key = /^Se[12]$/.test(value) ? "Ser" : String(value || "");
+  const item = state.constellations.items.find((candidate) => candidate.abbreviation === key || candidate.latinName === key || candidate.czechName === key);
+  if (!item) return key;
+  return catalogNamesApi.isCzech(document.documentElement.lang) ? item.czechName : item.latinName;
 }
 
 async function loadObjects() {
   const version = ++state.objectsLoadVersion;
-  const response = await fetch("data/objects.json?v=7f5ffb897d");
+  const response = await fetch("data/objects.json", { cache: "no-cache" });
   if (!response.ok) {
-    throw new Error("Nepovedlo se načíst data atlasu.");
+    throw new Error(L("Nepovedlo se načíst data atlasu.", "The atlas data could not be loaded."));
   }
   const localObjects = await response.json();
   if (version !== state.objectsLoadVersion) return;
   applyPhotoRecords(localObjects);
-  if (typeof window.AtlasPublicUpload?.loadObjects !== "function") return;
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 15000);
-  window.AtlasPublicUpload.loadObjects(controller.signal).then((uploaded) => {
-    if (version === state.objectsLoadVersion && uploaded.length) applyPhotoRecords([...localObjects, ...uploaded]);
-  }).catch((error) => console.warn("Veřejné snímky se nepovedlo načíst.", error))
-    .finally(() => window.clearTimeout(timeout));
 }
 
 function applyPhotoRecords(records) {
   const recordsById = new Map();
   for (const record of records) {
-    if (record && typeof record === "object" && record.id) recordsById.set(String(record.id), record);
+    if (record && typeof record === "object" && record.id) recordsById.set(String(record.id), localizePhoto(record));
   }
   state.objects = [...recordsById.values()];
   refreshPhotoLinkIndex();
@@ -1286,7 +1320,6 @@ function applyPhotoRecords(records) {
     state.selectedId = state.objects[0].id;
   }
   rebuildFilters();
-  renderConstellationOptions();
   applyCatalogFilters({ preserveSelection: true, render: false });
   applyFilters();
   updateLayerPanel();
@@ -1299,49 +1332,40 @@ function refreshPhotoLinkIndex() {
   );
 }
 
-function populateCatalogTargetSelect() {
-  const select = fields.catalogTargetId;
-  if (!select) return;
-  const current = select.value;
-  select.innerHTML = '<option value="">Bez vazby na katalog</option>';
-  const targets = [...state.catalog.targets].sort((left, right) =>
-    String(left.displayName || left.targetId).localeCompare(String(right.displayName || right.targetId), "cs"),
-  );
-  for (const target of targets) {
-    const option = document.createElement("option");
-    option.value = target.targetId;
-    option.textContent = target.displayName === target.targetId
-      ? target.targetId
-      : `${target.displayName} · ${target.targetId}`;
-    select.append(option);
-  }
-  select.value = state.catalog.byId.has(current) ? current : "";
+// Souhrn skupin v katalogu je česky, jméno v jazyce stránky nesou cíle.
+function catalogGroupLabel(group) {
+  return state.catalog.targets.find((target) => target.mapGroup?.id === group.id)?.mapGroup.label || group.label;
 }
 
 function populateCatalogFilterOptions() {
-  elements.catalogGroupFilter.innerHTML = '<option value="">Všechny skupiny</option>';
+  elements.catalogGroupFilter.innerHTML = `<option value="">${L("Všechny skupiny", "All groups")}</option>`;
   for (const group of state.catalog.metadata?.mapGroups || []) {
     const option = document.createElement("option");
     option.value = group.id;
-    option.textContent = `${group.label} (${group.count})`;
+    option.textContent = `${catalogGroupLabel(group)} (${group.count})`;
     elements.catalogGroupFilter.append(option);
   }
+  populateCatalogTypeOptions();
+}
 
+function populateCatalogTypeOptions(selectedCode = elements.catalogTypeFilter.value) {
+  const groupId = elements.catalogGroupFilter.value;
   const typeCounts = new Map();
   for (const target of state.catalog.targets) {
     const code = String(target.objectType?.code || "");
-    if (!code) continue;
+    if (!code || (groupId && target.mapGroup?.id !== groupId)) continue;
     const entry = typeCounts.get(code) || { code, label: target.objectType.label, count: 0 };
     entry.count += 1;
     typeCounts.set(code, entry);
   }
-  elements.catalogTypeFilter.innerHTML = '<option value="">Všechny typy</option>';
-  for (const entry of [...typeCounts.values()].sort((left, right) => left.label.localeCompare(right.label, "cs"))) {
+  elements.catalogTypeFilter.innerHTML = `<option value="">${L("Všechny typy", "All types")}</option>`;
+  for (const entry of [...typeCounts.values()].sort((left, right) => left.label.localeCompare(right.label, LOCALE))) {
     const option = document.createElement("option");
     option.value = entry.code;
     option.textContent = `${entry.label} (${entry.count})`;
     elements.catalogTypeFilter.append(option);
   }
+  elements.catalogTypeFilter.value = typeCounts.has(selectedCode) ? selectedCode : "";
 }
 
 function checkedValues(inputs) {
@@ -1393,13 +1417,15 @@ function updateCatalogVisibilityControlState() {
     input.disabled = !elements.catalogHorizonEnabled.checked || !stableDirections || belowNow;
   }
   elements.catalogPolarVisibilityStatus.hidden = stableDirections;
+  elements.catalogVisibilityHint.hidden = mode !== "all";
 }
 
 function syncCatalogFilterControls() {
   const filters = state.catalog.filters;
-  elements.catalogSearchInput.value = filters.query;
+  // Při psaní se pole nepřepisuje, jinak by mizela mezera na konci a skákal kurzor.
+  if (elements.catalogSearchInput.value.trim() !== filters.query) elements.catalogSearchInput.value = filters.query;
   elements.catalogGroupFilter.value = filters.groupId;
-  elements.catalogTypeFilter.value = filters.typeCode;
+  populateCatalogTypeOptions(filters.typeCode);
   for (const input of elements.catalogPriorityInputs) input.checked = filters.priorities.includes(input.value);
   for (const input of elements.catalogMembershipInputs) input.checked = filters.memberships.includes(input.value);
   for (const input of elements.catalogFramingInputs) input.checked = filters.framings.includes(input.value);
@@ -1457,51 +1483,67 @@ function readCatalogDialogFilters() {
   });
 }
 
-function catalogFilterDescriptions(filters = state.catalog.filters) {
+function visibilityLimitDescriptions(visibility, includeWindow) {
   const descriptions = [];
-  if (filters.query) descriptions.push(`Hledání: ${filters.query}`);
+  if (includeWindow) descriptions.push(L(`Okno ${formatDecimal(visibility.windowHours)} h`, `Window ${formatDecimal(visibility.windowHours)} h`));
+  if (visibility.directionMode !== "all") {
+    const directionLabels = L(
+      { north: "sever", east: "východ", south: "jih", west: "západ" },
+      { north: "north", east: "east", south: "south", west: "west" },
+    );
+    descriptions.push(visibility.directionMode === "custom"
+      ? L(`Azimut ${formatDecimal(visibility.azimuthStartDeg)}–${formatDecimal(visibility.azimuthEndDeg)}°`, `Azimuth ${formatDecimal(visibility.azimuthStartDeg)}–${formatDecimal(visibility.azimuthEndDeg)}°`)
+      : L(`Směr ${directionLabels[visibility.directionMode]}`, `Direction: ${directionLabels[visibility.directionMode]}`));
+  }
+  if (visibility.horizonEnabled) descriptions.push(L("Překážky kolem", "Obstacles around"));
+  return descriptions;
+}
+
+function catalogFilterDescriptions(filters = state.catalog.filters, moment = L("ve zvoleném čase", "at the chosen time")) {
+  const descriptions = [];
+  if (filters.query) descriptions.push(L(`Hledání: ${filters.query}`, `Search: ${filters.query}`));
   if (filters.groupId) {
-    descriptions.push(state.catalog.metadata?.mapGroups?.find((group) => group.id === filters.groupId)?.label || filters.groupId);
+    const group = state.catalog.metadata?.mapGroups?.find((item) => item.id === filters.groupId);
+    descriptions.push(group ? catalogGroupLabel(group) : filters.groupId);
   }
   if (filters.typeCode) {
     descriptions.push(state.catalog.targets.find((target) => target.objectType.code === filters.typeCode)?.objectType.label || filters.typeCode);
   }
   if (filters.priorities.length !== catalogMapApi.CATALOG_PRIORITIES.length) {
-    descriptions.push(filters.priorities.length ? `Priorita ${filters.priorities.join("+")}` : "Žádná priorita");
+    descriptions.push(filters.priorities.length ? L(`Priorita ${filters.priorities.join("+")}`, `Priority ${filters.priorities.join("+")}`) : L("Žádná priorita", "No priority"));
   }
-  if (filters.memberships.length) descriptions.push(filters.memberships.join(" + "));
+  if (filters.memberships.length) descriptions.push(filters.memberships.join(" + ").replace("Fotografický doplněk", L("Doplněk pro focení", "Imaging extras")));
   if (filters.framings.length !== catalogMapApi.CATALOG_FRAMINGS.length) {
-    descriptions.push(filters.framings.length ? `Rámování ${filters.framings.length}/5` : "Žádné rámování");
+    descriptions.push(filters.framings.length ? L(`Velikost záběru: ${filters.framings.length} z 5`, `Frame size: ${filters.framings.length} of 5`) : L("Žádná velikost záběru", "No frame size"));
   }
-  if (filters.captureMode === "astro") descriptions.push("Astro / VIS");
-  if (filters.captureMode === "dual-band") descriptions.push("Dual-band");
-  if (filters.difficultyMax < 5) descriptions.push(`Obtížnost ≤ ${filters.difficultyMax}`);
-  if (filters.suitabilityMin > 2) descriptions.push(`Vhodnost ≥ ${formatDecimal(filters.suitabilityMin)}`);
-  if (filters.integrationMax < 150) descriptions.push(`Integrace ≤ ${filters.integrationMax} min`);
+  if (filters.captureMode === "astro") descriptions.push(L("Běžný filtr", "Standard filter"));
+  if (filters.captureMode === "dual-band") descriptions.push(L("Úzkopásmový filtr", "Narrowband filter"));
+  if (filters.difficultyMax < 5) descriptions.push(L(`Obtížnost nejvýš ${filters.difficultyMax} z 5`, `Difficulty at most ${filters.difficultyMax} of 5`));
+  if (filters.suitabilityMin > 2) descriptions.push(L(`Vhodnost aspoň ${formatDecimal(filters.suitabilityMin)} z 5`, `Suitability at least ${formatDecimal(filters.suitabilityMin)} of 5`));
+  if (filters.integrationMax < 150) descriptions.push(L(`Snímání nejvýš ${filters.integrationMax} min`, `Exposure time at most ${filters.integrationMax} min`));
   if (filters.angularSizeMin !== null || filters.angularSizeMax !== null) {
-    descriptions.push(`Velikost ${filters.angularSizeMin ?? 0}–${filters.angularSizeMax ?? "∞"}′`);
+    descriptions.push(filters.angularSizeMax === null
+      ? L(`Velikost aspoň ${formatDecimal(filters.angularSizeMin)}′`, `Size at least ${formatDecimal(filters.angularSizeMin)}′`)
+      : filters.angularSizeMin === null
+        ? L(`Velikost nejvýš ${formatDecimal(filters.angularSizeMax)}′`, `Size at most ${formatDecimal(filters.angularSizeMax)}′`)
+        : L(`Velikost ${formatDecimal(filters.angularSizeMin)}–${formatDecimal(filters.angularSizeMax)}′`, `Size ${formatDecimal(filters.angularSizeMin)}–${formatDecimal(filters.angularSizeMax)}′`));
   }
-  if (filters.photoStatus === "photographed") descriptions.push("Vyfocené");
-  if (filters.photoStatus === "unphotographed") descriptions.push("Dosud nevyfocené");
+  if (filters.photoStatus === "photographed") descriptions.push(L("Vyfocené", "Photographed"));
+  if (filters.photoStatus === "unphotographed") descriptions.push(L("Dosud nevyfocené", "Not photographed yet"));
   const visibility = catalogVisibilityApi.normalizeSettings(filters.visibility);
   const visibilityLabels = {
-    "above-now": "Nad limitem nyní",
-    "below-now": "Pod horizontem nyní",
-    "window-any": "Viditelný v okně",
-    "window-duration": "Minimální doba viditelnosti",
+    "above-now": L(`Dost vysoko ${moment}`, `High enough ${moment}`),
+    "below-now": L(`Pod obzorem ${moment}`, `Below the horizon ${moment}`),
+    "window-any": L("Viditelné v časovém okně", "Visible in the time window"),
+    "window-duration": L("Viditelné dost dlouho", "Visible for long enough"),
   };
   if (visibility.mode !== "all") {
     descriptions.push(visibilityLabels[visibility.mode]);
-    if (visibility.mode !== "below-now") descriptions.push(`Výška ≥ ${formatDecimal(visibility.minimumAltitudeDeg)}°`);
-    if (["window-any", "window-duration"].includes(visibility.mode)) descriptions.push(`Okno ${formatDecimal(visibility.windowHours)} h`);
-    if (visibility.mode === "window-duration") descriptions.push(`Doba ≥ ${formatDurationMinutes(visibility.minimumDurationMinutes)}`);
-    if (visibility.directionMode !== "all" && visibility.mode !== "below-now") {
-      const directionLabels = { north: "sever", east: "východ", south: "jih", west: "západ" };
-      descriptions.push(visibility.directionMode === "custom"
-        ? `Azimut ${formatDecimal(visibility.azimuthStartDeg)}–${formatDecimal(visibility.azimuthEndDeg)}°`
-        : `Směr ${directionLabels[visibility.directionMode]}`);
+    if (visibility.mode !== "below-now") {
+      descriptions.push(L(`Výška aspoň ${formatDecimal(visibility.minimumAltitudeDeg)}°`, `Altitude at least ${formatDecimal(visibility.minimumAltitudeDeg)}°`));
+      descriptions.push(...visibilityLimitDescriptions(visibility, ["window-any", "window-duration"].includes(visibility.mode)));
     }
-    if (visibility.horizonEnabled && visibility.mode !== "below-now") descriptions.push("Profil horizontu");
+    if (visibility.mode === "window-duration") descriptions.push(L(`Aspoň ${formatDurationMinutes(visibility.minimumDurationMinutes)}`, `At least ${formatDurationMinutes(visibility.minimumDurationMinutes)}`));
   }
   return descriptions;
 }
@@ -1517,18 +1559,19 @@ function renderCatalogFilterStatus() {
     if (visibility.horizonEnabled) recommendationActiveCount += 1;
   }
   const descriptions = catalogFilterDescriptions();
-  elements.catalogFiltersButton.textContent = activeCount ? `Filtry katalogu · ${activeCount}` : "Filtry katalogu";
-  elements.catalogResultsFilterButton.textContent = activeCount ? `Filtry · ${activeCount}` : "Filtry";
-  elements.recommendationFilterButton.textContent = recommendationActiveCount ? `Filtry · ${recommendationActiveCount}` : "Filtry";
+  elements.catalogFiltersButton.textContent = activeCount ? L(`Filtry katalogu · ${activeCount}`, `Catalogue filters · ${activeCount}`) : L("Filtry katalogu", "Catalogue filters");
+  elements.catalogResultsFilterButton.textContent = activeCount ? L(`Filtry · ${activeCount}`, `Filters · ${activeCount}`) : L("Filtry", "Filters");
+  elements.recommendationFilterButton.textContent = recommendationActiveCount ? L(`Filtry · ${recommendationActiveCount}`, `Filters · ${recommendationActiveCount}`) : L("Filtry", "Filters");
   elements.catalogFilterSummary.textContent = activeCount
-    ? `${activeCount} aktivní · ${state.catalog.filtered.length} shod`
-    : "Bez dalších filtrů";
+    ? L(`Aktivních: ${activeCount} · cílů: ${state.catalog.filtered.length}`, `Active: ${activeCount} · targets: ${state.catalog.filtered.length}`)
+    : L("Bez dalších filtrů", "No other filters");
   elements.catalogQuickResetButton.hidden = activeCount === 0;
   elements.catalogResultsResetButton.hidden = activeCount === 0;
+  elements.recommendationResetButton.hidden = recommendationActiveCount === 0;
   elements.catalogResultsCount.textContent = String(state.catalog.filtered.length);
   elements.catalogActiveFilters.innerHTML = descriptions.length
     ? descriptions.map((description) => `<span>${escapeHtml(description)}</span>`).join("")
-    : '<span class="is-empty">Bez omezení katalogu</span>';
+    : `<span class="is-empty">${L("Bez dalších filtrů", "No other filters")}</span>`;
 }
 
 function updateCatalogVisibility() {
@@ -1539,7 +1582,7 @@ function updateCatalogVisibility() {
     const changed = state.catalog.visibility.byId.size > 0 || state.catalog.visibility.calculationKey !== "";
     state.catalog.visibility.byId = new Map();
     state.catalog.visibility.calculationKey = "";
-    state.catalog.visibility.error = context ? null : "Neplatné datum nebo čas.";
+    state.catalog.visibility.error = context ? null : L("Neplatné datum nebo čas.", "Invalid date or time.");
     return changed;
   }
 
@@ -1567,9 +1610,36 @@ function updateCatalogVisibility() {
   } catch (error) {
     state.catalog.visibility.byId = new Map();
     state.catalog.visibility.calculationKey = key;
-    state.catalog.visibility.error = error instanceof Error ? error.message : "Výpočet viditelnosti se nepovedl.";
+    state.catalog.visibility.error = error instanceof Error ? error.message : L("Výpočet viditelnosti se nepovedl.", "The visibility calculation failed.");
   }
   return true;
+}
+
+// Doporučení se vždy týkají tmy: přes den začínají až s příští nocí. Čas mapy se nemění.
+let recommendationStartCache = { key: "", date: null };
+function getRecommendationStart(context) {
+  const key = `${context.date.getTime()}:${context.place.lat}:${context.place.lon}`;
+  if (recommendationStartCache.key !== key) {
+    recommendationStartCache = { key, date: catalogRecommendationsApi.nearestDarkStart(context.date, context.place) };
+  }
+  return recommendationStartCache.date;
+}
+
+function recommendationVisibility(context, settings) {
+  if (context.date.getTime() === getAtlasCalculationContext()?.date.getTime()) return state.catalog.visibility;
+  const calculationKey = [
+    context.date.getTime(),
+    context.place.lat.toFixed(6),
+    context.place.lon.toFixed(6),
+    JSON.stringify(settings),
+  ].join(":");
+  if (calculationKey !== state.recommendations.visibility.calculationKey) {
+    state.recommendations.visibility = {
+      calculationKey,
+      byId: catalogVisibilityApi.buildVisibilityIndex(state.catalog.targets, context.date, context.place, settings),
+    };
+  }
+  return state.recommendations.visibility;
 }
 
 function buildRecommendationSkyTimeline(context, visibilitySettings) {
@@ -1593,15 +1663,23 @@ function buildRecommendationSkyTimeline(context, visibilitySettings) {
 }
 
 function updateRecommendations() {
-  const context = getAtlasCalculationContext();
+  if (state.sidebarMode !== "recommendations") return;
+  const atlasContext = getAtlasCalculationContext();
+  const nightStart = atlasContext ? getRecommendationStart(atlasContext) : null;
+  const context = nightStart ? { ...atlasContext, date: nightStart } : null;
   const visibilitySettings = catalogVisibilityApi.normalizeSettings(state.catalog.filters.visibility);
+  state.recommendations.startsLater = Boolean(context && nightStart > atlasContext.date);
   if (!context || !state.catalog.targets.length || !state.catalog.visibility.byId.size) {
     state.recommendations.items = [];
     state.recommendations.byTargetId = new Map();
     state.recommendations.eligibleCount = 0;
     state.recommendations.consideredCount = 0;
     state.recommendations.calculationKey = "";
-    state.recommendations.error = context ? state.catalog.visibility.error : "Neplatné datum nebo čas.";
+    state.recommendations.error = context
+      ? state.catalog.visibility.error
+      : atlasContext
+        ? L("Na tomto místě se v nejbližších dvou dnech nesetmí.", "It will not get dark here in the next two days.")
+        : L("Neplatné datum nebo čas.", "Invalid date or time.");
     return;
   }
 
@@ -1617,14 +1695,18 @@ function updateRecommendations() {
       state.recommendations.skyTimeline = buildRecommendationSkyTimeline(context, visibilitySettings);
       state.recommendations.skyKey = skyKey;
     }
-    const filteredIds = state.catalog.filtered.map((target) => target.targetId).join("|");
+    const visibility = recommendationVisibility(context, visibilitySettings);
+    const targets = visibility === state.catalog.visibility
+      ? state.catalog.filtered
+      : catalogMapApi.filterCatalogTargets(state.catalog.targets, state.catalog.filters, state.catalog.photoLinks, visibility.byId);
+    const filteredIds = targets.map((target) => target.targetId).join("|");
     const linkedIds = [...state.catalog.photoLinks.byTargetId.entries()]
       .map(([targetId, photos]) => `${targetId}:${photos.length}`)
       .sort()
       .join("|");
     const calculationKey = [
       skyKey,
-      state.catalog.visibility.calculationKey,
+      visibility.calculationKey,
       state.recommendations.limit,
       state.catalog.filters.photoStatus,
       filteredIds,
@@ -1633,8 +1715,8 @@ function updateRecommendations() {
     if (calculationKey === state.recommendations.calculationKey) return;
 
     const result = catalogRecommendationsApi.buildRecommendations(
-      state.catalog.filtered,
-      state.catalog.visibility.byId,
+      targets,
+      visibility.byId,
       state.recommendations.skyTimeline,
       state.catalog.photoLinks,
       {
@@ -1649,7 +1731,7 @@ function updateRecommendations() {
     state.recommendations.consideredCount = result.consideredCount;
     state.recommendations.calculationKey = calculationKey;
     state.recommendations.error = null;
-    if (state.sidebarMode === "recommendations" && !state.recommendations.byTargetId.has(state.selectedCatalogId)) {
+    if (!state.recommendations.byTargetId.has(state.selectedCatalogId)) {
       state.selectedCatalogId = state.recommendations.items[0]?.targetId || null;
     }
   } catch (error) {
@@ -1658,14 +1740,28 @@ function updateRecommendations() {
     state.recommendations.eligibleCount = 0;
     state.recommendations.consideredCount = 0;
     state.recommendations.calculationKey = skyKey;
-    state.recommendations.error = error instanceof Error ? error.message : "Výpočet doporučení se nepovedl.";
+    state.recommendations.error = error instanceof Error ? error.message : L("Výpočet doporučení se nepovedl.", "The suggestions calculation failed.");
   }
+}
+
+// Při hledání první shoda, jinak první cíl, který je právě nad obzorem.
+function suggestedCatalogTargetId() {
+  const targets = state.catalog.filtered;
+  const suggested = state.catalog.filters.query
+    ? targets[0]
+    : targets.find((target) => catalogVisibilityFor(target)?.current.aboveHorizon) || targets[0];
+  return suggested?.targetId || null;
 }
 
 function applyCatalogFilters(options = {}) {
   const preserveSelection = options.preserveSelection === true;
   const shouldRender = options.render !== false;
   state.catalog.filters = catalogMapApi.normalizeCatalogFilters(state.catalog.filters);
+  const { groupId, typeCode } = state.catalog.filters;
+  if (groupId && typeCode && state.catalog.targets.length
+    && !state.catalog.targets.some((target) => target.mapGroup.id === groupId && target.objectType.code === typeCode)) {
+    state.catalog.filters.typeCode = "";
+  }
   updateCatalogVisibility();
   state.catalog.filtered = catalogMapApi.filterCatalogTargets(
     state.catalog.targets,
@@ -1673,21 +1769,36 @@ function applyCatalogFilters(options = {}) {
     state.catalog.photoLinks,
     state.catalog.visibility.byId,
   );
-  writeLocationStorage(CATALOG_FILTERS_STORAGE_KEY, JSON.stringify(state.catalog.filters));
+  writeLocationStorage(CATALOG_FILTERS_STORAGE_KEY, JSON.stringify({ ...state.catalog.filters, query: "" }));
   writeLocationStorage(CATALOG_PHOTO_STATUS_STORAGE_KEY, state.catalog.filters.photoStatus);
 
   const selectedStillVisible = state.catalog.filtered.some((target) => target.targetId === state.selectedCatalogId);
-  if (!selectedStillVisible && (!preserveSelection || state.selectedCatalogId)) {
-    state.selectedCatalogId = state.sidebarMode === "catalog" ? state.catalog.filtered[0]?.targetId || null : null;
+  const keepDetail = searchingBelowDetail(elements.catalogSearchInput) && state.selectedCatalogId;
+  if (!keepDetail && (options.selectFirst || (!selectedStillVisible && (!preserveSelection || state.selectedCatalogId)))) {
+    state.selectedCatalogId = state.sidebarMode === "catalog" ? suggestedCatalogTargetId() : null;
   }
   syncCatalogFilterControls();
   renderCatalogFilterStatus();
   if (shouldRender) renderAll();
+  if (!preserveSelection) {
+    elements.catalogResultsList.scrollTop = 0;
+    elements.recommendationResultsList.scrollTop = 0;
+  }
 }
 
 function resetCatalogFilters() {
-  state.catalog.filters = catalogMapApi.defaultCatalogFilters();
-  applyCatalogFilters();
+  resetKeepingFocus(() => {
+    state.catalog.filters = catalogMapApi.defaultCatalogFilters();
+    applyCatalogFilters();
+  });
+}
+
+// Tlačítko na zrušení po použití zmizí, fokus převezme sousední tlačítko Filtry.
+function resetKeepingFocus(reset) {
+  const focused = document.activeElement;
+  const filterButton = focused?.closest(".catalog-filter-launch, .atlas-panel > section")?.querySelector(".ghost-button");
+  reset();
+  if (filterButton && (focused.hidden || !focused.isConnected)) filterButton.focus({ preventScroll: true });
 }
 
 function openCatalogFiltersDialog() {
@@ -1704,9 +1815,7 @@ function syncFiltersDockButton() {
 }
 
 function formatPhotoCount(count) {
-  if (count === 1) return "1 snímek";
-  if (count >= 2 && count <= 4) return `${count} snímky`;
-  return `${count} snímků`;
+  return `${count} ${plural(count, ["snímek", "snímky", "snímků"], ["photo", "photos"])}`;
 }
 
 function solarBodiesByAltitude() {
@@ -1720,7 +1829,7 @@ function updateSolarSystem() {
     state.solar.byId = new Map();
     state.solar.rendered = [];
     state.solar.calculationKey = "";
-    state.solar.error = "Neplatné datum nebo čas.";
+    state.solar.error = L("Neplatné datum nebo čas.", "Invalid date or time.");
     return;
   }
 
@@ -1739,7 +1848,7 @@ function updateSolarSystem() {
     state.solar.byId = new Map();
     state.solar.rendered = [];
     state.solar.calculationKey = key;
-    state.solar.error = error instanceof Error ? error.message : "Výpočet poloh se nepovedl.";
+    state.solar.error = error instanceof Error ? error.message : L("Výpočet poloh se nepovedl.", "The position calculation failed.");
   }
 }
 
@@ -1757,6 +1866,12 @@ function catalogTargetsForCurrentView(density = currentCatalogDensity()) {
     byId.set(recommendation.targetId, recommendation.target);
   }
   return [...byId.values()];
+}
+
+function catalogLoadMessage() {
+  if (state.catalog.status === "loading") return L("Katalog se načítá…", "Loading catalogue…");
+  if (state.catalog.status === "error") return L("Katalog se nepodařilo načíst. Obnov stránku.", "The catalogue could not be loaded. Reload the page.");
+  return "";
 }
 
 function updateLayerPanel(density = currentCatalogDensity(), renderedCount = null) {
@@ -1778,11 +1893,11 @@ function updateLayerPanel(density = currentCatalogDensity(), renderedCount = nul
   ).length;
   const constellationTotal = state.constellations.metadata?.constellationCount || 88;
   elements.constellationLabelsCount.textContent = state.layers.constellationLabels
-    ? `${visibleConstellationCount}/${constellationTotal} podle přiblížení`
-    : "Vrstva vypnuta";
+    ? L(`${visibleConstellationCount} z ${constellationTotal}, podle přiblížení`, `${visibleConstellationCount} of ${constellationTotal}, depending on zoom`)
+    : L("Vrstva vypnuta", "Layer off");
   elements.constellationFiguresCount.textContent = state.layers.constellationFigures
-    ? `${visibleConstellationCount}/${constellationTotal} podle přiblížení`
-    : "Vrstva vypnuta";
+    ? L(`${visibleConstellationCount} z ${constellationTotal}, podle přiblížení`, `${visibleConstellationCount} of ${constellationTotal}, depending on zoom`)
+    : L("Vrstva vypnuta", "Layer off");
   elements.catalogShowAllToggle.checked = state.layers.catalogShowAll;
   elements.catalogShowAllToggle.disabled = !state.layers.catalog;
   for (const input of elements.catalogPhotoStatusInputs) {
@@ -1791,54 +1906,99 @@ function updateLayerPanel(density = currentCatalogDensity(), renderedCount = nul
   for (const input of elements.recommendationPhotoStatusInputs) {
     input.checked = input.value === state.catalog.filters.photoStatus;
   }
-  elements.catalogAllCount.textContent = String(total);
-  elements.catalogPhotographedCount.textContent = String(photographedCount);
-  elements.catalogUnphotographedCount.textContent = String(Math.max(0, total - photographedCount));
-  const unlinkedCount = state.catalog.photoLinks.unlinked.length + state.catalog.photoLinks.invalidLinks.length;
-  elements.photoLayerCount.textContent = unlinkedCount
-    ? `${formatPhotoCount(state.objects.length)} · ${unlinkedCount} bez vazby`
-    : formatPhotoCount(state.objects.length);
+  const catalogReady = state.catalog.status === "ready";
+  elements.catalogAllCount.textContent = catalogReady ? String(total) : "–";
+  elements.catalogPhotographedCount.textContent = catalogReady ? String(photographedCount) : "–";
+  elements.catalogUnphotographedCount.textContent = catalogReady ? String(Math.max(0, total - photographedCount)) : "–";
+  elements.photoLayerCount.textContent = formatPhotoCount(state.objects.length);
 
-  elements.catalogLayerStatus.textContent = state.layers.catalog ? `${targetCount} / ${filteredTotal}` : "Katalog vypnut";
+  elements.catalogLayerStatus.textContent = state.catalog.status === "error"
+    ? L("Katalog nenačten", "Catalogue not loaded")
+    : catalogLoadMessage() || (state.layers.catalog ? L(`${targetCount} z ${filteredTotal}`, `${targetCount} of ${filteredTotal}`) : L("Katalog vypnut", "Catalogue off"));
   elements.catalogLayerStatus.dataset.renderedCount = String(targetCount);
   elements.catalogLayerStatus.dataset.totalCount = String(filteredTotal);
   elements.catalogLayerStatus.dataset.density = density.id;
   elements.catalogDensityStatus.textContent = state.catalog.filters.photoStatus === "photographed"
-    ? `${formatPhotoCount(state.catalog.photoLinks.linkedPhotoCount)} u ${photographedCount} cílů`
+    ? L(`${formatPhotoCount(state.catalog.photoLinks.linkedPhotoCount)} u ${photographedCount} cílů`, `${formatPhotoCount(state.catalog.photoLinks.linkedPhotoCount)} of ${photographedCount} ${plural(photographedCount, [], ["target", "targets"])}`)
     : state.layers.catalogShowAll
-      ? `Všechny shody · ${filteredTotal}`
-      : `Automaticky · ${density.shortLabel}`;
-  elements.catalogMapCount.textContent = state.layers.catalog ? `${targetCount}/${filteredTotal} katalog` : "katalog vypnut";
+      ? L(`Všechny shody · ${filteredTotal}`, `All matches · ${filteredTotal}`)
+      : L("Podle přiblížení", "Depending on zoom");
+  elements.catalogMapCount.textContent = state.layers.catalog ? L(`${targetCount} z ${filteredTotal} cílů`, `${targetCount} of ${filteredTotal} targets`) : L("katalog vypnut", "catalogue off");
   elements.recommendationMapCount.hidden = state.sidebarMode !== "recommendations";
-  elements.recommendationMapCount.textContent = `${Math.min(RECOMMENDATION_MAP_LIMIT, state.recommendations.items.length)} doporučení`;
+  elements.recommendationMapCount.textContent = L(`${Math.min(RECOMMENDATION_MAP_LIMIT, state.recommendations.items.length)} z ${state.recommendations.items.length} doporučení`, `${Math.min(RECOMMENDATION_MAP_LIMIT, state.recommendations.items.length)} of ${state.recommendations.items.length} suggestions`);
   const solarAboveCount = state.solar.bodies.filter((body) => body.aboveHorizon).length;
   elements.solarLayerCount.textContent = state.solar.error
-    ? "Výpočet není dostupný"
-    : `${solarAboveCount} z ${state.solar.bodies.length || 9} nad horizontem`;
+    ? L("Výpočet není dostupný", "Calculation unavailable")
+    : L(`${solarAboveCount} z ${state.solar.bodies.length || 9} nad obzorem`, `${solarAboveCount} of ${state.solar.bodies.length || 9} above the horizon`);
   elements.solarMapCount.textContent = state.layers.solar
-    ? `${solarAboveCount}/${state.solar.bodies.length || 9} soustava`
-    : "soustava vypnuta";
+    ? L(`${solarAboveCount} z ${state.solar.bodies.length || 9} těles nad obzorem`, `${solarAboveCount} of ${state.solar.bodies.length || 9} bodies above the horizon`)
+    : L("soustava vypnuta", "Solar System off");
   elements.catalogShowAllLabel.textContent = filteredTotal === total
-    ? `Zobrazit všech ${total}`
-    : `Zobrazit všechny shody (${filteredTotal})`;
+    ? L(`Zobrazit všech ${total} cílů`, `Show all ${total} targets`)
+    : L(`Zobrazit všechny shody (${filteredTotal})`, `Show all matches (${filteredTotal})`);
 
-  const selectedTarget = state.catalog.byId.get(state.selectedCatalogId);
-  const selectedPhotos = selectedTarget
-    ? state.catalog.photoLinks.byTargetId.get(selectedTarget.targetId) || []
-    : [];
-  elements.catalogSelectionPanel.hidden = !selectedTarget;
-  if (selectedTarget) {
-    elements.catalogSelectionName.textContent = selectedTarget.displayName;
-    elements.catalogSelectionStatus.textContent = [
-      selectedTarget.objectType.label,
-      `priorita ${selectedTarget.dwarf3.priority.level}`,
-      selectedPhotos.length ? formatPhotoCount(selectedPhotos.length) : "dosud bez snímku",
-    ].join(" · ");
-    elements.catalogOpenPhotosButton.hidden = selectedPhotos.length === 0;
-    elements.catalogOpenPhotosButton.textContent = selectedPhotos.length === 1
-      ? "Otevřít vlastní snímek"
-      : `Otevřít vlastní snímky (${selectedPhotos.length})`;
+  updateSelectionSummary();
+}
+
+function selectedMapObject() {
+  if (state.sidebarMode === "solar") {
+    const body = state.solar.byId.get(state.selectedSolarId);
+    return body ? { key: `solar:${body.id}`, body } : null;
   }
+  if (state.sidebarMode === "catalog" || state.sidebarMode === "recommendations") {
+    const target = state.catalog.byId.get(state.selectedCatalogId);
+    return target ? { key: `catalog:${target.targetId}`, target } : null;
+  }
+  const record = state.objects.find((item) => item.id === state.selectedId);
+  return record ? { key: `photo:${record.id}`, record } : null;
+}
+
+function selectedObjectAltitudeText(selected) {
+  const context = getAtlasCalculationContext();
+  if (!context) return "";
+  let { altitudeDeg: altitude, azimuthDeg: azimuth } = selected.body || {};
+  if (!selected.body) {
+    const position = selected.target ? selected.target.coordinates : getObjectPosition(selected.record);
+    if (!position) return L("bez polohy", "no position");
+    ({ altitudeDeg: altitude, azimuthDeg: azimuth } = catalogVisibilityApi.horizontalCoordinates(
+      position.raDeg, position.decDeg, context.date, context.place,
+    ));
+  }
+  if (altitude < 0) return L("pod obzorem", "below the horizon");
+  const height = L(`výška ${formatDecimal(altitude, 0)}° nad obzorem`, `${formatDecimal(altitude, 0)}° above the horizon`);
+  return Math.abs(context.place.lat) < POLAR_DIRECTION_LIMIT ? `${height} · ${compassDirectionName(azimuth)}` : height;
+}
+
+// Souhrn je vidět tam, kde není vidět detail: v celé obrazovce a na užších displejích po klepnutí do mapy.
+function updateSelectionSummary() {
+  const selected = selectedMapObject();
+  const summary = state.selectionSummary;
+  const visible = Boolean(selected) && (state.mapFullscreen.active
+    ? selected.key !== summary.dismissedKey
+    : window.matchMedia(NARROW_LAYOUT_QUERY).matches && selected.key === summary.tappedKey);
+  elements.catalogSelectionPanel.hidden = !visible;
+  if (!visible) return;
+  const { target, body, record } = selected;
+  const photos = target ? state.catalog.photoLinks.byTargetId.get(target.targetId) || [] : [];
+  const name = target?.displayName || body?.name || display(record?.title, L("Snímek", "Photo"));
+  const status = [
+    target?.objectType.label,
+    selectedObjectAltitudeText(selected),
+    target && (photos.length ? formatPhotoCount(photos.length) : L("dosud bez snímku", "no photo yet")),
+  ].filter(Boolean).join(" · ");
+  // Kreslení mapy volá tuto funkci často, čtečka má dostat jen skutečnou změnu.
+  if (elements.catalogSelectionName.textContent !== name) elements.catalogSelectionName.textContent = name;
+  if (elements.catalogSelectionStatus.textContent !== status) elements.catalogSelectionStatus.textContent = status;
+  elements.catalogOpenPhotosButton.hidden = photos.length === 0;
+  elements.catalogOpenPhotosButton.textContent = photos.length === 1
+    ? L("Otevřít vlastní snímek", "Open own photo")
+    : L(`Otevřít vlastní snímky (${photos.length})`, `Open own photos (${photos.length})`);
+}
+
+function dismissSelectionSummary() {
+  state.selectionSummary.dismissedKey = selectedMapObject()?.key || null;
+  state.selectionSummary.tappedKey = null;
+  updateSelectionSummary();
 }
 
 function updateLayerSettings() {
@@ -1890,15 +2050,20 @@ function updateRecommendationPhotoStatus() {
 }
 
 function rebuildFilters() {
-  fillSelect(elements.constellationFilter, uniqueValues("constellation"), "Všechna");
-  fillSelect(elements.typeFilter, uniqueValues("type"), "Všechny");
-  fillSelect(elements.yearFilter, [...new Set(state.objects.map(getYear).filter(Boolean))].sort().reverse(), "Všechny");
-  fillSelect(elements.equipmentFilter, uniqueValues("equipment"), "Všechno");
+  fillSelect(elements.constellationFilter, uniqueValues((record) => constellationName(record.constellation)), L("Všechna", "All"));
+  fillSelect(elements.typeFilter, uniqueValues((record) => record.type), L("Všechny", "All"));
+  fillSelect(elements.yearFilter, [...new Set(state.objects.map(getYear).filter(Boolean))].sort().reverse(), L("Všechny", "All"));
+  fillSelect(elements.equipmentFilter, uniqueValues(photoDevice), L("Všechno", "All"));
 }
 
-function uniqueValues(field) {
-  return [...new Set(state.objects.map((item) => String(item[field] || "").trim()).filter(Boolean))].sort((a, b) =>
-    a.localeCompare(b, "cs"),
+// Za tečkou je jen objektiv, ten do filtru nepatří.
+function photoDevice(record) {
+  return String(record.equipment || "").split(" · ")[0].trim();
+}
+
+function uniqueValues(getValue) {
+  return [...new Set(state.objects.map((item) => String(getValue(item) || "").trim()).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, LOCALE),
   );
 }
 
@@ -1942,7 +2107,7 @@ function populateAtlasPlaceSelect() {
   const savedPlaces = AstroLocation.getSavedPlaces();
   if (savedPlaces.length) {
     const group = document.createElement("optgroup");
-    group.label = "Moje místa";
+    group.label = L("Moje místa", "My places");
     for (const place of savedPlaces) {
       const option = document.createElement("option");
       option.value = place.id;
@@ -1962,8 +2127,8 @@ function populateAtlasPlaceSelect() {
 
 function fillAtlasCoordinateInputs(place) {
   elements.atlasPlaceNameInput.value = AstroLocation.isSavedId(place.id) ? place.name : "";
-  elements.atlasLatitudeInput.value = Number(place.lat).toFixed(4);
-  elements.atlasLongitudeInput.value = Number(place.lon).toFixed(4);
+  elements.atlasLatitudeInput.value = Number(place.lat).toFixed(4).replace(".", L(",", "."));
+  elements.atlasLongitudeInput.value = Number(place.lon).toFixed(4).replace(".", L(",", "."));
 }
 
 function showAtlasPlaceEditor(place, id) {
@@ -2011,7 +2176,7 @@ function applyAtlasCoordinates() {
 function deleteAtlasPlace() {
   if (!AstroLocation.isSavedId(atlasPlaceEditorId)) return;
   const place = AstroLocation.getPlace(atlasPlaceEditorId);
-  if (!window.confirm(`Smazat uložené místo „${place.name}“?`)) return;
+  if (!window.confirm(L(`Smazat uložené místo „${place.name}“?`, `Delete the saved place “${place.name}”?`))) return;
   const result = AstroLocation.deletePlace(atlasPlaceEditorId, "atlas");
   elements.atlasCoordinateError.textContent = result.error || "";
 }
@@ -2022,15 +2187,13 @@ function handleSharedAtlasLocation(event) {
   updateVisibilityState();
 }
 
-function formatTimelineMoment(date, includeDate = true) {
-  return date.toLocaleString("cs-CZ", includeDate
-    ? { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }
-    : { hour: "2-digit", minute: "2-digit" });
+function formatDayMonth(date) {
+  return date.toLocaleDateString(LOCALE, { day: "numeric", month: L("numeric", "short") });
 }
 
 function syncTimeControls() {
   const date = getVisibilityDate();
-  const playbackLabel = state.time.playing ? "Pozastavit pohyb oblohy" : "Spustit pohyb oblohy";
+  const playbackLabel = state.time.playing ? L("Pozastavit pohyb oblohy", "Pause sky motion") : L("Spustit pohyb oblohy", "Play sky motion");
   elements.timePlaybackButton.setAttribute("aria-pressed", String(state.time.playing));
   elements.timePlaybackButton.setAttribute("aria-label", playbackLabel);
   elements.timePlaybackButton.title = playbackLabel;
@@ -2042,35 +2205,36 @@ function syncTimeControls() {
 
   if (!date) {
     elements.timeWindowPrimary.style.width = "0%";
-    elements.timeWindowOverflow.style.width = "0%";
-    elements.timeWindowOverflow.hidden = true;
-    elements.timeWindowOutput.textContent = "Neplatný čas";
+    elements.timeWindowOutput.textContent = "";
+    elements.timeTimeline.removeAttribute("aria-valuetext");
     return;
   }
 
-  const startMinute = timeControlsApi.minuteOfDay(date);
+  const context = getAtlasCalculationContext();
+  const windowStart = context ? getRecommendationStart(context) : null;
   const visibilitySettings = catalogVisibilityApi.normalizeSettings(state.catalog.filters.visibility);
   const durationMinutes = visibilitySettings.windowHours * 60;
-  const segments = timeControlsApi.windowSegments(startMinute, durationMinutes);
-  const endDate = timeControlsApi.addElapsedMinutes(date, durationMinutes);
-  const sameDay = endDate.getFullYear() === date.getFullYear()
-    && endDate.getMonth() === date.getMonth()
-    && endDate.getDate() === date.getDate();
+  const axisStart = timeControlsApi.noonBefore(date);
+  // Ráno začíná další noc až za koncem osy, úsek pak na ose není.
+  const segment = windowStart
+    ? timeControlsApi.windowSegment((windowStart - axisStart) / 60000, durationMinutes)
+    : { leftPercent: 0, widthPercent: 0 };
 
-  elements.timeTimeline.value = String(startMinute);
-  elements.timeWindowPrimary.style.left = `${segments.primary.leftPercent}%`;
-  elements.timeWindowPrimary.style.width = `${segments.primary.widthPercent}%`;
-  elements.timeWindowOverflow.style.left = `${segments.overflow.leftPercent}%`;
-  elements.timeWindowOverflow.style.width = `${segments.overflow.widthPercent}%`;
-  elements.timeWindowOverflow.hidden = !segments.crossesMidnight;
-  elements.timeWindowTrack.classList.toggle("crosses-midnight", segments.crossesMidnight);
-  elements.timeWindowOutput.textContent = `Plán ${formatTimelineMoment(date)} → ${formatTimelineMoment(endDate, !sameDay)}`;
-  elements.timeWindowTrack.title = `Okno doporučení: ${formatDecimal(visibilitySettings.windowHours)} h`;
+  elements.timeTimeline.value = String(timeControlsApi.minuteFromNoon(date));
+  elements.timeTimeline.setAttribute("aria-valuetext", formatVisibilityMoment(date));
+  elements.timeAxisMidnight.textContent = `00 · ${formatDayMonth(timeControlsApi.addCalendarDays(axisStart, 1))}`;
+  elements.timeWindowPrimary.style.left = `${segment.leftPercent}%`;
+  elements.timeWindowPrimary.style.width = `${segment.widthPercent}%`;
+  elements.timeWindowOutput.textContent = windowStart
+    ? L(`Doporučení pro ${formatVisibilityMoment(windowStart)} až ${formatVisibilityMoment(timeControlsApi.addElapsedMinutes(windowStart, durationMinutes))}`, `Suggestions for ${formatVisibilityMoment(windowStart)} to ${formatVisibilityMoment(timeControlsApi.addElapsedMinutes(windowStart, durationMinutes))}`)
+    : context ? L("Nejbližší dva dny se nesetmí, doporučení nejsou", "No darkness in the next two days, so no suggestions") : "";
+  elements.timeWindowTrack.title = L(`Okno doporučení: ${formatDecimal(visibilitySettings.windowHours)} h`, `Suggestions window: ${formatDecimal(visibilitySettings.windowHours)} h`);
 }
 
-function setAtlasDateTime(date, shouldDraw = true) {
+function setAtlasDateTime(date, shouldDraw = true, followsNow = false) {
   const values = timeControlsApi.toInputValues(date);
   if (!values) return false;
+  state.time.followsNow = followsNow;
   state.time.instant = new Date(Math.floor(date.getTime() / 60000) * 60000);
   elements.visibilityDate.value = values.date;
   elements.visibilityTime.value = values.time;
@@ -2131,7 +2295,7 @@ function clearTimelineRender() {
 
 function applyTimelineValue(shouldDraw) {
   const currentDate = getVisibilityDate() || new Date();
-  const nextDate = timeControlsApi.atMinuteOfDay(currentDate, elements.timeTimeline.value);
+  const nextDate = timeControlsApi.atMinuteFromNoon(currentDate, elements.timeTimeline.value);
   setAtlasDateTime(nextDate, false);
   if (shouldDraw) updateVisibilityState();
 }
@@ -2153,60 +2317,71 @@ function handleTimelineChange() {
 
 function setVisibilityToNow(shouldDraw = true) {
   stopTimePlayback();
-  setAtlasDateTime(new Date(), shouldDraw);
+  setAtlasDateTime(new Date(), shouldDraw, true);
+}
+
+function catchUpWithNow() {
+  if (document.hidden || !state.time.followsNow || state.time.playing || !state.time.instant) return;
+  // Krátký odskok na jinou kartu nestojí za překreslení.
+  if (Math.abs(Date.now() - state.time.instant.getTime()) < 5 * 60000) return;
+  setVisibilityToNow(true);
 }
 
 function updateVisibilityState() {
   state.visibility.enabled = elements.visibilityToggle.checked;
-  const context = getVisibilityContext();
-  if (!state.visibility.enabled) {
-    elements.visibilityStatus.textContent = "vrstva vypnuta";
-  } else if (!context) {
-    elements.visibilityStatus.textContent = "neplatný čas";
-  } else {
-    elements.visibilityStatus.textContent = `${AstroLocation.formatPlace(context.place, true)} · LST ${formatSiderealTime(context.lstDeg)}`;
-  }
+  writeLocationStorage(HORIZON_STORAGE_KEY, String(state.visibility.enabled));
+  const context = getAtlasCalculationContext();
+  elements.visibilityStatus.hidden = Boolean(context);
+  elements.visibilityStatus.textContent = context ? "" : L("Neplatné datum nebo čas", "Invalid date or time");
+  elements.visibilityTime.title = context
+    ? L(`Místní hvězdný čas ${formatSiderealTime(localSiderealTimeDeg(context.date, context.place.lon))}`, `Local sidereal time ${formatSiderealTime(localSiderealTimeDeg(context.date, context.place.lon))}`)
+    : "";
   syncTimeControls();
   updateMapPositionReadout();
   renderAll();
 }
 
-function renderConstellationOptions() {
-  const values = new Set([
-    ...uniqueValues("constellation"),
-    ...state.constellations.items.flatMap((item) => [item.czechName, item.latinName]),
-    ...STAR_CATALOG.map((item) => item.con),
-  ]);
-  elements.constellationOptions.innerHTML = "";
-  for (const value of [...values].filter(Boolean).sort((a, b) => a.localeCompare(b, "cs"))) {
-    const option = document.createElement("option");
-    option.value = value;
-    elements.constellationOptions.append(option);
-  }
+// Bez háčků, mezer a úvodních nul, aby „ngc224“ našlo „NGC 0224“ a „orli“ našlo „Orlí“.
+function photoSearchText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\s]/g, "")
+    .toLowerCase()
+    .replace(/(ngc|ic)0+/g, "$1");
+}
+
+// Pod mapou je detail nad hledáním. Kdyby se při psaní měnil, měnila by se výška a pole by uskočilo.
+function searchingBelowDetail(input) {
+  return stackedLayout.matches && document.activeElement === input;
 }
 
 function applyFilters() {
-  const query = elements.searchInput.value.trim().toLocaleLowerCase("cs");
+  const query = photoSearchText(elements.searchInput.value);
   const constellation = elements.constellationFilter.value;
   const type = elements.typeFilter.value;
   const year = elements.yearFilter.value;
   const equipment = elements.equipmentFilter.value;
 
   state.filtered = state.objects.filter((record) => {
-    const text = [record.title, record.objectId, record.commonName, record.constellation, record.type, record.equipment, record.notes]
-      .join(" ")
-      .toLocaleLowerCase("cs");
+    const constellationLabel = constellationName(record.constellation);
+    const targetIds = catalogMapApi.photoTargetIds(record);
+    const text = [
+      record.title, record.objectId, record.commonName, record.constellation, constellationLabel, record.type,
+      record.equipment, record.notes, record.location, record.date, record.searchText,
+      ...targetIds, ...targetIds.map((id) => state.catalog.byId.get(id)?.displayName),
+    ].map(photoSearchText).join("|");
     return (
-      (!state.photoTargetFilterId || catalogMapApi.photoTargetIds(record).includes(state.photoTargetFilterId)) &&
+      (!state.photoTargetFilterId || targetIds.includes(state.photoTargetFilterId)) &&
       (!query || text.includes(query)) &&
-      (!constellation || record.constellation === constellation) &&
+      (!constellation || constellationLabel === constellation) &&
       (!type || record.type === type) &&
       (!year || getYear(record) === year) &&
-      (!equipment || record.equipment === equipment)
+      (!equipment || photoDevice(record) === equipment)
     );
   });
 
-  if (!state.filtered.some((item) => item.id === state.selectedId)) {
+  const keepDetail = searchingBelowDetail(elements.searchInput) && state.selectedId;
+  if (!keepDetail && !state.filtered.some((item) => item.id === state.selectedId)) {
     state.selectedId = state.filtered[0]?.id || null;
   }
 
@@ -2228,7 +2403,7 @@ function activePhotoFilterCount() {
 function syncPhotoFilterInterface() {
   const activeCount = activePhotoFilterCount();
   const expanded = !elements.photoFiltersPanel.hidden;
-  elements.photoFiltersToggleButton.textContent = activeCount ? `Filtry · ${activeCount}` : "Filtry";
+  elements.photoFiltersToggleButton.textContent = activeCount ? L(`Filtry · ${activeCount}`, `Filters · ${activeCount}`) : L("Filtry", "Filters");
   elements.photoFiltersToggleButton.classList.toggle("is-active", activeCount > 0);
   elements.photoFiltersToggleButton.setAttribute("aria-expanded", String(expanded));
   elements.clearPhotoTargetFilterButton.hidden = activeCount === 0;
@@ -2239,7 +2414,25 @@ function togglePhotoFilters() {
   syncPhotoFilterInterface();
 }
 
+// Seznamy i detail se překreslují celé, fokus se proto musí vrátit na stejnou položku.
+function rememberFocus() {
+  const focused = document.activeElement;
+  const container = focused?.closest("#detailPanel, #objectList, #catalogResultsList, #recommendationResultsList, #solarResultsList");
+  const selector = container && [...focused.attributes]
+    .filter((attribute) => attribute.name.startsWith("data-"))
+    .map((attribute) => `[${attribute.name}="${CSS.escape(attribute.value)}"]`)
+    .join("");
+  if (!selector) return () => {};
+  return () => {
+    if (focused.isConnected) return;
+    // Když položka zmizela, fokus převezme vybraná položka seznamu.
+    const next = container.querySelector(selector) || document.querySelector(".atlas-panel > section:not([hidden]) button.is-active");
+    next?.focus({ preventScroll: true });
+  };
+}
+
 function renderAll() {
+  const restoreFocus = rememberFocus();
   syncTimeControls();
   updateSolarSystem();
   if (updateCatalogVisibility()) {
@@ -2253,6 +2446,7 @@ function renderAll() {
   renderCatalogResults();
   renderRecommendationResults();
   renderSolarResults();
+  restoreFocus();
   drawSky();
 }
 
@@ -2282,8 +2476,9 @@ function setSidebarMode(mode) {
   }
   if (state.sidebarMode === "catalog" && !state.catalog.byId.has(state.selectedCatalogId)) {
     state.selectedSolarId = null;
-    state.selectedCatalogId = state.catalog.filtered[0]?.targetId || null;
+    state.selectedCatalogId = suggestedCatalogTargetId();
   }
+  updateRecommendations();
   if (state.sidebarMode === "recommendations" && !state.recommendations.byTargetId.has(state.selectedCatalogId)) {
     state.selectedSolarId = null;
     state.selectedCatalogId = state.recommendations.items[0]?.targetId || null;
@@ -2303,14 +2498,44 @@ function renderCounts() {
     : null;
   elements.visibleCount.textContent = formatPhotoCount(state.filtered.length);
   elements.placedCount.textContent =
-    visiblePositions === null ? `${positions.length} pozic` : `${visiblePositions}/${positions.length} nad horizontem`;
+    visiblePositions === null ? L(`${positions.length} snímků v mapě`, `${formatPhotoCount(positions.length)} on the map`) : L(`${visiblePositions} z ${positions.length} snímků nad obzorem`, `${visiblePositions} of ${positions.length} photos above the horizon`);
   elements.listCount.textContent = String(state.filtered.length);
   const target = state.catalog.byId.get(state.photoTargetFilterId);
-  elements.photoListTitle.textContent = target ? `Snímky · ${target.displayName}` : "Snímky";
+  elements.photoListTitle.textContent = target ? L(`Snímky · ${target.displayName}`, `Photos · ${target.displayName}`) : L("Snímky", "Photos");
   syncPhotoFilterInterface();
 }
 
+// Nová položka začíná nahoře a na úzkém displeji sbalená. Změna času nechá detail, jak je.
+function resetDetailForNewSelection() {
+  const selectedId = { photos: state.selectedId, solar: state.selectedSolarId }[state.sidebarMode] ?? state.selectedCatalogId;
+  const key = `${state.sidebarMode}:${selectedId}`;
+  if (key === state.detailKey) return;
+  state.detailKey = key;
+  elements.detailPanel.scrollTop = 0;
+  elements.detailPanel.classList.remove("is-expanded");
+}
+
+function detailToggleLabel() {
+  return elements.detailPanel.classList.contains("is-expanded") ? L("Skrýt podrobnosti", "Hide details") : L("Podrobnosti", "Details");
+}
+
+function detailToggleButton() {
+  const expanded = elements.detailPanel.classList.contains("is-expanded");
+  return `<button class="ghost-button detail-toggle" type="button" data-detail-toggle="" aria-expanded="${expanded}">${detailToggleLabel()}</button>`;
+}
+
+function toggleDetail(button) {
+  // Podrobnosti se otevřou v místě tlačítka. Je-li u spodního okraje, nebyly by vidět.
+  const opensBelowEdge = button.getBoundingClientRect().top > window.innerHeight * 0.7;
+  const expanded = elements.detailPanel.classList.toggle("is-expanded");
+  button.setAttribute("aria-expanded", String(expanded));
+  button.textContent = detailToggleLabel();
+  if (!expanded) showDetail();
+  else if (opensBelowEdge && stackedLayout.matches) scrollPageTo(elements.detailPanel);
+}
+
 function renderDetail() {
+  resetDetailForNewSelection();
   if (state.sidebarMode === "recommendations") {
     renderRecommendationDetail();
     return;
@@ -2327,8 +2552,8 @@ function renderDetail() {
   if (!record) {
     elements.detailPanel.innerHTML = `
       <div class="empty-detail">
-        <strong>Žádný snímek</strong>
-        <span>0 položek</span>
+        <strong>${L("Žádný snímek", "No photo")}</strong>
+        <span>${L("Vybraným filtrům nic neodpovídá", "Nothing matches the chosen filters")}</span>
       </div>
     `;
     return;
@@ -2336,53 +2561,55 @@ function renderDetail() {
 
   const position = getObjectPosition(record);
   const catalogNames = photoCatalogNames(record);
-  const coords = position ? `${display(record.ra)} / ${display(record.dec)}` : "Bez pozice";
+  const coords = position ? `${display(record.ra)} / ${display(record.dec)}` : "";
   const visibilityContext = getVisibilityContext();
   const positionStatus =
     position && visibilityContext
       ? isSkyPositionVisible(position.raDeg, position.decDeg, visibilityContext)
-        ? "nad horizontem"
-        : "pod horizontem"
+        ? L("nad obzorem", "above the horizon")
+        : L("pod obzorem", "below the horizon")
       : position
-        ? "připnuto"
-        : "bez RA/Dec";
+        ? L("připnuto", "pinned")
+        : L("bez pozice", "no position");
   elements.detailPanel.innerHTML = `
-    <button class="selected-photo-button" type="button" data-action="view-photo" title="Zvětšit fotografii" aria-label="Zvětšit fotografii ${escapeHtml(record.title)}">
+    <button class="selected-photo-button" type="button" data-action="view-photo" title="${L("Zvětšit fotografii", "Enlarge photo")}" aria-label="${L("Zvětšit fotografii", "Enlarge photo")} ${escapeHtml(record.title)}">
       <img class="selected-photo" src="${imageSrc(record.image)}" alt="${escapeHtml(record.title)}" loading="eager" />
       <span class="selected-photo-open" aria-hidden="true">⛶</span>
     </button>
     <div class="selected-meta">
       <div class="selected-title-row">
         <div>
-          <h1>${escapeHtml(display(record.title, "Snímek"))}</h1>
-          <p>${escapeHtml(display(record.commonName || record.objectId || record.constellation))}</p>
+          <h1>${escapeHtml(display(record.title, L("Snímek", "Photo")))}</h1>
+          <p>${escapeHtml(display(record.commonName || record.objectId || constellationName(record.constellation)))}</p>
         </div>
         <span class="status-pill">${positionStatus}</span>
       </div>
       <div class="meta-grid">
-        ${metaItem("Objekt", record.objectId)}
-        ${metaItem("Typ", record.type)}
-        ${metaItem("Souhvězdí", record.constellation)}
-        ${metaItem("Souřadnice", coords)}
-        ${metaItem("Datum", record.date)}
-        ${metaItem("Vybavení", record.equipment)}
-        ${metaItem("Expozice", record.exposure)}
-        ${metaItem("Místo", record.location)}
+        ${metaItem(L("Objekt", "Object"), record.objectId)}
+        ${metaItem(L("Typ", "Type"), record.type)}
+        ${metaItem(L("Souhvězdí", "Constellation"), constellationName(record.constellation))}
+        ${metaItem(L("Souřadnice", "Coordinates"), coords)}
+        ${metaItem(L("Datum", "Date"), record.date)}
+        ${metaItem(L("Vybavení", "Equipment"), record.equipment)}
+        ${metaItem(L("Expozice", "Exposure"), record.exposure)}
+        ${metaItem(L("Místo", "Place"), record.location)}
       </div>
       ${record.notes ? `<div class="notes-box">${escapeHtml(record.notes)}</div>` : ""}
-      ${catalogNames ? `<div class="catalog-link-note">Katalog · ${escapeHtml(catalogNames)}</div>` : ""}
-      <div class="detail-actions">
-        ${position ? `<button class="ghost-button" type="button" data-action="center">Vycentrovat</button>` : ""}
+      ${catalogNames ? `<div class="catalog-link-note">${L("Katalog", "Catalogue")} · ${escapeHtml(catalogNames)}</div>` : ""}
+      <div class="detail-actions photo-detail-actions">
+        ${position ? `<button class="ghost-button" type="button" data-action="center">${L("Vycentrovat", "Centre")}</button>` : ""}
+        ${detailToggleButton()}
       </div>
     </div>
   `;
 }
 
 function metaItem(label, value) {
+  if (!String(value || "").trim()) return "";
   return `
     <div class="meta-item">
       <span>${escapeHtml(label)}</span>
-      <strong>${escapeHtml(display(value))}</strong>
+      <strong>${escapeHtml(value)}</strong>
     </div>
   `;
 }
@@ -2405,8 +2632,12 @@ function fitPhotoViewerImage() {
   const fittedWidth = Math.max(1, Math.floor(naturalWidth * fitScale));
   const fittedHeight = Math.max(1, Math.floor(naturalHeight * fitScale));
 
-  elements.photoViewerDialog.style.width = `${fittedWidth + borderWidth}px`;
-  elements.photoViewerDialog.style.height = `${fittedHeight + toolbarHeight + borderHeight}px`;
+  // Na dotykovém displeji okno vyplní obrazovku, aby po zvětšení bylo vidět co nejvíc z fotky.
+  const fillScreen = visualWidth <= 720 || window.matchMedia("(pointer: coarse)").matches;
+  const dialogWidth = fillScreen ? visualWidth - outerGap : fittedWidth + borderWidth;
+  const dialogHeight = fillScreen ? visualHeight - outerGap : fittedHeight + toolbarHeight + borderHeight;
+  elements.photoViewerDialog.style.width = `${dialogWidth}px`;
+  elements.photoViewerDialog.style.height = `${dialogHeight}px`;
   elements.photoViewerImage.style.width = `${fittedWidth}px`;
   elements.photoViewerImage.style.height = `${fittedHeight}px`;
   return true;
@@ -2472,9 +2703,9 @@ function panPhotoViewer(deltaX, deltaY) {
 }
 
 function openPhotoViewer(record) {
-  elements.photoViewerTitle.textContent = display(record.title, "Fotografie");
+  elements.photoViewerTitle.textContent = display(record.title, L("Fotografie", "Photo"));
   elements.photoViewerDimensions.textContent = "";
-  elements.photoViewerImage.alt = display(record.title, "Fotografie");
+  elements.photoViewerImage.alt = display(record.title, L("Fotografie", "Photo"));
   elements.photoViewerImage.src = imageSrc(record.image);
   if (!elements.photoViewerDialog.open) elements.photoViewerDialog.showModal();
   requestAnimationFrame(() => {
@@ -2585,7 +2816,7 @@ function formatSignedDegrees(value, digits = 1) {
   const number = Number(value);
   if (!Number.isFinite(number)) return "—";
   const sign = number > 0 ? "+" : number < 0 ? "−" : "";
-  return `${sign}${Math.abs(number).toLocaleString("cs-CZ", { maximumFractionDigits: digits })}°`;
+  return `${sign}${Math.abs(number).toLocaleString(LOCALE, { maximumFractionDigits: digits })}°`;
 }
 
 function formatSolarAngularDiameter(arcsecValue) {
@@ -2599,27 +2830,27 @@ function formatSolarDistance(body) {
   if (!Number.isFinite(body.distanceAu)) return "—";
   if (body.id === "Moon") {
     const kilometers = Math.round(body.distanceAu * solarSystemApi.AU_KM);
-    return `${kilometers.toLocaleString("cs-CZ")} km`;
+    return `${kilometers.toLocaleString(LOCALE)} km`;
   }
   return `${formatDecimal(body.distanceAu, body.distanceAu < 0.1 ? 5 : 3)} AU`;
 }
 
 function formatSolarEvent(dateValue) {
-  if (!dateValue) return "není v následujících 48 h";
+  if (!dateValue) return L("není v následujících 48 h", "not in the next 48 h");
   const date = dateValue instanceof Date ? dateValue : new Date(dateValue);
   if (!Number.isFinite(date.getTime())) return "—";
-  return date.toLocaleString("cs-CZ", {
+  return date.toLocaleString(LOCALE, {
     day: "numeric",
-    month: "numeric",
+    month: L("numeric", "short"),
     hour: "2-digit",
     minute: "2-digit",
   });
 }
 
 function formatSolarDateTime(date) {
-  return date.toLocaleString("cs-CZ", {
+  return date.toLocaleString(LOCALE, {
     day: "numeric",
-    month: "numeric",
+    month: L("numeric", "short"),
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
@@ -2635,21 +2866,21 @@ function solarAzimuthText(body) {
 }
 
 function solarStatusText(body) {
-  return body.aboveHorizon ? "nad horizontem" : "pod horizontem";
+  return body.aboveHorizon ? L("nad obzorem", "above the horizon") : L("pod obzorem", "below the horizon");
 }
 
 function renderSolarResults() {
   const context = getAtlasCalculationContext();
   const bodies = solarBodiesByAltitude();
   const aboveCount = bodies.filter((body) => body.aboveHorizon).length;
-  elements.solarResultsCount.textContent = state.solar.error ? "—" : `${aboveCount}/9 nad`;
-  elements.solarPlaceLabel.textContent = context ? AstroLocation.formatPlace(context.place, true) : "Neplatné místo";
+  elements.solarResultsCount.textContent = state.solar.error ? "—" : L(`${aboveCount} z ${bodies.length} nad obzorem`, `${aboveCount} of ${bodies.length} above the horizon`);
+  elements.solarPlaceLabel.textContent = context ? AstroLocation.formatPlace(context.place, true) : L("Neplatné místo", "Invalid place");
   elements.solarTimeLabel.textContent = context ? formatSolarDateTime(context.date) : "";
   elements.solarTimeLabel.dateTime = context?.date.toISOString() || "";
 
   if (state.solar.error) {
     elements.solarResultsList.innerHTML = `
-      <div class="empty-detail"><strong>Výpočet není dostupný</strong><span>${escapeHtml(state.solar.error)}</span></div>
+      <div class="empty-detail"><strong>${L("Výpočet není dostupný", "Calculation unavailable")}</strong><span>${escapeHtml(state.solar.error)}</span></div>
     `;
     return;
   }
@@ -2659,13 +2890,13 @@ function renderSolarResults() {
     const below = body.aboveHorizon ? "" : " is-below";
     const direction = Math.abs(context.place.lat) < POLAR_DIRECTION_LIMIT
       ? compassDirectionName(body.azimuthDeg)
-      : `${formatDecimal(body.azimuthDeg, 0)}° azimut`;
+      : L(`${formatDecimal(body.azimuthDeg, 0)}° azimut`, `${formatDecimal(body.azimuthDeg, 0)}° azimuth`);
     return `
       <button class="solar-result${active}${below}" type="button" data-solar-id="${body.id}">
         <span class="solar-result-symbol" style="--solar-color: ${body.color}" title="${escapeHtml(body.name)}" aria-hidden="true">${SOLAR_GLYPHS[body.id]}</span>
         <span class="solar-result-copy">
           <strong>${escapeHtml(body.name)}</strong>
-          <small>${escapeHtml(body.constellationName)} · mag ${escapeHtml(formatDecimal(body.magnitude, 1))}</small>
+          <small title="${L("Souhvězdí a jasnost (magnituda, menší číslo znamená jasnější)", "Constellation and brightness (magnitude, a lower number means brighter)")}">${escapeHtml(constellationName(body.constellation))} · ${escapeHtml(formatDecimal(body.magnitude, 1).replace("-", "−"))} mag</small>
         </span>
         <span class="solar-result-position">
           <b>${escapeHtml(formatSignedDegrees(body.altitudeDeg, 1))}</b>
@@ -2682,25 +2913,25 @@ function renderSolarDetail() {
   if (!body || !context) {
     elements.detailPanel.innerHTML = `
       <div class="empty-detail">
-        <strong>${state.solar.error ? "Výpočet není dostupný" : "Vyber těleso"}</strong>
-        <span>${escapeHtml(state.solar.error || "9 dynamických objektů")}</span>
+        <strong>${state.solar.error ? L("Výpočet není dostupný", "Calculation unavailable") : L("Vyber těleso", "Choose a body")}</strong>
+        <span>${escapeHtml(state.solar.error || L("9 těles", "9 bodies"))}</span>
       </div>
     `;
     return;
   }
 
-  const constellation = [body.constellationName, body.constellation].filter(Boolean).join(" · ");
+  const constellation = constellationName(body.constellation);
   const moonFacts = body.id === "Moon" ? `
-    ${catalogFact("Fáze", body.moonPhaseName)}
-    ${catalogFact("Fázový úhel", `${formatDecimal(body.moonPhaseDeg, 1)}°`)}
+    ${catalogFact(L("Fáze", "Phase"), body.moonPhaseName)}
+    ${catalogFact(L("Fázový úhel", "Phase angle"), `${formatDecimal(body.moonPhaseDeg, 1)}°`)}
   ` : "";
   const saturnFacts = body.id === "Saturn" && Number.isFinite(body.ringTiltDeg)
-    ? catalogFact("Náklon prstenců", formatSignedDegrees(body.ringTiltDeg, 1))
+    ? catalogFact(L("Náklon prstenců", "Ring tilt"), formatSignedDegrees(body.ringTiltDeg, 1))
     : "";
   const safetyWarning = body.id === "Sun" ? `
     <aside class="solar-safety-warning">
-      <strong>Bezpečné pozorování Slunce</strong>
-      <span>Nikdy nemiř teleskopem na Slunce bez bezpečného solárního filtru určeného pro celý objektiv.</span>
+      <strong>${L("Bezpečné pozorování Slunce", "Safe solar observing")}</strong>
+      <span>${L("Nikdy nemiř teleskopem na Slunce bez bezpečného solárního filtru určeného pro celý objektiv.", "Never point a telescope at the Sun without a safe solar filter that covers the whole front lens.")}</span>
     </aside>
   ` : "";
 
@@ -2709,7 +2940,7 @@ function renderSolarDetail() {
       <header class="solar-detail-head">
         <span class="solar-detail-symbol" style="--solar-color: ${body.color}" aria-hidden="true">${SOLAR_GLYPHS[body.id]}</span>
         <div>
-          <span>Sluneční soustava · ${escapeHtml(constellation)}</span>
+          <span>${L("Sluneční soustava", "Solar System")} · ${escapeHtml(constellation)}</span>
           <h1>${escapeHtml(body.name)}</h1>
           <p>${escapeHtml(AstroLocation.formatPlace(context.place, true))} · ${escapeHtml(formatSolarDateTime(context.date))}</p>
         </div>
@@ -2719,40 +2950,41 @@ function renderSolarDetail() {
       ${safetyWarning}
 
       <section class="catalog-detail-section">
-        <h2>Aktuální poloha</h2>
+        <h2>${L("Poloha ve zvoleném čase", "Position at the chosen time")}</h2>
         <dl class="catalog-facts solar-facts">
-          ${catalogFact("RA / Dec (datum)", `${formatSolarRa(body.raOfDateHours)} / ${formatSolarDec(body.decOfDateDeg)}`)}
-          ${catalogFact("Výška", formatSignedDegrees(body.altitudeDeg, 2))}
-          ${catalogFact("Azimut", solarAzimuthText(body))}
-          ${catalogFact("Souhvězdí", constellation)}
-          ${catalogFact("Vzdálenost od Země", formatSolarDistance(body))}
-          ${catalogFact("Úhlový průměr", formatSolarAngularDiameter(body.angularDiameterArcsec))}
+          ${catalogFact(L("RA / Dec (k datu)", "RA / Dec (of date)"), `${formatSolarRa(body.raOfDateHours)} / ${formatSolarDec(body.decOfDateDeg)}`)}
+          ${catalogFact(L("Výška", "Altitude"), formatSignedDegrees(body.altitudeDeg, 2))}
+          ${catalogFact(L("Azimut", "Azimuth"), solarAzimuthText(body))}
+          ${catalogFact(L("Souhvězdí", "Constellation"), constellation)}
+          ${catalogFact(L("Vzdálenost od Země", "Distance from Earth"), formatSolarDistance(body))}
+          ${catalogFact(L("Úhlový průměr", "Angular diameter"), formatSolarAngularDiameter(body.angularDiameterArcsec))}
         </dl>
       </section>
 
       <section class="catalog-detail-section">
-        <h2>Jas a fáze</h2>
+        <h2>${L("Jas a fáze", "Brightness and phase")}</h2>
         <dl class="catalog-facts solar-facts">
-          ${catalogFact("Zdánlivá magnituda", `${formatDecimal(body.magnitude, 2)} mag`)}
-          ${catalogFact("Osvětlená část", `${formatDecimal(body.illuminatedFraction * 100, 1)} %`)}
-          ${body.id === "Sun" ? "" : catalogFact("Úhlová vzdálenost od Slunce", `${formatDecimal(body.elongationDeg, 1)}°`)}
+          ${catalogFact(L("Zdánlivá magnituda", "Apparent magnitude"), `${formatDecimal(body.magnitude, 2)} mag`)}
+          ${catalogFact(L("Osvětlená část", "Illuminated part"), L(`${formatDecimal(body.illuminatedFraction * 100, 1)} %`, `${formatDecimal(body.illuminatedFraction * 100, 1)}%`))}
+          ${body.id === "Sun" ? "" : catalogFact(L("Úhlová vzdálenost od Slunce", "Angular distance from the Sun"), `${formatDecimal(body.elongationDeg, 1)}°`)}
           ${moonFacts}
           ${saturnFacts}
         </dl>
       </section>
 
       <section class="catalog-detail-section">
-        <h2>Následující události</h2>
+        <h2>${L("Následující události", "Coming events")}</h2>
         <dl class="catalog-facts solar-facts">
-          ${catalogFact("Východ", formatSolarEvent(body.events.rise))}
-          ${catalogFact("Kulminace", `${formatSolarEvent(body.events.transit)}${Number.isFinite(body.events.transitAltitude) ? ` · ${formatSignedDegrees(body.events.transitAltitude, 1)}` : ""}`)}
-          ${catalogFact("Západ", formatSolarEvent(body.events.set))}
+          ${catalogFact(L("Východ", "Rise"), formatSolarEvent(body.events.rise))}
+          ${catalogFact(L("Kulminace", "Highest point"), `${formatSolarEvent(body.events.transit)}${Number.isFinite(body.events.transitAltitude) ? ` · ${formatSignedDegrees(body.events.transitAltitude, 1)}` : ""}`)}
+          ${catalogFact(L("Západ", "Set"), formatSolarEvent(body.events.set))}
         </dl>
       </section>
 
-      <div class="solar-calculation-note">Topocentrický výpočet · refrakce u horizontu · Astronomy Engine 2.1.19</div>
+      <div class="solar-calculation-note">${L("Vypočteno pro zvolené místo", "Calculated for the chosen place")}</div>
       <div class="detail-actions catalog-detail-actions">
-        <button class="ghost-button" type="button" data-solar-action="center">Vycentrovat</button>
+        <button class="ghost-button" type="button" data-solar-action="center">${L("Vycentrovat", "Centre")}</button>
+        ${detailToggleButton()}
       </div>
     </article>
   `;
@@ -2769,12 +3001,22 @@ function catalogIdentifierRows(target) {
   if (catalogs.messier) rows.push(["Messier", catalogs.messier]);
   if (catalogs.caldwell) rows.push(["Caldwell", catalogs.caldwell]);
   if (target.memberships?.includes("Herschel 400")) {
-    rows.push(["Herschel 400", (catalogs.herschel400 || []).join(", ") || "ano"]);
+    rows.push(["Herschel 400", (catalogs.herschel400 || []).map(catalogNamesApi.formatDesignation).join(", ") || L("ano", "yes")]);
   }
-  if (catalogs.ngc?.length) rows.push(["NGC", catalogs.ngc.join(", ")]);
-  if (catalogs.ic?.length) rows.push(["IC", catalogs.ic.join(", ")]);
-  if (catalogs.other?.length) rows.push(["Další", catalogs.other.join(", ")]);
+  if (catalogs.ngc?.length) rows.push(["NGC", catalogs.ngc.map(catalogNamesApi.formatDesignation).join(", ")]);
+  if (catalogs.ic?.length) rows.push(["IC", catalogs.ic.map(catalogNamesApi.formatDesignation).join(", ")]);
+  if (catalogs.other?.length) rows.push([L("Další", "Other"), catalogs.other.join(", ")]);
   return rows;
+}
+
+// Označení se vynechá, když je stejné jako v nadpisu.
+function catalogSubtitle(target, includeConstellation = true) {
+  const designation = catalogNamesApi.formatDesignation(target.targetId);
+  return [
+    designation === target.displayName.split(" – ")[0] ? "" : designation,
+    includeConstellation ? target.constellation : "",
+    target.objectType.label,
+  ].filter(Boolean).join(" · ");
 }
 
 function formatAngularSize(target) {
@@ -2791,7 +3033,7 @@ function formatAngularSize(target) {
 function ratingMeter(value, label) {
   const rating = Math.max(0, Math.min(5, Number(value) || 0));
   const cells = Array.from({ length: 5 }, (_, index) => `<i class="${index < Math.round(rating) ? "is-filled" : ""}"></i>`).join("");
-  return `<span class="catalog-rating" title="${escapeHtml(label)} ${formatDecimal(rating)} z 5"><span>${cells}</span><strong>${formatDecimal(rating)} / 5</strong></span>`;
+  return `<span class="catalog-rating" title="${escapeHtml(label)} ${formatDecimal(rating)} ${L("z", "of")} 5"><span>${cells}</span><strong>${formatDecimal(rating)} / 5</strong></span>`;
 }
 
 function catalogVisibilityFor(target) {
@@ -2805,8 +3047,8 @@ function formatCatalogAzimuth(analysis, azimuthDegValue) {
 
 function formatCatalogEvent(dateValue, horizonState) {
   if (dateValue) return formatSolarEvent(dateValue);
-  if (horizonState === "always-above") return "cirkumpolární";
-  if (horizonState === "always-below") return "nevychází";
+  if (horizonState === "always-above") return L("nezapadá", "never sets");
+  if (horizonState === "always-below") return L("nevychází", "never rises");
   return "—";
 }
 
@@ -2817,9 +3059,9 @@ function formatVisibilityMoment(dateValue, referenceDate) {
     date.getFullYear() === referenceDate.getFullYear() &&
     date.getMonth() === referenceDate.getMonth() &&
     date.getDate() === referenceDate.getDate();
-  return date.toLocaleString("cs-CZ", sameDay
+  return date.toLocaleString(LOCALE, sameDay
     ? { hour: "2-digit", minute: "2-digit" }
-    : { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+    : { day: "numeric", month: L("numeric", "short"), hour: "2-digit", minute: "2-digit" });
 }
 
 function formatBestVisibilityInterval(interval, referenceDate) {
@@ -2834,7 +3076,7 @@ function renderCatalogVisibilityTimeline(analysis) {
     const label = `${formatVisibilityMoment(time, analysis.window.start)} · ${formatSignedDegrees(analysis.window.timelineAltitudes[index], 1)}`;
     return `<i class="${usable ? "is-usable" : ""}" title="${escapeHtml(label)}"></i>`;
   }).join("");
-  const accessibleLabel = `Použitelné ${formatDurationMinutes(analysis.window.usableMinutes)} z ${formatDurationMinutes(analysis.window.durationMinutes)}`;
+  const accessibleLabel = L(`Dost vysoko ${formatDurationMinutes(analysis.window.usableMinutes)} z ${formatDurationMinutes(analysis.window.durationMinutes)}`, `High enough for ${formatDurationMinutes(analysis.window.usableMinutes)} of ${formatDurationMinutes(analysis.window.durationMinutes)}`);
   return `
     <div class="catalog-visibility-chart" role="img" aria-label="${escapeHtml(accessibleLabel)}">
       <div class="catalog-visibility-strip" style="--visibility-samples: ${analysis.window.timeline.length}">${cells}</div>
@@ -2852,8 +3094,8 @@ function renderCatalogDetail() {
   if (!target) {
     elements.detailPanel.innerHTML = `
       <div class="empty-detail">
-        <strong>Žádný katalogový cíl</strong>
-        <span>${state.catalog.filtered.length} výsledků</span>
+        <strong>${L("Žádný katalogový cíl", "No catalogue target")}</strong>
+        <span>${state.catalog.filtered.length} ${L("výsledků", "results")}</span>
       </div>
     `;
     return;
@@ -2868,68 +3110,68 @@ function renderCatalogDetail() {
     ? state.catalog.targets.filter((candidate) => candidate.sameFrameGroup === target.sameFrameGroup && candidate.targetId !== target.targetId)
     : [];
   const photometry = [
-    target.photometry?.vMag !== null ? catalogFact("V magnituda", formatDecimal(target.photometry.vMag, 2)) : "",
-    target.photometry?.bMag !== null ? catalogFact("B magnituda", formatDecimal(target.photometry.bMag, 2)) : "",
+    target.photometry?.vMag !== null ? catalogFact(L("Jasnost V", "Magnitude V"), `${formatDecimal(target.photometry.vMag, 2)} mag`) : "",
+    target.photometry?.bMag !== null ? catalogFact(L("Jasnost B", "Magnitude B"), `${formatDecimal(target.photometry.bMag, 2)} mag`) : "",
     target.photometry?.surfaceBrightnessB !== null
-      ? catalogFact("Plošný jas B", `${formatDecimal(target.photometry.surfaceBrightnessB, 2)} mag/arcsec²`)
+      ? catalogFact(L("Plošný jas B", "Surface brightness B"), `${formatDecimal(target.photometry.surfaceBrightnessB, 2)} mag/arcsec²`)
       : "",
   ].join("");
 
   elements.detailPanel.innerHTML = `
     <article class="catalog-detail">
       <header class="catalog-detail-head">
-        <span>${escapeHtml(target.mapGroup.label)} · ${escapeHtml(target.constellation)}</span>
+        <span>${escapeHtml(target.mapGroup.label)} · ${escapeHtml(constellationName(target.constellation))}</span>
         <h1>${escapeHtml(target.displayName)}</h1>
-        <p>${escapeHtml(commonNames.join(" · ") || target.targetId)}</p>
+        <p>${escapeHtml(commonNames.join(" · ") || catalogNamesApi.formatDesignation(target.targetId))}</p>
         <div class="catalog-detail-badges">
-          <span class="is-priority-${target.dwarf3.priority.level.toLowerCase()}">Priorita ${escapeHtml(target.dwarf3.priority.level)}</span>
-          <span>Skóre ${escapeHtml(target.dwarf3.score)} / 100</span>
+          <span class="is-priority-${target.dwarf3.priority.level.toLowerCase()}">${L("Priorita", "Priority")} ${escapeHtml(target.dwarf3.priority.level)}</span>
+          <span>${L("Skóre", "Score")} ${escapeHtml(target.dwarf3.score)} / 100</span>
           ${photos.length ? `<span class="is-photographed">${escapeHtml(formatPhotoCount(photos.length))}</span>` : ""}
-          ${visibility ? `<span class="${visibility.current.aboveHorizon ? "is-visible-now" : "is-below-now"}">${escapeHtml(formatSignedDegrees(visibility.current.altitudeDeg, 1))} nyní</span>` : ""}
+          ${visibility ? `<span class="${visibility.current.aboveHorizon ? "is-visible-now" : "is-below-now"}" title="${L("Výška nad obzorem ve zvoleném čase", "Altitude above the horizon at the chosen time")}">${L("Výška", "Altitude")} ${escapeHtml(formatSignedDegrees(visibility.current.altitudeDeg, 1))}</span>` : ""}
         </div>
       </header>
 
       ${identifiers.length ? `
         <section class="catalog-detail-section">
-          <h2>Identifikátory</h2>
+          <h2>${L("Označení v katalozích", "Catalogue designations")}</h2>
           <dl class="catalog-facts">${identifiers.map(([label, value]) => catalogFact(label, value)).join("")}</dl>
         </section>
       ` : ""}
 
       <section class="catalog-detail-section">
-        <h2>Objekt</h2>
+        <h2>${L("Objekt", "Object")}</h2>
         <dl class="catalog-facts">
-          ${catalogFact("Přesný typ", target.objectType.label)}
-          ${catalogFact("Mapová skupina", target.mapGroup.label)}
-          ${catalogFact("Souhvězdí", target.constellation)}
+          ${catalogFact(L("Přesný typ", "Exact type"), target.objectType.label)}
+          ${catalogFact(L("Skupina objektů", "Object group"), target.mapGroup.label)}
+          ${catalogFact(L("Souhvězdí", "Constellation"), constellationName(target.constellation))}
           ${catalogFact("RA / Dec (J2000)", `${target.coordinates.raText} / ${target.coordinates.decText}`)}
-          ${catalogFact("Úhlový rozměr", formatAngularSize(target))}
+          ${catalogFact(L("Velikost na obloze", "Size in the sky"), formatAngularSize(target))}
           ${photometry}
         </dl>
       </section>
 
       <section class="catalog-detail-section catalog-visibility-detail">
         <div class="catalog-section-heading">
-          <h2>Dynamická viditelnost</h2>
+          <h2>${L("Viditelnost", "Visibility")}</h2>
           <span>${escapeHtml(AstroLocation.formatPlace(getSelectedPlace(), true))}${visibilityDate ? ` · ${escapeHtml(formatSolarDateTime(visibilityDate))}` : ""}</span>
         </div>
         ${visibility ? `
           ${renderCatalogVisibilityTimeline(visibility)}
           <dl class="catalog-facts catalog-dynamic-facts">
-            ${catalogFact("Nyní", `${formatSignedDegrees(visibility.current.altitudeDeg, 2)} · az ${formatCatalogAzimuth(visibility, visibility.current.azimuthDeg)}`)}
-            ${catalogFact("Aktuální limit", `${formatDecimal(visibility.current.thresholdDeg, 1)}°${visibility.current.directionMatch ? "" : " · mimo zvolený směr"}`)}
-            ${catalogFact("Východ (0°)", formatCatalogEvent(visibility.events.rise, visibility.events.horizonState))}
-            ${catalogFact("Kulminace", visibility.events.transit
+            ${catalogFact(L("Ve zvoleném čase", "At the chosen time"), `${formatSignedDegrees(visibility.current.altitudeDeg, 2)} · ${L("azimut", "azimuth")} ${formatCatalogAzimuth(visibility, visibility.current.azimuthDeg)}`)}
+            ${catalogFact(L("Potřebná výška", "Altitude needed"), `${formatDecimal(visibility.current.thresholdDeg, 1)}°${visibility.current.directionMatch ? "" : L(" · mimo zvolený směr", " · outside the chosen direction")}`)}
+            ${catalogFact(L("Východ (0°)", "Rise (0°)"), formatCatalogEvent(visibility.events.rise, visibility.events.horizonState))}
+            ${catalogFact(L("Kulminace", "Highest point"), visibility.events.transit
               ? `${formatSolarEvent(visibility.events.transit)} · ${formatSignedDegrees(visibility.events.transitAltitudeDeg, 1)}`
               : formatCatalogEvent(null, visibility.events.horizonState))}
-            ${catalogFact("Západ (0°)", formatCatalogEvent(visibility.events.set, visibility.events.horizonState))}
-            ${catalogFact(`Maximum v okně ${formatDecimal(state.catalog.filters.visibility.windowHours)} h`, `${formatSignedDegrees(visibility.window.maximum.altitudeDeg, 1)} · ${formatVisibilityMoment(visibility.window.maximum.date, visibility.window.start)} · ${formatCatalogAzimuth(visibility, visibility.window.maximum.azimuthDeg)}`)}
-            ${catalogFact("Doba nad limitem", `${formatDurationMinutes(visibility.window.usableMinutes)} / ${formatDurationMinutes(visibility.window.durationMinutes)}`)}
-            ${catalogFact("Nejlepší souvislý interval", formatBestVisibilityInterval(visibility.window.bestInterval, visibility.window.start))}
-            ${catalogFact("Vzdálenost od Měsíce", Number.isFinite(visibility.moonSeparationDeg) ? `${formatDecimal(visibility.moonSeparationDeg, 1)}°` : "—")}
-            ${catalogFact("Vlastní fotografie", formatPhotoCount(photos.length))}
+            ${catalogFact(L("Západ (0°)", "Set (0°)"), formatCatalogEvent(visibility.events.set, visibility.events.horizonState))}
+            ${catalogFact(L(`Maximum v okně ${formatDecimal(state.catalog.filters.visibility.windowHours)} h`, `Highest in the ${formatDecimal(state.catalog.filters.visibility.windowHours)} h window`), `${formatSignedDegrees(visibility.window.maximum.altitudeDeg, 1)} · ${formatVisibilityMoment(visibility.window.maximum.date, visibility.window.start)} · ${formatCatalogAzimuth(visibility, visibility.window.maximum.azimuthDeg)}`)}
+            ${catalogFact(L("Dost vysoko", "High enough"), L(`${formatDurationMinutes(visibility.window.usableMinutes)} z ${formatDurationMinutes(visibility.window.durationMinutes)}`, `${formatDurationMinutes(visibility.window.usableMinutes)} of ${formatDurationMinutes(visibility.window.durationMinutes)}`))}
+            ${catalogFact(L("Nejlepší souvislý interval", "Best continuous window"), formatBestVisibilityInterval(visibility.window.bestInterval, visibility.window.start))}
+            ${catalogFact(L("Vzdálenost od Měsíce", "Distance from the Moon"), Number.isFinite(visibility.moonSeparationDeg) ? `${formatDecimal(visibility.moonSeparationDeg, 1)}°` : "—")}
+            ${catalogFact(L("Vlastní fotografie", "Own photos"), formatPhotoCount(photos.length))}
           </dl>
-        ` : `<div class="catalog-visibility-error">${escapeHtml(state.catalog.visibility.error || "Výpočet není dostupný.")}</div>`}
+        ` : `<div class="catalog-visibility-error">${escapeHtml(state.catalog.visibility.error || L("Výpočet není dostupný.", "Calculation unavailable."))}</div>`}
       </section>
 
       <section class="catalog-detail-section catalog-dwarf-section">
@@ -2938,20 +3180,20 @@ function renderCatalogDetail() {
           <span>${escapeHtml(target.dwarf3.filter)}</span>
         </div>
         <div class="catalog-rating-grid">
-          <div><span>Vhodnost</span>${ratingMeter(target.dwarf3.suitability, "Vhodnost")}</div>
-          <div><span>Obtížnost</span>${ratingMeter(target.dwarf3.difficulty, "Obtížnost")}</div>
+          <div><span>${L("Vhodnost", "Suitability")}</span>${ratingMeter(target.dwarf3.suitability, L("Vhodnost", "Suitability"))}</div>
+          <div><span>${L("Obtížnost", "Difficulty")}</span>${ratingMeter(target.dwarf3.difficulty, L("Obtížnost", "Difficulty"))}</div>
         </div>
         <dl class="catalog-facts">
-          ${catalogFact("Rámování", target.dwarf3.framing)}
-          ${catalogFact("Dual-band", target.dwarf3.dualBandUse)}
-          ${catalogFact("Minimální integrace", `${target.dwarf3.minimumIntegrationMinutes} min`)}
-          ${catalogFact("Priorita", target.dwarf3.priority.label)}
+          ${catalogFact(L("Velikost v záběru", "Size in the frame"), target.dwarf3.framing)}
+          ${catalogFact(L("Úzkopásmový filtr (dual-band)", "Narrowband filter (dual-band)"), target.dwarf3.dualBandUse)}
+          ${catalogFact(L("Doba snímání aspoň", "Minimum exposure time"), `${target.dwarf3.minimumIntegrationMinutes} min`)}
+          ${catalogFact(L("Priorita", "Priority"), target.dwarf3.priority.label)}
         </dl>
       </section>
 
       ${sameFrameTargets.length ? `
         <section class="catalog-detail-section">
-          <h2>Stejný záběr · ${escapeHtml(target.sameFrameGroup)}</h2>
+          <h2>${L("Stejný záběr", "Same frame")} · ${escapeHtml(target.sameFrameGroup)}</h2>
           <div class="same-frame-targets">
             ${sameFrameTargets.map((candidate) => `<button type="button" data-catalog-target-id="${escapeHtml(candidate.targetId)}">${escapeHtml(candidate.displayName)}</button>`).join("")}
           </div>
@@ -2959,8 +3201,9 @@ function renderCatalogDetail() {
       ` : ""}
 
       <div class="detail-actions catalog-detail-actions">
-        <button class="ghost-button" type="button" data-catalog-action="center">Vycentrovat</button>
-        ${photos.length ? `<button class="ghost-button" type="button" data-catalog-action="photos">${photos.length === 1 ? "Otevřít snímek" : `Otevřít snímky (${photos.length})`}</button>` : ""}
+        <button class="ghost-button" type="button" data-catalog-action="center">${L("Vycentrovat", "Centre")}</button>
+        ${detailToggleButton()}
+        ${photos.length ? `<button class="ghost-button" type="button" data-catalog-action="photos">${photos.length === 1 ? L("Otevřít snímek", "Open photo") : L(`Otevřít snímky (${photos.length})`, `Open photos (${photos.length})`)}</button>` : ""}
       </div>
     </article>
   `;
@@ -2971,7 +3214,19 @@ function catalogSymbolClass(target) {
   return `is-${symbol}`;
 }
 
+function filtersResetButtonHtml() {
+  return `<button class="ghost-button compact-button" type="button" data-reset-catalog-filters>${L("Zrušit filtry a hledání", "Clear filters and search")}</button>`;
+}
+
 function renderCatalogResults() {
+  // Skrytý seznam 650 cílů by zbytečně brzdil každou změnu času.
+  if (state.sidebarMode !== "catalog") return;
+  const loadMessage = catalogLoadMessage();
+  if (loadMessage) {
+    elements.catalogResultsCount.textContent = "–";
+    elements.catalogResultsList.innerHTML = `<div class="empty-detail" role="status"><strong>${loadMessage}</strong></div>`;
+    return;
+  }
   const html = state.catalog.filtered.map((target) => {
     const active = target.targetId === state.selectedCatalogId ? " is-active" : "";
     const photographed = state.catalog.photoLinks.byTargetId.has(target.targetId);
@@ -2982,30 +3237,30 @@ function renderCatalogResults() {
         <i class="catalog-symbol ${catalogSymbolClass(target)}" aria-hidden="true"></i>
         <span class="catalog-result-copy">
           <strong>${escapeHtml(target.displayName)}</strong>
-          <small>${escapeHtml([target.targetId, target.constellation, target.objectType.label].filter((value, index, values) => value && values.indexOf(value) === index).join(" · "))}</small>
+          <small>${escapeHtml(catalogSubtitle(target))}</small>
         </span>
         <span class="catalog-result-score">
-          <b>${escapeHtml(target.dwarf3.priority.level)}</b>
-          <small title="Skóre ${escapeHtml(target.dwarf3.score)} / 100">${visibility ? escapeHtml(formatSignedDegrees(visibility.current.altitudeDeg, 0)) : escapeHtml(target.dwarf3.score)}</small>
-          ${photographed ? '<i title="Vyfotografováno" aria-label="Vyfotografováno"></i>' : ""}
+          <b title="${L("Priorita", "Priority")} ${escapeHtml(target.dwarf3.priority.label)}">${escapeHtml(target.dwarf3.priority.level)}</b>
+          <small title="${L("Výška nad obzorem ve zvoleném čase", "Altitude above the horizon at the chosen time")}">${visibility ? escapeHtml(formatSignedDegrees(visibility.current.altitudeDeg, 0)) : "—"}</small>
+          ${photographed ? `<i title="${L("Vyfoceno", "Photographed")}" aria-label="${L("Vyfoceno", "Photographed")}"></i>` : ""}
         </span>
       </button>
     `;
   }).join("");
   elements.catalogResultsList.innerHTML = html || `
     <div class="empty-detail">
-      <strong>Žádné katalogové cíle</strong>
-      <span>Uprav filtry nebo hledání</span>
+      <strong>${L("Nic neodpovídá hledání a filtrům", "Nothing matches the search and filters")}</strong>
+      ${filtersResetButtonHtml()}
     </div>
   `;
 }
 
 function recommendationMoonLabel(recommendation) {
-  if (!recommendation.moonAboveMinutes) return "Měsíc pod obzorem";
+  if (!recommendation.moonAboveMinutes) return L("Měsíc pod obzorem", "Moon below the horizon");
   if (Number.isFinite(recommendation.minimumMoonSeparationDeg)) {
-    return `nejméně ${formatDecimal(recommendation.minimumMoonSeparationDeg, 1)}°`;
+    return L(`aspoň ${formatDecimal(recommendation.minimumMoonSeparationDeg, 1)}° od cíle`, `at least ${formatDecimal(recommendation.minimumMoonSeparationDeg, 1)}° from the target`);
   }
-  return "bez souřadnic Měsíce";
+  return L("bez souřadnic Měsíce", "no Moon coordinates");
 }
 
 function recommendationScoreRows(recommendation) {
@@ -3025,11 +3280,11 @@ function renderRecommendationDetail() {
   const recommendation = state.recommendations.byTargetId.get(state.selectedCatalogId);
   if (!recommendation) {
     const message = state.recommendations.error || (state.recommendations.consideredCount
-      ? "V nastaveném okně není žádný cíl alespoň 20 minut za tmy."
-      : "Aktuální filtry neobsahují žádné katalogové cíle.");
+      ? L("V nastaveném okně není žádný cíl alespoň 20 minut za tmy.", "No target is up for at least 20 minutes in darkness in the chosen window.")
+      : L("Aktuální filtry neobsahují žádné katalogové cíle.", "The current filters contain no catalogue targets."));
     elements.detailPanel.innerHTML = `
       <div class="empty-detail">
-        <strong>Žádné doporučení</strong>
+        <strong>${L("Žádné doporučení", "No suggestions")}</strong>
         <span>${escapeHtml(message)}</span>
       </div>
     `;
@@ -3044,31 +3299,34 @@ function renderRecommendationDetail() {
       <header class="recommendation-detail-head">
         <span class="recommendation-rank">${escapeHtml(recommendation.rank)}</span>
         <div>
-          <span>${escapeHtml(target.mapGroup.label)} · ${escapeHtml(target.constellation)}</span>
+          <span>${escapeHtml(target.mapGroup.label)} · ${escapeHtml(constellationName(target.constellation))}</span>
           <h1>${escapeHtml(target.displayName)}</h1>
-          <p>${escapeHtml(target.targetId)} · ${escapeHtml(target.objectType.label)}</p>
+          <p>${escapeHtml(catalogSubtitle(target, false))}</p>
         </div>
         <strong class="recommendation-total-score">${escapeHtml(recommendation.score)}<small>/100</small></strong>
       </header>
 
       <div class="recommendation-detail-badges">
-        <span>Priorita ${escapeHtml(target.dwarf3.priority.level)}</span>
+        <span>${L("Priorita", "Priority")} ${escapeHtml(target.dwarf3.priority.level)}</span>
         <span>${escapeHtml(target.dwarf3.filter)}</span>
         <span>${escapeHtml(target.dwarf3.framing)}</span>
-        ${photos.length ? `<span class="is-photographed">${escapeHtml(formatPhotoCount(photos.length))}</span>` : '<span>dosud bez snímku</span>'}
+        ${photos.length ? `<span class="is-photographed">${escapeHtml(formatPhotoCount(photos.length))}</span>` : `<span>${L("dosud bez snímku", "no photo yet")}</span>`}
       </div>
 
       <section class="recommendation-primary-metrics">
-        <div><span>Nejlepší interval</span><strong>${escapeHtml(formatBestVisibilityInterval(recommendation.bestInterval, state.recommendations.skyTimeline?.start))}</strong></div>
-        <div><span>Maximum za tmy</span><strong>${escapeHtml(formatSignedDegrees(recommendation.maximumAltitudeDeg, 1))} · ${escapeHtml(formatVisibilityMoment(recommendation.maximumAltitudeDate, state.recommendations.skyTimeline?.start))}</strong></div>
-        <div><span>Použitelná tma</span><strong>${escapeHtml(formatDurationMinutes(recommendation.darkUsableMinutes))}</strong><small>${escapeHtml(formatDurationMinutes(recommendation.astronomicalDarkMinutes))} astronomická</small></div>
-        <div><span>Měsíc</span><strong>${escapeHtml(recommendationMoonLabel(recommendation))}</strong><small>${escapeHtml(formatDurationMinutes(recommendation.moonAboveMinutes))} nad obzorem</small></div>
+        <div><span>${L("Nejlepší interval", "Best window")}</span><strong>${escapeHtml(formatBestVisibilityInterval(recommendation.bestInterval, state.recommendations.skyTimeline?.start))}</strong></div>
+        <div><span>${L("Maximum za tmy", "Highest in darkness")}</span><strong>${escapeHtml(formatSignedDegrees(recommendation.maximumAltitudeDeg, 1))} · ${escapeHtml(formatVisibilityMoment(recommendation.maximumAltitudeDate, state.recommendations.skyTimeline?.start))}</strong></div>
+        <div><span>${L("Použitelná tma", "Usable darkness")}</span><strong>${escapeHtml(formatDurationMinutes(recommendation.darkUsableMinutes))}</strong><small>${escapeHtml(formatDurationMinutes(recommendation.astronomicalDarkMinutes))} ${L("astronomická", "astronomical")}</small></div>
+        <div><span>${L("Měsíc", "Moon")}</span><strong>${escapeHtml(recommendationMoonLabel(recommendation))}</strong><small>${escapeHtml(formatDurationMinutes(recommendation.moonAboveMinutes))} ${L("nad obzorem", "above the horizon")}</small></div>
       </section>
 
       <section class="recommendation-score-section">
         <div class="catalog-section-heading">
-          <h2>Bodování</h2>
-          <span>${escapeHtml(formatDecimal(visibilitySettings.windowHours))} h · ≥${escapeHtml(formatDecimal(visibilitySettings.minimumAltitudeDeg))}° · Slunce ≤−12°</span>
+          <h2>${L("Bodování", "Scoring")}</h2>
+          <span>${escapeHtml(L(
+            `Délka ${formatDecimal(visibilitySettings.windowHours)} h · výška aspoň ${formatDecimal(visibilitySettings.minimumAltitudeDeg)}° · za tmy`,
+            `Length ${formatDecimal(visibilitySettings.windowHours)} h · altitude at least ${formatDecimal(visibilitySettings.minimumAltitudeDeg)}° · in darkness`,
+          ))}</span>
         </div>
         <div class="recommendation-score-table">${recommendationScoreRows(recommendation)}</div>
       </section>
@@ -3079,25 +3337,27 @@ function renderRecommendationDetail() {
           <span>${escapeHtml(target.dwarf3.priority.label)}</span>
         </div>
         <dl class="catalog-facts">
-          ${catalogFact("Vhodnost", `${formatDecimal(target.dwarf3.suitability)} / 5`)}
-          ${catalogFact("Obtížnost", `${formatDecimal(target.dwarf3.difficulty)} / 5`)}
-          ${catalogFact("Minimální integrace", `${target.dwarf3.minimumIntegrationMinutes} min`)}
-          ${catalogFact("Rámování", target.dwarf3.framing)}
-          ${catalogFact("Filtr", target.dwarf3.filter)}
+          ${catalogFact(L("Vhodnost", "Suitability"), `${formatDecimal(target.dwarf3.suitability)} / 5`)}
+          ${catalogFact(L("Obtížnost", "Difficulty"), `${formatDecimal(target.dwarf3.difficulty)} / 5`)}
+          ${catalogFact(L("Doba snímání aspoň", "Minimum exposure time"), `${target.dwarf3.minimumIntegrationMinutes} min`)}
+          ${catalogFact(L("Velikost v záběru", "Size in the frame"), target.dwarf3.framing)}
+          ${catalogFact(L("Filtr", "Filter"), target.dwarf3.filter)}
         </dl>
       </section>
 
       <div class="detail-actions catalog-detail-actions">
-        <button class="ghost-button" type="button" data-recommendation-action="center">Vycentrovat</button>
-        <button class="ghost-button" type="button" data-recommendation-action="catalog">Otevřít katalog</button>
-        ${photos.length ? `<button class="ghost-button" type="button" data-recommendation-action="photos">${photos.length === 1 ? "Otevřít snímek" : `Otevřít snímky (${photos.length})`}</button>` : ""}
+        <button class="ghost-button" type="button" data-recommendation-action="center">${L("Vycentrovat", "Centre")}</button>
+        ${detailToggleButton()}
+        <button class="ghost-button" type="button" data-recommendation-action="catalog">${L("Otevřít katalog", "Open catalogue")}</button>
+        ${photos.length ? `<button class="ghost-button" type="button" data-recommendation-action="photos">${photos.length === 1 ? L("Otevřít snímek", "Open photo") : L(`Otevřít snímky (${photos.length})`, `Open photos (${photos.length})`)}</button>` : ""}
       </div>
     </article>
   `;
 }
 
 function renderRecommendationResults() {
-  const context = getAtlasCalculationContext();
+  if (state.sidebarMode !== "recommendations") return;
+  const timeline = state.recommendations.error ? null : state.recommendations.skyTimeline;
   const visibilitySettings = catalogVisibilityApi.normalizeSettings(state.catalog.filters.visibility);
   elements.recommendationLimit.value = String(state.recommendations.limit);
   elements.recommendationLimitOutput.textContent = String(state.recommendations.limit);
@@ -3105,30 +3365,29 @@ function renderRecommendationResults() {
     input.checked = input.value === state.catalog.filters.photoStatus;
   }
   elements.recommendationResultsCount.textContent = state.recommendations.eligibleCount > state.recommendations.items.length
-    ? `${state.recommendations.items.length}/${state.recommendations.eligibleCount}`
+    ? L(`${state.recommendations.items.length} z ${state.recommendations.eligibleCount}`, `${state.recommendations.items.length} of ${state.recommendations.eligibleCount}`)
     : String(state.recommendations.items.length);
   elements.recommendationPlaceLabel.textContent = AstroLocation.formatPlace(getSelectedPlace(), true);
-  elements.recommendationTimeLabel.textContent = context
-    ? `${formatVisibilityMoment(context.date, context.date)}–${formatVisibilityMoment(state.recommendations.skyTimeline?.end, context.date)}`
+  elements.recommendationTimeLabel.textContent = timeline
+    ? L(`${formatVisibilityMoment(timeline.start)} až ${formatVisibilityMoment(timeline.end)}`, `${formatVisibilityMoment(timeline.start)} to ${formatVisibilityMoment(timeline.end)}`)
     : "—";
-  elements.recommendationWindowLabel.textContent = `${formatDecimal(visibilitySettings.windowHours)} h · ≥${formatDecimal(visibilitySettings.minimumAltitudeDeg)}° · Slunce ≤−12°`;
-  const descriptions = catalogFilterDescriptions();
-  if (visibilitySettings.mode === "all" && visibilitySettings.minimumAltitudeDeg !== 20) {
-    descriptions.push(`Výška ≥ ${formatDecimal(visibilitySettings.minimumAltitudeDeg)}°`);
+  elements.recommendationWindowLabel.textContent = !timeline
+    ? ""
+    : state.recommendations.startsLater
+      ? L("Ve zvoleném čase není tma. Doporučení platí pro nejbližší noc.", "It is not dark at the chosen time. Suggestions are for the next night.")
+      : L("Doporučení platí od zvoleného času.", "Suggestions start from the chosen time.");
+  elements.recommendationLimitsLabel.textContent = L(`Délka ${formatDecimal(visibilitySettings.windowHours)} h · výška aspoň ${formatDecimal(visibilitySettings.minimumAltitudeDeg)}° · jen za tmy`, `Length ${formatDecimal(visibilitySettings.windowHours)} h · altitude at least ${formatDecimal(visibilitySettings.minimumAltitudeDeg)}° · in darkness only`);
+  const descriptions = catalogFilterDescriptions(
+    state.catalog.filters,
+    state.recommendations.startsLater ? L("na začátku noci", "at the start of the night") : undefined,
+  );
+  if (visibilitySettings.mode === "all") {
+    if (visibilitySettings.minimumAltitudeDeg !== 20) descriptions.push(L(`Výška aspoň ${formatDecimal(visibilitySettings.minimumAltitudeDeg)}°`, `Altitude at least ${formatDecimal(visibilitySettings.minimumAltitudeDeg)}°`));
+    descriptions.push(...visibilityLimitDescriptions(visibilitySettings, visibilitySettings.windowHours !== 10));
   }
-  if (visibilitySettings.mode === "all" && visibilitySettings.windowHours !== 10) {
-    descriptions.push(`Okno ${formatDecimal(visibilitySettings.windowHours)} h`);
-  }
-  if (visibilitySettings.mode === "all" && visibilitySettings.directionMode !== "all") {
-    const directionLabels = { north: "sever", east: "východ", south: "jih", west: "západ" };
-    descriptions.push(visibilitySettings.directionMode === "custom"
-      ? `Azimut ${formatDecimal(visibilitySettings.azimuthStartDeg)}–${formatDecimal(visibilitySettings.azimuthEndDeg)}°`
-      : `Směr ${directionLabels[visibilitySettings.directionMode]}`);
-  }
-  if (visibilitySettings.mode === "all" && visibilitySettings.horizonEnabled) descriptions.push("Profil horizontu");
   elements.recommendationActiveFilters.innerHTML = descriptions.length
     ? descriptions.map((description) => `<span>${escapeHtml(description)}</span>`).join("")
-    : '<span class="is-empty">Katalog bez dalších omezení</span>';
+    : `<span class="is-empty">${L("Bez dalších filtrů", "No other filters")}</span>`;
 
   elements.recommendationResultsList.innerHTML = state.recommendations.items.map((recommendation) => {
     const target = recommendation.target;
@@ -3139,22 +3398,26 @@ function renderRecommendationResults() {
         <span class="recommendation-result-rank">${escapeHtml(recommendation.rank)}</span>
         <span class="recommendation-result-copy">
           <strong>${escapeHtml(target.displayName)}</strong>
-          <small>${escapeHtml([target.targetId, target.constellation, target.objectType.label].join(" · "))}</small>
-          <span><b>${escapeHtml(formatVisibilityMoment(recommendation.bestInterval?.start, state.recommendations.skyTimeline?.start))}–${escapeHtml(formatVisibilityMoment(recommendation.bestInterval?.end, state.recommendations.skyTimeline?.start))}</b><small>${escapeHtml(formatSignedDegrees(recommendation.maximumAltitudeDeg, 0))} · ${escapeHtml(formatDurationMinutes(recommendation.darkUsableMinutes))}</small></span>
+          <small>${escapeHtml(catalogSubtitle(target))}</small>
+          <span><b>${escapeHtml(formatVisibilityMoment(recommendation.bestInterval?.start, state.recommendations.skyTimeline?.start))}–${escapeHtml(formatVisibilityMoment(recommendation.bestInterval?.end, state.recommendations.skyTimeline?.start))}</b><small title="${L("Největší výška nad obzorem a doba za tmy", "Greatest altitude above the horizon and time in darkness")}">${escapeHtml(formatSignedDegrees(recommendation.maximumAltitudeDeg, 0))} · ${escapeHtml(formatDurationMinutes(recommendation.darkUsableMinutes))}</small></span>
         </span>
-        <span class="recommendation-result-score"><strong>${escapeHtml(recommendation.score)}</strong><small>/100</small>${photographed ? '<i title="Vyfotografováno" aria-label="Vyfotografováno"></i>' : ""}</span>
+        <span class="recommendation-result-score"><strong>${escapeHtml(recommendation.score)}</strong><small>/100</small>${photographed ? `<i title="${L("Vyfoceno", "Photographed")}" aria-label="${L("Vyfoceno", "Photographed")}"></i>` : ""}</span>
       </button>
     `;
   }).join("") || `
     <div class="empty-detail">
-      <strong>Žádné cíle za tmy</strong>
-      <span>${escapeHtml(state.recommendations.error || "Uprav časové okno, výšku nebo katalogové filtry.")}</span>
+      <strong>${escapeHtml(catalogLoadMessage() || L("Žádné doporučené cíle", "No suggested targets"))}</strong>
+      ${catalogLoadMessage() ? "" : `<span>${escapeHtml(state.recommendations.error || L("Žádný cíl není ve zvoleném okně aspoň 20 minut za tmy dost vysoko.", "No target is high enough for at least 20 minutes in darkness in the chosen window."))}</span>`}
+      ${catalogLoadMessage() || state.recommendations.error || elements.recommendationResetButton.hidden ? "" : filtersResetButtonHtml()}
     </div>
   `;
 }
 
+// Jen označení. Jméno za pomlčkou je v katalogu většinou anglicky a snímek má vlastní český název.
 function photoCatalogNames(record) {
-  return catalogMapApi.photoTargetIds(record).map((id) => state.catalog.byId.get(id)?.displayName || id).join(", ");
+  return catalogMapApi.photoTargetIds(record)
+    .map((id) => (state.catalog.byId.get(id)?.displayName || id).split(" – ")[0])
+    .join(", ");
 }
 
 function renderObjectList() {
@@ -3163,7 +3426,7 @@ function renderObjectList() {
       const position = getObjectPosition(record);
       const active = record.id === state.selectedId ? " is-active" : "";
       const subtitle = [record.objectId, record.commonName].filter(Boolean).join(" · ");
-      const facts = [record.constellation, record.type, getYear(record) || record.equipment, position ? "RA/Dec" : "bez pozice"]
+      const facts = [constellationName(record.constellation), record.type, getYear(record) || photoDevice(record), position ? "" : L("bez pozice", "no position")]
         .filter(Boolean)
         .join(" · ");
       const catalogNames = photoCatalogNames(record);
@@ -3171,16 +3434,16 @@ function renderObjectList() {
         <button class="object-card${active}" type="button" data-id="${escapeHtml(record.id)}">
           <img src="${imageSrc(record.thumbnail || record.image)}" alt="${escapeHtml(record.title)}" loading="lazy" />
           <span class="card-text">
-            <span class="card-title">${escapeHtml(display(record.title, "Snímek"))}</span>
+            <span class="card-title">${escapeHtml(display(record.title, L("Snímek", "Photo")))}</span>
             <span class="card-subtitle">${escapeHtml(display(subtitle))}</span>
             <span class="card-facts">${escapeHtml(display(facts))}</span>
-            ${catalogNames ? `<span class="card-catalog-link">Katalog · ${escapeHtml(catalogNames)}</span>` : ""}
+            ${catalogNames ? `<span class="card-catalog-link">${L("Katalog", "Catalogue")} · ${escapeHtml(catalogNames)}</span>` : ""}
           </span>
         </button>
       `;
     })
     .join("");
-  elements.objectList.innerHTML = html || `<div class="empty-detail"><strong>Žádné výsledky</strong><span>0 položek</span></div>`;
+  elements.objectList.innerHTML = html || `<div class="empty-detail"><strong>${L("Žádné výsledky", "No results")}</strong><span>${L("Zkus jiné hledání nebo zruš filtry", "Try another search or clear the filters")}</span></div>`;
 }
 
 function drawSky() {
@@ -3189,6 +3452,7 @@ function drawSky() {
   ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = "#050706";
   ctx.fillRect(0, 0, width, height);
+  mapLabels = layoutMapLabels();
 
   drawMilkyWayLayer();
   drawBackgroundStars();
@@ -3420,23 +3684,17 @@ function drawAltitudeContour(visibilityContext, altitude, strokeStyle, lineWidth
   ctx.setLineDash([]);
 }
 
-function drawGuideLabel(coordinates, text, color = "#dce8dc", offsetX = 0, offsetY = 0) {
-  const projected = toScreen(project(coordinates.raDeg, coordinates.decDeg));
-  const point = { x: projected.x + offsetX, y: projected.y + offsetY };
-  if (point.x < -80 || point.y < -30 || point.x > state.size.width + 80 || point.y > state.size.height + 30) return;
+function drawGuideLabel(rectangle) {
   ctx.font = "700 10px Inter, system-ui, sans-serif";
-  const width = Math.ceil(ctx.measureText(text).width) + 10;
-  const x = point.x - width / 2;
-  const y = point.y - 9;
   ctx.fillStyle = "rgba(7, 11, 8, 0.88)";
-  ctx.fillRect(x, y, width, 18);
+  ctx.fillRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
   ctx.strokeStyle = "rgba(67, 86, 72, 0.92)";
   ctx.lineWidth = 1;
-  ctx.strokeRect(x + 0.5, y + 0.5, width - 1, 17);
-  ctx.fillStyle = color;
+  ctx.strokeRect(rectangle.x + 0.5, rectangle.y + 0.5, rectangle.width - 1, rectangle.height - 1);
+  ctx.fillStyle = rectangle.color;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, point.x, point.y + 0.5);
+  ctx.fillText(rectangle.text, rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2 + 0.5);
 }
 
 function drawCardinalMarker(visibilityContext, code, azimuthDeg) {
@@ -3475,7 +3733,6 @@ function drawVisibilityGuides() {
       contour.push(equatorialFromHorizontal(altitude, azimuth, visibilityContext));
     }
     drawProjectedGuide(contour, "rgba(143, 227, 170, 0.38)", 1, [5, 7]);
-    drawGuideLabel(equatorialFromHorizontal(altitude, 135, visibilityContext), `${altitude}°`, "#a9ddb7");
   }
 
   if (stableDirections) {
@@ -3495,10 +3752,10 @@ function drawVisibilityGuides() {
   ctx.shadowBlur = 0;
 
   if (stableDirections) {
-    drawCardinalMarker(visibilityContext, "S", 0);
-    drawCardinalMarker(visibilityContext, "V", 90);
-    drawCardinalMarker(visibilityContext, "J", 180);
-    drawCardinalMarker(visibilityContext, "Z", 270);
+    drawCardinalMarker(visibilityContext, L("S", "N"), 0);
+    drawCardinalMarker(visibilityContext, L("V", "E"), 90);
+    drawCardinalMarker(visibilityContext, L("J", "S"), 180);
+    drawCardinalMarker(visibilityContext, L("Z", "W"), 270);
   }
 
   if (stableDirections) {
@@ -3514,26 +3771,24 @@ function drawVisibilityGuides() {
       ctx.moveTo(zenithPoint.x, zenithPoint.y - 13);
       ctx.lineTo(zenithPoint.x, zenithPoint.y + 13);
       ctx.stroke();
-      drawGuideLabel(zenith, "ZENIT · NAD HLAVOU", "#b9edc6", 78, -18);
     }
   }
 
-  if (stableDirections) {
-    const meridianCoordinates = equatorialFromHorizontal(44, 180, visibilityContext);
-    const meridianLabel = toScreen(project(meridianCoordinates.raDeg, meridianCoordinates.decDeg));
-    if (meridianLabel.x >= 0 && meridianLabel.y >= 50 && meridianLabel.x <= state.size.width && meridianLabel.y <= state.size.height) {
-      ctx.save();
-      ctx.translate(meridianLabel.x + 10, meridianLabel.y);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = "rgba(231, 210, 160, 0.68)";
-      ctx.font = "700 9px Inter, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("MÍSTNÍ POLEDNÍK", 0, 0);
-      ctx.restore();
+  for (const rectangle of mapLabels.guides) {
+    if (!rectangle.vertical) {
+      drawGuideLabel(rectangle);
+      continue;
     }
+    ctx.save();
+    ctx.translate(rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = rectangle.color;
+    ctx.font = "700 9px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(rectangle.text, 0, 0);
+    ctx.restore();
   }
-
-  drawGuideLabel(equatorialFromHorizontal(-52, 270, visibilityContext), "POD HORIZONTEM", "rgba(170, 181, 172, 0.72)");
   ctx.restore();
 }
 
@@ -3551,7 +3806,6 @@ function drawGrid() {
     ctx.moveTo(state.view.x, y);
     ctx.lineTo(state.view.x + BASE_WIDTH * state.view.scale, y);
     ctx.stroke();
-    ctx.fillText(`${dec > 0 ? "+" : ""}${dec}°`, state.view.x + 10, y - 7);
   }
 
   for (let hour = 0; hour < 24; hour += 2) {
@@ -3560,8 +3814,8 @@ function drawGrid() {
     ctx.moveTo(x, state.view.y);
     ctx.lineTo(x, state.view.y + BASE_HEIGHT * state.view.scale);
     ctx.stroke();
-    ctx.fillText(`${hour}h`, x + 6, state.view.y + 18);
   }
+  for (const rectangle of mapLabels.grid) ctx.fillText(rectangle.text, rectangle.x, rectangle.y + rectangle.height - 2);
   ctx.restore();
 }
 
@@ -3623,19 +3877,22 @@ function drawNamedStars() {
     ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
     ctx.fill();
 
-    if (star.mag <= 1.2 || ["Arcturus", "Vega", "Spica", "Deneb", "Altair"].includes(star.name)) {
+    const label = mapLabels.stars.get(star.name);
+    if (label) {
       ctx.globalAlpha = 0.85;
       ctx.fillStyle = "#cdd9cf";
       ctx.font = "11px Inter, system-ui, sans-serif";
-      ctx.fillText(star.name, p.x + 8, p.y - 7);
+      ctx.fillText(star.name, label.x, label.y + label.height - 2);
     }
   }
   ctx.restore();
 }
 
 function constellationLabelText(constellation, label) {
-  const primary = label.name || constellation.czechName;
   const latin = constellation.latinName;
+  // Anglicky stačí latinské jméno, jen dvě části Hada mají každá svoje.
+  if (AtlasLanguage.english) return { primary: (constellation.labels.length > 1 && label.latinName) || latin, secondary: "" };
+  const primary = label.name || constellation.czechName;
   const secondary = primary === latin
     ? constellation.abbreviation
     : `${latin} · ${constellation.abbreviation}`;
@@ -3643,40 +3900,21 @@ function constellationLabelText(constellation, label) {
 }
 
 function drawConstellationLabels() {
-  const constellations = constellationAtlasApi.visibleItems(
-    state.constellations.items,
-    state.view.scale,
-    state.view.fitScale,
-  );
-  const occupied = [];
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (const constellation of constellations) {
-    for (const label of constellation.labels) {
-      const point = toScreen(project(label.raDeg, label.decDeg));
-      const text = constellationLabelText(constellation, label);
-      ctx.font = "650 10px Inter, system-ui, sans-serif";
-      const primaryWidth = ctx.measureText(text.primary).width;
-      ctx.font = "8px SFMono-Regular, Consolas, monospace";
-      const secondaryWidth = ctx.measureText(text.secondary).width;
-      const width = Math.ceil(Math.max(primaryWidth, secondaryWidth)) + 10;
-      const rectangle = { x: point.x - width / 2, y: point.y - 13, width, height: 26 };
-      if (
-        rectangle.x < 3 || rectangle.y < 3 || rectangle.x + rectangle.width > state.size.width - 3
-        || rectangle.y + rectangle.height > state.size.height - 3
-        || occupied.some((other) => rectanglesOverlap(rectangle, other))
-      ) continue;
-      occupied.push(rectangle);
-      ctx.fillStyle = "rgba(5, 9, 6, 0.62)";
-      ctx.fillRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-      ctx.fillStyle = "rgba(226, 189, 104, 0.68)";
-      ctx.font = "650 10px Inter, system-ui, sans-serif";
-      ctx.fillText(text.primary, point.x, point.y - 4);
-      ctx.fillStyle = "rgba(164, 178, 167, 0.66)";
-      ctx.font = "8px SFMono-Regular, Consolas, monospace";
-      ctx.fillText(text.secondary, point.x, point.y + 6);
-    }
+  for (const rectangle of mapLabels.constellations) {
+    const centerX = rectangle.x + rectangle.width / 2;
+    const centerY = rectangle.y + rectangle.height / 2;
+    ctx.fillStyle = "rgba(5, 9, 6, 0.62)";
+    ctx.fillRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
+    ctx.fillStyle = "rgba(226, 189, 104, 0.68)";
+    ctx.font = "650 10px Inter, system-ui, sans-serif";
+    ctx.fillText(rectangle.text.primary, centerX, rectangle.text.secondary ? centerY - 4 : centerY);
+    if (!rectangle.text.secondary) continue;
+    ctx.fillStyle = "rgba(164, 178, 167, 0.66)";
+    ctx.font = "8px SFMono-Regular, Consolas, monospace";
+    ctx.fillText(rectangle.text.secondary, centerX, centerY + 6);
   }
   ctx.restore();
 }
@@ -3816,17 +4054,297 @@ function catalogLabelCandidate(target, density) {
   return priority === "A" || (priority === "B" && isMessier);
 }
 
-function labelRectangle(item, fontSize = 11) {
-  const text = item.target.displayName || item.target.targetId;
-  ctx.font = `600 ${fontSize}px Inter, system-ui, sans-serif`;
-  const width = ctx.measureText(text).width;
-  return {
-    x: item.point.x + 9 - CATALOG_LABEL_PADDING,
-    y: item.point.y - fontSize - 8 - CATALOG_LABEL_PADDING,
-    width: width + CATALOG_LABEL_PADDING * 2,
-    height: fontSize + CATALOG_LABEL_PADDING * 2,
-    text,
+function catalogLabelText(target, full = false) {
+  const name = target.displayName || target.targetId;
+  return full ? name : name.split(" – ")[0];
+}
+
+function catalogLabelFont(selected, hovered) {
+  return `${selected || hovered ? 700 : 600} ${selected ? 13 : hovered ? 12 : 10}px Inter, system-ui, sans-serif`;
+}
+
+function photoLabelText(record) {
+  return record.title || record.objectId || L("Snímek", "Photo");
+}
+
+function photoLabelFont(selected) {
+  return selected ? "700 13px Inter, system-ui, sans-serif" : "12px Inter, system-ui, sans-serif";
+}
+
+function solarLabelFont(selected) {
+  return `${selected ? "750" : "650"} 11px Inter, system-ui, sans-serif`;
+}
+
+function labelTextWidth(text, font) {
+  const key = `${font}|${text}`;
+  if (!labelWidths.has(key)) {
+    ctx.font = font;
+    labelWidths.set(key, Math.ceil(ctx.measureText(text).width));
+  }
+  return labelWidths.get(key);
+}
+
+// Možná místa popisku kolem bodu: vpravo nahoře, vlevo nahoře, vpravo dole, vlevo dole.
+function labelPlaces(point, text, width, height, dx, dy) {
+  return [
+    { x: point.x + dx, y: point.y - dy - height },
+    { x: point.x - dx - width, y: point.y - dy - height },
+    { x: point.x + dx, y: point.y + dy },
+    { x: point.x - dx - width, y: point.y + dy },
+  ].map((place, side) => ({ ...place, width, height, text, side }));
+}
+
+function catalogLabelPlaces(item, selected = false, hovered = false) {
+  const emphasized = selected || hovered;
+  const text = catalogLabelText(item.target, emphasized);
+  const width = labelTextWidth(text, catalogLabelFont(selected, hovered)) + CATALOG_LABEL_PADDING * 2;
+  const height = (selected ? 13 : hovered ? 12 : 10) + CATALOG_LABEL_PADDING * 2;
+  return labelPlaces(item.point, text, width, height, emphasized ? 12 : 5, 4);
+}
+
+function photoLabelPlaces(item, selected = false) {
+  const text = photoLabelText(item.record);
+  const places = (label) => labelPlaces(item.point, label, labelTextWidth(label, photoLabelFont(selected)), 14, 12, 7);
+  const short = text.split(" – ")[0];
+  return short === text ? places(text) : [...places(text), ...places(short)];
+}
+
+function solarLabelPlaces(item, selected = false) {
+  const text = item.body.name;
+  const width = labelTextWidth(text, solarLabelFont(selected)) + 12;
+  return [2, 21].flatMap((dy) => labelPlaces(item.point, text, width, 18, 14, dy));
+}
+
+function labelFitsMap(rectangle) {
+  return rectangle.x >= 2 && rectangle.y >= 2
+    && rectangle.x + rectangle.width <= state.size.width - 2
+    && rectangle.y + rectangle.height <= state.size.height - 2;
+}
+
+// Z volných míst má přednost to, které nezakrývají symboly v avoid.
+function freeLabelPlace(places, occupied, avoid = []) {
+  const free = places.filter((candidate) =>
+    labelFitsMap(candidate) && !occupied.some((other) => rectanglesOverlap(candidate, other)));
+  const place = free.find((candidate) => !avoid.some((other) => rectanglesOverlap(candidate, other))) || free[0];
+  if (place) occupied.push(place);
+  return place || null;
+}
+
+// Popisek vybraného nebo najetého objektu se ukáže vždy, v krajním případě přes jiné.
+function forcedLabelPlace(places, occupied) {
+  const free = freeLabelPlace(places, occupied);
+  if (free) return free;
+  const fallback = places.find(labelFitsMap) || {
+    ...places[0],
+    x: Math.max(2, Math.min(state.size.width - 2 - places[0].width, places[0].x)),
+    y: Math.max(2, Math.min(state.size.height - 2 - places[0].height, places[0].y)),
   };
+  occupied.push(fallback);
+  return fallback;
+}
+
+function squareAround(point, radius) {
+  return { x: point.x - radius, y: point.y - radius, width: radius * 2, height: radius * 2 };
+}
+
+function guideLabelRequests(visibilityContext) {
+  const stableDirections = hasStableCardinalDirections(visibilityContext);
+  const font = "700 10px Inter, system-ui, sans-serif";
+  const pointAt = (altitude, azimuth) => {
+    const coordinates = equatorialFromHorizontal(altitude, azimuth, visibilityContext);
+    return toScreen(project(coordinates.raDeg, coordinates.decDeg));
+  };
+  const centered = (text, color, points) => {
+    const width = labelTextWidth(text, font) + 10;
+    return points.map((point) => ({ x: point.x - width / 2, y: point.y - 9, width, height: 18, text, color }));
+  };
+  const requests = [];
+  if (stableDirections) {
+    const zenith = pointAt(90, 0);
+    if (isPointOnMap(zenith, 0)) {
+      requests.push(L(["ZENIT · NAD HLAVOU", "ZENIT"], ["ZENITH · OVERHEAD", "ZENITH"])
+        .flatMap((text) => labelPlaces(zenith, text, labelTextWidth(text, font) + 10, 18, 13, 9))
+        .map((place) => ({ ...place, color: "#b9edc6" })));
+    }
+  }
+  for (const altitude of [30, 60]) {
+    requests.push(centered(`${altitude}°`, "#a9ddb7", [135, 225, 90, 270, 45, 315].map((azimuth) => pointAt(altitude, azimuth))));
+  }
+  if (stableDirections) {
+    const text = L("MÍSTNÍ POLEDNÍK", "LOCAL MERIDIAN");
+    const height = labelTextWidth(text, "700 9px Inter, system-ui, sans-serif");
+    requests.push([44, 30, 60, 16].map((altitude) => {
+      const point = pointAt(altitude, 180);
+      return { x: point.x + 4, y: point.y - height / 2, width: 12, height, text, color: "rgba(231, 210, 160, 0.68)", vertical: true };
+    }));
+  }
+  requests.push(centered(L("POD OBZOREM", "BELOW HORIZON"), "rgba(170, 181, 172, 0.72)", [270, 250, 290, 230, 310, 90].map((azimuth) => pointAt(-52, azimuth))));
+  return requests;
+}
+
+function gridLabelRectangles() {
+  const font = "12px Inter, system-ui, sans-serif";
+  const rectangles = [];
+  for (let dec = -60; dec <= 60; dec += 30) {
+    const text = `${dec > 0 ? "+" : ""}${dec}°`;
+    rectangles.push({ x: state.view.x + 10, y: toScreen(project(0, dec)).y - 18, width: labelTextWidth(text, font), height: 13, text });
+  }
+  for (let hour = 0; hour < 24; hour += 2) {
+    const text = `${hour}h`;
+    rectangles.push({ x: toScreen(project(hour * 15, 0)).x + 6, y: state.view.y + 7, width: labelTextWidth(text, font), height: 13, text });
+  }
+  return rectangles;
+}
+
+function constellationLabelRectangles() {
+  const constellations = constellationAtlasApi.visibleItems(state.constellations.items, state.view.scale, state.view.fitScale);
+  return constellations.flatMap((constellation) => constellation.labels.flatMap((label) => {
+    const point = toScreen(project(label.raDeg, label.decDeg));
+    if (!isPointOnMap(point, 0)) return [];
+    const text = constellationLabelText(constellation, label);
+    const width = Math.max(
+      labelTextWidth(text.primary, "650 10px Inter, system-ui, sans-serif"),
+      labelTextWidth(text.secondary, "8px SFMono-Regular, Consolas, monospace"),
+    ) + 10;
+    const height = text.secondary ? 26 : 15;
+    return { x: point.x - width / 2, y: point.y - height / 2, width, height, text };
+  }));
+}
+
+function selectedPhotoId() {
+  return state.selectedCatalogId || state.selectedSolarId ? null : state.selectedId;
+}
+
+// Rozmístí popisky všech vrstev najednou podle důležitosti. Co se nevejde, zůstane jen jako symbol.
+function layoutMapLabels() {
+  const visibilityContext = getVisibilityContext();
+  const density = currentCatalogDensity();
+  const photos = collectPhotoItems(visibilityContext);
+  const solar = collectSolarItems();
+  const catalog = collectCatalogItems(density);
+  const labels = {
+    photos: new Map(), solar: new Map(), catalog: new Map(), ranks: new Map(), stars: new Map(),
+    guides: [], grid: [], constellations: [], photoItems: photos, catalogItems: catalog, solarItems: solar,
+  };
+  const occupied = [
+    ...photos.map((item) => squareAround(item.point, 8)),
+    ...solar.map((item) => squareAround(item.point, 9)),
+  ];
+  if (visibilityContext && hasStableCardinalDirections(visibilityContext)) {
+    for (const azimuth of [0, 90, 180, 270]) {
+      const coordinates = equatorialFromHorizontal(0, azimuth, visibilityContext);
+      occupied.push(squareAround(toScreen(project(coordinates.raDeg, coordinates.decDeg)), 13));
+    }
+  }
+
+  const activePhotoId = selectedPhotoId();
+  const sameCatalogTarget = (record, targetId) => Boolean(targetId) && record.catalogTargetId === targetId;
+  const isActivePhoto = (item) => item.record.id === activePhotoId;
+  const selectedItem = catalog.find((item) => item.target.targetId === state.selectedCatalogId);
+  const selectedBody = solar.find((item) => item.body.id === state.selectedSolarId);
+  const activePhoto = photos.find(isActivePhoto);
+  let selectedRectangle = null;
+  if (selectedItem) {
+    selectedRectangle = forcedLabelPlace(catalogLabelPlaces(selectedItem, true), occupied);
+    labels.catalog.set(selectedItem.target.targetId, selectedRectangle);
+  }
+  if (selectedBody) {
+    selectedRectangle = forcedLabelPlace(solarLabelPlaces(selectedBody, true), occupied);
+    labels.solar.set(selectedBody.body.id, selectedRectangle);
+  }
+  if (activePhoto) {
+    selectedRectangle = forcedLabelPlace(photoLabelPlaces(activePhoto, true), occupied);
+    labels.photos.set(activePhoto.record.id, selectedRectangle);
+  }
+
+  for (const item of [...photos].sort((left, right) => Number(right.aboveHorizon) - Number(left.aboveHorizon))) {
+    if (isActivePhoto(item) || (selectedItem && sameCatalogTarget(item.record, state.selectedCatalogId))) continue;
+    const place = freeLabelPlace(photoLabelPlaces(item), occupied);
+    if (place) labels.photos.set(item.record.id, place);
+  }
+  for (const item of solar) {
+    if (item === selectedBody) continue;
+    const place = freeLabelPlace(solarLabelPlaces(item), occupied);
+    if (place) labels.solar.set(item.body.id, place);
+  }
+  if (state.layers.catalog && state.sidebarMode === "recommendations") {
+    const itemsById = new Map(catalog.map((item) => [item.target.targetId, item]));
+    for (const recommendation of state.recommendations.items.slice(0, RECOMMENDATION_MAP_LIMIT)) {
+      const item = itemsById.get(recommendation.targetId);
+      if (!item) continue;
+      const place = freeLabelPlace([{ x: item.point.x - 26, y: item.point.y - 20, width: 18, height: 14 }], occupied);
+      if (place) labels.ranks.set(recommendation.targetId, place);
+    }
+  }
+  const symbols = catalog.map((item) => squareAround(item.point, 5));
+  if (visibilityContext) {
+    for (const places of guideLabelRequests(visibilityContext)) {
+      const place = freeLabelPlace(places, occupied, symbols);
+      if (place) labels.guides.push(place);
+    }
+  }
+
+  const photosByCatalogId = new Map(photos.map((item) => [item.record.catalogTargetId, item]));
+  const nearPhoto = (point, distance) => photos.some((item) => Math.hypot(item.point.x - point.x, item.point.y - point.y) < distance);
+  const labelLimit = Math.max(8, Math.min(32, Math.floor((state.size.width * state.size.height) / 36000)));
+  let catalogLabels = 0;
+  for (const item of [...catalog].reverse()) {
+    if (catalogLabels >= labelLimit) break;
+    if (item === selectedItem || !catalogLabelCandidate(item.target, density)) continue;
+    // Pod horizontem se v celkovém pohledu katalog nepopisuje, po přiblížení ano.
+    if (visibilityContext && !item.aboveHorizon && !item.recommended && density.ratio < 1.5) continue;
+    // Objekt s vlastní fotkou už popisuje špendlík fotky.
+    if (item.photoCount > 0 && (photosByCatalogId.has(item.target.targetId) || nearPhoto(item.point, 20))) continue;
+    const place = freeLabelPlace(catalogLabelPlaces(item), occupied);
+    if (!place) continue;
+    labels.catalog.set(item.target.targetId, place);
+    catalogLabels += 1;
+  }
+
+  for (const rectangle of gridLabelRectangles()) {
+    if (freeLabelPlace([rectangle], occupied)) labels.grid.push(rectangle);
+  }
+  const photoTitles = new Set(photos.map((item) => item.record.title));
+  for (const star of STAR_CATALOG) {
+    if (star.mag > 1.2 && !["Arcturus", "Vega", "Spica", "Deneb", "Altair"].includes(star.name)) continue;
+    const point = toScreen(project(star.raDeg, star.decDeg));
+    if (!isPointOnMap(point, 0) || photoTitles.has(star.name)) continue;
+    const width = labelTextWidth(star.name, "11px Inter, system-ui, sans-serif");
+    const place = freeLabelPlace(labelPlaces(point, star.name, width, 12, 8, 5), occupied, symbols);
+    if (place) labels.stars.set(star.name, place);
+  }
+  if (state.layers.constellationLabels) {
+    for (const rectangle of constellationLabelRectangles()) {
+      if (freeLabelPlace([rectangle], occupied)) labels.constellations.push(rectangle);
+    }
+  }
+
+  placeHoveredLabel(labels, selectedRectangle);
+  return labels;
+}
+
+// Najetí nepřeskládá ostatní popisky, jen schová ty, které by překáželo.
+function placeHoveredLabel(labels, selectedRectangle) {
+  const photo = labels.photoItems.find((item) => item.record.id === state.hoveredId);
+  const catalog = labels.catalogItems.find((item) => item.target.targetId === state.hoveredCatalogId);
+  const solar = labels.solarItems.find((item) => item.body.id === state.hoveredSolarId);
+  const [group, id, places] = photo
+    ? [labels.photos, photo.record.id, photoLabelPlaces(photo)]
+    : solar
+      ? [labels.solar, solar.body.id, solarLabelPlaces(solar)]
+      : catalog
+        ? [labels.catalog, catalog.target.targetId, catalogLabelPlaces(catalog, false, true)]
+        : [];
+  if (!group || (selectedRectangle && group.get(id) === selectedRectangle)) return;
+  const side = group.get(id)?.side ?? 0;
+  const preferred = [...places.filter((place) => place.side === side), ...places.filter((place) => place.side !== side)];
+  const rectangle = forcedLabelPlace(preferred, selectedRectangle ? [selectedRectangle] : []);
+  const clear = (other) => other === selectedRectangle || !rectanglesOverlap(other, rectangle);
+  for (const key of ["photos", "solar", "catalog", "ranks", "stars"]) {
+    for (const [otherId, other] of labels[key]) if (!clear(other)) labels[key].delete(otherId);
+  }
+  for (const key of ["guides", "grid", "constellations"]) labels[key] = labels[key].filter(clear);
+  group.set(id, rectangle);
 }
 
 function rectanglesOverlap(left, right) {
@@ -3839,66 +4357,26 @@ function rectanglesOverlap(left, right) {
 }
 
 function drawCatalogLabel(item, options = {}) {
+  const rectangle = mapLabels.catalog.get(item.target.targetId);
+  if (!rectangle) return;
   const selected = options.selected === true;
   const hovered = options.hovered === true;
-  const fontSize = selected ? 13 : hovered ? 12 : 10;
-  const rectangle = options.rectangle || labelRectangle(item, fontSize);
   const style = catalogMapApi.GROUP_STYLES[item.target.mapGroup.id] || catalogMapApi.GROUP_STYLES.other;
 
   ctx.save();
   ctx.globalAlpha = options.alpha ?? item.alpha ?? 1;
   ctx.fillStyle = selected ? "rgba(18, 17, 11, 0.94)" : "rgba(5, 7, 6, 0.82)";
   ctx.fillRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
-  ctx.font = `${selected || hovered ? 700 : 600} ${fontSize}px Inter, system-ui, sans-serif`;
+  ctx.font = catalogLabelFont(selected, hovered);
   ctx.fillStyle = selected ? "#f5d98a" : hovered ? "#edf5eb" : style.color;
   ctx.textBaseline = "top";
   ctx.fillText(rectangle.text, rectangle.x + CATALOG_LABEL_PADDING, rectangle.y + CATALOG_LABEL_PADDING);
   ctx.restore();
 }
 
-function drawCatalogLabels(rendered, density) {
-  const occupied = [];
-  const area = state.size.width * state.size.height;
-  const labelLimit = Math.max(8, Math.min(32, Math.floor(area / 36000)));
-  const candidates = [...rendered]
-    .reverse()
-    .filter((item) =>
-      item.target.targetId !== state.selectedCatalogId &&
-      item.target.targetId !== state.hoveredCatalogId &&
-      catalogLabelCandidate(item.target, density),
-    );
-
-  let drawn = 0;
-  for (const item of candidates) {
-    if (drawn >= labelLimit) break;
-    const rectangle = labelRectangle(item, 10);
-    if (
-      rectangle.x < 2 ||
-      rectangle.y < 2 ||
-      rectangle.x + rectangle.width > state.size.width - 2 ||
-      rectangle.y + rectangle.height > state.size.height - 2 ||
-      occupied.some((other) => rectanglesOverlap(rectangle, other))
-    ) {
-      continue;
-    }
-    occupied.push(rectangle);
-    drawCatalogLabel(item, { rectangle, alpha: Math.min(0.88, item.alpha + 0.12) });
-    drawn += 1;
-  }
-}
-
-function drawCatalogTargets() {
-  const density = currentCatalogDensity();
-  const targets = catalogTargetsForCurrentView(density);
-  if (!state.layers.catalog || !targets.length) {
-    state.catalog.rendered = [];
-    updateLayerPanel(density, 0);
-    return;
-  }
-
+function collectCatalogItems(density) {
   const rendered = [];
-  ctx.save();
-  for (const target of targets) {
+  for (const target of catalogTargetsForCurrentView(density)) {
     const position = catalogTargetPosition(target);
     if (!position) continue;
     const point = toScreen(position);
@@ -3911,22 +4389,25 @@ function drawCatalogTargets() {
     const recommended = state.sidebarMode === "recommendations" && state.recommendations.byTargetId.has(target.targetId);
     const alpha = recommended ? 1 : aboveHorizon ? baseAlpha * (usable ? 1 : 0.62) : 0.25;
     const photoCount = state.catalog.photoLinks.byTargetId.get(target.targetId)?.length || 0;
-    const item = { target, position, point, alpha, aboveHorizon, usable, visibility, photoCount, recommended };
-    rendered.push(item);
-    if (target.targetId !== state.selectedCatalogId && target.targetId !== state.hoveredCatalogId) {
-      drawCatalogSymbol(item);
-    }
+    rendered.push({ target, position, point, alpha, aboveHorizon, usable, visibility, photoCount, recommended });
   }
-  drawCatalogLabels(rendered, density);
-  ctx.restore();
+  return rendered;
+}
 
+function drawCatalogTargets() {
+  const rendered = mapLabels.catalogItems;
+  const regular = rendered.filter((item) =>
+    item.target.targetId !== state.selectedCatalogId && item.target.targetId !== state.hoveredCatalogId);
+  for (const item of regular) drawCatalogSymbol(item);
+  for (const item of regular) {
+    drawCatalogLabel(item, { alpha: item.aboveHorizon ? Math.min(0.88, item.alpha + 0.12) : Math.max(0.6, item.alpha) });
+  }
   state.catalog.rendered = rendered;
-  updateLayerPanel(density, targets.length);
+  updateLayerPanel();
 }
 
 function drawRecommendationOverlay() {
   if (!state.layers.catalog || state.sidebarMode !== "recommendations") return;
-  const occupied = [];
   for (const recommendation of state.recommendations.items.slice(0, RECOMMENDATION_MAP_LIMIT)) {
     const item = state.catalog.rendered.find((candidate) => candidate.target.targetId === recommendation.targetId);
     if (!item) continue;
@@ -3942,12 +4423,8 @@ function drawRecommendationOverlay() {
     ctx.stroke();
     ctx.restore();
 
-    const marker = { x: item.point.x - 26, y: item.point.y - 20, width: 18, height: 14 };
-    if (
-      marker.x < 2 || marker.y < 2 || marker.x + marker.width > state.size.width - 2 ||
-      marker.y + marker.height > state.size.height - 2 || occupied.some((other) => rectanglesOverlap(marker, other))
-    ) continue;
-    occupied.push(marker);
+    const marker = mapLabels.ranks.get(recommendation.targetId);
+    if (!marker) continue;
     ctx.save();
     ctx.fillStyle = selected ? "#e2bd68" : "rgba(22, 26, 20, 0.94)";
     ctx.strokeStyle = "rgba(226, 189, 104, 0.82)";
@@ -4146,84 +4623,38 @@ function drawSolarGlyph(body, point, options = {}) {
   ctx.restore();
 }
 
-function solarLabelRect(item, offset) {
-  ctx.font = "650 11px Inter, system-ui, sans-serif";
-  const width = Math.ceil(ctx.measureText(item.body.name).width) + 12;
-  return {
-    x: item.point.x + offset.x,
-    y: item.point.y + offset.y - 9,
-    width,
-    height: 18,
-  };
-}
-
 function drawSolarLabel(item, options = {}) {
   const selected = options.selected === true;
   const hovered = options.hovered === true;
-  const rectangle = options.rectangle || solarLabelRect(item, { x: 14, y: -11 });
+  const rectangle = mapLabels.solar.get(item.body.id);
+  if (!rectangle) return;
   ctx.save();
-  ctx.globalAlpha = options.alpha ?? (item.body.aboveHorizon ? 0.9 : 0.32);
+  ctx.globalAlpha = options.alpha ?? (item.body.aboveHorizon ? 0.9 : 0.6);
   ctx.fillStyle = selected ? "rgba(42, 35, 17, 0.96)" : "rgba(7, 11, 8, 0.9)";
   ctx.fillRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
   ctx.strokeStyle = selected ? "rgba(245, 217, 138, 0.82)" : hovered ? "rgba(238, 245, 236, 0.56)" : "rgba(77, 100, 84, 0.76)";
   ctx.strokeRect(rectangle.x + 0.5, rectangle.y + 0.5, rectangle.width - 1, rectangle.height - 1);
   ctx.fillStyle = selected ? "#f5d98a" : "#e7eee6";
-  ctx.font = `${selected ? "750" : "650"} 11px Inter, system-ui, sans-serif`;
+  ctx.font = solarLabelFont(selected);
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillText(item.body.name, rectangle.x + 6, rectangle.y + rectangle.height / 2 + 0.5);
   ctx.restore();
 }
 
-function drawSolarLabels(rendered) {
-  const occupied = [];
-  const offsets = [
-    { x: 14, y: -11 },
-    { x: 14, y: 12 },
-    { x: -74, y: -11 },
-    { x: -74, y: 12 },
-    { x: 14, y: -30 },
-    { x: 14, y: 31 },
-  ];
-  for (const item of rendered) {
-    if (item.body.id === state.selectedSolarId || item.body.id === state.hoveredSolarId) continue;
-    let rectangle = null;
-    for (const offset of offsets) {
-      const candidate = solarLabelRect(item, offset);
-      if (
-        candidate.x >= 2 &&
-        candidate.y >= 2 &&
-        candidate.x + candidate.width <= state.size.width - 2 &&
-        candidate.y + candidate.height <= state.size.height - 2 &&
-        !occupied.some((other) => rectanglesOverlap(candidate, other))
-      ) {
-        rectangle = candidate;
-        break;
-      }
-    }
-    if (!rectangle) continue;
-    occupied.push(rectangle);
-    drawSolarLabel(item, { rectangle });
-  }
+function collectSolarItems() {
+  if (!state.layers.solar) return [];
+  return state.solar.bodies.map((body) => {
+    const position = { raDeg: body.raDeg, decDeg: body.decDeg, ...project(body.raDeg, body.decDeg) };
+    return { body, position, point: toScreen(position) };
+  }).filter((item) => isPointOnMap(item.point, 40));
 }
 
 function drawSolarSystem() {
-  if (!state.layers.solar || !state.solar.bodies.length) {
-    state.solar.rendered = [];
-    updateLayerPanel();
-    return;
-  }
-
-  const rendered = [];
-  for (const body of state.solar.bodies) {
-    const position = { raDeg: body.raDeg, decDeg: body.decDeg, ...project(body.raDeg, body.decDeg) };
-    const point = toScreen(position);
-    if (!isPointOnMap(point, 40)) continue;
-    const item = { body, position, point };
-    rendered.push(item);
-    if (body.id !== state.selectedSolarId && body.id !== state.hoveredSolarId) drawSolarGlyph(body, point);
-  }
-  drawSolarLabels(rendered);
+  const rendered = mapLabels.solarItems;
+  const regular = rendered.filter((item) => item.body.id !== state.selectedSolarId && item.body.id !== state.hoveredSolarId);
+  for (const item of regular) drawSolarGlyph(item.body, item.point);
+  for (const item of regular) drawSolarLabel(item);
   state.solar.rendered = rendered;
   updateLayerPanel();
 }
@@ -4244,20 +4675,29 @@ function drawSolarInteractionOverlay() {
   }
 }
 
-function drawObjects() {
-  if (!state.layers.photos) return;
-  const placed = state.filtered
-    .map((record) => ({ record, position: getObjectPosition(record) }))
-    .filter((item) => item.position);
+function collectPhotoItems(visibilityContext) {
+  if (!state.layers.photos) return [];
+  return state.filtered.flatMap((record) => {
+    const position = getObjectPosition(record);
+    if (!position) return [];
+    const point = toScreen(position);
+    if (!isPointOnMap(point, 40)) return [];
+    const aboveHorizon = !visibilityContext || isSkyPositionVisible(position.raDeg, position.decDeg, visibilityContext);
+    return [{ record, position, point, aboveHorizon }];
+  });
+}
 
+function drawObjects() {
+  const activePhotoId = selectedPhotoId();
   ctx.save();
-  for (const item of placed) {
-    const p = toScreen(item.position);
-    if (p.x < -40 || p.y < -40 || p.x > state.size.width + 40 || p.y > state.size.height + 40) continue;
-    const active = item.record.id === state.selectedId;
+  for (const item of mapLabels.photoItems) {
+    const p = item.point;
+    const active = item.record.id === activePhotoId;
     const hovered = item.record.id === state.hoveredId;
     const radius = active ? 8 : hovered ? 7 : 6;
+    const dimmed = !item.aboveHorizon && !active && !hovered;
 
+    ctx.globalAlpha = dimmed ? 0.5 : 1;
     ctx.fillStyle = active ? "#e2bd68" : "#8fe3aa";
     ctx.strokeStyle = active ? "rgba(226, 189, 104, 0.35)" : "rgba(143, 227, 170, 0.28)";
     ctx.lineWidth = active ? 10 : 7;
@@ -4269,9 +4709,12 @@ function drawObjects() {
     ctx.fill();
     ctx.stroke();
 
+    const label = mapLabels.photos.get(item.record.id);
+    if (!label) continue;
+    ctx.globalAlpha = dimmed ? 0.6 : 1;
     ctx.fillStyle = active ? "#f5d98a" : "#d9eadc";
-    ctx.font = active ? "700 13px Inter, system-ui, sans-serif" : "12px Inter, system-ui, sans-serif";
-    ctx.fillText(item.record.title || item.record.objectId || "Snímek", p.x + 12, p.y - 10);
+    ctx.font = photoLabelFont(active);
+    ctx.fillText(label.text, label.x, label.y + label.height - 3);
   }
   ctx.restore();
 }
@@ -4289,8 +4732,21 @@ function fitView() {
   state.view.scale = Math.max(MIN_ZOOM, scale);
   state.view.fitScale = state.view.scale;
   state.view.x = (state.size.width - BASE_WIDTH * state.view.scale) / 2;
-  state.view.y = (state.size.height - BASE_HEIGHT * state.view.scale) / 2;
+  const skyHeight = BASE_HEIGHT * state.view.scale;
+  const centeredY = (state.size.height - skyHeight) / 2;
+  // Pod oblohou je volno, tak ji posunout zpod otevřeného panelu Místo a čas.
+  const panel = elements.visibilityPanel;
+  const panelBottom = panel.classList.contains("is-collapsed") ? 0 : panel.offsetTop + panel.offsetHeight + 24;
+  state.view.y = Math.max(centeredY, Math.min(panelBottom, state.size.height - skyHeight - 40));
   drawSky();
+}
+
+function keepSkyInView() {
+  Object.assign(state.view, mapGesturesApi.clampView({
+    view: state.view,
+    size: state.size,
+    world: { width: BASE_WIDTH, height: BASE_HEIGHT },
+  }));
 }
 
 function zoomAt(screenPoint, factor) {
@@ -4301,34 +4757,76 @@ function zoomAt(screenPoint, factor) {
   state.view.scale = nextScale;
   state.view.x = screenPoint.x - world.x * nextScale;
   state.view.y = screenPoint.y - world.y * nextScale;
+  keepSkyInView();
   drawSky();
+}
+
+function moveMapTo(position) {
+  state.view.x = state.size.width / 2 - position.x * state.view.scale;
+  state.view.y = state.size.height / 2 - position.y * state.view.scale;
+  drawSky();
+}
+
+function centerMapOn(position) {
+  if (!position) return;
+  state.view.scale = Math.max(state.view.scale, Math.min(MAX_ZOOM, 1.15));
+  moveMapTo(position);
+  showMap();
 }
 
 function centerOnRecord(record) {
-  const position = getObjectPosition(record);
-  if (!position) return;
-  state.view.scale = Math.max(state.view.scale, Math.min(MAX_ZOOM, 1.15));
-  state.view.x = state.size.width / 2 - position.x * state.view.scale;
-  state.view.y = state.size.height / 2 - position.y * state.view.scale;
-  drawSky();
+  centerMapOn(getObjectPosition(record));
 }
 
 function centerOnCatalogTarget(target) {
-  const position = catalogTargetPosition(target);
-  if (!position) return;
-  state.view.scale = Math.max(state.view.scale, Math.min(MAX_ZOOM, 1.15));
-  state.view.x = state.size.width / 2 - position.x * state.view.scale;
-  state.view.y = state.size.height / 2 - position.y * state.view.scale;
-  drawSky();
+  centerMapOn(catalogTargetPosition(target));
 }
 
 function centerOnSolarBody(body) {
-  if (!body) return;
-  const position = project(body.raDeg, body.decDeg);
-  state.view.scale = Math.max(state.view.scale, Math.min(MAX_ZOOM, 1.15));
-  state.view.x = state.size.width / 2 - position.x * state.view.scale;
-  state.view.y = state.size.height / 2 - position.y * state.view.scale;
-  drawSky();
+  if (body) centerMapOn(project(body.raDeg, body.decDeg));
+}
+
+// Po výběru ze seznamu posune mapu, jen když je objekt mimo ni. Přiblížení nechá.
+function revealOnMap(position) {
+  if (!position) return;
+  const point = toScreen(position);
+  const margin = 24;
+  const visible = point.x >= margin && point.y >= margin &&
+    point.x <= state.size.width - margin && point.y <= state.size.height - margin;
+  const rect = elements.canvas.getBoundingClientRect();
+  const covering = document.elementFromPoint(rect.left + point.x, rect.top + point.y);
+  const underPanel = Boolean(covering?.closest(".visibility-panel, .layers-panel, .orientation-hud"));
+  if (!visible || underPanel) moveMapTo(position);
+}
+
+function scrollPageTo(element) {
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  element.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" });
+}
+
+// Tyto dvě funkce posouvají stránku. Volat jen po klepnutí na položku nebo tlačítko.
+function showDetail() {
+  if (!stackedLayout.matches || document.body.classList.contains("map-fullscreen")) return;
+  const rect = elements.detailPanel.getBoundingClientRect();
+  const visible = rect.top >= -1 && rect.top + Math.min(rect.height, 240) <= window.innerHeight;
+  if (!visible) scrollPageTo(elements.detailPanel);
+}
+
+function showMap() {
+  if (!stackedLayout.matches || document.body.classList.contains("map-fullscreen")) return;
+  const rect = elements.canvas.getBoundingClientRect();
+  const middle = rect.top + rect.height / 2;
+  if (middle < 40 || middle > window.innerHeight - 40) scrollPageTo(elements.canvas.closest(".sky-stage"));
+}
+
+// Posune jen vnitřek seznamu, nikdy stránku.
+function revealInList(list, attribute, id) {
+  const item = list.querySelector(`[${attribute}="${CSS.escape(id)}"]`);
+  if (!item) return;
+  const listRect = list.getBoundingClientRect();
+  const itemRect = item.getBoundingClientRect();
+  if (itemRect.top < listRect.top) list.scrollTop -= listRect.top - itemRect.top;
+  else if (itemRect.bottom > listRect.bottom) list.scrollTop += itemRect.bottom - listRect.bottom;
 }
 
 function findPinAt(point) {
@@ -4342,7 +4840,7 @@ function findPinAt(point) {
     const distance = Math.hypot(point.x - p.x, point.y - p.y);
     if (distance < nearestDistance) {
       nearestDistance = distance;
-      nearest = record;
+      nearest = { kind: "photo", record, distance };
     }
   }
   return nearest;
@@ -4356,7 +4854,7 @@ function findCatalogTargetAt(point) {
     const distance = Math.hypot(point.x - item.point.x, point.y - item.point.y);
     if (distance < nearestDistance) {
       nearestDistance = distance;
-      nearest = item.target;
+      nearest = { kind: "catalog", target: item.target, distance };
     }
   }
   return nearest;
@@ -4370,24 +4868,23 @@ function findSolarBodyAt(point) {
     const distance = Math.hypot(point.x - item.point.x, point.y - item.point.y);
     if (distance < nearestDistance) {
       nearestDistance = distance;
-      nearest = item.body;
+      nearest = { kind: "solar", body: item.body, distance };
     }
   }
   return nearest;
 }
 
 function findMapTargetAt(point) {
-  const photo = findPinAt(point);
-  if (photo) return { kind: "photo", record: photo };
-  const solarBody = findSolarBodyAt(point);
-  if (solarBody) return { kind: "solar", body: solarBody };
-  const catalogTarget = findCatalogTargetAt(point);
-  return catalogTarget ? { kind: "catalog", target: catalogTarget } : null;
+  return catalogMapApi.resolveMapHit([findPinAt(point), findSolarBodyAt(point), findCatalogTargetAt(point)]);
 }
 
 function selectMapTargetAt(point) {
   const target = findMapTargetAt(point);
-  if (target?.kind === "photo") selectRecord(target.record.id, false);
+  if (target) {
+    const id = target.record?.id || target.target?.targetId || target.body?.id;
+    state.selectionSummary = { tappedKey: `${target.kind}:${id}`, dismissedKey: null };
+  }
+  if (target?.kind === "photo") selectRecord(target.record.id);
   if (target?.kind === "catalog") {
     const targetId = target.target.targetId;
     if (state.sidebarMode === "recommendations" && state.recommendations.byTargetId.has(targetId)) {
@@ -4396,7 +4893,7 @@ function selectMapTargetAt(point) {
       selectCatalogTarget(targetId);
     }
   }
-  if (target?.kind === "solar") selectSolarBody(target.body.id, false);
+  if (target?.kind === "solar") selectSolarBody(target.body.id);
 }
 
 function mapPointerDistance(points) {
@@ -4463,6 +4960,7 @@ function moveMapPointer(event) {
         maxScale: MAX_ZOOM,
       });
       if (transform) Object.assign(state.view, transform);
+      keepSkyInView();
     }
     state.mapGesture.pinchDistance = distance;
     state.mapGesture.pinchMidpoint = midpoint;
@@ -4477,13 +4975,19 @@ function moveMapPointer(event) {
     const currentPointer = { x: event.clientX, y: event.clientY };
     const dx = currentPointer.x - state.dragStart.x;
     const dy = currentPointer.y - state.dragStart.y;
-    if (Math.hypot(dx, dy) > 3) state.dragMoved = true;
+    // Prst se při ťuknutí vždy trochu pohne, proto má větší toleranci než myš.
+    if (Math.hypot(dx, dy) > (event.pointerType === "touch" ? 10 : 3)) state.dragMoved = true;
+    if (!state.dragMoved) {
+      event.preventDefault();
+      return;
+    }
     const transform = mapGesturesApi.panTransform({
       view: state.view,
       previousPointer,
       currentPointer,
     });
     if (transform) Object.assign(state.view, transform);
+    keepSkyInView();
     event.preventDefault();
     drawSky();
   }
@@ -4517,7 +5021,7 @@ function endMapPointer(event, cancelled = false) {
   state.mapGesture.pinchMidpoint = null;
   state.mapGesture.hadMultiplePointers = false;
   if (shouldSelect) {
-    selectMapTargetAt(mapClientPointToCanvas({ x: event.clientX, y: event.clientY }));
+    selectMapTargetAt(mapClientPointToCanvas(state.dragStart));
   }
 }
 
@@ -4532,13 +5036,15 @@ function cancelMapPointers() {
 }
 
 function resizeCanvas(preserveView = false) {
+  const rect = elements.canvas.getBoundingClientRect();
+  // Skrytá mapa má nulový rozměr, přepočet by zahodil její polohu.
+  if (!rect.width || !rect.height) return;
   const previousCenter = preserveView && state.size.width > 1 && state.size.height > 1
     ? toWorld({ x: state.size.width / 2, y: state.size.height / 2 })
     : null;
   const previousZoomRatio = previousCenter && state.view.fitScale > 0
     ? state.view.scale / state.view.fitScale
     : 1;
-  const rect = elements.canvas.getBoundingClientRect();
   state.size.width = Math.max(1, rect.width);
   state.size.height = Math.max(1, rect.height);
   state.dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -4559,51 +5065,56 @@ function resizeCanvas(preserveView = false) {
   drawSky();
 }
 
-function selectRecord(id, center = false) {
+// fromList: výběr ze seznamu nebo z detailu, tedy odjinud než z mapy.
+function selectRecord(id, fromList = false) {
   state.selectedId = id;
   state.selectedCatalogId = null;
   state.selectedSolarId = null;
   state.sidebarMode = "photos";
   const record = state.objects.find((item) => item.id === id);
   renderAll();
-  if (center && record) {
-    centerOnRecord(record);
-  }
+  revealInList(elements.objectList, "data-id", id);
+  if (!fromList || !record) return;
+  revealOnMap(getObjectPosition(record));
+  showDetail();
 }
 
-function selectCatalogTarget(targetId) {
-  if (!state.catalog.byId.has(targetId)) return;
+function selectCatalogTarget(targetId, fromList = false) {
+  const target = state.catalog.byId.get(targetId);
+  if (!target) return;
   state.selectedCatalogId = targetId;
   state.selectedSolarId = null;
   state.sidebarMode = "catalog";
   renderAll();
-  requestAnimationFrame(() => {
-    elements.catalogResultsList.querySelector(`[data-target-id="${CSS.escape(targetId)}"]`)?.scrollIntoView({ block: "nearest" });
-  });
+  revealInList(elements.catalogResultsList, "data-target-id", targetId);
+  if (!fromList) return;
+  revealOnMap(catalogTargetPosition(target));
+  showDetail();
 }
 
-function selectRecommendationTarget(targetId) {
+function selectRecommendationTarget(targetId, fromList = false) {
   if (!state.recommendations.byTargetId.has(targetId)) return;
   state.selectedCatalogId = targetId;
   state.selectedSolarId = null;
   state.sidebarMode = "recommendations";
   renderAll();
-  requestAnimationFrame(() => {
-    elements.recommendationResultsList.querySelector(`[data-recommendation-target-id="${CSS.escape(targetId)}"]`)?.scrollIntoView({ block: "nearest" });
-  });
+  revealInList(elements.recommendationResultsList, "data-recommendation-target-id", targetId);
+  if (!fromList) return;
+  revealOnMap(catalogTargetPosition(state.catalog.byId.get(targetId)));
+  showDetail();
 }
 
-function selectSolarBody(bodyId, center = false) {
+function selectSolarBody(bodyId, fromList = false) {
   const body = state.solar.byId.get(bodyId);
   if (!body) return;
   state.selectedSolarId = bodyId;
   state.selectedCatalogId = null;
   state.sidebarMode = "solar";
   renderAll();
-  requestAnimationFrame(() => {
-    elements.solarResultsList.querySelector(`[data-solar-id="${CSS.escape(bodyId)}"]`)?.scrollIntoView({ block: "nearest" });
-  });
-  if (center) centerOnSolarBody(body);
+  revealInList(elements.solarResultsList, "data-solar-id", bodyId);
+  if (!fromList) return;
+  revealOnMap(project(body.raDeg, body.decDeg));
+  showDetail();
 }
 
 function clearPhotoToolbarFilters() {
@@ -4624,112 +5135,16 @@ function openSelectedCatalogPhotos() {
   state.selectedCatalogId = null;
   state.sidebarMode = "photos";
   applyFilters();
+  revealOnMap(getObjectPosition(photos[0]));
+  showDetail();
 }
 
 function clearPhotoFilters() {
-  clearPhotoToolbarFilters();
-  state.photoTargetFilterId = null;
-  applyFilters();
-}
-
-function openCreateDialog() {
-  state.dialogMode = "create";
-  state.editingId = null;
-  elements.dialogTitle.textContent = "Nový snímek";
-  elements.dialogMode.textContent = "Upload a metadata";
-  elements.fileField.style.display = "grid";
-  elements.photoInput.required = true;
-  elements.photoInput.value = "";
-  elements.deleteButton.hidden = true;
-  fillForm({});
-  elements.dialog.showModal();
-  fields.title.focus();
-}
-
-function openEditDialog(record) {
-  state.dialogMode = "edit";
-  state.editingId = record.id;
-  elements.dialogTitle.textContent = display(record.title, "Snímek");
-  elements.dialogMode.textContent = "Editace metadat";
-  elements.fileField.style.display = "none";
-  elements.photoInput.required = false;
-  elements.photoInput.value = "";
-  elements.deleteButton.hidden = false;
-  fillForm(record);
-  elements.dialog.showModal();
-  fields.title.focus();
-}
-
-function fillForm(record) {
-  for (const [key, input] of Object.entries(fields)) {
-    input.value = record[key] || "";
-  }
-}
-
-function readForm() {
-  const payload = {};
-  for (const [key, input] of Object.entries(fields)) {
-    payload[key] = input.value.trim();
-  }
-  return payload;
-}
-
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener("load", () => resolve(String(reader.result)));
-    reader.addEventListener("error", () => reject(reader.error));
-    reader.readAsDataURL(file);
+  resetKeepingFocus(() => {
+    clearPhotoToolbarFilters();
+    state.photoTargetFilterId = null;
+    applyFilters();
   });
-}
-
-async function saveForm(event) {
-  event.preventDefault();
-  const payload = readForm();
-  if (state.dialogMode === "create") {
-    const file = elements.photoInput.files?.[0];
-    if (!file) return;
-    payload.fileName = file.name;
-    payload.fileData = await readFileAsDataUrl(file);
-    const response = await fetch("/api/objects", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-      alert((await response.json()).error || "Upload se nepovedl.");
-      return;
-    }
-    const record = await response.json();
-    state.selectedId = record.id;
-  } else {
-    const response = await fetch(`/api/objects/${encodeURIComponent(state.editingId)}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-      alert((await response.json()).error || "Uložení se nepovedlo.");
-      return;
-    }
-  }
-  elements.dialog.close();
-  await loadObjects();
-}
-
-async function deleteCurrentRecord() {
-  const record = state.objects.find((item) => item.id === state.editingId);
-  if (!record) return;
-  const ok = confirm(`Odebrat z atlasu: ${record.title || record.objectId || "snímek"}?`);
-  if (!ok) return;
-  const response = await fetch(`/api/objects/${encodeURIComponent(record.id)}`, { method: "DELETE" });
-  if (!response.ok) {
-    alert((await response.json()).error || "Odebrání se nepovedlo.");
-    return;
-  }
-  elements.dialog.close();
-  state.selectedId = null;
-  await loadObjects();
 }
 
 function bindEvents() {
@@ -4758,10 +5173,7 @@ function bindEvents() {
   }
 
   elements.catalogOpenPhotosButton.addEventListener("click", openSelectedCatalogPhotos);
-  elements.catalogClearSelectionButton.addEventListener("click", () => {
-    state.selectedCatalogId = null;
-    renderAll();
-  });
+  elements.catalogClearSelectionButton.addEventListener("click", dismissSelectionSummary);
   elements.photoFiltersToggleButton.addEventListener("click", togglePhotoFilters);
   elements.clearPhotoTargetFilterButton.addEventListener("click", clearPhotoFilters);
 
@@ -4777,7 +5189,7 @@ function bindEvents() {
   ]) {
     button.addEventListener("click", openCatalogFiltersDialog);
   }
-  for (const button of [elements.catalogQuickResetButton, elements.catalogResultsResetButton]) {
+  for (const button of [elements.catalogQuickResetButton, elements.catalogResultsResetButton, elements.recommendationResetButton]) {
     button.addEventListener("click", resetCatalogFilters);
   }
   elements.catalogFiltersCloseButton.addEventListener("click", () => elements.catalogFiltersDialog.close());
@@ -4810,16 +5222,18 @@ function bindEvents() {
   ]) {
     input.addEventListener("change", updateCatalogFilterOutputs);
   }
+  elements.catalogGroupFilter.addEventListener("change", () => populateCatalogTypeOptions());
   elements.catalogSearchInput.addEventListener("input", () => {
     state.catalog.filters = catalogMapApi.normalizeCatalogFilters({
       ...state.catalog.filters,
       query: elements.catalogSearchInput.value,
     });
-    applyCatalogFilters();
+    applyCatalogFilters({ selectFirst: Boolean(state.catalog.filters.query) });
   });
   elements.catalogResultsList.addEventListener("click", (event) => {
+    if (event.target.closest("[data-reset-catalog-filters]")) resetCatalogFilters();
     const result = event.target.closest(".catalog-result");
-    if (result) selectCatalogTarget(result.dataset.targetId);
+    if (result) selectCatalogTarget(result.dataset.targetId, true);
   });
   for (const input of elements.recommendationPhotoStatusInputs) {
     input.addEventListener("change", updateRecommendationPhotoStatus);
@@ -4832,12 +5246,13 @@ function bindEvents() {
     renderAll();
   });
   elements.recommendationResultsList.addEventListener("click", (event) => {
+    if (event.target.closest("[data-reset-catalog-filters]")) resetCatalogFilters();
     const result = event.target.closest("[data-recommendation-target-id]");
-    if (result) selectRecommendationTarget(result.dataset.recommendationTargetId);
+    if (result) selectRecommendationTarget(result.dataset.recommendationTargetId, true);
   });
   elements.solarResultsList.addEventListener("click", (event) => {
     const result = event.target.closest("[data-solar-id]");
-    if (result) selectSolarBody(result.dataset.solarId);
+    if (result) selectSolarBody(result.dataset.solarId, true);
   });
 
   elements.resetViewButton.addEventListener("click", fitView);
@@ -4853,6 +5268,7 @@ function bindEvents() {
   for (const input of [elements.visibilityDate, elements.visibilityTime]) {
     input.addEventListener("input", () => {
       state.time.instant = null;
+      state.time.followsNow = false;
       stopTimePlayback();
       updateVisibilityState();
     });
@@ -4899,7 +5315,7 @@ function bindEvents() {
   elements.photoViewerViewport.addEventListener("pointermove", movePhotoViewerPointer);
   elements.photoViewerViewport.addEventListener("pointerup", endPhotoViewerPointer);
   elements.photoViewerViewport.addEventListener("pointercancel", endPhotoViewerPointer);
-  elements.photoViewerViewport.addEventListener("keydown", (event) => {
+  elements.photoViewerDialog.addEventListener("keydown", (event) => {
     const keyActions = {
       Escape: closePhotoViewer,
       "+": () => stepPhotoViewerZoom(1.25),
@@ -4925,22 +5341,27 @@ function bindEvents() {
   elements.objectList.addEventListener("click", (event) => {
     const card = event.target.closest(".object-card");
     if (!card) return;
-    selectRecord(card.dataset.id, false);
+    selectRecord(card.dataset.id, true);
   });
 
   elements.detailPanel.addEventListener("click", (event) => {
+    const toggle = event.target.closest("[data-detail-toggle]");
+    if (toggle) {
+      toggleDetail(toggle);
+      return;
+    }
     const recommendationAction = event.target.closest("[data-recommendation-action]")?.dataset.recommendationAction;
     if (recommendationAction) {
       const target = state.catalog.byId.get(state.selectedCatalogId);
       if (!target) return;
       if (recommendationAction === "center") centerOnCatalogTarget(target);
-      if (recommendationAction === "catalog") selectCatalogTarget(target.targetId);
+      if (recommendationAction === "catalog") selectCatalogTarget(target.targetId, true);
       if (recommendationAction === "photos") openSelectedCatalogPhotos();
       return;
     }
     const relatedTargetButton = event.target.closest("[data-catalog-target-id]");
     if (relatedTargetButton) {
-      selectCatalogTarget(relatedTargetButton.dataset.catalogTargetId);
+      selectCatalogTarget(relatedTargetButton.dataset.catalogTargetId, true);
       return;
     }
     const catalogAction = event.target.closest("[data-catalog-action]")?.dataset.catalogAction;
@@ -5014,7 +5435,7 @@ function bindEvents() {
     event.preventDefault();
     const rect = elements.canvas.getBoundingClientRect();
     const point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    zoomAt(point, event.deltaY < 0 ? 1.14 : 0.88);
+    zoomAt(point, mapGesturesApi.wheelZoomFactor(event));
   }, { passive: false });
 
   window.addEventListener("resize", () => resizeCanvas(true));
@@ -5042,6 +5463,13 @@ function bindEvents() {
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopTimePlayback();
+    else catchUpWithNow();
+  });
+  window.addEventListener("focus", catchUpWithNow);
+  window.addEventListener("astroatlas:viewchange", (event) => {
+    if (event.detail?.view !== "forecast") return;
+    stopTimePlayback();
+    if (state.mapFullscreen.active) exitMapFullscreen();
   });
   window.addEventListener("beforeunload", () => {
     stopTimePlayback();
@@ -5058,12 +5486,11 @@ async function boot() {
   resizeCanvas();
   try {
     await Promise.all([loadCatalog(), loadObjects(), loadConstellations()]);
-    renderConstellationOptions();
     renderAll();
   } catch (error) {
     elements.detailPanel.innerHTML = `
       <div class="empty-detail">
-        <strong>Data nenaběhla</strong>
+        <strong>${L("Data nenaběhla", "Data did not load")}</strong>
         <span>${escapeHtml(error.message)}</span>
       </div>
     `;

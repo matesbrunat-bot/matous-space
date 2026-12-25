@@ -1,6 +1,8 @@
 (function attachCatalogRecommendations(globalScope) {
   "use strict";
 
+  const { L, locale } = globalScope.AtlasLanguage || require("./jazyk.js");
+
   const SCORE_WEIGHTS = Object.freeze({
     catalog: 25,
     altitude: 20,
@@ -9,6 +11,7 @@
     ease: 8,
     moon: 15,
   });
+  const DARK_SUN_ALTITUDE_DEG = -12;
   const PHOTO_STATUSES = Object.freeze(["all", "unphotographed", "photographed"]);
   const DEFAULT_OPTIONS = Object.freeze({
     limit: 20,
@@ -23,6 +26,28 @@
 
   function roundPoint(value) {
     return Math.round((Number(value) || 0) * 10) / 10;
+  }
+
+  function formatPoint(value) {
+    return roundPoint(value).toLocaleString(locale);
+  }
+
+  // Nejbližší chvíle, od které je tma aspoň minimumDarkMinutes. Přes den začátek příští noci,
+  // v noci zadaný čas. null = v následujících dvou dnech se nesetmí.
+  function nearestDarkStart(dateValue, place, minimumDarkMinutes = DEFAULT_OPTIONS.minimumDarkMinutes) {
+    const astronomy = globalScope.Astronomy || (typeof require === "function" ? require("./vendor/astronomy-engine-2.1.19.min.js") : null);
+    const date = validDate(dateValue);
+    if (!date) return null;
+    const observer = new astronomy.Observer(Number(place.lat), Number(place.lon), 0);
+    const search = (direction, from) => astronomy.SearchAltitude(astronomy.Body.Sun, observer, direction, from, 2, DARK_SUN_ALTITUDE_DEG)?.date || null;
+    const equator = astronomy.Equator(astronomy.Body.Sun, date, observer, true, true);
+    const sunAltitudeDeg = astronomy.Horizon(date, observer, equator.ra, equator.dec, null).altitude;
+    if (sunAltitudeDeg <= DARK_SUN_ALTITUDE_DEG) {
+      const dawn = search(+1, date);
+      if (!dawn || dawn.getTime() - date.getTime() >= minimumDarkMinutes * 60000) return date;
+    }
+    const dusk = search(-1, date);
+    return dusk ? new Date(Math.ceil(dusk.getTime() / 60000) * 60000) : null;
   }
 
   function validDate(value) {
@@ -190,12 +215,12 @@
     const averageMoonQuality = moonQualityMinutes > 0 ? moonQualityTotal / moonQualityMinutes : 1;
 
     const components = [
-      scoreComponent("catalog", "Katalogová kvalita", catalogScore * SCORE_WEIGHTS.catalog, SCORE_WEIGHTS.catalog, `${Math.round(catalogScore * 100)} / 100`),
-      scoreComponent("altitude", "Výška za tmy", altitudeRatio * SCORE_WEIGHTS.altitude, SCORE_WEIGHTS.altitude, `${roundPoint(maximumAltitudeDeg)}°`),
-      scoreComponent("duration", "Doba za tmy", durationRatio * SCORE_WEIGHTS.duration, SCORE_WEIGHTS.duration, `${Math.round(darkUsableMinutes)} min`),
-      scoreComponent("suitability", "Vhodnost DWARF 3", suitability * SCORE_WEIGHTS.suitability, SCORE_WEIGHTS.suitability, `${roundPoint(Number(target?.dwarf3?.suitability) || 0)} / 5`),
-      scoreComponent("ease", "Snadnost snímání", ease * SCORE_WEIGHTS.ease, SCORE_WEIGHTS.ease, `obtížnost ${Math.round(difficulty)} / 5`),
-      scoreComponent("moon", "Měsíční podmínky", averageMoonQuality * SCORE_WEIGHTS.moon, SCORE_WEIGHTS.moon, moonAboveMinutes > 0 && minimumMoonSeparationDeg !== null ? `nejméně ${roundPoint(minimumMoonSeparationDeg)}°` : "Měsíc pod obzorem"),
+      scoreComponent("catalog", L("Katalogová kvalita", "Catalogue quality"), catalogScore * SCORE_WEIGHTS.catalog, SCORE_WEIGHTS.catalog, `${Math.round(catalogScore * 100)} / 100`),
+      scoreComponent("altitude", L("Výška za tmy", "Altitude in darkness"), altitudeRatio * SCORE_WEIGHTS.altitude, SCORE_WEIGHTS.altitude, `${formatPoint(maximumAltitudeDeg)}°`),
+      scoreComponent("duration", L("Doba za tmy", "Time in darkness"), durationRatio * SCORE_WEIGHTS.duration, SCORE_WEIGHTS.duration, `${Math.round(darkUsableMinutes)} min`),
+      scoreComponent("suitability", L("Vhodnost pro DWARF 3", "Suitability for DWARF 3"), suitability * SCORE_WEIGHTS.suitability, SCORE_WEIGHTS.suitability, `${formatPoint(target?.dwarf3?.suitability)} / 5`),
+      scoreComponent("ease", L("Snadnost snímání", "Ease of imaging"), ease * SCORE_WEIGHTS.ease, SCORE_WEIGHTS.ease, L(`obtížnost ${Math.round(difficulty)} / 5`, `difficulty ${Math.round(difficulty)} / 5`)),
+      scoreComponent("moon", L("Měsíční podmínky", "Moon conditions"), averageMoonQuality * SCORE_WEIGHTS.moon, SCORE_WEIGHTS.moon, moonAboveMinutes > 0 && minimumMoonSeparationDeg !== null ? L(`aspoň ${formatPoint(minimumMoonSeparationDeg)}° od cíle`, `at least ${formatPoint(minimumMoonSeparationDeg)}° from the target`) : L("Měsíc pod obzorem", "Moon below the horizon")),
     ];
     const score = Math.round(components.reduce((sum, component) => sum + component.points, 0));
 
@@ -242,7 +267,7 @@
       right.astronomicalDarkMinutes - left.astronomicalDarkMinutes ||
       right.maximumAltitudeDeg - left.maximumAltitudeDeg ||
       Number(right.target?.dwarf3?.score || 0) - Number(left.target?.dwarf3?.score || 0) ||
-      String(left.target?.displayName || left.targetId).localeCompare(String(right.target?.displayName || right.targetId), "cs"),
+      String(left.target?.displayName || left.targetId).localeCompare(String(right.target?.displayName || right.targetId), locale),
     );
 
     return {
@@ -261,6 +286,7 @@
     buildIntervals,
     buildRecommendations,
     moonQuality,
+    nearestDarkStart,
     normalizeOptions,
     scoreTarget,
     twilightWeight,

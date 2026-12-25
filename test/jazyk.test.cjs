@@ -1,6 +1,7 @@
 // Anglický rozcestník na /en/ a přepínač CZ/EN v rozcestníku i v menu pod logem.
 const {after, before, test} = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const {chromium} = require('playwright');
 
@@ -38,12 +39,12 @@ test('both hubs declare each other with hreflang', async (t) => {
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
 });
 
-test('the English hub is in English and its tiles lead to the English Portfolio and the Czech sections', async (t) => {
+test('the English hub is in English and its tiles lead to the English sections, Statistics stay Czech', async (t) => {
   const page = await sitePage(t);
   await page.goto(base + 'en/');
   assert.deepEqual(await page.locator('.gate h2').allInnerTexts(), ['Space', 'Portfolio', 'Statistics']);
   const links = await page.$$eval('.gate', (gates) => gates.map((g) => g.href));
-  assert.deepEqual(links, [base + 'vesmir/', base + 'en/portfolio/', base + 'statistiky/']);
+  assert.deepEqual(links, [base + 'en/vesmir/', base + 'en/portfolio/', base + 'statistiky/']);
   // Obrázky se načtou i z podsložky /en/.
   await page.waitForFunction(() => [...document.images].filter((i) => i.currentSrc).every((i) => i.complete && i.naturalWidth > 0));
   // Animace dluhu píše anglický formát.
@@ -73,14 +74,70 @@ test('the logo menu offers English, which leads to the English Portfolio', async
   await page.waitForURL(base + 'en/portfolio/');
 });
 
-test('the English Portfolio links back to Czech and keeps other sections in Czech', async (t) => {
+test('the English Portfolio links back to Czech and offers the English atlas', async (t) => {
   const page = await sitePage(t);
   await page.goto(base + 'en/portfolio/');
   assert.equal(await page.getAttribute('html', 'lang'), 'en');
   assert.deepEqual(await alternates(page), [['cs', base + 'portfolio/'], ['en', base + 'en/portfolio/'], ['x-default', base + 'portfolio/']]);
   await page.locator('.site-logo').click();
   const sections = await page.$$eval('.site-menu-sekce a', (links) => links.map((l) => l.href));
-  assert.deepEqual(sections, [base + 'vesmir/', base + 'en/portfolio/', base + 'statistiky/']);
+  assert.deepEqual(sections, [base + 'en/vesmir/', base + 'en/portfolio/', base + 'statistiky/']);
   await page.locator('.section-bar .lang-switch a[lang="cs"]').click();
   await page.waitForURL(base + 'portfolio/');
+});
+
+// Viditelné texty a popisky stránky bez vlastních jmen.
+const czechTexts = (page) => page.evaluate(() => {
+  const found = new Set();
+  const check = (text) => { if (/[ěščřžýáíéúůťďň]/i.test(text.replace(/Matouš|Plzeň|Hradec Králové/g, ''))) found.add(text.trim()); };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) if (!walker.currentNode.parentElement.closest('script, style')) check(walker.currentNode.data);
+  for (const node of document.querySelectorAll(':is([title], [aria-label], [placeholder], [alt]):not([lang="cs"])')) {
+    for (const name of ['title', 'aria-label', 'placeholder', 'alt']) check(node.getAttribute(name) || '');
+  }
+  check(document.title);
+  return [...found];
+});
+
+test('both atlas pages share ids, scripts and hreflang, and the English markup has no Czech text', async (t) => {
+  const read = (file) => fs.readFileSync(path.join(docs, file), 'utf8');
+  const [cs, en] = [read('vesmir/index.html'), read('en/vesmir/index.html')];
+  const all = (html, pattern) => [...html.matchAll(pattern)].map((m) => m[0]);
+  for (const pattern of [/\sid="[^"]+"/g, /<\/?[a-z][a-z0-9]*/g, /\s(?:src|value|data-[\w-]+)="[^"]*"/g]) assert.deepEqual(all(en, pattern), all(cs, pattern));
+  const page = await sitePage(t);
+  // Jen samotné HTML, texty ze skriptů hlídá další test.
+  await page.route('**/*.js*', (route) => route.abort());
+  const expected = [['cs', base + 'vesmir/'], ['en', base + 'en/vesmir/'], ['x-default', base + 'vesmir/']];
+  for (const address of ['vesmir/', 'en/vesmir/']) {
+    await page.goto(base + address);
+    assert.deepEqual(await alternates(page), expected);
+  }
+  assert.deepEqual(await czechTexts(page), []);
+});
+
+test('the running English atlas shows no Czech text in any sidebar list', async (t) => {
+  const page = await sitePage(t);
+  await page.goto(base + 'en/vesmir/');
+  await page.waitForFunction(() => state.catalog.status === 'ready' && state.objects.length && state.constellations.items.length);
+  for (const mode of ['photos', 'catalog', 'recommendations', 'solar']) {
+    await page.locator(`[data-sidebar-mode="${mode}"]`).click();
+    await page.waitForTimeout(300);
+    assert.deepEqual(await czechTexts(page), [], mode);
+  }
+});
+
+test('the atlas switch goes to the other language and back and keeps the open conditions', async (t) => {
+  for (const width of [390, 1280]) {
+    const page = await sitePage(t, width);
+    await page.goto(base + 'vesmir/');
+    await page.locator('.view-tabs [data-view-target="forecast"]').click();
+    await page.locator('.topbar .lang-switch a[lang="en"]').click();
+    await page.waitForURL(base + 'en/vesmir/#podminky');
+    assert.equal(await page.locator('.topbar .lang-switch [aria-current]').innerText(), 'EN');
+    assert.equal(await page.locator('#forecastView').isVisible(), true);
+    await page.locator('.site-logo').click();
+    await page.locator('.site-menu-jazyk a[lang="cs"]').click();
+    await page.waitForURL(base + 'vesmir/#podminky');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
 });

@@ -9,10 +9,11 @@
   --line-bright: #3d5346;
   --text: #eef5ec;
   --muted: #9aa89e;
-  --subtle: #647168;
+  --subtle: #7f8c83;
   --accent: #8fe3aa;
   --accent-2: #e2bd68;
   --danger: #d46a5f;
+  --text-mini: 10px;
   --shadow: 0 22px 70px rgba(0, 0, 0, 0.45);
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -166,6 +167,42 @@ button:disabled {
 .forecast-mode-tabs button.is-active {
   background: var(--panel-3);
   color: var(--accent);
+}
+
+/* Přepínač CZ/EN stojí vpravo nahoře ve výšce loga. */
+.lang-switch {
+  display: flex;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--line-bright);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+}
+
+.lang-switch a {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 36px;
+  border-radius: 999px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.lang-switch a:hover {
+  color: var(--text);
+}
+
+.lang-switch a[aria-current] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.lang-switch a:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
 }
 
 .toolbar {
@@ -323,8 +360,22 @@ textarea:focus {
   font-size: 17px;
 }
 
+.forecast-control-group .ghost-button {
+  flex: 0 0 auto;
+  font-size: 13px;
+}
+
 .forecast-control-group .icon-button.is-loading {
   animation: forecast-spin 900ms linear infinite;
+}
+
+.forecast-refresh-note {
+  color: #ffc4bf;
+  font-size: 12px;
+}
+
+.forecast-refresh-note:empty {
+  display: none;
 }
 
 .coordinate-editor {
@@ -428,6 +479,11 @@ textarea:focus {
 .night-tab span {
   margin-top: 3px;
   font-size: 11px;
+  white-space: nowrap;
+}
+
+.night-tab span b {
+  font-weight: 700;
 }
 
 .night-tab:hover,
@@ -546,6 +602,12 @@ textarea:focus {
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
+}
+
+.forecast-model-metric small {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: none;
 }
 
 .forecast-model-metric select {
@@ -794,6 +856,11 @@ textarea:focus {
   color: var(--muted);
 }
 
+.forecast-matrix:has(> .forecast-error) {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
 .forecast-error {
   grid-column: 1 / -1;
   min-height: 220px;
@@ -848,7 +915,7 @@ textarea:focus {
 .map-panel-dock-title {
   flex: 0 0 auto;
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -921,19 +988,21 @@ textarea:focus {
   margin-left: auto;
 }
 
-.map-fullscreen-button {
+.map-panel-dock .map-fullscreen-button {
   display: inline-grid;
   width: 32px;
   flex: 0 0 32px;
   place-items: center;
+  border-color: var(--line-bright);
   padding: 0;
-  font-size: 17px;
+  color: var(--text);
+  font-size: 18px;
   line-height: 1;
 }
 
-.map-fullscreen-button:hover,
-.map-fullscreen-button:focus-visible,
-.map-fullscreen-button[aria-pressed="true"] {
+.map-panel-dock .map-fullscreen-button:hover,
+.map-panel-dock .map-fullscreen-button:focus-visible,
+.map-panel-dock .map-fullscreen-button[aria-pressed="true"] {
   border-color: rgba(143, 227, 170, 0.38);
   background: rgba(143, 227, 170, 0.09);
   color: #d8efdd;
@@ -955,13 +1024,32 @@ textarea:focus {
   cursor: default;
 }
 
-.map-hud {
+/* Spodní panely stojí nad sebou, takže se nemohou překrýt. Otevřeným Vrstvám nechávají místo vpravo. */
+.map-bottom-panels {
   position: absolute;
-  left: 16px;
-  bottom: 16px;
+  top: 14px;
+  right: 66px;
+  bottom: 14px;
+  left: 14px;
+  z-index: 2;
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
   gap: 8px;
   pointer-events: none;
+}
+
+@media (min-width: 721px) {
+  .map-top-panels:has(> .layers-panel:not(.is-collapsed)) + .map-bottom-panels {
+    right: 354px;
+  }
+}
+
+.map-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
 }
 
 .map-top-panels {
@@ -969,6 +1057,7 @@ textarea:focus {
   top: 14px;
   left: 14px;
   right: 66px;
+  bottom: 14px;
   z-index: 3;
   display: flex;
   align-items: flex-start;
@@ -982,10 +1071,14 @@ textarea:focus {
   display: flex;
   flex: 1 1 500px;
   align-items: end;
+  align-content: flex-start;
   flex-wrap: wrap;
   gap: 8px;
-  max-width: 820px;
-  padding: 10px 50px 10px 10px;
+  max-width: 700px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 8px 10px;
+  container-type: inline-size;
   border: 1px solid rgba(42, 56, 47, 0.88);
   border-radius: 8px;
   background: rgba(9, 13, 10, 0.76);
@@ -998,6 +1091,14 @@ textarea:focus {
   min-width: 112px;
 }
 
+.visibility-panel > label:not(.toggle-field) {
+  flex: 0 1 138px;
+}
+
+.visibility-panel > .toggle-field {
+  min-width: 0;
+}
+
 .visibility-panel input,
 .visibility-panel select {
   height: 32px;
@@ -1005,6 +1106,11 @@ textarea:focus {
 
 .visibility-panel button {
   height: 32px;
+}
+
+/* Text „Teď“ dědil velké písmo stránky. */
+#nowVisibilityButton {
+  font-size: 12px;
 }
 
 .toggle-field {
@@ -1044,13 +1150,35 @@ textarea:focus {
   flex: 1 0 100%;
   min-width: 0;
   gap: 6px;
-  border-top: 1px solid rgba(42, 56, 47, 0.72);
-  padding-top: 8px;
+}
+
+/* V širším panelu stojí kroky vedle osy a panel zabere méně oblohy. */
+/* Vedle otevřených Vrstev zbývá panelu málo šířky, tlačítka patří na vlastní řádek. */
+@container (max-width: 520px) {
+  .coordinate-editor {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .coordinate-editor .coordinate-name-field,
+  .coordinate-editor .coordinate-editor-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 600px) {
+  .time-navigation {
+    grid-template-columns: 316px minmax(0, 1fr);
+    gap: 2px 12px;
+  }
+
+  .time-window-output {
+    grid-column: 1 / -1;
+  }
 }
 
 .time-navigation-toolbar {
   display: grid;
-  grid-template-columns: repeat(5, minmax(46px, 58px)) minmax(116px, 1fr);
+  grid-template-columns: repeat(5, minmax(38px, 44px)) minmax(76px, 1fr);
   min-width: 0;
   align-items: end;
   gap: 5px;
@@ -1086,24 +1214,26 @@ textarea:focus {
 }
 
 .visibility-panel .time-speed-field {
-  display: grid;
+  position: relative;
   min-width: 0;
-  gap: 3px;
 }
 
+.visibility-panel .time-speed-field select {
+  padding: 0 4px;
+}
+
+/* Popisek kroku je v title a pro čtečku, řádek tím zůstane nízký. */
 .visibility-panel .time-speed-field > span {
+  position: absolute;
   overflow: hidden;
-  color: var(--subtle);
-  font-size: 8px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 
 .time-timeline-wrap {
   position: relative;
-  height: 35px;
+  height: 38px;
   min-width: 0;
 }
 
@@ -1128,10 +1258,6 @@ textarea:focus {
   box-shadow: inset 0 0 0 1px rgba(255, 224, 154, 0.2);
 }
 
-.time-window-track #timeWindowOverflow {
-  background: rgba(143, 227, 170, 0.48);
-}
-
 .time-timeline-wrap input[type="range"] {
   position: absolute;
   top: 2px;
@@ -1140,6 +1266,8 @@ textarea:focus {
   width: 100%;
   height: 24px;
   margin: 0;
+  border: 0;
+  padding: 0;
   appearance: none;
   background: transparent;
   cursor: ew-resize;
@@ -1189,15 +1317,35 @@ textarea:focus {
   justify-content: space-between;
   color: var(--subtle);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 8px;
+  font-size: var(--text-mini);
   font-variant-numeric: tabular-nums;
+}
+
+/* Popisky mají nulovou šířku, aby seděly přesně na svých hodinách. */
+.time-timeline-axis span {
+  display: flex;
+  width: 0;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.time-timeline-axis span:first-child {
+  justify-content: flex-start;
+}
+
+.time-timeline-axis span:last-child {
+  justify-content: flex-end;
+}
+
+.visibility-panel .time-step-button {
+  white-space: nowrap;
 }
 
 .time-window-output {
   overflow: hidden;
   color: #d7bd7e;
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 9px;
+  font-size: var(--text-mini);
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1235,8 +1383,11 @@ textarea:focus {
 
 .layers-panel {
   position: relative;
+  display: flex;
   flex: 0 0 276px;
+  flex-direction: column;
   width: 276px;
+  max-height: 100%;
   overflow: hidden;
   border: 1px solid rgba(42, 56, 47, 0.9);
   border-radius: 7px;
@@ -1262,7 +1413,7 @@ textarea:focus {
 .layer-switches legend {
   display: block;
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -1285,7 +1436,7 @@ textarea:focus {
 .layers-panel-body {
   display: grid;
   gap: 9px;
-  max-height: calc(100vh - 176px);
+  min-height: 0;
   overflow-y: auto;
   padding: 10px;
 }
@@ -1341,7 +1492,7 @@ textarea:focus {
 .layer-switch small {
   margin-top: 3px;
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .photo-layer-symbol,
@@ -1510,7 +1661,7 @@ textarea:focus {
 
 .catalog-photo-filter legend {
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -1547,14 +1698,14 @@ textarea:focus {
   padding: 4px 2px;
   background: #0d120f;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-mini);
   line-height: 1.1;
 }
 
 .catalog-photo-segments small {
   color: var(--subtle);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .catalog-photo-segments input:checked + span {
@@ -1604,7 +1755,7 @@ textarea:focus {
   grid-column: 1 / -1;
   overflow: hidden;
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1628,7 +1779,7 @@ textarea:focus {
   gap: 5px;
   min-width: 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-mini);
   line-height: 1.2;
 }
 
@@ -1638,7 +1789,7 @@ textarea:focus {
   gap: 6px;
   width: fit-content;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .catalog-photo-legend i {
@@ -1777,9 +1928,14 @@ textarea:focus {
 
 .catalog-selection-panel {
   display: grid;
-  gap: 6px;
-  border-top: 1px solid rgba(226, 189, 104, 0.34);
-  padding: 8px 6px 0;
+  gap: 5px;
+  width: min(340px, 100%);
+  border: 1px solid rgba(226, 189, 104, 0.34);
+  border-radius: 7px;
+  padding: 8px 8px 9px 11px;
+  background: rgba(9, 13, 10, 0.88);
+  backdrop-filter: blur(14px);
+  pointer-events: auto;
 }
 
 .catalog-selection-panel[hidden] {
@@ -1796,7 +1952,7 @@ textarea:focus {
 .catalog-selection-head strong {
   overflow-wrap: anywhere;
   color: #f1d58d;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.25;
 }
 
@@ -1809,7 +1965,7 @@ textarea:focus {
 
 .catalog-selection-status {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.3;
 }
 
@@ -1872,15 +2028,11 @@ textarea:focus {
 }
 
 .orientation-hud {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  z-index: 2;
+  position: relative;
   display: grid;
-  width: min(620px, calc(100% - 360px));
+  width: min(620px, 100%);
   gap: 7px;
   padding: 9px 50px 9px 11px;
-  transform: translateX(-50%);
   border: 1px solid rgba(42, 56, 47, 0.9);
   border-radius: 6px;
   background: rgba(9, 13, 10, 0.82);
@@ -1914,7 +2066,7 @@ textarea:focus {
   flex-wrap: wrap;
   gap: 5px 13px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .orientation-legend span,
@@ -1938,7 +2090,7 @@ textarea:focus {
   border: 1px solid rgba(226, 189, 104, 0.58);
   border-radius: 50%;
   color: #f1d58d;
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .legend-swatch,
@@ -2029,7 +2181,7 @@ textarea:focus {
 
 .atlas-panel {
   display: grid;
-  grid-template-rows: auto minmax(260px, 0.95fr) minmax(220px, 1.05fr);
+  grid-template-rows: auto minmax(240px, 0.8fr) minmax(220px, 1.2fr);
   min-width: 0;
   min-height: 0;
   background: var(--bg-soft);
@@ -2107,6 +2259,7 @@ textarea:focus {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 10;
+  max-height: 22vh;
   object-fit: cover;
   background: #050706;
   transition: transform 160ms ease;
@@ -2204,6 +2357,10 @@ textarea:focus {
   gap: 8px;
 }
 
+.detail-toggle {
+  display: none;
+}
+
 .object-list-wrap {
   display: grid;
   grid-template-rows: auto auto auto minmax(0, 1fr);
@@ -2299,6 +2456,7 @@ textarea:focus {
 
 .object-list {
   display: grid;
+  grid-auto-rows: max-content;
   gap: 10px;
   min-height: 0;
   overflow: auto;
@@ -2377,10 +2535,17 @@ textarea:focus {
 
 .catalog-results-wrap {
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
   padding: 14px;
+}
+
+.catalog-order-note {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
 }
 
 .catalog-search-field {
@@ -2409,7 +2574,7 @@ textarea:focus {
   padding: 3px 6px;
   background: rgba(226, 189, 104, 0.07);
   color: #d7bd7e;
-  font-size: 9px;
+  font-size: var(--text-mini);
   white-space: nowrap;
 }
 
@@ -2431,6 +2596,9 @@ textarea:focus {
   grid-template-columns: 20px minmax(0, 1fr) 32px;
   width: 100%;
   min-height: 58px;
+  /* Řádky mimo výřez se nevykreslují, seznam má 650 položek. */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 43px;
   align-items: center;
   gap: 9px;
   border-bottom: 1px solid var(--line);
@@ -2479,7 +2647,7 @@ textarea:focus {
 
 .catalog-result-copy small {
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .catalog-result-score {
@@ -2498,7 +2666,7 @@ textarea:focus {
 
 .catalog-result-score small {
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .catalog-result-score > i {
@@ -2527,7 +2695,7 @@ textarea:focus {
   margin: -2px 0 9px;
   color: var(--subtle);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 9px;
+  font-size: var(--text-mini);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2541,9 +2709,11 @@ textarea:focus {
   text-align: right;
 }
 
-.recommendation-context span:last-child {
+.recommendation-context #recommendationWindowLabel,
+.recommendation-context #recommendationLimitsLabel {
   grid-column: 1 / -1;
   color: #d7bd7e;
+  white-space: normal;
 }
 
 .recommendation-controls {
@@ -2568,7 +2738,7 @@ textarea:focus {
   display: block;
   margin-bottom: 5px;
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .recommendation-photo-filter > div {
@@ -2601,7 +2771,7 @@ textarea:focus {
   padding: 0 5px;
   background: var(--panel-2);
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-mini);
   white-space: nowrap;
 }
 
@@ -2627,6 +2797,7 @@ textarea:focus {
 }
 
 .recommendation-limit-field input {
+  accent-color: var(--accent);
   width: 100%;
   margin: 0;
 }
@@ -2700,7 +2871,7 @@ textarea:focus {
 
 .recommendation-result-copy > small {
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .recommendation-result-copy > span {
@@ -2712,12 +2883,12 @@ textarea:focus {
 .recommendation-result-copy > span b {
   color: #d7bd7e;
   font-family: "SFMono-Regular", Consolas, monospace;
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .recommendation-result-copy > span small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .recommendation-result-score {
@@ -2734,7 +2905,7 @@ textarea:focus {
 
 .recommendation-result-score small {
   color: var(--subtle);
-  font-size: 8px;
+  font-size: var(--text-mini);
 }
 
 .recommendation-result-score > i {
@@ -2765,7 +2936,7 @@ textarea:focus {
   margin: -2px 0 8px;
   color: var(--subtle);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 9px;
+  font-size: var(--text-mini);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2857,7 +3028,7 @@ textarea:focus {
 .solar-result-copy small,
 .solar-result-position small {
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .solar-result-position {
@@ -2896,7 +3067,7 @@ textarea:focus {
   display: block;
   overflow: hidden;
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
@@ -2951,7 +3122,7 @@ textarea:focus {
   padding-top: 9px;
   color: var(--subtle);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 9px;
+  font-size: var(--text-mini);
   line-height: 1.5;
 }
 
@@ -2992,7 +3163,7 @@ textarea:focus {
   display: block;
   overflow: hidden;
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
   font-weight: 700;
   text-overflow: ellipsis;
   text-transform: uppercase;
@@ -3023,7 +3194,7 @@ textarea:focus {
   display: block;
   margin-top: 4px;
   color: var(--subtle);
-  font-size: 8px;
+  font-size: var(--text-mini);
   text-align: right;
 }
 
@@ -3039,7 +3210,7 @@ textarea:focus {
   padding: 4px 6px;
   background: var(--panel-2);
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .recommendation-detail-badges .is-photographed {
@@ -3070,7 +3241,7 @@ textarea:focus {
 .recommendation-primary-metrics small {
   overflow: hidden;
   color: var(--subtle);
-  font-size: 8px;
+  font-size: var(--text-mini);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3117,7 +3288,7 @@ textarea:focus {
 .recommendation-score-row small {
   overflow: hidden;
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3147,12 +3318,12 @@ textarea:focus {
 
 .recommendation-score-row > strong small {
   margin-left: 2px;
-  font-size: 7px;
+  font-size: var(--text-mini);
 }
 
 .catalog-detail-head > span {
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -3185,7 +3356,7 @@ textarea:focus {
   padding: 4px 6px;
   background: var(--panel-2);
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .catalog-detail-badges .is-priority-a,
@@ -3239,7 +3410,7 @@ textarea:focus {
   gap: 8px;
   color: var(--subtle);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 8px;
+  font-size: var(--text-mini);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3273,7 +3444,7 @@ textarea:focus {
 .catalog-section-heading h2 {
   margin: 0;
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
   text-transform: uppercase;
 }
 
@@ -3286,7 +3457,7 @@ textarea:focus {
 
 .catalog-section-heading > span {
   color: #d7bd7e;
-  font-size: 9px;
+  font-size: var(--text-mini);
   text-align: right;
 }
 
@@ -3341,7 +3512,7 @@ textarea:focus {
 
 .catalog-rating-grid > div > span {
   color: var(--subtle);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .catalog-rating {
@@ -3383,7 +3554,7 @@ textarea:focus {
   padding: 0 8px;
   background: var(--panel-2);
   color: var(--muted);
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .same-frame-targets button:hover {
@@ -3397,7 +3568,27 @@ textarea:focus {
   margin: 0 -14px -14px;
   border-top: 1px solid var(--line);
   padding: 10px 14px;
-  background: rgba(13, 18, 15, 0.96);
+  background: #0d120f;
+}
+
+@media (min-width: 1181px) {
+  .catalog-detail-actions {
+    padding: 7px 14px;
+  }
+
+  .detail-actions .ghost-button {
+    height: 30px;
+    font-size: 12px;
+  }
+
+  /* Ať je pod názvem snímku vidět, že detail pokračuje. */
+  .selected-photo {
+    max-height: 18vh;
+  }
+
+  .visibility-panel .coordinate-editor button {
+    font-size: 12px;
+  }
 }
 
 .catalog-filters-dialog {
@@ -3490,6 +3681,13 @@ textarea:focus {
   gap: 6px;
 }
 
+.catalog-horizon-profile p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
 .catalog-horizon-profile label {
   gap: 4px;
   text-align: center;
@@ -3498,7 +3696,7 @@ textarea:focus {
 .catalog-horizon-profile label > span {
   color: var(--subtle);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 9px;
+  font-size: var(--text-mini);
 }
 
 .catalog-horizon-profile input {
@@ -3508,6 +3706,7 @@ textarea:focus {
 }
 
 .catalog-polar-status {
+  margin: 0;
   border-left: 2px solid var(--accent-2);
   padding: 3px 0 3px 8px;
   color: #d7bd7e;
@@ -3537,6 +3736,7 @@ textarea:focus {
 
 .catalog-check-grid {
   display: grid;
+  align-items: start;
   gap: 5px;
 }
 
@@ -3753,9 +3953,9 @@ dialog::backdrop {
   }
 
   .photo-viewer-controls .icon-button {
-    width: 32px;
-    height: 32px;
-    min-height: 32px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
   }
 
   .photo-viewer-controls output {
@@ -3789,144 +3989,6 @@ dialog::backdrop {
   user-select: none;
 }
 
-#objectForm {
-  display: grid;
-  gap: 16px;
-  padding: 16px;
-}
-
-.public-upload-dialog {
-  width: min(860px, calc(100vw - 28px));
-}
-
-body:has(.public-upload-dialog[open]) {
-  overflow: hidden;
-}
-
-.public-upload-form {
-  display: grid;
-  gap: 16px;
-  padding: 16px;
-}
-
-.public-upload-file small {
-  color: var(--subtle);
-  font-size: 10px;
-}
-
-.public-upload-preview {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  border-block: 1px solid var(--line);
-  padding-block: 10px;
-}
-
-.public-upload-preview[hidden] {
-  display: none;
-}
-
-.public-upload-preview img {
-  display: block;
-  width: 112px;
-  height: 72px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  object-fit: cover;
-  background: #030504;
-}
-
-.public-upload-preview > div {
-  display: grid;
-  min-width: 0;
-  gap: 5px;
-}
-
-.public-upload-preview strong,
-.public-upload-preview span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.public-upload-preview strong {
-  font-size: 13px;
-}
-
-.public-upload-preview span {
-  color: var(--muted);
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  font-size: 10px;
-}
-
-.public-upload-coordinates {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  min-width: 0;
-  margin: 0;
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  padding: 12px;
-}
-
-.public-upload-coordinates legend {
-  padding: 0 6px;
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.public-upload-coordinate-toggle,
-.public-upload-consent {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.public-upload-coordinate-toggle {
-  grid-column: 1 / -1;
-}
-
-.public-upload-coordinate-toggle input,
-.public-upload-consent input {
-  width: 16px;
-  min-width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.public-upload-coordinate-toggle span,
-.public-upload-consent span {
-  color: var(--text);
-  font-size: 11px;
-  line-height: 1.35;
-}
-
-.public-upload-turnstile {
-  min-height: 65px;
-}
-
-.public-upload-status {
-  min-height: 18px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.public-upload-status.is-error {
-  color: #ffc4bf;
-}
-
-.public-upload-status.is-success {
-  color: var(--accent);
-}
-
-.public-upload-actions > span {
-  color: var(--subtle);
-  font-size: 10px;
-}
-
 .dialog-head {
   display: flex;
   align-items: start;
@@ -3944,18 +4006,6 @@ body:has(.public-upload-dialog[open]) {
   margin-top: 4px;
   color: var(--muted);
   font-size: 12px;
-}
-
-.file-field {
-  border: 1px dashed var(--line-bright);
-  border-radius: 8px;
-  padding: 12px;
-  background: var(--panel-2);
-}
-
-.file-field input {
-  padding: 7px 8px;
-  height: auto;
 }
 
 .form-grid {
@@ -3981,6 +4031,24 @@ body:has(.public-upload-dialog[open]) {
   gap: 8px;
 }
 
+.catalog-filters-dialog .form-actions {
+  flex-direction: row;
+  align-items: center;
+  position: sticky;
+  z-index: 1;
+  bottom: -16px;
+  margin: 0 -16px -16px;
+  border-top: 1px solid var(--line);
+  padding: 12px 16px;
+  background: var(--panel);
+}
+
+.catalog-filters-dialog .form-actions button {
+  padding: 0 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
 @media (max-width: 1180px) {
   body {
     overflow: auto;
@@ -3992,8 +4060,15 @@ body:has(.public-upload-dialog[open]) {
   }
 
   .topbar {
+    position: relative;
     align-items: start;
     flex-direction: column;
+  }
+
+  .topbar .lang-switch {
+    position: absolute;
+    top: 14px;
+    right: 16px;
   }
 
   .toolbar {
@@ -4026,23 +4101,108 @@ body:has(.public-upload-dialog[open]) {
   }
 
   .atlas-panel {
-    display: block;
-    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    /* I s prázdným seznamem zbude výška na posun, aby pole hledání při psaní neodskočilo. */
+    min-height: calc(100vh + 60px);
   }
 
   .detail-panel {
+    display: flex;
     overflow: visible;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .detail-panel > * {
+    min-width: 0;
+  }
+
+  /* Pod mapou je nejdřív jen název a tlačítka, aby byl hned vidět i seznam. */
+  .detail-panel:not(.is-expanded) :is(
+    .meta-grid,
+    .notes-box,
+    .catalog-link-note,
+    .catalog-detail-section,
+    .recommendation-detail-badges,
+    .recommendation-primary-metrics,
+    .recommendation-score-section,
+    .solar-calculation-note
+  ) {
+    display: none;
+  }
+
+  .detail-toggle {
+    display: block;
+  }
+
+  .selected-meta {
+    display: contents;
+  }
+
+  .selected-title-row {
+    order: -1;
+  }
+
+  .selected-photo {
+    max-height: 34vh;
+  }
+
+  .catalog-detail-actions,
+  .photo-detail-actions {
+    position: static;
+    flex-wrap: wrap;
+    margin: 0 -14px -14px;
+    border-top: 1px solid var(--line);
+    padding: 10px 14px;
+    background: #0d120f;
+  }
+
+  /* Přilepená jsou jen u rozbalených podrobností, jinak by zakrývala štítky nad sebou. */
+  .detail-panel.is-expanded :is(.catalog-detail-actions, .photo-detail-actions) {
+    position: sticky;
+    bottom: 0;
+  }
+
+  .detail-actions .ghost-button {
+    height: auto;
+    min-height: 40px;
+    font-size: 13px;
   }
 
   .object-list-wrap,
   .catalog-results-wrap,
   .recommendation-results-wrap,
   .solar-results-wrap {
+    /* Na vyšší obrazovce seznam vyplní i zbytek panelu. */
+    flex: 1 0 auto;
     height: clamp(420px, 76vh, 720px);
   }
 }
 
+/* Telefon na šířku: mapa se musí vejít na obrazovku a nechat pruh, za který jde stránka posunout. */
+@media (max-width: 1180px) and (max-height: 500px) {
+  .topbar {
+    align-items: center;
+    flex-direction: row;
+    padding: 6px 16px;
+  }
+
+  .topbar .lang-switch {
+    position: static;
+  }
+
+  .sky-stage {
+    height: calc(100vh - 56px);
+    min-height: 260px;
+  }
+}
+
 @media (max-width: 720px) {
+  :root {
+    --text-mini: 11px;
+  }
+
   body {
     min-width: 0;
     overflow-x: hidden;
@@ -4050,6 +4210,11 @@ body:has(.public-upload-dialog[open]) {
 
   .topbar {
     padding: 12px;
+  }
+
+  .topbar .lang-switch {
+    top: 12px;
+    right: 12px;
   }
 
   .brand {
@@ -4103,8 +4268,74 @@ body:has(.public-upload-dialog[open]) {
     width: 100%;
   }
 
+  .forecast-workspace input,
+  .forecast-workspace select {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .forecast-kind-tabs {
+    display: grid;
+  }
+
+  .forecast-kind-tabs button,
+  .forecast-mode-tabs button {
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .forecast-control-group .ghost-button,
+  .forecast-control-group .icon-button,
+  .forecast-workspace .coordinate-editor button {
+    height: 44px;
+  }
+
+  .forecast-control-group .icon-button {
+    width: 44px;
+    flex-basis: 44px;
+  }
+
   .night-tabs {
-    grid-template-columns: repeat(5, 130px);
+    grid-template-columns: repeat(5, 146px);
+  }
+
+  .night-tab {
+    height: 58px;
+  }
+
+  .night-tab strong {
+    font-size: 14px;
+  }
+
+  .night-tab span,
+  .forecast-summary-main > span,
+  .forecast-summary-stat span,
+  .forecast-section-head > span,
+  .forecast-reading-guide summary span {
+    font-size: 12px;
+  }
+
+  .forecast-summary-main > small,
+  .forecast-guide-intro,
+  .forecast-guide-grid dt,
+  .forecast-guide-grid dd {
+    font-size: 13px;
+  }
+
+  .forecast-guide-colors span,
+  .forecast-model-metric span,
+  .forecast-model-metric small,
+  .forecast-footer,
+  .coordinate-place-count {
+    font-size: 12px;
+  }
+
+  .forecast-footer a {
+    padding: 12px 0;
+  }
+
+  .forecast-reading-guide summary {
+    padding: 13px 12px;
   }
 
   .forecast-summary {
@@ -4119,11 +4350,11 @@ body:has(.public-upload-dialog[open]) {
     min-height: 82px;
   }
 
-  .forecast-summary-stat:nth-of-type(odd) {
+  .forecast-summary-stat:nth-of-type(even) {
     border-left: 0;
   }
 
-  .forecast-summary-stat:nth-of-type(n + 3) {
+  .forecast-summary-stat:nth-of-type(n + 4) {
     border-top: 1px solid var(--line);
   }
 
@@ -4142,22 +4373,36 @@ body:has(.public-upload-dialog[open]) {
   }
 
   .forecast-matrix {
-    grid-template-columns: 116px repeat(var(--forecast-hours), 76px);
-    min-width: calc(116px + var(--forecast-hours) * 76px);
+    grid-template-columns: 112px repeat(var(--forecast-hours), 80px);
+    min-width: calc(112px + var(--forecast-hours) * 80px);
   }
 
   .forecast-cell {
     min-height: 64px;
+    padding: 8px 2px;
+  }
+
+  .forecast-corner,
+  .forecast-row-label {
+    padding-left: 10px;
+  }
+
+  .forecast-cell small,
+  .forecast-row-label span {
+    font-size: 11px;
   }
 
   .sky-stage {
-    grid-template-rows: 42px minmax(0, 1fr);
-    height: 60vh;
-    min-height: 480px;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: calc(60vh + 52px);
+    min-height: 532px;
   }
 
+  /* Dva řádky, aby se všechna tlačítka vešla celá a šla dobře trefit. */
   .map-panel-dock {
-    gap: 3px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr 1.2fr;
+    gap: 4px;
     padding: 5px 6px;
   }
 
@@ -4166,36 +4411,44 @@ body:has(.public-upload-dialog[open]) {
   }
 
   .map-panel-dock-buttons {
-    gap: 2px;
+    display: contents;
   }
 
   .map-panel-dock button {
-    min-height: 30px;
-    padding: 0 7px;
-    font-size: 9px;
+    min-width: 0;
+    min-height: 40px;
+    justify-content: center;
+    padding: 0 4px;
+    font-size: 12px;
+  }
+
+  .map-panel-dock button:not(.is-active, [aria-pressed="true"]) {
+    border-color: var(--line);
   }
 
   .map-panel-dock-button {
     gap: 5px;
   }
 
-  .map-panel-dock-all {
-    gap: 4px;
+  .map-panel-dock .map-fullscreen-button {
+    width: 100%;
   }
 
   .map-panel-dock-all {
-    width: 30px;
-    flex-basis: 30px;
-    padding: 0;
-    place-content: center;
+    grid-column: span 2;
+    margin-left: 0;
   }
 
-  .map-panel-dock-all span:last-child {
-    display: none;
+  .map-bottom-panels {
+    top: 10px;
+    right: 62px;
+    bottom: 10px;
+    left: 10px;
   }
 
   .map-top-panels {
     top: 10px;
+    bottom: 10px;
     left: 10px;
     right: 62px;
     flex-direction: column;
@@ -4204,14 +4457,31 @@ body:has(.public-upload-dialog[open]) {
   }
 
   .visibility-panel {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
     width: 100%;
+    min-height: 0;
     max-width: none;
-    padding: 8px 46px 8px 8px;
+    padding: 8px;
   }
 
-  .visibility-panel label {
+  .visibility-panel > label:not(.toggle-field) {
     flex: 1 1 128px;
+  }
+
+  .visibility-panel > .toggle-field {
+    flex: 0 0 calc(100% - 40px);
+  }
+
+  #nowVisibilityButton {
+    flex: 1 1 60px;
+  }
+
+  .visibility-panel .time-navigation-toolbar button {
+    padding: 0 2px;
+  }
+
+  .time-window-output {
+    white-space: normal;
   }
 
   .visibility-panel > .panel-collapse-button,
@@ -4263,17 +4533,7 @@ body:has(.public-upload-dialog[open]) {
   }
 
   .time-navigation-toolbar {
-    grid-template-columns: repeat(5, minmax(38px, 1fr));
-  }
-
-  .visibility-panel .time-speed-field {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(92px, auto) minmax(0, 1fr);
-    align-items: center;
-  }
-
-  .visibility-panel .time-speed-field > span {
-    white-space: normal;
+    grid-template-columns: repeat(5, minmax(32px, 1fr)) minmax(62px, 1.6fr);
   }
 
   .sidebar-tabs button {
@@ -4298,12 +4558,7 @@ body:has(.public-upload-dialog[open]) {
   }
 
   .orientation-hud {
-    left: 10px;
-    right: 58px;
-    bottom: 50px;
-    width: auto;
     padding: 8px 46px 8px 8px;
-    transform: none;
   }
 
   .orientation-hud.is-collapsed {
@@ -4320,12 +4575,9 @@ body:has(.public-upload-dialog[open]) {
 
   .layers-panel {
     width: 100%;
-    flex-basis: auto;
+    min-height: 0;
+    flex: 0 1 auto;
     align-self: flex-end;
-  }
-
-  .layers-panel-body {
-    max-height: calc(60vh - 178px);
   }
 
   .layers-panel.is-collapsed {
@@ -4338,15 +4590,13 @@ body:has(.public-upload-dialog[open]) {
   }
 
   .map-hud {
-    max-width: calc(100% - 70px);
-    flex-wrap: wrap;
     gap: 5px;
   }
 
   .map-hud span {
     min-height: 23px;
     padding: 0 7px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .orientation-legend {
@@ -4407,7 +4657,7 @@ body:has(.public-upload-dialog[open]) {
   }
 
   .recommendation-score-row {
-    grid-template-columns: minmax(105px, 1fr) minmax(40px, 0.6fr) 42px;
+    grid-template-columns: minmax(105px, 1fr) minmax(40px, 0.6fr) 52px;
   }
 
   .solar-detail-head {
@@ -4425,39 +4675,14 @@ body:has(.public-upload-dialog[open]) {
     justify-self: start;
   }
 
-  .catalog-detail-actions {
+  .catalog-detail-actions,
+  .photo-detail-actions {
     margin: 0 -12px -12px;
+    padding: 8px 12px;
   }
 
-  .meta-grid,
   .form-grid {
     grid-template-columns: 1fr;
-  }
-
-  .public-upload-dialog {
-    width: 100vw;
-    max-width: none;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .public-upload-form {
-    padding: 12px;
-  }
-
-  .public-upload-coordinates {
-    grid-template-columns: 1fr;
-  }
-
-  .public-upload-coordinate-toggle {
-    grid-column: 1;
-  }
-
-  .public-upload-actions > span {
-    display: none;
   }
 
   .form-actions {
@@ -4472,6 +4697,34 @@ body:has(.public-upload-dialog[open]) {
 
   .danger-button {
     width: 100%;
+  }
+}
+
+/* Safari na iPhonu přiblíží stránku, když má pole písmo menší než 16 px. */
+@media (pointer: coarse) {
+  :is(#atlasView, #catalogFiltersDialog) :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select) {
+    font-size: 16px;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 721px) and (max-width: 1180px) {
+  .sky-stage,
+  body.map-fullscreen .sky-stage {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .map-panel-dock {
+    padding-block: 5px;
+  }
+
+  .map-panel-dock button {
+    min-height: 40px;
+    font-size: 12px;
+  }
+
+  .map-panel-dock .map-fullscreen-button {
+    width: 40px;
+    flex-basis: 40px;
   }
 }
 
@@ -4504,7 +4757,7 @@ body.map-fullscreen .map-panel-dock {
   padding-left: max(12px, env(safe-area-inset-left));
 }
 
-body.map-fullscreen .map-fullscreen-button {
+body.map-fullscreen .map-panel-dock .map-fullscreen-button {
   border-color: rgba(143, 227, 170, 0.38);
   background: rgba(143, 227, 170, 0.09);
   color: #d8efdd;
@@ -4516,24 +4769,8 @@ body.map-fullscreen .sky-map-surface {
 
 @media (max-width: 720px) {
   body.map-fullscreen .map-panel-dock {
-    gap: 3px;
     padding-right: max(5px, env(safe-area-inset-right));
     padding-left: max(5px, env(safe-area-inset-left));
-  }
-
-  body.map-fullscreen .map-panel-dock-buttons {
-    flex: 1 1 auto;
-  }
-
-  body.map-fullscreen .map-panel-dock-all {
-    width: 30px;
-    flex-basis: 30px;
-    padding: 0;
-    place-content: center;
-  }
-
-  body.map-fullscreen .map-panel-dock-all span:last-child {
-    display: none;
   }
 
   body.map-fullscreen .map-top-panels {
@@ -4563,19 +4800,22 @@ body.map-fullscreen .sky-map-surface {
   }
 
   body.map-fullscreen .orientation-hud {
-    right: max(58px, calc(env(safe-area-inset-right) + 48px));
-    bottom: max(10px, env(safe-area-inset-bottom));
-    left: max(8px, env(safe-area-inset-left));
-    z-index: 6;
     max-height: min(56dvh, 360px);
     overflow-y: auto;
     background: rgba(8, 12, 9, 0.96);
     box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.48);
+    pointer-events: auto;
   }
 
-  body.map-fullscreen .map-hud {
-    left: max(10px, env(safe-area-inset-left));
+  body.map-fullscreen .map-bottom-panels {
+    right: max(58px, calc(env(safe-area-inset-right) + 48px));
     bottom: max(10px, env(safe-area-inset-bottom));
+    left: max(8px, env(safe-area-inset-left));
+  }
+
+  /* Dole se otevírají panely, souhrn výběru proto patří nahoru. */
+  body.map-fullscreen .catalog-selection-panel {
+    margin-bottom: auto;
   }
 
   body.map-fullscreen .zoom-stack {

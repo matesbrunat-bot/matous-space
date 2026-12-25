@@ -16,7 +16,10 @@
     "image": "photos/full/Arcturus.webp?v=2423422415",
     "createdAt": "2026-06-20T10:35:00+00:00",
     "updatedAt": "2026-06-20T10:35:00+00:00",
-    "thumbnail": "photos/thumbs/Arcturus.webp?v=3fb42bc619"
+    "thumbnail": "photos/thumbs/Arcturus.webp?v=3fb42bc619",
+    "en": {
+      "type": "star"
+    }
   },
   {
     "id": "m13",
@@ -36,7 +39,11 @@
     "createdAt": "2026-06-20T10:35:00+00:00",
     "updatedAt": "2026-06-20T10:35:00+00:00",
     "catalogTargetId": "NGC6205",
-    "thumbnail": "photos/thumbs/M13.webp?v=fcb1f21310"
+    "thumbnail": "photos/thumbs/M13.webp?v=fcb1f21310",
+    "en": {
+      "commonName": "Great Globular Cluster in Hercules",
+      "type": "globular cluster"
+    }
   },
   {
     "id": "c33-eastern-veil",
@@ -59,7 +66,12 @@
     "thumbnail": "photos/thumbs/C33-Eastern-Veil.webp?v=08d7a1a6fd",
     "additionalCatalogTargetIds": [
       "NGC6995"
-    ]
+    ],
+    "en": {
+      "title": "Eastern Veil Nebula",
+      "type": "supernova remnant",
+      "notes": "The eastern part of the Veil Nebula complex; the frame includes NGC 6992 and NGC 6995."
+    }
   },
   {
     "id": "m16-eagle-nebula",
@@ -82,7 +94,13 @@
     "thumbnail": "photos/thumbs/M16-Eagle-Nebula.webp?v=3fd59734a4",
     "additionalCatalogTargetIds": [
       "IC4703"
-    ]
+    ],
+    "en": {
+      "title": "M16 – Eagle Nebula",
+      "commonName": "Eagle Nebula",
+      "type": "emission nebula / H II region",
+      "notes": "The frame shows the emission nebula IC 4703 and the open cluster NGC 6611."
+    }
   },
   {
     "id": "m31-andromeda",
@@ -106,7 +124,13 @@
     "additionalCatalogTargetIds": [
       "NGC0221",
       "NGC0205"
-    ]
+    ],
+    "en": {
+      "title": "M31 – Andromeda Galaxy",
+      "commonName": "Andromeda Galaxy",
+      "type": "galaxy",
+      "notes": "A wide field around M31; the frame also includes its satellite galaxies M32 and M110."
+    }
   },
   {
     "id": "m20-trifid",
@@ -129,7 +153,13 @@
     "thumbnail": "photos/thumbs/M20-Trifid.webp?v=01e3b4a2e3",
     "additionalCatalogTargetIds": [
       "NGC6531"
-    ]
+    ],
+    "en": {
+      "title": "M20 – Trifid Nebula",
+      "commonName": "Trifid Nebula",
+      "type": "emission and reflection nebula",
+      "notes": "The open cluster M21 is also visible in the upper part of the frame."
+    }
   },
   {
     "id": "markarians-chain",
@@ -154,7 +184,14 @@
       "NGC4406",
       "NGC4435",
       "NGC4438"
-    ]
+    ],
+    "en": {
+      "title": "Markarian’s Chain",
+      "objectId": "Markarian’s Chain / M84 / M86",
+      "commonName": "Chain of galaxies in the Virgo Cluster",
+      "type": "galaxy group",
+      "notes": "The wide field includes M84, M86, the pair NGC 4435/4438 known as the Eyes, and other members of Markarian’s Chain. In the catalogue, the photo is linked to M84."
+    }
   },
   {
     "id": "ngc7000-north-america",
@@ -177,7 +214,13 @@
     "thumbnail": "photos/thumbs/NGC7000-North-America.webp?v=45f23fda8a",
     "additionalCatalogTargetIds": [
       "IC5070"
-    ]
+    ],
+    "en": {
+      "title": "NGC 7000 – North America Nebula",
+      "commonName": "North America Nebula",
+      "type": "emission nebula / H II region",
+      "notes": "A wide field of the North America and Pelican emission complex."
+    }
   },
   {
     "id": "c34-western-veil",
@@ -197,7 +240,13 @@
     "createdAt": "2026-08-13T07:28:00+00:00",
     "updatedAt": "2026-08-13T07:28:00+00:00",
     "catalogTargetId": "NGC6960",
-    "thumbnail": "photos/thumbs/C34-Western-Veil.webp?v=d1731802b9"
+    "thumbnail": "photos/thumbs/C34-Western-Veil.webp?v=d1731802b9",
+    "en": {
+      "title": "Western Veil Nebula",
+      "commonName": "Witch’s Broom",
+      "type": "supernova remnant",
+      "notes": "The western part of the Veil Nebula complex; the star 52 Cygni lies along the filament."
+    }
   },
   {
     "id": "moon",
@@ -216,7 +265,14 @@
     "image": "photos/full/Moon.webp?v=d3c79e453a",
     "createdAt": "2026-08-13T07:28:00+00:00",
     "updatedAt": "2026-08-13T07:28:00+00:00",
-    "thumbnail": "photos/thumbs/Moon.webp?v=b1094715d4"
+    "thumbnail": "photos/thumbs/Moon.webp?v=b1094715d4",
+    "en": {
+      "title": "Moon",
+      "objectId": "Moon",
+      "commonName": "Earth’s natural satellite",
+      "type": "Solar System object",
+      "notes": "The Moon’s position depends on the time of observation; the date and place are not stored in the file."
+    }
   },
   {
     "id": "m27-dumbbell",
@@ -236,7 +292,13 @@
     "createdAt": "2026-08-13T07:28:00+00:00",
     "updatedAt": "2026-08-13T07:28:00+00:00",
     "catalogTargetId": "NGC6853",
-    "thumbnail": "photos/thumbs/M27-Dumbbell.webp?v=d863417cdd"
+    "thumbnail": "photos/thumbs/M27-Dumbbell.webp?v=d863417cdd",
+    "en": {
+      "title": "M27 – Dumbbell Nebula",
+      "commonName": "Dumbbell Nebula",
+      "type": "planetary nebula",
+      "notes": "A planetary nebula."
+    }
   },
   {
     "id": "milky-way-la-palma-2026",
@@ -255,7 +317,17 @@
     "image": "photos/full/Milky-Way-La-Palma-2026.webp?v=7c8a40b3fa",
     "createdAt": "2026-09-17T13:52:49+02:00",
     "updatedAt": "2026-09-17T13:52:49+02:00",
-    "thumbnail": "photos/thumbs/Milky-Way-La-Palma-2026.webp?v=d55e6481ee"
+    "thumbnail": "photos/thumbs/Milky-Way-La-Palma-2026.webp?v=d55e6481ee",
+    "en": {
+      "title": "Milky Way over La Palma",
+      "objectId": "Milky Way / galactic centre",
+      "commonName": "Galactic centre and the summer Milky Way",
+      "type": "Milky Way / wide field",
+      "equipment": "Canon EOS 77D · EF-S 18–135 mm f/3.5–5.6 IS USM",
+      "exposure": "15 s · f/3.5 · ISO 6400 · 18 mm",
+      "location": "La Palma, Canary Islands",
+      "notes": "A wide-angle photo of the Milky Way taken at 23:46 local time. The map marker is placed at the galactic centre and is not the exact centre of the whole frame."
+    }
   },
   {
     "id": "solar-eclipse-prague-2026-clouds",
@@ -274,7 +346,16 @@
     "image": "photos/full/Solar-Eclipse-Prague-2026-201203.webp?v=4828922db8",
     "createdAt": "2026-09-17T13:52:49+02:00",
     "updatedAt": "2026-09-17T13:52:49+02:00",
-    "thumbnail": "photos/thumbs/Solar-Eclipse-Prague-2026-201203.webp?v=e4b6c3ca9e"
+    "thumbnail": "photos/thumbs/Solar-Eclipse-Prague-2026-201203.webp?v=e4b6c3ca9e",
+    "en": {
+      "title": "Partial solar eclipse through clouds",
+      "objectId": "Sun / Moon",
+      "commonName": "Partial phase of the solar eclipse of 12 August 2026",
+      "type": "solar eclipse",
+      "exposure": "1/6 s · f/4.3 · ISO 562",
+      "location": "Prague",
+      "notes": "The partial phase of the total solar eclipse, observed from Prague at 20:12:03 CEST. The solar crescent shines through patchy cloud."
+    }
   },
   {
     "id": "solar-eclipse-prague-2026-horizon",
@@ -293,7 +374,16 @@
     "image": "photos/full/Solar-Eclipse-Prague-2026-201807.webp?v=6c04e52f4f",
     "createdAt": "2026-09-17T13:52:49+02:00",
     "updatedAt": "2026-09-17T13:52:49+02:00",
-    "thumbnail": "photos/thumbs/Solar-Eclipse-Prague-2026-201807.webp?v=72e4ed305b"
+    "thumbnail": "photos/thumbs/Solar-Eclipse-Prague-2026-201807.webp?v=72e4ed305b",
+    "en": {
+      "title": "Partial solar eclipse above the horizon",
+      "objectId": "Sun / Moon",
+      "commonName": "Partial phase of the solar eclipse of 12 August 2026",
+      "type": "solar eclipse",
+      "exposure": "1/3 s · f/4.3 · ISO 141",
+      "location": "Prague",
+      "notes": "The partial phase of the total solar eclipse, observed from Prague at 20:18:07 CEST, just above the western horizon."
+    }
   },
   {
     "id": "upload-9bee6a5f-43cf-4196-9347-5dfac2d55f2c",
@@ -312,6 +402,10 @@
     "image": "photos/full/NGC6503.webp?v=7cf79690a2",
     "createdAt": "2026-08-24T06:41:47.372Z",
     "updatedAt": "2026-08-24T06:48:19.327Z",
-    "thumbnail": "photos/thumbs/NGC6503.webp?v=6f053c508d"
+    "thumbnail": "photos/thumbs/NGC6503.webp?v=6f053c508d",
+    "en": {
+      "type": "galaxy",
+      "location": "Prague, attic"
+    }
   }
 ]

@@ -6,9 +6,12 @@
     <meta name="description" content="Matoušův fotografický atlas oblohy s katalogem cílů, mapou oblohy a pozorovacími podmínkami." />
     <base href="../" />
     <title>matous.space | Atlas oblohy</title>
-    <link rel="stylesheet" href="assets/styles.css?v=32beba38f6" />
+    <link rel="alternate" hreflang="cs" href="https://matous.space/vesmir/" />
+    <link rel="alternate" hreflang="en" href="https://matous.space/en/vesmir/" />
+    <link rel="alternate" hreflang="x-default" href="https://matous.space/vesmir/" />
+    <link rel="stylesheet" href="assets/styles.css?v=5d7edbcb20" />
     <link rel="stylesheet" href="assets/site-menu.css?v=3" />
-    <script src="assets/site-menu.js?v=3" defer></script>
+    <script src="assets/site-menu.js?v=5" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -16,13 +19,14 @@
         <a class="site-logo" href="./" data-sekce="vesmir" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
 
         <nav class="view-tabs" aria-label="Hlavní pohled">
-          <button class="is-active" type="button" data-view-target="atlas">Atlas</button>
+          <button class="is-active" type="button" data-view-target="atlas" aria-current="page">Atlas</button>
           <button type="button" data-view-target="forecast">Podmínky</button>
         </nav>
 
-        <div class="toolbar" data-atlas-controls>
-          <button id="uploadButton" class="primary-button" type="button" hidden>Nahrát snímek</button>
-        </div>
+        <nav class="lang-switch" aria-label="Jazyk">
+          <a href="vesmir/" lang="cs" hreflang="cs" aria-current="page">CZ</a>
+          <a href="en/vesmir/" lang="en" hreflang="en">EN</a>
+        </nav>
       </header>
 
       <main id="atlasView" class="workspace app-view">
@@ -55,7 +59,7 @@
             </button>
           </nav>
           <div class="sky-map-surface">
-          <canvas id="skyCanvas"></canvas>
+          <canvas id="skyCanvas" role="img" aria-label="Mapa oblohy, objekty jsou v seznamu vedle"></canvas>
           <div class="map-top-panels">
             <div id="visibilityPanel" class="visibility-panel" aria-label="Viditelnost oblohy">
               <button
@@ -68,7 +72,7 @@
               ><span aria-hidden="true">&minus;</span></button>
               <label class="toggle-field">
                 <input id="visibilityToggle" type="checkbox" checked />
-                <span>Horizont</span>
+                <span>Obzor</span>
               </label>
               <label>
                 <span>Místo</span>
@@ -81,11 +85,11 @@
                 </label>
                 <label>
                   <span>Zeměpisná šířka</span>
-                  <input id="atlasLatitudeInput" type="text" inputmode="decimal" autocomplete="off" placeholder="50.0755" />
+                  <input id="atlasLatitudeInput" type="text" autocomplete="off" placeholder="50,0755" />
                 </label>
                 <label>
                   <span>Zeměpisná délka</span>
-                  <input id="atlasLongitudeInput" type="text" inputmode="decimal" autocomplete="off" placeholder="14.4378" />
+                  <input id="atlasLongitudeInput" type="text" autocomplete="off" placeholder="14,4378" />
                 </label>
                 <div class="coordinate-editor-actions">
                   <button id="atlasApplyCoordinatesButton" class="primary-button" type="button">Uložit místo</button>
@@ -103,7 +107,7 @@
                 <input id="visibilityTime" type="time" />
               </label>
               <button id="nowVisibilityButton" class="ghost-button" type="button">Teď</button>
-              <span id="visibilityStatus" class="visibility-status">Praha</span>
+              <span id="visibilityStatus" class="visibility-status" role="status" hidden></span>
               <div class="time-navigation" aria-label="Časová osa atlasu">
                 <div class="time-navigation-toolbar" role="group" aria-label="Kroky času">
                   <button type="button" class="time-step-button" data-time-step-days="-1" title="Předchozí den" aria-label="Předchozí den">−1 d</button>
@@ -112,8 +116,8 @@
                   <button type="button" class="time-step-button" data-time-step-minutes="60" title="O hodinu vpřed" aria-label="O hodinu vpřed">+1 h</button>
                   <button type="button" class="time-step-button" data-time-step-days="1" title="Následující den" aria-label="Následující den">+1 d</button>
                   <label class="time-speed-field">
-                    <span>Krok animace</span>
-                    <select id="timePlaybackStep">
+                    <span>Krok</span>
+                    <select id="timePlaybackStep" title="O kolik se čas posune při přehrávání" aria-label="Krok přehrávání">
                       <option value="15">15 min</option>
                       <option value="60" selected>1 h</option>
                       <option value="180">3 h</option>
@@ -123,10 +127,9 @@
                 <div class="time-timeline-wrap">
                   <div id="timeWindowTrack" class="time-window-track" aria-hidden="true">
                     <i id="timeWindowPrimary"></i>
-                    <i id="timeWindowOverflow"></i>
                   </div>
-                  <input id="timeTimeline" type="range" min="0" max="1439" step="10" value="0" aria-label="Čas během dne" />
-                  <div class="time-timeline-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+                  <input id="timeTimeline" type="range" min="0" max="1439" step="10" value="0" aria-label="Čas od poledne do poledne" />
+                  <div class="time-timeline-axis" aria-hidden="true"><span>12</span><span>18</span><span id="timeAxisMidnight">00</span><span>06</span><span>12</span></div>
                 </div>
                 <output id="timeWindowOutput" class="time-window-output"></output>
               </div>
@@ -158,7 +161,7 @@
                   </label>
                   <label class="layer-switch">
                     <input id="catalogLayerToggle" type="checkbox" checked />
-                    <span><strong>Katalog objektů</strong><small id="catalogDensityStatus">Automatická hustota</small></span>
+                    <span><strong>Katalog objektů</strong><small id="catalogDensityStatus">Podle přiblížení</small></span>
                     <i class="catalog-layer-symbol" aria-hidden="true"></i>
                   </label>
                   <label class="layer-switch">
@@ -168,13 +171,13 @@
                   </label>
                   <label class="layer-switch">
                     <input id="milkyWayLayerToggle" type="checkbox" checked />
-                    <span><strong>Mléčná dráha</strong><small>Intenzitní maska</small></span>
+                    <span><strong>Mléčná dráha</strong><small>Pás naší Galaxie</small></span>
                     <i class="milky-way-layer-symbol" aria-hidden="true"></i>
                   </label>
                 </fieldset>
 
                 <fieldset class="layer-switches constellation-switches">
-                  <legend>Souhvězdí IAU</legend>
+                  <legend>Souhvězdí</legend>
                   <label class="layer-switch">
                     <input id="constellationLabelsToggle" type="checkbox" checked />
                     <span><strong>Názvy</strong><small id="constellationLabelsCount">Podle přiblížení · 88</small></span>
@@ -187,14 +190,14 @@
                   </label>
                   <label class="layer-switch">
                     <input id="constellationBoundariesToggle" type="checkbox" />
-                    <span><strong>Hranice IAU</strong><small>Oficiální oblasti · J2000</small></span>
+                    <span><strong>Hranice</strong><small>Oficiální hranice oblastí</small></span>
                     <i class="constellation-boundary-symbol" aria-hidden="true"></i>
                   </label>
                 </fieldset>
 
                 <label class="catalog-all-toggle">
                   <input id="catalogShowAllToggle" type="checkbox" />
-                  <span id="catalogShowAllLabel">Zobrazit všech 650</span>
+                  <span id="catalogShowAllLabel">Zobrazit všech 650 cílů</span>
                 </label>
 
                 <fieldset id="catalogPhotoFilter" class="catalog-photo-filter">
@@ -232,56 +235,57 @@
                     <span><i class="catalog-symbol is-cluster-nebula" aria-hidden="true"></i>Hvězdokupy s mlhovinou</span>
                     <span><i class="catalog-symbol is-other" aria-hidden="true"></i>Ostatní</span>
                   </div>
-                  <span class="catalog-photo-legend"><i aria-hidden="true"></i>Vyfotografovaný cíl</span>
+                  <span class="catalog-photo-legend"><i aria-hidden="true"></i>Vyfocený cíl</span>
                 </div>
-
-                <section id="catalogSelectionPanel" class="catalog-selection-panel" aria-live="polite" hidden>
-                  <div class="catalog-selection-head">
-                    <strong id="catalogSelectionName"></strong>
-                    <button id="catalogClearSelectionButton" class="icon-button" type="button" title="Zrušit výběr" aria-label="Zrušit výběr">×</button>
-                  </div>
-                  <output id="catalogSelectionStatus" class="catalog-selection-status"></output>
-                  <button id="catalogOpenPhotosButton" class="catalog-open-photos-button" type="button" hidden></button>
-                </section>
               </div>
             </section>
           </div>
-          <div id="orientationHud" class="orientation-hud" aria-label="Orientace na obloze">
-            <button
-              id="orientationHudToggle"
-              class="panel-collapse-button"
-              type="button"
-              aria-expanded="true"
-              aria-label="Minimalizovat orientaci do lišty"
-              title="Minimalizovat orientaci do lišty"
-            ><span aria-hidden="true">&minus;</span></button>
-            <output id="mapPositionReadout" class="orientation-readout">Výška — · azimut —</output>
-            <div class="orientation-legend" aria-label="Legenda mapy">
-              <span><i class="legend-swatch is-visible"></i>Nad horizontem</span>
-              <span><i class="legend-swatch is-hidden-sky"></i>Pod horizontem</span>
-              <span><i class="legend-line is-horizon"></i>Horizont 0°</span>
-              <span><i class="legend-line is-altitude"></i>Výška 30° / 60°</span>
-              <span><i class="legend-line is-meridian"></i>Místní poledník</span>
-              <span><i class="legend-zenith"></i>Zenit 90°</span>
+          <div class="map-bottom-panels">
+            <section id="catalogSelectionPanel" class="catalog-selection-panel" aria-live="polite" hidden>
+              <div class="catalog-selection-head">
+                <strong id="catalogSelectionName"></strong>
+                <button id="catalogClearSelectionButton" class="icon-button" type="button" title="Zavřít souhrn" aria-label="Zavřít souhrn">×</button>
+              </div>
+              <output id="catalogSelectionStatus" class="catalog-selection-status"></output>
+              <button id="catalogOpenPhotosButton" class="catalog-open-photos-button" type="button" hidden></button>
+            </section>
+            <div id="orientationHud" class="orientation-hud" aria-label="Orientace na obloze">
+              <button
+                id="orientationHudToggle"
+                class="panel-collapse-button"
+                type="button"
+                aria-expanded="true"
+                aria-label="Minimalizovat orientaci do lišty"
+                title="Minimalizovat orientaci do lišty"
+              ><span aria-hidden="true">&minus;</span></button>
+              <output id="mapPositionReadout" class="orientation-readout">Výška — · azimut —</output>
+              <div class="orientation-legend" aria-label="Legenda mapy">
+                <span><i class="legend-swatch is-visible"></i>Nad obzorem</span>
+                <span><i class="legend-swatch is-hidden-sky"></i>Pod obzorem</span>
+                <span><i class="legend-line is-horizon"></i>Obzor 0°</span>
+                <span><i class="legend-line is-altitude"></i>Výška 30° / 60°</span>
+                <span><i class="legend-line is-meridian"></i>Místní poledník</span>
+                <span><i class="legend-zenith"></i>Zenit 90°</span>
+              </div>
+              <div class="orientation-directions" aria-label="Světové strany">
+                <span><b>S</b> sever</span>
+                <span><b>V</b> východ</span>
+                <span><b>J</b> jih</span>
+                <span><b>Z</b> západ</span>
+              </div>
             </div>
-            <div class="orientation-directions" aria-label="Světové strany">
-              <span><b>S</b> sever</span>
-              <span><b>V</b> východ</span>
-              <span><b>J</b> jih</span>
-              <span><b>Z</b> západ</span>
+            <div id="mapHud" class="map-hud" aria-label="Stav mapy">
+              <span id="visibleCount">0</span>
+              <span id="placedCount">0</span>
+              <span id="catalogMapCount">0 z 650 cílů</span>
+              <span id="recommendationMapCount" hidden>0 doporučení</span>
+              <span id="solarMapCount">0 z 9 těles nad obzorem</span>
             </div>
-          </div>
-          <div id="mapHud" class="map-hud" aria-label="Stav mapy">
-            <span id="visibleCount">0</span>
-            <span id="placedCount">0</span>
-            <span id="catalogMapCount">0/650 katalog</span>
-            <span id="recommendationMapCount" hidden>0 doporučení</span>
-            <span id="solarMapCount">0/9 soustava</span>
           </div>
           <div class="zoom-stack" aria-label="Přiblížení">
-            <button id="zoomInButton" type="button" title="Přiblížit">+</button>
+            <button id="zoomInButton" type="button" title="Přiblížit" aria-label="Přiblížit">+</button>
             <button id="resetViewButton" class="reset-map-view-button" type="button" title="Vystředit mapu" aria-label="Vystředit mapu"><span aria-hidden="true">&#9678;</span></button>
-            <button id="zoomOutButton" type="button" title="Oddálit">−</button>
+            <button id="zoomOutButton" type="button" title="Oddálit" aria-label="Oddálit">−</button>
           </div>
           </div>
         </section>
@@ -348,6 +352,7 @@
               <span>Hledat v katalogu</span>
               <input id="catalogSearchInput" type="search" autocomplete="off" placeholder="M13, NGC 6205, Orion…" />
             </label>
+            <p class="catalog-order-note">Řazeno podle priority (A je nejlepší), vpravo výška nad obzorem.</p>
             <div id="catalogActiveFilters" class="catalog-active-filters" aria-live="polite"></div>
             <div id="catalogResultsList" class="catalog-results-list"></div>
           </section>
@@ -357,21 +362,23 @@
               <h2>Co pozorovat</h2>
               <div class="section-heading-actions">
                 <button id="recommendationFilterButton" class="ghost-button compact-button" type="button">Filtry</button>
+                <button id="recommendationResetButton" class="icon-button" type="button" title="Zrušit filtry a hledání" aria-label="Zrušit filtry a hledání" hidden>×</button>
                 <span id="recommendationResultsCount">0</span>
               </div>
             </div>
             <div class="recommendation-context">
               <span id="recommendationPlaceLabel">Praha</span>
               <time id="recommendationTimeLabel"></time>
-              <span id="recommendationWindowLabel">10 h · ≥20°</span>
+              <span id="recommendationWindowLabel"></span>
+              <span id="recommendationLimitsLabel"></span>
             </div>
             <div class="recommendation-controls">
               <fieldset class="recommendation-photo-filter">
                 <legend>Stav fotografování</legend>
                 <div>
                   <label><input type="radio" name="recommendationPhotoStatus" value="all" checked /><span>Všechny</span></label>
-                  <label><input type="radio" name="recommendationPhotoStatus" value="unphotographed" /><span>Chybí</span></label>
                   <label><input type="radio" name="recommendationPhotoStatus" value="photographed" /><span>Vyfocené</span></label>
+                  <label><input type="radio" name="recommendationPhotoStatus" value="unphotographed" /><span>Chybí</span></label>
                 </div>
               </fieldset>
               <label class="recommendation-limit-field">
@@ -409,8 +416,10 @@
                 <span>Místo</span>
                 <select id="forecastPlaceSelect"></select>
               </label>
+              <button id="forecastEditPlaceButton" class="ghost-button" type="button" aria-expanded="false" aria-controls="forecastCoordinateEditor" hidden>Upravit</button>
               <button id="forecastRefreshButton" class="icon-button" type="button" title="Obnovit předpověď" aria-label="Obnovit předpověď">↻</button>
             </div>
+            <small id="forecastRefreshNote" class="forecast-refresh-note" role="status"></small>
             <div id="forecastCoordinateEditor" class="coordinate-editor coordinate-editor-forecast" hidden>
               <label class="coordinate-name-field">
                 <span>Název místa</span>
@@ -418,11 +427,11 @@
               </label>
               <label>
                 <span>Zeměpisná šířka</span>
-                <input id="forecastLatitudeInput" type="text" inputmode="decimal" autocomplete="off" placeholder="50.0755" />
+                <input id="forecastLatitudeInput" type="text" inputmode="decimal" autocomplete="off" placeholder="50,0755" />
               </label>
               <label>
                   <span>Zeměpisná délka</span>
-                  <input id="forecastLongitudeInput" type="text" inputmode="decimal" autocomplete="off" placeholder="14.4378" />
+                  <input id="forecastLongitudeInput" type="text" inputmode="decimal" autocomplete="off" placeholder="14,4378" />
                 </label>
               <div class="coordinate-editor-actions">
                 <button id="forecastApplyCoordinatesButton" class="primary-button" type="button">Uložit místo</button>
@@ -475,6 +484,7 @@
               <label id="forecastModelMetricControl" class="forecast-model-metric" hidden>
                 <span>Porovnat</span>
                 <select id="forecastModelMetric" aria-label="Porovnávaná veličina modelů"></select>
+                <small id="forecastModelMetricNote">Menší čísla: nízká / střední / vysoká v %</small>
               </label>
             </div>
             <span id="forecastStatus">Open-Meteo</span>
@@ -503,23 +513,23 @@
         <div class="dialog-head">
           <div>
             <h2>Filtry katalogu</h2>
-            <span>Kombinují se nad jednou sadou mapy a výsledků</span>
+            <span>Platí pro mapu, Katalog i Doporučení</span>
           </div>
           <button id="catalogFiltersCloseButton" type="button" class="icon-button" title="Zavřít" aria-label="Zavřít">×</button>
         </div>
 
         <div class="catalog-filter-grid">
           <fieldset class="catalog-visibility-filter wide-field">
-            <legend>Dynamická viditelnost</legend>
+            <legend>Viditelnost</legend>
             <div class="catalog-visibility-grid">
               <label>
-                <span>Režim</span>
+                <span>Zobrazit cíle</span>
                 <select id="catalogVisibilityMode">
-                  <option value="all">Bez omezení viditelnosti</option>
-                  <option value="above-now">Nad limitem nyní</option>
-                  <option value="below-now">Pod horizontem nyní</option>
-                  <option value="window-any">Viditelný v časovém okně</option>
-                  <option value="window-duration">Viditelný po minimální dobu</option>
+                  <option value="all">Všechny bez ohledu na viditelnost</option>
+                  <option value="above-now">Ve zvoleném čase dost vysoko</option>
+                  <option value="below-now">Ve zvoleném čase pod obzorem</option>
+                  <option value="window-any">Viditelné aspoň chvíli v časovém okně</option>
+                  <option value="window-duration">Viditelné aspoň po nastavenou dobu</option>
                 </select>
               </label>
 
@@ -551,18 +561,21 @@
               </label>
 
               <fieldset id="catalogCustomAzimuth" class="catalog-azimuth-filter" hidden>
-                <legend>Azimut</legend>
-                <label><span>Od</span><input id="catalogAzimuthStart" type="number" min="0" max="360" step="1" value="0" /></label>
-                <label><span>Do</span><input id="catalogAzimuthEnd" type="number" min="0" max="360" step="1" value="360" /></label>
+                <legend>Azimut (sever 0°, východ 90°)</legend>
+                <label><span>Od (°)</span><input id="catalogAzimuthStart" type="number" min="0" max="360" step="1" value="0" /></label>
+                <label><span>Do (°)</span><input id="catalogAzimuthEnd" type="number" min="0" max="360" step="1" value="360" /></label>
               </fieldset>
             </div>
 
+            <p id="catalogVisibilityHint" class="catalog-polar-status">Výška, okno, směr a překážky teď platí jen pro Doporučení. Aby platily i pro mapu a Katalog, vyber výše jinou možnost.</p>
+
             <label class="catalog-horizon-toggle">
               <input id="catalogHorizonEnabled" type="checkbox" />
-              <span>Použít profil překážek na horizontu</span>
+              <span>Počítat s překážkami kolem (domy, stromy, kopce)</span>
             </label>
 
             <div id="catalogHorizonProfile" class="catalog-horizon-profile" hidden>
+              <p>Výška překážek ve stupních podle světových stran</p>
               <label><span>S</span><input type="number" min="0" max="75" step="1" value="0" data-horizon-direction="n" /></label>
               <label><span>SV</span><input type="number" min="0" max="75" step="1" value="0" data-horizon-direction="ne" /></label>
               <label><span>V</span><input type="number" min="0" max="75" step="1" value="0" data-horizon-direction="e" /></label>
@@ -572,11 +585,11 @@
               <label><span>Z</span><input type="number" min="0" max="75" step="1" value="0" data-horizon-direction="w" /></label>
               <label><span>SZ</span><input type="number" min="0" max="75" step="1" value="0" data-horizon-direction="nw" /></label>
             </div>
-            <output id="catalogPolarVisibilityStatus" class="catalog-polar-status" hidden>Na pólu se směrové omezení a profil horizontu nepoužijí.</output>
+            <output id="catalogPolarVisibilityStatus" class="catalog-polar-status" hidden>Na pólu se směr ani překážky nepoužijí.</output>
           </fieldset>
 
           <label>
-            <span>Mapová skupina</span>
+            <span>Skupina objektů</span>
             <select id="catalogGroupFilter">
               <option value="">Všechny skupiny</option>
             </select>
@@ -589,7 +602,7 @@
           </label>
 
           <fieldset class="catalog-choice-group">
-            <legend>Priorita</legend>
+            <legend>Priorita (A je nejlepší)</legend>
             <div class="catalog-check-grid is-three">
               <label><input type="checkbox" name="catalogPriority" value="A" checked /><span>A</span></label>
               <label><input type="checkbox" name="catalogPriority" value="B" checked /><span>B</span></label>
@@ -598,17 +611,17 @@
           </fieldset>
 
           <fieldset class="catalog-choice-group">
-            <legend>Členství</legend>
+            <legend>Katalogy</legend>
             <div class="catalog-check-grid is-two">
               <label><input type="checkbox" name="catalogMembership" value="Messier" /><span>Messier</span></label>
               <label><input type="checkbox" name="catalogMembership" value="Caldwell" /><span>Caldwell</span></label>
               <label><input type="checkbox" name="catalogMembership" value="Herschel 400" /><span>Herschel 400</span></label>
-              <label><input type="checkbox" name="catalogMembership" value="Fotografický doplněk" /><span>Foto doplněk</span></label>
+              <label><input type="checkbox" name="catalogMembership" value="Fotografický doplněk" /><span>Doplněk pro focení</span></label>
             </div>
           </fieldset>
 
           <fieldset class="catalog-choice-group wide-field">
-            <legend>Rámování DWARF 3</legend>
+            <legend>Velikost v záběru DWARF 3</legend>
             <div class="catalog-check-grid framing-grid">
               <label><input type="checkbox" name="catalogFraming" value="Tele – jeden záběr" checked /><span>Jeden záběr</span></label>
               <label><input type="checkbox" name="catalogFraming" value="Tele – ořez" checked /><span>Běžný ořez</span></label>
@@ -619,11 +632,11 @@
           </fieldset>
 
           <label>
-            <span>Režim snímání</span>
+            <span>Filtr dalekohledu</span>
             <select id="catalogCaptureFilter">
-              <option value="all">Astro i dual-band</option>
-              <option value="astro">Astro / VIS možné</option>
-              <option value="dual-band">Dual-band vhodný nebo možný</option>
+              <option value="all">Jakýkoli</option>
+              <option value="astro">Stačí běžný (Astro nebo VIS)</option>
+              <option value="dual-band">Hodí se úzkopásmový (dual-band)</option>
             </select>
           </label>
 
@@ -638,12 +651,12 @@
           </label>
 
           <label class="range-field">
-            <span>Nejvyšší integrace <output id="catalogIntegrationOutput">150 min</output></span>
+            <span>Doba snímání nejvýš <output id="catalogIntegrationOutput">150 min</output></span>
             <input id="catalogIntegrationFilter" type="range" min="15" max="150" step="5" value="150" />
           </label>
 
           <fieldset class="catalog-size-filter wide-field">
-            <legend>Největší úhlový rozměr</legend>
+            <legend>Zdánlivá velikost na obloze (úhlové minuty)</legend>
             <label>
               <span>Od (′)</span>
               <input id="catalogAngularMinFilter" type="number" min="0" step="0.1" inputmode="decimal" placeholder="bez minima" />
@@ -686,140 +699,18 @@
       </div>
     </dialog>
 
-    <dialog id="publicUploadDialog" class="public-upload-dialog" aria-labelledby="publicUploadTitle">
-      <form id="publicUploadForm" class="public-upload-form">
-        <div class="dialog-head">
-          <div>
-            <h2 id="publicUploadTitle">Nahrát snímek</h2>
-            <span>Veřejný příspěvek do atlasu</span>
-          </div>
-          <button id="publicUploadClose" type="button" class="icon-button" title="Zavřít" aria-label="Zavřít">×</button>
-        </div>
-
-        <label class="file-field public-upload-file">
-          <span>Fotografie</span>
-          <input id="publicUploadFile" type="file" accept="image/jpeg,image/png,image/webp" required />
-          <small>JPEG, PNG nebo WebP · nejvýše 8 MB</small>
-        </label>
-
-        <div id="publicUploadPreviewWrap" class="public-upload-preview" hidden>
-          <img id="publicUploadPreview" alt="Náhled připraveného snímku" />
-          <div>
-            <strong id="publicUploadPreviewName"></strong>
-            <span id="publicUploadPreviewInfo"></span>
-          </div>
-        </div>
-
-        <div class="form-grid public-upload-grid">
-          <label class="wide-field">
-            <span>Katalogový cíl</span>
-            <select id="publicUploadCatalogTarget" name="catalogTargetId">
-              <option value="">Bez vazby na katalog</option>
-            </select>
-          </label>
-          <label class="wide-field">
-            <span>Další cíle na snímku (volitelné)</span>
-            <select id="publicUploadAdditionalTargets" name="additionalCatalogTargetIds" multiple size="4"></select>
-          </label>
-          <label>
-            <span>Název</span>
-            <input id="publicUploadTitleInput" name="title" maxlength="80" autocomplete="off" required />
-          </label>
-          <label>
-            <span>Objekt</span>
-            <input id="publicUploadObjectId" name="objectId" maxlength="100" autocomplete="off" required />
-          </label>
-          <label>
-            <span>Popisný název</span>
-            <input id="publicUploadCommonName" name="commonName" maxlength="100" autocomplete="off" />
-          </label>
-          <label>
-            <span>Typ</span>
-            <input id="publicUploadType" name="type" maxlength="60" list="publicUploadTypeOptions" autocomplete="off" required />
-          </label>
-          <label>
-            <span>Souhvězdí</span>
-            <input id="publicUploadConstellation" name="constellation" maxlength="40" list="publicUploadConstellationOptions" autocomplete="off" />
-          </label>
-          <label>
-            <span>Datum</span>
-            <input id="publicUploadDate" name="date" type="date" />
-          </label>
-          <fieldset id="publicUploadCoordinates" class="public-upload-coordinates wide-field">
-            <legend>Souřadnice J2000</legend>
-            <label>
-              <span>RA v hodinách</span>
-              <input id="publicUploadRa" name="raHours" type="number" min="0" max="23.999999" step="0.000001" inputmode="decimal" placeholder="5.5881" required />
-            </label>
-            <label>
-              <span>Dec ve stupních</span>
-              <input id="publicUploadDec" name="decDeg" type="number" min="-90" max="90" step="0.000001" inputmode="decimal" placeholder="-5.3911" required />
-            </label>
-            <label class="public-upload-coordinate-toggle">
-              <input id="publicUploadWithoutCoordinates" name="withoutCoordinates" type="checkbox" />
-              <span>Objekt bez pevné polohy</span>
-            </label>
-          </fieldset>
-          <label>
-            <span>Vybavení</span>
-            <input id="publicUploadEquipment" name="equipment" maxlength="80" autocomplete="off" value="Dwarf 3" />
-          </label>
-          <label>
-            <span>Expozice</span>
-            <input id="publicUploadExposure" name="exposure" maxlength="80" autocomplete="off" />
-          </label>
-          <label class="wide-field">
-            <span>Místo</span>
-            <input id="publicUploadLocation" name="location" maxlength="120" autocomplete="off" />
-          </label>
-          <label class="wide-field">
-            <span>Poznámky</span>
-            <textarea id="publicUploadNotes" name="notes" rows="3" maxlength="500"></textarea>
-          </label>
-        </div>
-
-        <div id="publicUploadTurnstile" class="public-upload-turnstile"></div>
-        <label class="public-upload-consent">
-          <input id="publicUploadConsent" type="checkbox" required />
-          <span>Potvrzuji, že mohu tento snímek veřejně zveřejnit.</span>
-        </label>
-        <output id="publicUploadStatus" class="public-upload-status" aria-live="polite"></output>
-
-        <div class="form-actions public-upload-actions">
-          <span>Nové snímky čekají na kontrolu.</span>
-          <div>
-            <button id="publicUploadCancel" type="button" class="ghost-button">Zrušit</button>
-            <button id="publicUploadSubmit" type="submit" class="primary-button">Odeslat</button>
-          </div>
-        </div>
-
-        <datalist id="publicUploadTypeOptions">
-          <option value="hvězda"></option>
-          <option value="galaxie"></option>
-          <option value="otevřená hvězdokupa"></option>
-          <option value="kulová hvězdokupa"></option>
-          <option value="planetární mlhovina"></option>
-          <option value="mlhovina"></option>
-          <option value="objekt Sluneční soustavy"></option>
-        </datalist>
-        <datalist id="publicUploadConstellationOptions"></datalist>
-      </form>
-    </dialog>
-
-    <datalist id="constellationOptions"></datalist>
-
     <script src="assets/vendor/astronomy-engine-2.1.19.min.js?v=f41139a879" defer></script>
-    <script src="assets/solar-system.js?v=4837a62281" defer></script>
-    <script src="assets/catalog-visibility.js?v=e39ba93c22" defer></script>
-    <script src="assets/catalog-recommendations.js?v=e9141dcb38" defer></script>
-    <script src="assets/catalog-map.js?v=94ed7ffcb5" defer></script>
-    <script src="assets/constellation-atlas.js?v=6feef9ef9f" defer></script>
+    <script src="assets/jazyk.js?v=6e2c12c8a6" defer></script>
+    <script src="assets/solar-system.js?v=b08cd9869a" defer></script>
+    <script src="assets/catalog-visibility.js?v=2972dbc895" defer></script>
+    <script src="assets/catalog-recommendations.js?v=70c35d5b48" defer></script>
+    <script src="assets/catalog-map.js?v=d81d30a04c" defer></script>
+    <script src="assets/catalog-names.js?v=98501d1901" defer></script>
+    <script src="assets/constellation-atlas.js?v=8d93bf814a" defer></script>
     <script src="assets/milky-way.js?v=bec2352920" defer></script>
-    <script src="assets/time-controls.js?v=4c41f28c47" defer></script>
-    <script src="assets/map-gestures.js?v=27e423d9fc" defer></script>
-    <script src="assets/upload-config.js?v=04f471f1fe" defer></script>
-    <script src="assets/public-upload.js?v=725ccc151c" defer></script>
-    <script src="assets/app.js?v=d163fd9cff" defer></script>
-    <script src="assets/weather.js?v=4791a69c76" defer></script>
+    <script src="assets/time-controls.js?v=87c866812b" defer></script>
+    <script src="assets/map-gestures.js?v=17796938b7" defer></script>
+    <script src="assets/app.js?v=61984668c8" defer></script>
+    <script src="assets/weather.js?v=994eb4a5a8" defer></script>
   </body>
 </html>

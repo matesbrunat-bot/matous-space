@@ -142,7 +142,11 @@
   }
 
   function horizonAltitudeAt(azimuthDeg, settings) {
-    const normalized = normalizeSettings(settings);
+    return normalizedHorizonAltitude(azimuthDeg, normalizeSettings(settings));
+  }
+
+  // Funkce normalized… čekají už srovnané nastavení, protože běží pro každý vzorek každého cíle.
+  function normalizedHorizonAltitude(azimuthDeg, normalized) {
     if (!normalized.horizonEnabled) return 0;
     const sector = normalizeDegrees(azimuthDeg) / 45;
     const lowerIndex = Math.floor(sector) % HORIZON_KEYS.length;
@@ -154,7 +158,10 @@
   }
 
   function directionMatches(azimuthDeg, settings, stableDirections = true) {
-    const normalized = normalizeSettings(settings);
+    return normalizedDirectionMatches(azimuthDeg, normalizeSettings(settings), stableDirections);
+  }
+
+  function normalizedDirectionMatches(azimuthDeg, normalized, stableDirections) {
     if (!stableDirections || normalized.directionMode === "all") return true;
     const azimuth = normalizeDegrees(azimuthDeg);
     const centers = { north: 0, east: 90, south: 180, west: 270 };
@@ -170,14 +177,17 @@
   }
 
   function effectiveMinimumAltitude(azimuthDeg, settings, stableDirections = true) {
-    const normalized = normalizeSettings(settings);
-    const profileAltitude = stableDirections ? horizonAltitudeAt(azimuthDeg, normalized) : 0;
+    return normalizedMinimumAltitude(azimuthDeg, normalizeSettings(settings), stableDirections);
+  }
+
+  function normalizedMinimumAltitude(azimuthDeg, normalized, stableDirections) {
+    const profileAltitude = stableDirections ? normalizedHorizonAltitude(azimuthDeg, normalized) : 0;
     return Math.max(normalized.minimumAltitudeDeg, profileAltitude);
   }
 
-  function usablePosition(horizontal, settings, stableDirections = true) {
-    const thresholdDeg = effectiveMinimumAltitude(horizontal.azimuthDeg, settings, stableDirections);
-    const directionMatch = directionMatches(horizontal.azimuthDeg, settings, stableDirections);
+  function usablePosition(horizontal, settings, stableDirections) {
+    const thresholdDeg = normalizedMinimumAltitude(horizontal.azimuthDeg, settings, stableDirections);
+    const directionMatch = normalizedDirectionMatches(horizontal.azimuthDeg, settings, stableDirections);
     return {
       ...horizontal,
       aboveHorizon: horizontal.altitudeDeg >= 0,

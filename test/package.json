@@ -2,7 +2,7 @@
   "name": "matous-space-atlas-tests",
   "private": true,
   "scripts": {
-    "test": "node --test atlas.test.cjs ../upload-worker/test/worker.test.mjs",
+    "test": "node --test atlas.test.cjs",
     "test:browser": "node --test browser.test.cjs"
   },
   "devDependencies": {

@@ -1,28 +1,30 @@
 (function attachSolarSystem(globalScope) {
   "use strict";
 
+  const { L } = globalScope.AtlasLanguage || require("./jazyk.js");
+
   const AU_KM = 149597870.7;
   const BODY_DEFINITIONS = Object.freeze([
-    Object.freeze({ id: "Sun", name: "Slunce", color: "#f2c75c", radiusKm: 695700, kind: "sun" }),
-    Object.freeze({ id: "Moon", name: "Měsíc", color: "#e8ece6", radiusKm: 1737.4, kind: "moon" }),
-    Object.freeze({ id: "Mercury", name: "Merkur", color: "#b8b5ad", radiusKm: 2439.7, kind: "mercury" }),
-    Object.freeze({ id: "Venus", name: "Venuše", color: "#ead6a1", radiusKm: 6051.8, kind: "venus" }),
+    Object.freeze({ id: "Sun", name: L("Slunce", "Sun"), color: "#f2c75c", radiusKm: 695700, kind: "sun" }),
+    Object.freeze({ id: "Moon", name: L("Měsíc", "Moon"), color: "#e8ece6", radiusKm: 1737.4, kind: "moon" }),
+    Object.freeze({ id: "Mercury", name: L("Merkur", "Mercury"), color: "#b8b5ad", radiusKm: 2439.7, kind: "mercury" }),
+    Object.freeze({ id: "Venus", name: L("Venuše", "Venus"), color: "#ead6a1", radiusKm: 6051.8, kind: "venus" }),
     Object.freeze({ id: "Mars", name: "Mars", color: "#dd8065", radiusKm: 3389.5, kind: "mars" }),
     Object.freeze({ id: "Jupiter", name: "Jupiter", color: "#d8b98e", radiusKm: 69911, kind: "jupiter" }),
     Object.freeze({ id: "Saturn", name: "Saturn", color: "#e2cf91", radiusKm: 58232, kind: "saturn" }),
-    Object.freeze({ id: "Uranus", name: "Uran", color: "#8bd8d8", radiusKm: 25362, kind: "uranus" }),
-    Object.freeze({ id: "Neptune", name: "Neptun", color: "#7194df", radiusKm: 24622, kind: "neptune" }),
+    Object.freeze({ id: "Uranus", name: L("Uran", "Uranus"), color: "#8bd8d8", radiusKm: 25362, kind: "uranus" }),
+    Object.freeze({ id: "Neptune", name: L("Neptun", "Neptune"), color: "#7194df", radiusKm: 24622, kind: "neptune" }),
   ]);
 
   function requireAstronomy() {
     const astronomy = globalScope.Astronomy;
-    if (!astronomy) throw new Error("Chybí Astronomy Engine.");
+    if (!astronomy) throw new Error(L("Chybí Astronomy Engine.", "The astronomy module is missing."));
     return astronomy;
   }
 
   function validDate(value) {
     const date = value instanceof Date ? value : new Date(value);
-    if (!Number.isFinite(date.getTime())) throw new Error("Neplatné datum pro výpočet Sluneční soustavy.");
+    if (!Number.isFinite(date.getTime())) throw new Error(L("Neplatné datum pro výpočet Sluneční soustavy.", "Invalid date for the Solar System calculation."));
     return date;
   }
 
@@ -31,10 +33,10 @@
     const longitude = Number(place?.lon);
     const height = Number(place?.height || 0);
     if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
-      throw new Error("Neplatná zeměpisná šířka.");
+      throw new Error(L("Neplatná zeměpisná šířka.", "Invalid latitude."));
     }
     if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
-      throw new Error("Neplatná zeměpisná délka.");
+      throw new Error(L("Neplatná zeměpisná délka.", "Invalid longitude."));
     }
     return { latitude, longitude, height: Number.isFinite(height) ? height : 0 };
   }
@@ -47,14 +49,14 @@
 
   function moonPhaseName(phaseDeg) {
     const phase = ((Number(phaseDeg) % 360) + 360) % 360;
-    if (phase < 22.5 || phase >= 337.5) return "nov";
-    if (phase < 67.5) return "dorůstající srpek";
-    if (phase < 112.5) return "první čtvrť";
-    if (phase < 157.5) return "dorůstající Měsíc";
-    if (phase < 202.5) return "úplněk";
-    if (phase < 247.5) return "ubývající Měsíc";
-    if (phase < 292.5) return "poslední čtvrť";
-    return "ubývající srpek";
+    if (phase < 22.5 || phase >= 337.5) return L("nov", "new moon");
+    if (phase < 67.5) return L("dorůstající srpek", "waxing crescent");
+    if (phase < 112.5) return L("první čtvrť", "first quarter");
+    if (phase < 157.5) return L("dorůstající Měsíc", "waxing gibbous");
+    if (phase < 202.5) return L("úplněk", "full moon");
+    if (phase < 247.5) return L("ubývající Měsíc", "waning gibbous");
+    if (phase < 292.5) return L("poslední čtvrť", "last quarter");
+    return L("ubývající srpek", "waning crescent");
   }
 
   function safeEvent(callback) {

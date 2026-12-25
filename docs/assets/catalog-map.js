@@ -1,6 +1,8 @@
 (function attachCatalogMap(globalScope) {
   "use strict";
 
+  const { L, locale } = globalScope.AtlasLanguage || require("./jazyk.js");
+
   const visibilityApi = globalScope.CatalogVisibility || (
     typeof require === "function" ? require("./catalog-visibility.js") : null
   );
@@ -25,7 +27,7 @@
       maxScaleRatio: 1.65,
       priorities: Object.freeze(["A"]),
       shortLabel: "A",
-      label: "priorita A",
+      label: L("priorita A", "priority A"),
     }),
     Object.freeze({
       id: "priority-ab",
@@ -48,7 +50,7 @@
     maxScaleRatio: Number.POSITIVE_INFINITY,
     priorities: Object.freeze(["A", "B", "C"]),
     shortLabel: "650",
-    label: "vsech 650",
+    label: L("vsech 650", "all 650"),
   });
 
   const GROUP_STYLES = Object.freeze({
@@ -63,6 +65,11 @@
 
   function priorityOf(target) {
     return String(target?.dwarf3?.priority?.level || "C").toUpperCase();
+  }
+
+  // Filtry porovnávají hodnoty z catalog.json, i když catalog-names.js zobrazovaný text přeložil.
+  function sourceLabel(target, key) {
+    return target?.sourceLabels?.[key] ?? target?.dwarf3?.[key];
   }
 
   function densityForScale(scale, fitScale, showAll = false) {
@@ -214,20 +221,67 @@
     return values;
   }
 
-  function catalogSearchText(target) {
-    return normalizeSearchText([
-      target?.targetId,
-      target?.displayName,
+  // Označení bez mezer a úvodních nul: "NGC 0224" i "ngc224" je "ngc224".
+  function normalizeDesignation(value) {
+    return normalizeSearchText(value).replace(/^([a-z]+)0+(?=\d|$)/, "$1");
+  }
+
+  // Hledá se při každém znaku, připravené texty se proto drží, dokud se nezmění názvy nebo fotky.
+  const searchFieldsCache = new WeakMap();
+  function catalogSearchFields(target, photos) {
+    const cached = searchFieldsCache.get(target);
+    if (cached && cached.photos === photos && cached.name === target.displayName && cached.constellation === target.constellation) return cached.fields;
+    const fields = buildSearchFields(target, photos);
+    searchFieldsCache.set(target, { photos, name: target.displayName, constellation: target.constellation, fields });
+    return fields;
+  }
+
+  function buildSearchFields(target, photos = []) {
+    // Z celého názvu jen část za označením, čísla se hledají zvlášť.
+    const names = [
+      ...[target?.displayName, target?.sourceName].map((name) => String(name || "").split(" – ").slice(1).join(" – ")),
+      ...(target?.searchNames || []),
       target?.names?.curated,
       ...(target?.names?.common || []),
-      ...catalogValues(target?.catalogs),
-      ...(target?.memberships || []),
-      target?.constellation,
-      target?.objectType?.code,
-      target?.objectType?.label,
-      target?.mapGroup?.label,
-      target?.sameFrameGroup,
-    ].filter(Boolean).join(" "));
+    ];
+    return {
+      designations: [...new Set([target?.targetId, ...catalogValues(target?.catalogs)].filter(Boolean).map(normalizeDesignation))],
+      names: [...new Set(names.filter(Boolean).map(normalizeSearchText))],
+      other: [
+        ...(target?.memberships || []),
+        target?.constellation,
+        ...(target?.searchConstellations || []),
+        target?.objectType?.label,
+        target?.mapGroup?.label,
+        target?.sameFrameGroup,
+        ...["type", "group", "sameFrameGroup"].map((key) => target?.sourceLabels?.[key]),
+        ...photos.flatMap((photo) => [photo?.title, photo?.commonName]),
+      ].filter(Boolean).map(normalizeSearchText),
+    };
+  }
+
+  function parseSearchQuery(value) {
+    const text = String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/\b(?:messier|caldwell)\s*(?=\d)/g, (prefix) => prefix[0])
+      .replace(/\b(m|c|b|ngc|ic|eso|ugc|pgc|mel|cl|mwsc)\s+(?=\d)/g, "$1");
+    return { words: text.split(/\s+/).map(normalizeDesignation).filter(Boolean), whole: normalizeDesignation(text) };
+  }
+
+  // 0 = přesná shoda s označením nebo názvem, 1 = jiná shoda, null = nenalezeno.
+  function catalogSearchRank(target, query, photos) {
+    if (!query.words.length) return 1;
+    const fields = catalogSearchFields(target, photos);
+    if (fields.designations.includes(query.whole) || fields.names.includes(query.whole)) return 0;
+    const matches = query.words.every((word) => {
+      // "M1" smí najít M13, ale ne číslo uprostřed cizího označení.
+      if (/^[a-z]+\d/.test(word) && fields.designations.some((value) => value.startsWith(word))) return true;
+      if (/^(?:m|c|b|ngc|ic|eso|ugc|pgc|mel|cl|mwsc)\d/.test(word)) return false;
+      return [...fields.designations, ...fields.names, ...fields.other].some((value) => value.includes(word));
+    });
+    return matches ? 1 : null;
   }
 
   function targetVisibility(visibilityIndex, targetId) {
@@ -238,8 +292,13 @@
 
   function targetMatchesCatalogFilters(target, filters, photoLinkIndex, visibilityIndex = null) {
     const normalized = normalizeCatalogFilters(filters);
-    const query = normalizeSearchText(normalized.query);
-    if (query && !catalogSearchText(target).includes(query)) return false;
+    const photos = photoLinkIndex?.byTargetId?.get?.(String(target?.targetId || ""));
+    return catalogSearchRank(target, parseSearchQuery(normalized.query), photos) !== null
+      && targetMatchesNormalizedFilters(target, normalized, photoLinkIndex, visibilityIndex);
+  }
+
+  // Všechno kromě hledání, nastavení už musí být normalizované.
+  function targetMatchesNormalizedFilters(target, normalized, photoLinkIndex, visibilityIndex) {
     if (normalized.groupId && target?.mapGroup?.id !== normalized.groupId) return false;
     if (normalized.typeCode && target?.objectType?.code !== normalized.typeCode) return false;
     if (!normalized.priorities.includes(priorityOf(target))) return false;
@@ -247,9 +306,9 @@
       normalized.memberships.length &&
       !normalized.memberships.some((membership) => (target?.memberships || []).includes(membership))
     ) return false;
-    if (!normalized.framings.includes(String(target?.dwarf3?.framing || ""))) return false;
+    if (!normalized.framings.includes(String(sourceLabel(target, "framing") || ""))) return false;
     if (normalized.captureMode === "astro" && !String(target?.dwarf3?.filter || "").includes("Astro")) return false;
-    if (normalized.captureMode === "dual-band" && String(target?.dwarf3?.dualBandUse || "Ne") === "Ne") return false;
+    if (normalized.captureMode === "dual-band" && String(sourceLabel(target, "dualBandUse") || "Ne") === "Ne") return false;
     if (Number(target?.dwarf3?.difficulty || 5) > normalized.difficultyMax) return false;
     if (Number(target?.dwarf3?.suitability || 0) < normalized.suitabilityMin) return false;
     if (Number(target?.dwarf3?.minimumIntegrationMinutes || 0) > normalized.integrationMax) return false;
@@ -273,16 +332,25 @@
 
   function filterCatalogTargets(targets, filters, photoLinkIndex, visibilityIndex = null) {
     const normalized = normalizeCatalogFilters(filters);
-    return [...(Array.isArray(targets) ? targets : [])]
-      .filter((target) => targetMatchesCatalogFilters(target, normalized, photoLinkIndex, visibilityIndex))
+    const query = parseSearchQuery(normalized.query);
+    const searchRanks = new Map();
+    const matching = (Array.isArray(targets) ? targets : []).filter((target) => {
+      const rank = catalogSearchRank(target, query, photoLinkIndex?.byTargetId?.get?.(String(target?.targetId || "")));
+      if (rank === null || !targetMatchesNormalizedFilters(target, normalized, photoLinkIndex, visibilityIndex)) return false;
+      searchRanks.set(target, rank);
+      return true;
+    });
+    return matching
       .sort((left, right) => {
+        const searchDifference = searchRanks.get(left) - searchRanks.get(right);
+        if (searchDifference !== 0) return searchDifference;
         const priorityDifference = (PRIORITY_ORDER[priorityOf(right)] || 0) - (PRIORITY_ORDER[priorityOf(left)] || 0);
         if (priorityDifference !== 0) return priorityDifference;
         const scoreDifference = Number(right?.dwarf3?.score || 0) - Number(left?.dwarf3?.score || 0);
         if (scoreDifference !== 0) return scoreDifference;
         return String(left?.displayName || left?.targetId || "").localeCompare(
           String(right?.displayName || right?.targetId || ""),
-          "cs",
+          locale,
         );
       });
   }
@@ -306,10 +374,13 @@
     return count;
   }
 
-  function resolveMapHit(photo, catalogTarget) {
-    if (photo) return { kind: "photo", record: photo };
-    if (catalogTarget) return { kind: "catalog", target: catalogTarget };
-    return null;
+  // Vyhrává nejbližší objekt. Fotka a potom těleso mají přednost jen při téměř stejné vzdálenosti.
+  function resolveMapHit(hits, tolerancePx = 3) {
+    const found = hits.filter(Boolean);
+    const nearest = Math.min(...found.map((hit) => hit.distance));
+    return ["photo", "solar", "catalog"]
+      .map((kind) => found.find((hit) => hit.kind === kind && hit.distance <= nearest + tolerancePx))
+      .find(Boolean) || null;
   }
 
   const api = Object.freeze({
@@ -324,7 +395,6 @@
     activeCatalogFilterCount,
     buildPhotoLinkIndex,
     photoTargetIds,
-    catalogSearchText,
     defaultCatalogFilters,
     densityForScale,
     filterCatalogTargets,
