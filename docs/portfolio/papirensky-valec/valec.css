@@ -1,0 +1,45 @@
+.vlab-fig,.vmap{margin:0;padding:clamp(.9rem,2vw,1.7rem);border-radius:.6rem;background:#061925;color:#e3f1f4}
+.vmap{margin-top:1.6rem}
+.vlab-fig canvas{display:block;width:100%;height:clamp(17rem,31vw,27rem);margin:.8rem 0 .4rem}
+.vbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.7rem 1.2rem}
+.vbar>div{display:flex;flex-wrap:wrap;gap:.5rem}
+.vbar strong{font-weight:600;color:#a9c8d2}
+.vlab-fig button,.vmap button,.vlab-fig select{min-height:44px;padding:.4rem .95rem;border:1px solid #4b7181;border-radius:.3rem;background:#0f2e3f;color:#e3f1f4;font:inherit;font-size:.95rem;cursor:pointer}
+.vlab-fig button:hover,.vmap button:hover{border-color:#8fd3a4}
+.vlab-fig [aria-pressed=true],.vmap [aria-pressed=true]{background:#8fe0cf;border-color:#8fe0cf;color:#06242e}
+.vlab-fig :focus-visible,.vmap :focus-visible{outline:3px solid #ffb35c;outline-offset:2px}
+.vkey{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;font-size:.9rem;color:#b9d3db}
+.vkey b{display:inline-flex;align-items:center;gap:.6rem;font-weight:400;white-space:nowrap}
+.vkey i{width:clamp(6rem,16vw,13rem);height:.6rem;border-radius:.2rem;background:linear-gradient(90deg,#0b2a3c,#14596b,#23958f,#8fd3a4,#f4e3a1,#ffb35c)}
+.vslide{display:block;margin:1.2rem 0 .8rem}
+.vslide output{color:#8fe0cf;font-weight:600;white-space:nowrap}
+.vslide input{display:block;width:100%;height:44px;margin:0;accent-color:#8fe0cf;cursor:pointer}
+.vread{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:0 0 1.1rem}
+.vread div{padding:.7rem .85rem;background:#133048;border-top:2px solid #8fe0cf}
+.vread dt{font-size:.88rem;color:#b9d3db}
+.vread dd{white-space:nowrap;margin:.2rem 0 0;font-size:clamp(1.05rem,1.8vw,1.5rem);font-weight:600;font-variant-numeric:tabular-nums}
+.vgrid{display:grid;grid-template-columns:3.4rem minmax(0,1fr);margin-top:1.1rem;font-size:.85rem;color:#b9d3db;font-variant-numeric:tabular-nums}
+.vpic{position:relative}
+.vpic img{display:block;width:100%;height:clamp(18rem,40vw,35rem)}
+.vpic svg{position:absolute;inset:0;width:100%;height:100%}
+.vpic polyline{fill:none;stroke:#fff;stroke-width:2.4;vector-effect:non-scaling-stroke;stroke-dasharray:7 5}
+.vy,.vx{position:relative}
+.vy span{position:absolute;right:.6rem;transform:translateY(-50%)}
+.vx{grid-column:2;height:1.7rem}
+.vx span{position:absolute;top:.35rem;transform:translateX(-50%)}
+.vx span:last-child{transform:translateX(-100%)}
+.study-page main .vmap p.vlab{margin:.4rem 0 .8rem;font-size:.9rem;color:#b9d3db;text-align:left}
+.study-page .gallery .gallery-wide img{aspect-ratio:2.4;object-fit:cover}
+.cmp-fig{margin:2rem auto 1.4rem;max-width:64rem}
+.cmp{display:block;width:100%;height:auto;overflow:visible}
+.cmp text{font:19px var(--sans);fill:#3d524a}
+.cmp .g{stroke:#d7ded9}
+.vlab-fig+.caption,.vmap+.caption{margin-top:.9rem}
+.cmp-fig figcaption,.gallery-section>.caption{margin-top:.8rem;color:var(--subtle);font-size:.95rem}
+#dukaz details summary{cursor:pointer;color:var(--teal);font-weight:600;padding-block:.6rem}
+.vtab{overflow-x:auto}
+@media(max-width:42rem){
+ .vread{grid-template-columns:1fr}.vread div{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+ .cmp text{font-size:34px}
+ .vgrid{font-size:.76rem;grid-template-columns:2.9rem minmax(0,1fr)}
+}
