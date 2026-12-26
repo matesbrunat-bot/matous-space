@@ -19,7 +19,6 @@
 .study-page .radky{max-width:none}
 .radky .cmp text{font-size:19px}
 .radky .cmp .o{font-weight:600}
-.radky .cmp .n{fill:#a93a2c;font-weight:700}
 .stup{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .7rem;font-size:.95rem;color:#3d524a;margin:.7rem 0 .2rem}
 .stup i{display:inline-block;width:clamp(7rem,16vw,13rem);height:.7rem;border-radius:.2rem;background:linear-gradient(90deg,#0b2a3c,#14596b,#23958f,#8fd3a4,#f4e3a1,#ffb35c)}
 .siroky{margin:0 0 2rem}
@@ -28,7 +27,4 @@
 .dvojice{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
 .dvojice figure{margin:0}
 .dvojice img{display:block;width:100%;height:auto}
-.verdikt{margin:1.2rem 0;padding:1rem 1.2rem;border-left:4px solid #a93a2c;background:#f7ece8}
-.study-page main .verdikt p{margin:0;color:#314941}
-.study-page main .verdikt p+p{margin-top:.6rem}
 @media(max-width:42rem){.vlab-fig canvas.v3d{height:21rem}.par,.dvojice{grid-template-columns:1fr}#pole .g25 text{font-size:25px}.vread dd{text-align:right}}
