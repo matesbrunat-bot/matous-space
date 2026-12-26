@@ -1,0 +1,34 @@
+.vlab-fig canvas.v3d{height:clamp(20rem,34vw,29rem);cursor:grab;touch-action:pan-y}
+.vlab-fig canvas.v3d:active{cursor:grabbing}
+#pole .vkey{margin-bottom:.9rem;justify-content:space-between}
+#pole .g25{display:block;width:100%;height:auto;margin:.6rem 0 .2rem;cursor:pointer}
+#pole .g25 text{font:17px var(--sans);fill:#b9d3db}
+#pole .g25 .os{stroke:#23465a}
+#pole .g25 .vyb{fill:#fff;opacity:.16}
+#pole .g25 .vyp{fill:none;stroke:#8fe0cf;stroke-width:2.5}
+#pole .g25 .bv{fill:#8fe0cf}
+#pole .g25 .mer rect{fill:none;stroke:#ffb35c;stroke-width:2.6}
+#pole .klic{color:#b9d3db;margin:1rem 0 0}
+.klic{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;margin:0 0 .8rem;font-size:.98rem;color:#3d524a}
+.klic span{display:inline-flex;align-items:center;gap:.55rem}
+.klic i{display:inline-block;flex:none;width:.95rem;height:.95rem;border-radius:.15rem}
+.klic i.o{border-radius:50%}
+.klic i.r{background:none!important;border:2.5px solid #ffb35c}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem}
+.par h3{margin:0 0 .5rem;font:600 1.1rem var(--sans);color:#3d524a}
+.study-page .radky{max-width:none}
+.radky .cmp text{font-size:19px}
+.radky .cmp .o{font-weight:600}
+.radky .cmp .n{fill:#a93a2c;font-weight:700}
+.stup{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .7rem;font-size:.95rem;color:#3d524a;margin:.7rem 0 .2rem}
+.stup i{display:inline-block;width:clamp(7rem,16vw,13rem);height:.7rem;border-radius:.2rem;background:linear-gradient(90deg,#0b2a3c,#14596b,#23958f,#8fd3a4,#f4e3a1,#ffb35c)}
+.siroky{margin:0 0 2rem}
+.siroky img{display:block;width:100%;height:auto}
+.siroky figcaption,.dvojice figcaption{margin-top:.4rem;color:var(--subtle);font-size:1rem;line-height:1.55}
+.dvojice{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+.dvojice figure{margin:0}
+.dvojice img{display:block;width:100%;height:auto}
+.verdikt{margin:1.2rem 0;padding:1rem 1.2rem;border-left:4px solid #a93a2c;background:#f7ece8}
+.study-page main .verdikt p{margin:0;color:#314941}
+.study-page main .verdikt p+p{margin-top:.6rem}
+@media(max-width:42rem){.vlab-fig canvas.v3d{height:21rem}.par,.dvojice{grid-template-columns:1fr}#pole .g25 text{font-size:25px}.vread dd{text-align:right}}

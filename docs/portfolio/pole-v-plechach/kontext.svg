@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="cs" role="img" aria-labelledby="tit"><title id="tit">Magnetické pole v ocelových plechách</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" /><path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" />
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text><text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Relé</text><path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text><text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Zkušební sestava</text><path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text><text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Cesta toku</text><path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<path d="M138 395H350V175H322V367H138Z" stroke="#193748" stroke-width="2.2" fill="#dbe4e8" />
+<rect x="196" y="190" width="44" height="177" fill="#dbe4e8" stroke="#193748" stroke-width="2.2" />
+<rect x="150" y="212" width="46" height="140" fill="#f1ddd3" stroke="#b2552d" stroke-width="2.2" />
+<rect x="240" y="212" width="46" height="140" fill="#f1ddd3" stroke="#b2552d" stroke-width="2.2" />
+<path d="M150 226h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M150 240h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M150 254h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M150 268h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M150 282h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M150 296h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M150 310h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M150 324h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M150 338h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M240 226h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M240 240h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M240 254h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M240 268h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M240 282h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M240 296h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M240 310h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M240 324h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M240 338h46" stroke="#b2552d" stroke-width="1.3" fill="none" />
+<path d="M118 142L352 150V170L116 162Z" stroke="#193748" stroke-width="2.2" fill="#dbe4e8" />
+<text x="120" y="118" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Kotva</text>
+<text x="420" y="262" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Jho</text>
+<path d="M402 256L354 256" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="84" y="285" fill="#b2552d" font-size="20" font-weight="400" text-anchor="middle">Cívka</text>
+<path d="M112 279L146 279" stroke="#b2552d" stroke-width="1.7" fill="none" />
+<text x="425" y="205" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Mezera</text>
+<path d="M388 199C330 196 280 184 226 178" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="250" y="478" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">Pole vedené ocelí přitáhne</text>
+<text x="250" y="506" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">kotvu přes vzduchovou mezeru.</text>
+<path d="M758.2 344.1L908.3 365.1L934.3 347.1L784.2 326.1Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" /><path d="M758.2 347.8L908.3 368.7L908.3 365.1L758.2 344.1Z" stroke="#193748" stroke-width="1.8" fill="#c9d6dc" /><path d="M908.3 368.7L934.3 350.7L934.3 347.1L908.3 365.1Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" />
+<path d="M594.7 345.5L595.8 349.4L599.5 353.2L605.5 356.7L613.6 359.9L623.6 362.5L635.0 364.5L757.0 381.5L769.4 382.8L782.3 383.4L795.3 383.2L807.7 382.2L819.3 380.6L829.4 378.2L837.8 375.3L844.0 372.0L896.0 336.0L899.9 332.3L901.3 328.5L901.3 206.5L899.9 210.3L896.0 214.0L844.0 250.0L837.8 253.3L829.4 256.2L819.3 258.6L807.7 260.2L795.3 261.2L782.3 261.4L769.4 260.8L757.0 259.5L635.0 242.5L623.6 240.5L613.6 237.9L605.5 234.7L599.5 231.2L595.8 227.4L594.7 223.5Z" stroke="#b2552d" stroke-width="2" fill="#e8c9b9" />
+<path d="M896.0 214.0L899.9 210.3L901.3 206.5L900.2 202.6L896.5 198.8L890.5 195.3L882.4 192.1L872.4 189.5L861.0 187.5L739.0 170.5L726.6 169.2L713.7 168.6L700.7 168.8L688.3 169.8L676.7 171.4L666.6 173.8L658.2 176.7L652.0 180.0L600.0 216.0L596.1 219.7L594.7 223.5L595.8 227.4L599.5 231.2L605.5 234.7L613.6 237.9L623.6 240.5L635.0 242.5L757.0 259.5L769.4 260.8L782.3 261.4L795.3 261.2L807.7 260.2L819.3 258.6L829.4 256.2L837.8 253.3L844.0 250.0ZM813.5 245.8L810.4 247.4L806.2 248.9L801.1 250.0L795.4 250.9L789.1 251.3L782.7 251.4L776.2 251.2L770.0 250.5L648.0 233.5L642.3 232.5L637.3 231.2L633.2 229.6L630.2 227.9L628.4 226.0L627.8 224.0L628.5 222.1L630.5 220.2L682.5 184.2L685.6 182.6L689.8 181.1L694.9 180.0L700.6 179.1L706.9 178.7L713.3 178.6L719.8 178.8L726.0 179.5L848.0 196.5L853.7 197.5L858.7 198.8L862.8 200.4L865.8 202.1L867.6 204.0L868.2 206.0L867.5 207.9L865.5 209.8Z" stroke="#b2552d" stroke-width="2" fill="#f1ddd3" fill-rule="evenodd"/>
+<path d="M733.0 207.9L737.0 208.4L763.0 190.4L759.0 189.9Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" /><path d="M733.0 235.9L737.0 236.5L737.0 208.4L733.0 207.9Z" stroke="#193748" stroke-width="1.8" fill="#c9d6dc" /><path d="M737.0 236.5L763.0 218.5L763.0 190.4L737.0 208.4Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" />
+<path d="M904.6 218.1L908.3 218.7L934.3 200.6L930.6 200.1Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" /><path d="M904.6 368.2L908.3 368.7L908.3 218.7L904.6 218.1Z" stroke="#193748" stroke-width="1.8" fill="#c9d6dc" /><path d="M908.3 368.7L934.3 350.7L934.3 200.6L908.3 218.7Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" />
+<path d="M758.2 194.1L908.3 215.0L934.3 197.0L784.2 176.1Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" /><path d="M758.2 197.7L908.3 218.7L908.3 215.0L758.2 194.1Z" stroke="#193748" stroke-width="1.8" fill="#c9d6dc" /><path d="M908.3 218.7L934.3 200.6L934.3 197.0L908.3 215.0Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" />
+<path d="M561.7 201.3L711.8 222.2L737.8 204.2L587.7 183.3Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" /><path d="M561.7 204.9L711.8 225.9L711.8 222.2L561.7 201.3Z" stroke="#193748" stroke-width="1.8" fill="#c9d6dc" /><path d="M711.8 225.9L737.8 207.9L737.8 204.2L711.8 222.2Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" />
+<path d="M561.7 355.0L565.4 355.5L565.4 205.5L561.7 204.9Z" stroke="#193748" stroke-width="1.8" fill="#c9d6dc" />
+<path d="M565.4 355.5L591.4 337.5L591.4 187.5L565.4 205.5Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" />
+<path d="M561.7 351.3L711.8 372.3L737.8 354.3L587.7 333.3Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" /><path d="M561.7 355.0L711.8 375.9L711.8 372.3L561.7 351.3Z" stroke="#193748" stroke-width="1.8" fill="#c9d6dc" /><path d="M711.8 375.9L737.8 357.9L737.8 354.3L711.8 372.3Z" stroke="#193748" stroke-width="1.8" fill="#dbe4e8" />
+<text x="690" y="122" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Deska</text>
+<path d="M702 130L755 196" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="905" y="118" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Kanál</text>
+<path d="M905 126L881 198" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="850" y="428" fill="#b2552d" font-size="20" font-weight="400" text-anchor="middle">Cívka</text>
+<path d="M838 408L769 359" stroke="#b2552d" stroke-width="1.7" fill="none" />
+<text x="750" y="478" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">Deska stojí uprostřed cívky,</text>
+<text x="750" y="506" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">dva kanály pole vracejí zpět.</text>
+<path d="M1050 372.0H1450" stroke="#00797d" stroke-width="2.2" fill="none" stroke-dasharray="9 7"/>
+<text x="1250" y="404" fill="#00797d" font-size="19" font-weight="400" text-anchor="middle">Rovina souměrnosti</text>
+<rect x="1274.25" y="207.0" width="58.7" height="165" fill="#f1ddd3" stroke="#b2552d" stroke-width="2.2" />
+<path d="M1088.6 372.0V163.44H1107.4V372.0" stroke="#193748" stroke-width="2.2" fill="#dbe4e8" />
+<path d="M1119.15 163.44H1396.45V372.0H1377.65V178.95000000000002H1119.15Z" stroke="#193748" stroke-width="2.2" fill="#dbe4e8" />
+<path d="M1098.0 352.2V213.60000000000002" stroke="#0877aa" stroke-width="3.6" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M1149.7 171.36H1344.75" stroke="#0877aa" stroke-width="3.6" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M1387.05 200.4V352.2" stroke="#0877aa" stroke-width="3.6" fill="none" marker-end="url(#m0877aa)"/>
+<text x="1192.0" y="273.0" fill="#476573" font-size="20" font-weight="400" text-anchor="middle">Vzduch</text>
+<text x="1303.625" y="296.1" fill="#b2552d" font-size="19" font-weight="400" text-anchor="middle">Cívka</text>
+<text x="1113.275" y="130" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Mezera</text>
+<path d="M1113.275 138V160.8" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="1286.0" y="136" fill="#0877aa" font-size="20" font-weight="400" text-anchor="middle">Tok ocelí</text>
+<text x="1250" y="478" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">Tok obíhá ocelí kolem cívky</text>
+<text x="1250" y="506" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">a dvakrát přechází mezeru.</text></g></svg>
