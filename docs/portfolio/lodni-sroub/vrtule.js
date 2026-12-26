@@ -1,0 +1,13 @@
+(()=>{"use strict";const el=document.querySelector("#proud");if(!el)return;const $=s=>el.querySelector(s),cs=el.dataset.lang==="cs",D=JSON.parse(el.dataset.stavy),cv=$("canvas"),c=cv.getContext("2d"),play=$("[data-play]"),zp=$("select"),nf=(x,d)=>x.toLocaleString(cs?"cs-CZ":"en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+const red=matchMedia("(prefers-reduced-motion:reduce)").matches,F=[];let i=1,f=0,run=!red,seen=false,id=0,last=0,otacek=0;
+/* soubor: počet snímků, délky, snímky WebP za sebou */
+const nacti=k=>F[k]||(F[k]=(async()=>{const r=await fetch(el.dataset.src+(k+1)+".bin");if(!r.ok)throw 0;const b=await r.arrayBuffer(),v=new DataView(b),n=v.getUint32(0,true),o=[];let p=4*(n+1);for(let j=0;j<n;j++){const l=v.getUint32(4+4*j,true),m=new Image();m.src=URL.createObjectURL(new Blob([new Uint8Array(b,p,l)],{type:"image/webp"}));p+=l;o.push(m)}await Promise.all(o.map(m=>m.decode()));F[k].o=o;return o})());
+function kresli(){const o=F[i]&&F[i].o;if(o)c.drawImage(o[Math.floor(f)%o.length],0,0,cv.width,cv.height);const s=D[i];$("[data-cas]").textContent=nf((otacek+f/48)/5/s.n*1000,1)+" ms"}
+function text(){const s=D[i];el.querySelectorAll("[data-stav]").forEach((b,k)=>b.setAttribute("aria-pressed",k===i));$("[data-tah]").textContent=nf(s.T[0],1)+" N";$("[data-tahm]").textContent=nf(s.T[1],1)+" N";$("[data-mom]").textContent=nf(s.Q[0],2)+" N·m";$("[data-momm]").textContent=nf(s.Q[1],2)+" N·m";$("[data-uc]").textContent=nf(s.e[0],1)+(cs?" %":"%");$("[data-ucm]").textContent=nf(s.e[1],1)+(cs?" %":"%");play.textContent=run?(cs?"Pozastavit":"Pause"):(cs?"Přehrát":"Play");kresli()}
+/* jedna smyčka = pětina otáčky */
+function loop(t){id=0;if(!run||!seen||document.hidden)return;const o=F[i]&&F[i].o;if(o){f+=Math.max(0,Math.min(.1,(t-last)/1000||0))*48*5*D[i].n/zp.value;while(f>=48){f-=48;otacek++}kresli()}last=t;id=requestAnimationFrame(loop)}
+const go=()=>{if(run&&seen&&!id){last=performance.now();id=requestAnimationFrame(loop)}};
+const vyber=k=>{i=k;otacek=0;text();nacti(k).then(()=>{kresli();go()}).catch(()=>{$("[data-err]").hidden=false})};
+el.querySelectorAll("[data-stav]").forEach((b,k)=>b.onclick=()=>vyber(k));play.onclick=()=>{run=!run;text();go()};$("[data-zac]").onclick=()=>{f=0;otacek=0;kresli()};
+const u=new Image();u.onload=()=>{if(!(F[1]&&F[1].o))c.drawImage(u,0,0,cv.width,cv.height)};u.src=el.dataset.src+"2.webp";
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen){nacti(i).then(()=>{kresli();go()}).catch(()=>{$("[data-err]").hidden=false})}},{threshold:.2}).observe(cv);document.addEventListener("visibilitychange",go);text()})();

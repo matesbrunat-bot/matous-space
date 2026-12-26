@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="cs" role="img" aria-labelledby="tit"><title id="tit">Lodní šroub ve volné vodě</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" /><path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" />
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text><text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Šroub na lodi</text><path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text><text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Zkušební šroub</text><path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text><text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Výseč modelu</text><path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<path d="M40 235H459" stroke="#0877aa" stroke-width="2.2" fill="none" />
+<rect x="40" y="236" width="419" height="214" fill="#e6f3f8" stroke="none" stroke-width="0" />
+<path d="M60 170H372L392 235C392 262 372 284 340 300C318 330 286 344 250 346H60Z" stroke="#193748" stroke-width="2.2" fill="#eef2f3" />
+<path d="M60 235H392" stroke="#0877aa" stroke-width="1.6" fill="none" stroke-dasharray="7 6"/>
+<path d="M395 246H424V366H404Z" stroke="#193748" stroke-width="2.2" fill="#dfe6e8" />
+<path d="M372 312H336" stroke="#193748" stroke-width="7" fill="none" />
+<path d="M356 306C346 282 350 262 364 254C374 268 372 290 370 306ZM356 318C346 342 350 362 364 370C374 356 372 334 370 318Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" />
+<path d="M346 304H374V320H346C338 318 338 306 346 304Z" stroke="#193748" stroke-width="2" fill="#cfd9dc" />
+<text x="200" y="140" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">Záď lodi</text>
+<path d="M200 148V166" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="300" y="415" fill="#b2552d" font-size="21" font-weight="400" text-anchor="middle">Šroub</text>
+<path d="M330 396L352 366" stroke="#b2552d" stroke-width="1.7" fill="none" />
+<text x="424" y="205" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">Kormidlo</text>
+<path d="M418 212V242" stroke="#193748" stroke-width="1.7" fill="none" />
+<path d="M150 395H70" stroke="#193748" stroke-width="3.4" fill="none" marker-end="url(#m193748)"/>
+<text x="120" y="428" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">plavba</text>
+<text x="250" y="498" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">Šroub žene vodu dozadu</text>
+<text x="250" y="528" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">a loď tlačí dopředu.</text>
+<rect x="540" y="120" width="419" height="330" fill="#e6f3f8" stroke="none" stroke-width="0" />
+<path d="M717.5 270.0H840.0V300.0H717.5Z" stroke="#193748" stroke-width="2" fill="#dfe6e8" /><path d="M662.5 260.0H717.5L745.0 270.0V300.0L717.5 310.0H662.5C612.5 306.25 597.5 292.5 597.5 285C597.5 277.5 612.5 263.75 662.5 260.0Z" stroke="#193748" stroke-width="2.2" fill="#cfd9dc" /><path d="M672.5 261.25C647.5 227.5 662.5 192.5 702.5 180.0C715.0 207.5 710.0 235.0 706.25 261.25Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" /><path d="M672.5 308.75C647.5 342.5 662.5 377.5 702.5 390.0C715.0 362.5 710.0 335.0 706.25 308.75Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" /><path d="M675.0 300.0C657.5 280.0 672.5 257.5 695.0 247.5C710.0 265.0 707.5 287.5 702.5 300.0Z" stroke="#b2552d" stroke-width="2.2" fill="#fbf1ea" />
+<path d="M840 270H944V300H840Z" stroke="#193748" stroke-width="2.2" fill="#dfe6e8" />
+<rect x="880" y="120" width="34" height="150" fill="#dfe6e8" stroke="#193748" stroke-width="2.2" />
+<path d="M552 170h52" stroke="#0877aa" stroke-width="2.6" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M552 230h52" stroke="#0877aa" stroke-width="2.6" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M552 340h52" stroke="#0877aa" stroke-width="2.6" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M552 400h52" stroke="#0877aa" stroke-width="2.6" fill="none" marker-end="url(#m0877aa)"/>
+<text x="700" y="152" fill="#b2552d" font-size="20" font-weight="400" text-anchor="middle">List</text>
+<path d="M700 160V180" stroke="#b2552d" stroke-width="1.7" fill="none" />
+<text x="610" y="440" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Čepička</text>
+<path d="M612 422L622 300" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="800" y="360" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Hřídel</text>
+<path d="M800 342V304" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="812" y="195" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">Siloměr</text>
+<path d="M850 204L892 270" stroke="#193748" stroke-width="1.7" fill="none" />
+<text x="750" y="498" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">Voda přitéká ze strany čepičky,</text>
+<text x="750" y="528" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">měří se tah a moment.</text>
+<circle cx="1250" cy="310" r="178" fill="#e6f3f8" fill-opacity=".45" stroke="#b1c6cb" stroke-width="1.6"/>
+<path d="M1250 310L1145.4 166.0A178 178 0 0 1 1354.6 166.0Z" stroke="#00797d" stroke-width="3" fill="#d8eeee" stroke-dasharray="9 6"/>
+<path d="M1239.02 275.84000000000003C1196.32 239.24 1208.52 190.44 1274.4 190.44C1286.6 195.32 1259.76 236.8 1265.86 278.28Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" transform="rotate(0 1250 310)" opacity="1"/><path d="M1239.02 275.84000000000003C1196.32 239.24 1208.52 190.44 1274.4 190.44C1286.6 195.32 1259.76 236.8 1265.86 278.28Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" transform="rotate(72 1250 310)" opacity="0.28"/><path d="M1239.02 275.84000000000003C1196.32 239.24 1208.52 190.44 1274.4 190.44C1286.6 195.32 1259.76 236.8 1265.86 278.28Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" transform="rotate(144 1250 310)" opacity="0.28"/><path d="M1239.02 275.84000000000003C1196.32 239.24 1208.52 190.44 1274.4 190.44C1286.6 195.32 1259.76 236.8 1265.86 278.28Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" transform="rotate(216 1250 310)" opacity="0.28"/><path d="M1239.02 275.84000000000003C1196.32 239.24 1208.52 190.44 1274.4 190.44C1286.6 195.32 1259.76 236.8 1265.86 278.28Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" transform="rotate(288 1250 310)" opacity="0.28"/><circle cx="1250" cy="310" r="36.6" fill="#cfd9dc" stroke="#193748" stroke-width="2.2"/>
+<text x="1395" y="170" fill="#00797d" font-size="24" font-weight="700" text-anchor="middle">72°</text>
+<path d="M1120 330A130 130 0 0 0 1150 395" stroke="#193748" stroke-width="2.4" fill="none" marker-end="url(#m193748)"/>
+<text x="1095" y="300" fill="#193748" font-size="22" font-weight="600" text-anchor="middle">n</text>
+<path d="M1131 440H1369" stroke="#193748" stroke-width="1.7" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="1250" y="468" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">průměr 250 mm</text>
+<text x="1250" y="512" fill="#193748" font-size="21" font-weight="400" text-anchor="middle">Počítám jeden list z pěti.</text></g></svg>
