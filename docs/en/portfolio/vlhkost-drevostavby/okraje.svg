@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="628" viewBox="0 0 1440 628" lang="en" role="img" aria-labelledby="tit"><title id="tit">Boundary conditions of the wall</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1440" height="628" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><text x="34" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">01</text><text x="89" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Experiment · wall between two spaces</text><path d="M34 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" /><path d="M34 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<text x="754" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">02</text><text x="809" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Model · vertical section</text><path d="M754 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" /><path d="M754 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="236" y="112.0" width="181.46" height="9.719999999999999" fill="#c9a06c" stroke="#193748" stroke-width="1.8" />
+<rect x="236" y="528.88" width="181.46" height="9.719999999999999" fill="#c9a06c" stroke="#193748" stroke-width="1.8" />
+<rect x="236" y="121.72" width="11.18" height="407.15999999999997" fill="#e4e9eb" stroke="#193748" stroke-width="1.8" />
+<rect x="395.96000000000004" y="121.72" width="21.5" height="407.15999999999997" fill="#d9b98a" stroke="#193748" stroke-width="1.8" />
+<rect x="247.18" y="121.72" width="148.78" height="195.12" fill="#fbf1cf" stroke="#193748" stroke-width="1.8" />
+<path d="M251 134q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 156q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 178q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 200q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 222q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 244q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 266q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 288q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" />
+<rect x="247.18" y="333.76" width="148.78" height="195.12" fill="#fbf1cf" stroke="#193748" stroke-width="1.8" />
+<path d="M251 346q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 368q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 390q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 412q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 434q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 456q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 478q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" /><path d="M251 500q17.6 -14 35.2 0t35.2 0t35.2 0t35.2 0" stroke="#d3b863" stroke-width="1.3" fill="none" />
+<rect x="247.18" y="316.84000000000003" width="148.78" height="16.919999999999998" fill="#e8c79a" stroke="#193748" stroke-width="1.8" />
+<path d="M247.18 316.84000000000003L395.96000000000004 333.76M395.96000000000004 316.84000000000003L247.18 333.76" stroke="#193748" stroke-width="1.1" fill="none" />
+<path d="M247.18 121.72V528.88" stroke="#bc4434" stroke-width="3.8" fill="none" />
+<rect x="439.46000000000004" y="112" width="20" height="427" fill="#efe3d0" stroke="#193748" stroke-width="1.8" />
+<path d="M439.46000000000004 159h20" stroke="#193748" stroke-width="1.2" fill="none" />
+<path d="M439.46000000000004 206h20" stroke="#193748" stroke-width="1.2" fill="none" />
+<path d="M439.46000000000004 253h20" stroke="#193748" stroke-width="1.2" fill="none" />
+<path d="M439.46000000000004 300h20" stroke="#193748" stroke-width="1.2" fill="none" />
+<path d="M439.46000000000004 347h20" stroke="#193748" stroke-width="1.2" fill="none" />
+<path d="M439.46000000000004 394h20" stroke="#193748" stroke-width="1.2" fill="none" />
+<path d="M439.46000000000004 441h20" stroke="#193748" stroke-width="1.2" fill="none" />
+<path d="M439.46000000000004 488h20" stroke="#193748" stroke-width="1.2" fill="none" />
+<circle cx="258.06" cy="219.28" r="8.5" fill="#bc4434" stroke="#fff" stroke-width="2.4"/>
+<circle cx="386.8" cy="219.28" r="8.5" fill="#bc4434" stroke="#fff" stroke-width="2.4"/>
+<circle cx="386.8" cy="307.84000000000003" r="8.5" fill="#bc4434" stroke="#fff" stroke-width="2.4"/>
+<text x="120" y="262" fill="#bc4434" font-size="23" font-weight="650" text-anchor="middle">Room</text>
+<text x="120" y="292" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">18–22 °C</text>
+<text x="120" y="320" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">humidity 30–72%</text>
+<path d="M60 354H222" stroke="#bc4434" stroke-width="3.5" fill="none" marker-end="url(#mbc4434)"/>
+<text x="576" y="262" fill="#0877aa" font-size="23" font-weight="650" text-anchor="middle">Cold chamber</text>
+<text x="576" y="292" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">−8 … 15 °C</text>
+<text x="576" y="320" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">humidity 23–82%</text>
+<path d="M660 354H474" stroke="#0877aa" stroke-width="3.5" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M428 560V120" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#m0877aa)"/>
+<text x="480" y="592" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">ventilated cavity</text>
+<path d="M476 584L431 566" stroke="#0877aa" stroke-width="1.3" fill="none" />
+<text x="120" y="180" fill="#bc4434" font-size="20" font-weight="600" text-anchor="middle">Sensors inside</text>
+<path d="M178 188L251 216" stroke="#bc4434" stroke-width="1.5" fill="none" />
+<rect x="990" y="112.0" width="181.46" height="9.719999999999999" fill="#c9a06c" stroke="#193748" stroke-width="1.8" />
+<rect x="990" y="528.88" width="181.46" height="9.719999999999999" fill="#c9a06c" stroke="#193748" stroke-width="1.8" />
+<rect x="990" y="121.72" width="11.18" height="407.15999999999997" fill="#e4e9eb" stroke="#193748" stroke-width="1.8" />
+<rect x="1149.96" y="121.72" width="21.5" height="407.15999999999997" fill="#d9b98a" stroke="#193748" stroke-width="1.8" />
+<rect x="1001.18" y="121.72" width="148.78" height="195.12" fill="#fbf1cf" stroke="#193748" stroke-width="1.8" />
+<rect x="1001.18" y="333.76" width="148.78" height="195.12" fill="#fbf1cf" stroke="#193748" stroke-width="1.8" />
+<rect x="1001.18" y="316.84000000000003" width="148.78" height="16.919999999999998" fill="#e8c79a" stroke="#193748" stroke-width="1.8" />
+<path d="M1001.18 316.84000000000003L1149.96 333.76M1149.96 316.84000000000003L1001.18 333.76" stroke="#193748" stroke-width="1.1" fill="none" />
+<path d="M1001.18 121.72V528.88" stroke="#bc4434" stroke-width="3.8" fill="none" />
+<path d="M990 112.0V538.5999999999999" stroke="#bc4434" stroke-width="5" fill="none" />
+<path d="M1171.46 112.0V538.5999999999999" stroke="#0877aa" stroke-width="5" fill="none" />
+<path d="M990 112.0H1171.46M990 538.5999999999999H1171.46" stroke="#193748" stroke-width="5" fill="none" />
+<circle cx="948" cy="219.28" r="17" fill="#bc4434"/><text x="948" y="226.28" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<path d="M966 219.28H987" stroke="#bc4434" stroke-width="2" fill="none" marker-end="url(#mbc4434)"/>
+<text x="922" y="226.28" fill="#bc4434" font-size="20" font-weight="600" text-anchor="end">room</text>
+<circle cx="1213.46" cy="219.28" r="17" fill="#0877aa"/><text x="1213.46" y="226.28" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<path d="M1195.46 219.28H1174.46" stroke="#0877aa" stroke-width="2" fill="none" marker-end="url(#m0877aa)"/>
+<text x="1239.46" y="226.28" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">cavity</text>
+<circle cx="948" cy="392.8" r="17" fill="#b2552d"/><text x="948" y="399.8" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<path d="M966 392.8H1000.18" stroke="#b2552d" stroke-width="2" fill="none" />
+<text x="922" y="399.8" fill="#b2552d" font-size="20" font-weight="600" text-anchor="end">foil</text>
+<circle cx="1213.46" cy="392.8" r="17" fill="#00797d"/><text x="1213.46" y="399.8" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">D</text>
+<path d="M1195.46 392.8H1149.96" stroke="#00797d" stroke-width="2" fill="none" />
+<text x="1239.46" y="399.8" fill="#00797d" font-size="20" font-weight="600" text-anchor="start">interfaces</text>
+<circle cx="1213.46" cy="533.92" r="17" fill="#193748"/><text x="1213.46" y="540.92" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">E</text>
+<path d="M1195.46 533.92H1151.46" stroke="#193748" stroke-width="2" fill="none" />
+<text x="1239.46" y="540.92" fill="#193748" font-size="20" font-weight="600" text-anchor="start">frame edge</text>
+<text x="1075.57" y="227.0" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">upper field</text>
+<text x="1075.57" y="443.0" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">lower field</text>
+<text x="1080" y="592" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Thickness is drawn 2.4 times larger than height.</text></g></svg>

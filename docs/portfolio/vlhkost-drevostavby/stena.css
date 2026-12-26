@@ -1,0 +1,22 @@
+.vlab-fig canvas{height:clamp(26rem,46vw,38rem)}
+.vlab-fig button{white-space:nowrap}
+.vread dd small{font-size:.8em;font-weight:400;color:#b9d3db}
+.vkey .kl{display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+.vlab-fig .vkey i,.vmap .vkey i{flex:none}
+.vmap .vpic img{height:clamp(15rem,30vw,27rem)}
+.study-page .gallery.duo,.proof-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem}
+.study-page .gallery.duo{margin:1.6rem auto 0;max-width:56rem}
+.study-page .gallery.duo img{aspect-ratio:auto;height:auto;width:100%}
+.study-page .gallery-section>.vmap{margin-bottom:1.4rem}
+.study-page .result-section>p{margin:1em 0}
+.proof-duo .cmp-fig{margin:1rem 0;max-width:none}
+.proof-duo .cmp text{font-size:26px}
+.chart-legend{display:flex;gap:.5rem 1.4rem;flex-wrap:wrap;font:500 1rem/1.4 var(--sans);color:#314e55;margin:1.4rem 0 .9rem}
+.chart-legend span{display:inline-flex;align-items:center;gap:.5rem}
+.chart-legend svg{flex:none}
+.stavy{width:100%;border-collapse:collapse;font-size:.95rem;text-align:right;font-variant-numeric:tabular-nums}
+.stavy :is(th,td){padding:.45rem .7rem;border-bottom:1px solid var(--line)}
+.stavy :is(th,td):first-child{text-align:left}
+.stavy th{font-weight:600;vertical-align:bottom}
+@media(max-width:52rem){.proof-duo{grid-template-columns:1fr;gap:0}}
+@media(max-width:42rem){.vlab-fig canvas{height:44rem}.study-page .gallery.duo{gap:.7rem}.proof-duo .cmp text{font-size:32px}.stavy{font-size:.85rem}}
