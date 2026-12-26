@@ -10,7 +10,7 @@
   const $ = (id) => document.getElementById(id);
   const {L, locale, procento} = StatJazyk;
   const base = new URL('data/v1/', StatJazyk.koren);
-  const EU = 'AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK'.split(' ');
+  const EU = StatVyber.eu;
   const MIN_MEDIAN = 14; // medián EU27 kreslíme, jen když známe údaj většiny členů
   const NAMES = Object.fromEntries(('BE:Belgie|BG:Bulharsko|CZ:Česko|DK:Dánsko|EE:Estonsko|FI:Finsko|FR:Francie|HR:Chorvatsko|IE:Irsko|IT:Itálie|CY:Kypr|LT:Litva|LV:Lotyšsko|LU:Lucembursko|HU:Maďarsko|MT:Malta|DE:Německo|NL:Nizozemsko|PL:Polsko|PT:Portugalsko|AT:Rakousko|RO:Rumunsko|EL:Řecko|SK:Slovensko|SI:Slovinsko|ES:Španělsko|SE:Švédsko|IS:Island|NO:Norsko|CH:Švýcarsko|GB:Spojené království|US:USA|JP:Japonsko|CA:Kanada|AU:Austrálie|KR:Jižní Korea|MX:Mexiko|NZ:Nový Zéland|IL:Izrael|CL:Chile|CO:Kolumbie|CR:Kostarika|TR:Turecko|ZA:Jihoafrická republika|TH:Thajsko|AE:Spojené arabské emiráty|AL:Albánie|CN:Čína|ID:Indonésie|PH:Filipíny|UZ:Uzbekistán|SA:Saúdská Arábie|IN:Indie|PK:Pákistán|VN:Vietnam|MY:Malajsie|AF:Afghánistán|AO:Angola|AD:Andorra|AR:Argentina|AM:Arménie|AZ:Ázerbájdžán|BI:Burundi|BJ:Benin|BF:Burkina Faso|BD:Bangladéš|BA:Bosna a Hercegovina|BY:Bělorusko|BZ:Belize|BO:Bolívie|BR:Brazílie|BT:Bhútán|BW:Botswana|CF:Středoafrická republika|CI:Pobřeží slonoviny|CM:Kamerun|CD:Demokratická republika Kongo|CG:Konžská republika|DJ:Džibutsko|DZ:Alžírsko|EC:Ekvádor|EG:Egypt|ER:Eritrea|ET:Etiopie|GA:Gabon|GE:Gruzie|GH:Ghana|GN:Guinea|GM:Gambie|GW:Guinea-Bissau|GQ:Rovníková Guinea|GT:Guatemala|GY:Guyana|HN:Honduras|IR:Írán|IQ:Irák|JO:Jordánsko|KZ:Kazachstán|KE:Keňa|KG:Kyrgyzstán|KH:Kambodža|KW:Kuvajt|LA:Laos|LB:Libanon|LR:Libérie|LY:Libye|LI:Lichtenštejnsko|LS:Lesotho|MA:Maroko|MC:Monako|MD:Moldavsko|MK:Severní Makedonie|ML:Mali|MM:Myanmar|ME:Černá Hora|MN:Mongolsko|MZ:Mosambik|MR:Mauritánie|MW:Malawi|NA:Namibie|NE:Niger|NG:Nigérie|NI:Nikaragua|NP:Nepál|OM:Omán|PA:Panama|PE:Peru|KP:Severní Korea|PY:Paraguay|QA:Katar|RU:Rusko|RW:Rwanda|SD:Súdán|SN:Senegal|SL:Sierra Leone|SV:Salvador|SM:San Marino|SO:Somálsko|RS:Srbsko|SS:Jižní Súdán|SR:Surinam|SZ:Eswatini|SY:Sýrie|TD:Čad|TG:Togo|TJ:Tádžikistán|TM:Turkmenistán|TN:Tunisko|TZ:Tanzanie|UG:Uganda|UA:Ukrajina|UY:Uruguay|VE:Venezuela|YE:Jemen|ZM:Zambie|ZW:Zimbabwe')
     .split('|').map((pair) => pair.split(':')).map(([code, name]) => [code, StatJazyk.stat(code, name)]));
@@ -179,6 +179,8 @@
     $('pr-stat').value = s.stat;
     $('pr-porovnat').replaceChildren(new Option(L('Medián EU27', 'EU27 median'), 'eu'), new Option(L('Bez porovnání', 'No comparison'), 'nic'), ...countryOptions(file, s.stat));
     $('pr-porovnat').value = s.peer;
+    StatVyber.pripoj($('pr-stat'), L('Stát', 'Country'));
+    StatVyber.pripoj($('pr-porovnat'), L('Porovnat s', 'Compare with'));
     for (const b of box.querySelectorAll('[data-osa]')) b.setAttribute('aria-pressed', String((b.dataset.osa === 'nula') === s.zero));
   }
 

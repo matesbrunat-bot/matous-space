@@ -259,6 +259,8 @@
     const year = data.years.includes(params.get('rok')) ? params.get('rok') : '';
     el('stat').value = first.code;
     el('porovnat').value = second?.code || '';
+    StatVyber.pripoj(el('stat'), L('Stát', 'Country'));
+    StatVyber.pripoj(el('porovnat'), L('Porovnat s', 'Compare with'));
     for (const option of el('porovnat').options) option.disabled = option.value === first.code;
     el('tema').replaceChildren(...topics.map(([id, name]) => new Option(name, id)));
     if (topic) el('tema').value = topic;

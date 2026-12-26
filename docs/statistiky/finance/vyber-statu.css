@@ -1,0 +1,67 @@
+/* Výběr státu je společný pro přehled, grafy, knihu, tabulky i karty. */
+.stat-obal { position:relative; display:grid; min-width:0 }
+.pick > button.stat-otevrit, .stat-obal > button.stat-otevrit {
+  appearance:none; position:absolute; inset:0; z-index:1; margin:0; padding:0;
+  width:100%; height:100%; min-width:0; min-height:0; border:0; background:transparent; color:inherit;
+}
+button.stat-otevrit:focus-visible { outline:3px solid #e8a526; outline-offset:2px }
+button.stat-otevrit:hover:not(:disabled) { box-shadow:inset 0 0 0 2px #709ad7 }
+html:has(.stat-dialog[open]) { overflow:hidden }
+.stat-dialog {
+  width:min(50rem, calc(100% - 2rem)); max-width:none; height:min(42rem, 86vh); height:min(42rem, 86dvh);
+  max-height:none; margin:auto; padding:0; border:1px solid #9ab6de; color:#102e58;
+  background:#f4f8ff; box-shadow:0 18px 70px #05194255; font:1rem/1.35 var(--sans,system-ui);
+}
+.stat-dialog[open] { display:flex; flex-direction:column }
+.stat-dialog::backdrop { background:rgb(5 21 55 / 62%) }
+.stat-dialog button { border:1px solid transparent; background:none; color:inherit; font:inherit; text-align:left }
+.stat-dialog :focus-visible { outline:3px solid #2462ce; outline-offset:-3px }
+.stat-hlavicka {
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:.75rem;
+  padding:1rem 1.25rem 1.2rem; background:#103586; color:white;
+}
+.stat-hlavicka h2 { margin:0; color:inherit; font:400 2rem/1.1 'Instrument Serif',serif }
+.stat-hlavicka .stat-zavrit { font:1.55rem/1 system-ui; padding:0; width:2.4rem; height:2.4rem; text-align:center; border-color:#92b6ea }
+.stat-hlavicka .stat-zavrit:hover { background:#2352b7 }
+.stat-hlavicka :focus-visible { outline-color:#ecc169 }
+.stat-dotaz {
+  grid-column:1/-1; width:100%; height:2.8rem; min-width:0; border:1px solid #aec5ec;
+  background:#fff; color:#102e58; padding:0 .85rem; font:inherit; border-radius:0;
+}
+.stat-filtry, .stat-zkratky { display:flex; align-items:center; flex-wrap:wrap; gap:.32rem; padding:.75rem 1.25rem; border-bottom:1px solid #b1c9ea }
+.stat-filtry { background:#e2eeff }
+.stat-zkratky[hidden] { display:none }
+.stat-filtry button, .stat-zkratky button { padding:.42rem .64rem; font-size:.875rem; min-height:2.25rem; background:white; border-color:#9bb8df }
+.stat-pocet { margin-left:auto; font: .78rem var(--mono,monospace) }
+.stat-seznam { min-height:0; flex:1; overflow:auto; overscroll-behavior:contain; padding:0 1.25rem 1rem; scrollbar-color:#91afd7 #e1ecfd }
+.stat-seznam h3 { margin:0; position:sticky; top:0; z-index:1; color:#1546ab; background:#f4f8ff; padding:1rem 0 .45rem; font:600 1rem/1.3 var(--sans,system-ui); border-bottom:2px solid #5685ce }
+.stat-mrizka { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 .7rem }
+.stat-mrizka .stat-volba { padding:.58rem .55rem; min-height:2.7rem; font-size:.94rem; border-bottom-color:#cfdef2; overflow-wrap:anywhere; scroll-margin-top:3rem }
+.stat-volba small { display:block; font-size:.75rem; opacity:.82; margin-top:.15rem }
+.stat-dialog button.stat-volba:disabled { opacity:.55 }
+.stat-dialog :is(.stat-filtry,.stat-zkratky,.stat-mrizka) button:enabled:hover:not([aria-pressed=true],[aria-current=true]) { background:#d0e3ff; color:#092969 }
+.stat-dialog :is(button[aria-pressed=true], button[aria-current=true]) { color:white; background:#1549bf; border-color:#1549bf }
+.stat-dialog button[aria-current=true]::before { content:"✓ "; font-weight:700 }
+.stat-dialog button:is([aria-pressed=true],[aria-current=true]):focus-visible { outline-color:#ecc169 }
+@media (max-width:680px) {
+  .stat-dialog { width:100%; height:100vh; height:100dvh; border:0 }
+  .stat-hlavicka { gap:.45rem; padding:.55rem .85rem .75rem }
+  .stat-hlavicka h2 { font-size:1.7rem }
+  .stat-filtry,.stat-zkratky { padding:.5rem .85rem }
+  .stat-filtry button,.stat-zkratky button { padding:.4rem .48rem }
+  .stat-seznam { padding:0 .85rem 1rem }
+  .stat-mrizka { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 .4rem }
+  .stat-mrizka .stat-volba { min-height:2.9rem; padding:.52rem .32rem }
+}
+@media (max-width:680px) and (min-height:481px) {
+  .stat-filtry { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .stat-filtry button { padding:.3rem .1rem; text-align:center; font-size:clamp(.78rem, 3.6vw, .9rem); min-height:2.55rem }
+  .stat-pocet { margin:0; text-align:center; font-size:.72rem; line-height:1.2 }
+}
+@media (max-height:480px) {
+  .stat-dialog { height:100dvh }
+  .stat-hlavicka { grid-template-columns:1fr auto; padding:.4rem .7rem }
+  .stat-hlavicka h2,.stat-pocet { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  .stat-dotaz { grid-row:1; grid-column:1 }
+  .stat-filtry,.stat-zkratky { flex-wrap:nowrap; overflow-x:auto; padding:.35rem .7rem; white-space:nowrap; flex-shrink:0 }
+}

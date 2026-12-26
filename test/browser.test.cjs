@@ -170,7 +170,7 @@ test("statistics overview offers one signpost of six browsing modes, topic ranki
   assert.ok(await examples.locator("a").first().isVisible());
   const quick = page.locator("#rychly-start");
   await quick.waitFor({ state: "visible" });
-  const country = quick.getByLabel("Stát", { exact: true });
+  const country = quick.locator("#rychly-start-stat");
   assert.equal(await country.inputValue(), "CZ");
   const links = quick.locator("#rychly-start-odkazy a");
   const countries = () => links.evaluateAll(as => as.map(a => new URLSearchParams(new URL(a.href).hash.slice(1)).get("stat")));
@@ -178,7 +178,11 @@ test("statistics overview offers one signpost of six browsing modes, topic ranki
   assert.deepEqual(await countries(), Array(6).fill("CZ"));
   assert.ok((await links.locator("strong").allTextContents()).includes("Mapa světa"));
   const address = page.url();
-  await country.selectOption({ label: "Japonsko" });
+  await quick.getByRole("button", {name: "Stát · Česko"}).click();
+  const picker = page.getByRole("dialog", {name:"Stát"});
+  await picker.getByRole("button", {name:"Asie"}).click();
+  await picker.getByRole("button", {name:"Japonsko", exact:true}).click();
+  assert.ok(await quick.getByRole("button", {name: "Stát · Japonsko"}).isVisible());
   assert.equal(await country.inputValue(), "JP");
   assert.equal(await links.count(), 6);
   assert.deepEqual(await countries(), Array(6).fill("JP"));

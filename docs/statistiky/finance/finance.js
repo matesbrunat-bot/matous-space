@@ -1050,6 +1050,7 @@
     const pick = styled('span', 'pick');
     pick.append(select);
     el('trend-states').replaceChildren(node('span', L('Další státy', 'More countries')), pick, ...(codes.length ? [chips] : []));
+    StatVyber.pripoj(select, select.getAttribute('aria-label'));
   }
 
   function trendControls(opts, columns) {
@@ -2011,6 +2012,8 @@
     }
     el('compare-year').value = year;
     el('compare-country').value = country.code;
+    StatVyber.pripoj(el('compare-country'), L('Stát', 'Country'));
+    StatVyber.pripoj(el('compare-peer'), L('Porovnat s', 'Compare with'));
     const select = el('compare-section');
     // Členění GFSM mají jen některé státy mimo EU; nabídnou se, když je takový stát (nebo položka) zvolený.
     const gfs = [country, peer].some((c) => c?.profile === 'gfs') || section.profile === 'gfs';
@@ -3128,6 +3131,7 @@
     el('country').options[0].hidden = el('country').options[0].disabled = !inTables;
     el('year').value = year;
     el('country').value = country?.code || '';
+    StatVyber.pripoj(el('country'), L('Stát', 'Country'));
     if (inTables) {
       sectionOptions(el('section'), country);
       el('section').value = section.id;

@@ -247,7 +247,7 @@
         const v = e?.value;
         const chybi = !Number.isFinite(v);
         const trida = chybi || kruhy ? null : skala?.trida(v);
-        const barva = chybi ? platno.bezUdaje : kruhy ? M.paleta.sekvencni[0] : skala.barva(v);
+        const barva = chybi ? platno.bezUdaje : kruhy ? M.paleta.podkladKruhu : skala.barva(v);
         z.tvar.setAttribute('fill', barva);
         // podklad pod kruhy má barvu z CSS; tmavé výplně nesou bílé popisky, světlé tmavší obrys
         const jasVyplne = chybi || kruhy ? 1 : M.svetlost(barva);

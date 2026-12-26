@@ -97,6 +97,7 @@
     const remembered = window.StatNavigace?.najdiStat(countries, StatNavigace.posledniStat());
     select.value = remembered ? remembered.code : countries.some((c) => c.code === fallback) ? fallback : countries[0].code;
     const update = () => {
+      StatVyber.pripoj(select, L('Stát', 'Country'));
       const country = countries.find((c) => c.code === select.value) || countries[0];
       render(country);
       menuLinks(country);

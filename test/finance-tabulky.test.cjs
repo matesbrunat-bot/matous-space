@@ -589,9 +589,15 @@ test('red means more and blue means less in charts and maps', async (t) => {
   const cervena = (rgb) => { const [r, , b] = rgb.match(/\d+/g).map(Number); return r > b; };
   const barvy = await page.evaluate(() => {
     const G = StatGrafy, s = G.mapa.stupnice([-10, 0, 10], {typ:'spojita', stred:0});
-    return [[s.barva(10), s.barva(-10)], [G.divergentni.kladne.join(), G.divergentni.zaporne.join()]];
+    const scales = ['spojita','kvantily','intervaly','log'].map(typ =>
+      G.mapa.stupnice([1, 2, 4, 8, 16, 32, 64], {typ, tridy:5}));
+    const single = G.mapa.stupnice([4,4], {typ:'spojita'});
+    return {neutral:single.barva(4), midpoint:s.barva(0),
+      pairs:[[s.barva(10), s.barva(-10)], [G.divergentni.kladne.join(), G.divergentni.zaporne.join()],
+        ...scales.map(scale => [scale.barva(64), scale.barva(1)])]};
   });
-  for (const [vic, mene] of barvy) { assert.equal(cervena(vic), true); assert.equal(cervena(mene), false); }
+  assert.equal(barvy.neutral, barvy.midpoint);
+  for (const [vic, mene] of barvy.pairs) { assert.equal(cervena(vic), true); assert.equal(cervena(mene), false); }
 });
 
 // Mapa: Zpět zavře jen detail státu, oříznutá stupnice to přizná v legendě, evropské údaje se otevřou na Evropě.

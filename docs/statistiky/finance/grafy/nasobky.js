@@ -239,6 +239,7 @@
     const pick = G.html('span', 'pick');
     pick.append(select);
     box.append(pick);
+    StatVyber.pripoj(select, L('Přidat stát', 'Add a country'));
     return box;
   }
 

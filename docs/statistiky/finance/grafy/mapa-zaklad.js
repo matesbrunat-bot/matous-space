@@ -119,18 +119,9 @@
   //   moře --mapa-more #f4f8fd            L* 97,4
   //   nesledováno #edebe6                 L* 93,1  ΔE k moři 4,0 (odliší ji i obrys)
   //   mimo výběr #e3ded5 (teplá šedá)     L* 88,6  ΔE k moři 7,8, k nesledovanému 3,9
-  //   sekvenční světlý konec #bcd0ee      L* 82,9  kontrast k moři 1,47:1 (dřív 1,14:1), ΔE 13,1;
-  //                                       ΔE k „mimo výběr“ 8,6
-  //   sekvenční tmavý konec #123e97       L* 28,9  kontrast k moři 9,1:1
-  //   divergentní střed #cbcdd1 (neutrál) L* 82,4  ΔE k moři 13,0, k „mimo výběr“ 6,6
-  //   divergentní póly #123e97 (méně) / #9b2a2a (více): modrá–červená, stejně jako v grafech (barvy.css)
-  //   validate_palette.js --ordinal --surface #f4f8fd (rampy po smíchání v OKLab):
-  //     sekvenční 5 tříd #bcd0ee,#8fabd9,#6587c4,#3b63ae,#123e97: monotónní L PASS, kroky ΔL ≥ 0,06 PASS,
-  //       jeden odstín (rozptyl 4°) PASS; modré rameno divergentní stupnice obdobně (2°).
-  //     světlý konec 1,47:1 vůči moři: FAIL proti prahu 2:1 validátoru – vědomá volba (L* 82–85):
-  //       nízké hodnoty mají zůstat světlé; od moře je odděluje ΔE 13 a obrys --mapa-hranice-svetla.
+  //   modrá #123e97 (méně), neutrální #cbcdd1 a červená #9b2a2a (více).
   const paleta = {
-    sekvencni:['#bcd0ee', '#123e97'],
+    podkladKruhu:'#bcd0ee',
     divergentni:{zaporne:'#123e97', stred:'#cbcdd1', kladne:'#9b2a2a'}
   };
 
@@ -249,16 +240,18 @@
     const c = stred != null && stred > min && stred < max ? stred : null;
     const fmin = f(min), fmax = f(max), fc = c == null ? null : f(c);
     const {zaporne, stred:sedy, kladne} = paleta.divergentni;
-    const [svetla, tmava] = paleta.sekvencni;
-    const otoc = (t) => obracene ? (c != null ? -t : 1 - t) : t;
-    // t v [0,1] (sekvenční) nebo [−1,1] (divergentní), počítáno v (případně logaritmickém) prostoru f
+    // Bez referenční hodnoty je neutrální barva v polovině zobrazené škály.
+    // Nejde o statistický údaj, proto se v legendě nevydává za medián.
     const poloha = (v) => {
       const x = f(v);
       if (c != null) return x < fc ? -(fc - x) / (fc - fmin) : (x - fc) / ((fmax - fc) || 1);
-      return fmax === fmin ? .65 : (x - fmin) / (fmax - fmin);
+      return fmax === fmin ? 0 : 2 * (x - fmin) / (fmax - fmin) - 1;
     };
-    const barvaT = (t) => c != null ? (t < 0 ? mixOklab(sedy, zaporne, -t) : mixOklab(sedy, kladne, t)) : mixOklab(svetla, tmava, t);
-    const spojita = (v) => barvaT(otoc(poloha(v)));
+    function barvaT(t) {
+      if (obracene) t = -t;
+      return mixOklab(sedy, t < 0 ? zaporne : kladne, Math.abs(t));
+    }
+    const spojita = (v) => barvaT(poloha(v));
     const podil = (v) => fmax === fmin ? .5 : Math.max(0, Math.min(1, (f(v) - fmin) / (fmax - fmin)));
     const zPodilu = (p) => zf(fmin + p * (fmax - fmin));
     // značky pruhu: kraje a prostředek, pokud by se u kraje nepřekryl s jeho popiskem
@@ -291,11 +284,11 @@
     const ramenoNad = typ === 'intervaly' ? Math.max(pod.length, nad.length) : nad.length;
     seznam.forEach((t, i) => {
       let tt;
-      if (c == null) tt = seznam.length === 1 ? .65 : i / (seznam.length - 1);
+      if (c == null) tt = seznam.length === 1 ? 0 : 2 * i / (seznam.length - 1) - 1;
       else if (pod.includes(t)) tt = -(pod.length - pod.indexOf(t)) / ramenoPod;
       else if (nad.includes(t)) tt = (nad.indexOf(t) + 1) / ramenoNad;
       else tt = 0;
-      t.barva = barvaT(otoc(tt));
+      t.barva = barvaT(tt);
     });
     const trida = (v) => {
       if (!Number.isFinite(v)) return null;

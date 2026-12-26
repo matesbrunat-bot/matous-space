@@ -106,6 +106,7 @@
     sel.onchange = () => { if (sel.value) location.hash = href({'traj-staty':[...dalsi, sel.value].join(',')}); };
     pick.append(sel);
     vyberDalsiho.append(L('Přidat stát ', 'Add a country '), pick);
+    StatVyber.pripoj(sel, L('Přidat stát', 'Add a country'));
     const prohodit = G.html('button', 'traj-prohodit', L('⇄ Prohodit osy', '⇄ Swap axes'));
     prohodit.type = 'button';
     prohodit.title = L('Na vodorovnou osu dát ' + yMetric.name + ', na svislou ' + item.name, 'Put ' + yMetric.name + ' on the horizontal axis and ' + item.name + ' on the vertical axis');

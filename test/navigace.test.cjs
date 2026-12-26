@@ -111,3 +111,74 @@ test('back, reload and other pages keep the state, indicator and place on the pa
   await page.goBack();
   await page.waitForFunction(() => Math.abs(scrollY - 900) < 3);
 });
+
+test('country picker groups all countries, filters EU27 and accepts names without accents on a phone', async (t) => {
+  const page = await readerPage(t, 320);
+  await page.goto(base);
+  const trigger = page.locator('#rychly-start-stat-vyber');
+  await trigger.click();
+  const dialog = page.locator('.stat-dialog[open]');
+  assert.equal(await dialog.locator('.stat-mrizka button').count(), 156);
+  assert.deepEqual(await dialog.locator('h3').allTextContents(), ['Evropa','Asie','Afrika','Amerika','Oceánie']);
+  assert.ok(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth));
+  await dialog.getByRole('button',{name:'EU27'}).click();
+  assert.equal(await dialog.locator('.stat-mrizka button').count(), 27);
+  const input = dialog.locator('input');
+  await input.fill('nemecko');
+  await input.press('Enter');
+  assert.equal(await page.locator('#rychly-start-stat').inputValue(), 'DE');
+  assert.match(await page.locator('#cards-link').getAttribute('href'), /stat=DE/);
+  await trigger.click();
+  await dialog.getByRole('button',{name:'Asie'}).click();
+  await dialog.getByRole('button',{name:'Indie',exact:true}).click();
+  assert.equal(await page.locator('#rychly-start-stat').inputValue(), 'IN');
+  await trigger.focus();
+  await page.keyboard.press('j');
+  await input.press('Escape');
+  assert.equal(await dialog.count(), 0);
+  assert.equal(await page.locator('#rychly-start-stat').inputValue(), 'IN');
+});
+
+test('country picker preserves the reference, budget coverage and the English comparison restrictions', async (t) => {
+  const page = await readerPage(t);
+  await page.goto(base + 'finance/#zobrazeni=kniha&stat=CZ');
+  await page.locator('#country-vyber').click();
+  const dialog = page.locator('.stat-dialog[open]');
+  assert.ok(await dialog.getByText('S rozpisem položek').count());
+  await dialog.locator('input').fill('JP');
+  await dialog.locator('input').press('Enter');
+  await page.waitForFunction(() => location.hash.includes('stat=JP'));
+  await page.goto(new URL('/en/statistiky/finance/#zobrazeni=vyvoj&stat=DE&porovnat=IN',base).href);
+  await page.locator('#compare-peer-vyber').click();
+  assert.ok(await dialog.getByRole('button',{name:'Germany',exact:true}).isDisabled());
+  await dialog.locator('.stat-zkratky button').click();
+  await page.waitForFunction(() => !location.hash.includes('porovnat='));
+  await page.locator('#compare-country-vyber').click();
+  await dialog.locator('input').fill('India');
+  await dialog.locator('input').press('Enter');
+  await page.waitForFunction(() => location.hash.includes('stat=IN'));
+});
+
+test('country picker keeps the card, table and extra time series options', async (t) => {
+  const page = await readerPage(t, 390);
+  const dialog = page.locator('.stat-dialog[open]');
+  const pick = async (trigger, code) => {
+    await page.locator(trigger).click();
+    const search = dialog.locator('input');
+    await search.fill(code);
+    await search.press('Enter');
+  };
+  await page.goto(base + 'staty/#stat=CZ&tema=demografie');
+  await pick('#porovnat-vyber', 'BR');
+  await page.waitForFunction(() => location.hash.includes('porovnat=BR'));
+  await page.locator('#porovnat-vyber').click();
+  await dialog.getByText('Samostatná karta').click();
+  await page.waitForFunction(() => !location.hash.includes('porovnat='));
+  await page.goto(base + 'finance/#zobrazeni=tabulky&stat=CZ');
+  await page.locator('#country-vyber').click();
+  await dialog.getByText('Všechny státy').click();
+  await page.locator('#summary-body tr td').first().waitFor();
+  await page.goto(base + 'finance/#zobrazeni=vyvoj&stat=CZ&porovnat=DE');
+  await pick('#trend-states .stat-otevrit', 'FR');
+  await page.waitForFunction(() => location.hash.includes('cas-staty=FR'));
+});

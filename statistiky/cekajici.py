@@ -1,10 +1,7 @@
-"""Čekající ukazatele Eurostatu: mzdy, ceny bydlení a důchody.
+"""Doplňkové ukazatele Eurostatu pro mzdy, ceny bydlení a důchody.
 
-Řady zatím nejsou v datech, protože při přípravě (prosinec 2026) nebyl Eurostat ze sandboxu dostupný.
-Denní import je zkusí stáhnout. Ukazatel se do katalogu zapne sám, až když zdroj vrátí ověřená data
-alespoň za MIN_COUNTRIES států. Když stažení nebo kontrola selže, import vypíše varování a pokračuje.
-Ukazatel, který už předchozí export měl, si ponechá svá předchozí data (zaloha.py). Nový ukazatel zůstane
-vypnutý. Ostatní data tím nejsou dotčena.
+Všechny tři řady jsou v katalogu. Import ověřuje pokrytí alespoň MIN_COUNTRIES zemí.
+Při výpadku zdroje použije poslední ověřené hodnoty dané řady.
 
 Řádky mají stejný tvar jako ukazatele_katalog.CATALOG a navíc téma, dotaz a převod hodnoty.
 """
@@ -82,7 +79,7 @@ def series(row, geos, read):
 
 
 def pending_indicators(sources, geos, read, previous=None):
-    """Stáhne čekající řady. Vrátí (buňky, zapnuté řádky katalogu podle témat). Chyba zdroje import nezastaví.
+    """Stáhne doplňkové řady. Vrátí (buňky, zapnuté řádky katalogu podle témat). Chyba zdroje import nezastaví.
     Řada, kterou už předchozí export (zaloha.Previous) zveřejnil, si při chybě ponechá svá předchozí data."""
     cells, enabled = [], {}
     for row in PENDING:
