@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafbf8">
+  <title>Rezonance lopatky ponořené ve vodě · matous.space</title>
+  <meta name="description" content="Voda sníží rezonance hliníkové lopatky o 40 až 52 %. Můj model pokles vystihl a tři frekvence ve vodě určil s odchylkou do 6,4 % od měření.">
+  <link rel="alternate" hreflang="cs" href="https://matous.space/portfolio/ponorena-lopatka/">
+  <link rel="alternate" hreflang="en" href="https://matous.space/en/portfolio/ponorena-lopatka/">
+  <link rel="alternate" hreflang="x-default" href="https://matous.space/portfolio/ponorena-lopatka/">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Rezonance lopatky ponořené ve vodě">
+  <meta property="og:description" content="Voda sníží rezonance hliníkové lopatky o 40 až 52 %. Můj model pokles vystihl a tři frekvence ve vodě určil s odchylkou do 6,4 % od měření.">
+  <meta property="og:image" content="https://matous.space/portfolio/ponorena-lopatka/vysledkova-karta.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lopatka kmitající ve vodním tunelu s tlakem v okolní vodě.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../assets/sekce.css?v=10">
+  <link rel="stylesheet" href="../bifurkace/studie.css">
+  <link rel="stylesheet" href="../../assets/site-menu.css?v=3">
+  <script src="../../assets/site-menu.js?v=5" defer></script>
+  <link rel="stylesheet" href="../kontext.css?v=6">
+  <link rel="stylesheet" href="../papirensky-valec/valec.css">
+  <link rel="stylesheet" href="lopatka.css">
+</head>
+<body class="laboratory study-page">
+  <a class="skip" href="#obsah">Přejít na obsah</a>
+  <div class="shell">
+    <header class="section-bar">
+      <a class="site-logo" href="../../index.html" data-sekce="portfolio" aria-label="matous.space – rozcestník"><span>matous<span class="tecka">.</span>space</span></a>
+      <nav class="lang-switch" aria-label="Jazyk">
+        <a href="./" lang="cs" hreflang="cs" aria-current="page">CZ</a>
+        <a href="../../en/portfolio/ponorena-lopatka/" lang="en" hreflang="en">EN</a>
+      </nav>
+    </header>
+    <main id="obsah">
+      <header class="hero-full">
+        <p class="trail"><a href="../index.html#validace">Portfolio</a><span aria-hidden="true">/</span>Validace · Mechanika a akustika</p>
+        <h1>Rezonance lopatky ponořené ve vodě</h1>
+  <p class="context-intro" id="vyuziti">Lopatka vodní turbíny se za provozu chvěje. Když ji voda rozkmitá na její vlastní frekvenci, kmity zesílí a kov se může únavou zlomit. Konstruktér proto potřebuje rezonance znát předem. Změřit je na vzduchu nestačí, protože ve vodě jsou mnohem níž.</p>
+  <p class="context-intro">Lopatka totiž při každém kmitu rozhýbe i okolní vodu, jako by na sobě nesla závaží. Simuluji hliníkovou lopatku dlouhou 150&nbsp;mm, na jednom konci upevněnou ve stěně vodního tunelu, nejdřív ve vzduchu a potom celou ve stojaté vodě.</p>
+  <a class="context-art" href="kontext.svg" title="Otevřít celý nákres"><span><img src="kontext.svg" width="1500" height="568" fetchpriority="high" alt="Oběžné kolo vodní turbíny, lopatka upevněná ve stěně zkušebního tunelu a model lopatky obklopené vodou."></span>
+<span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span>
+<span aria-hidden="true"><img src="kontext.svg" width="1500" height="568" alt=""></span></a>
+  <div class="context-question">
+    <h2>Vliv okolní vody</h2>
+    <div>
+      <p>Lopatka, uložení i materiál zůstávají stejné, měním jen vzduch za vodu. Sleduji, o kolik klesnou frekvence tří základních tvarů kmitu. Výsledek porovnávám s měřením ve vodním tunelu školy EPFL v Lausanne.</p>
+      <a href="#dukaz">Jak vyšlo srovnání s měřením <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+  <figure class="vlab-fig" id="kmity" data-lang="cs" data-src="pole.bin" data-tvary="[[278.1, 270.2, 132.2, 130.2, 25.6], [984.8, 1018.6, 600.8, 614.8, 159.1], [1680.0, 1671.0, 942.6, 886.0, 598.1]]">
+    <div class="vbar"><div role="group" aria-label="Tvar kmitu"><button data-mode="0" aria-pressed="true">1. ohyb</button><button data-mode="1" aria-pressed="false">Krut</button><button data-mode="2" aria-pressed="false">2. ohyb</button></div><span>Čas <b data-t>0 ms</b></span></div>
+    <div class="dva" aria-hidden="true"><span>Ve vzduchu</span><span>Ve vodě</span></div>
+    <canvas class="v3d" tabindex="0" role="img" aria-label="Dvě stejné lopatky v tunelu, jedna ve vzduchu a druhá ve vodě s řezem tlakového pole. Pohled se otáčí tažením nebo šipkami."></canvas>
+    <p data-err hidden>Prostorový model se v tomto prohlížeči nepodařilo zobrazit. Tlak ve vodě je na obrázcích níže.</p>
+    <div class="vkey"><span>Výchylka vůči největší (bezrozměrná)</span><b>0<i></i>1</b></div>
+    <div class="vkey"><span>Tlak ve vodě při největší výchylce 1&nbsp;mm (kPa)</span><b>−<span data-pmax></span><i class="tlak"></i>+<span data-pmax2></span></b></div>
+    <dl class="vread"><div><dt>Frekvence ve vzduchu</dt><dd><span data-fa></span><small>měření <span data-ma></span></small></dd></div><div><dt>Frekvence ve vodě</dt><dd><span data-fw></span><small>měření <span data-mw></span></small></dd></div><div><dt>Pokles vlivem vody</dt><dd><span data-pc></span><small>měření <span data-pm></span></small></dd></div></dl>
+    <label class="vslide"><span>Řez vodou, vzdálenost od upevnění <output data-rezv></output></span><input data-rez type="range" min="0" max="7" value="5" step="1" aria-label="Poloha řezu vodou"></label>
+    <div class="vbar"><div><button data-play>Pozastavit</button><button data-zac>Od začátku</button></div><label>Zpomalení <select><option value="100">100×</option><option value="200" selected>200×</option><option value="500">500×</option><option value="1000">1&nbsp;000×</option><option value="2000">2&nbsp;000×</option></select></label></div>
+    <noscript>Pro animaci zapni JavaScript. Tlak ve vodě je i na obrázcích níže.</noscript>
+  </figure>
+  <p class="caption">Obě lopatky začínají ve stejném okamžiku a běží stejně zpomaleně. Sleduj, jak se ta ve vodě opožďuje. Tvar, frekvence i tlak pocházejí z výpočtu, velikost výchylky jsem zvolil volně a pro názornost ji zvětšil. Tlak ve vzduchu je víc než stokrát menší, proto ho nekreslím. Z tunelu je vidět jen úsek kolem lopatky.</p>
+      </header>
+      <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
+        <h2 id="galerie-nadpis" class="flow-heading">Tlak ve vodě kolem lopatky</h2>
+        <div class="gallery">
+          <figure><img src="tlak-1.webp" width="900" height="720" loading="lazy" alt="Tlak v řezu tunelem kolem lopatky, tvar: 1. ohyb."><figcaption><strong>1. ohyb, 132&nbsp;Hz.</strong> Lopatka dorazila do horní polohy a brzdí. Rozjetá voda jde dál, nad lopatkou proto vzniká podtlak a pod ní přetlak. Rozsah stupnice ±25&nbsp;kPa, řez 132&nbsp;mm od upevnění.</figcaption></figure>
+          <figure><img src="tlak-2.webp" width="900" height="720" loading="lazy" alt="Tlak v řezu tunelem kolem lopatky, tvar: Krut."><figcaption><strong>Krut, 601&nbsp;Hz.</strong> Náběžná a odtoková hrana jdou proti sobě. Voda přetéká jen kolem poloviny profilu, a tak lopatku zpomalí nejméně. Rozsah stupnice ±159&nbsp;kPa, řez 132&nbsp;mm od upevnění.</figcaption></figure>
+          <figure><img src="tlak-3.webp" width="900" height="720" loading="lazy" alt="Tlak v řezu tunelem kolem lopatky, tvar: 2. ohyb."><figcaption><strong>2. ohyb, 943&nbsp;Hz.</strong> Konec lopatky jde proti jejímu středu. V polovině délky má proto tlak opačné znaménko než u špičky. Rozsah stupnice ±563&nbsp;kPa, řez 75&nbsp;mm od upevnění.</figcaption></figure>
+        </div>
+        <div class="stup"><span>Podtlak</span><i></i><span>Přetlak</span><span>(kPa při největší výchylce lopatky 1&nbsp;mm)</span></div>
+        <p class="caption">Příčný řez tunelem s celou výškou 150&nbsp;mm. Každý tvar má vlastní rozsah stupnice, protože tlak roste s druhou mocninou frekvence. Výchylka profilu je zvětšená a pole se v kresbě posouvá s ním. Čárkovaně je klidová poloha.</p>
+      </section>
+      <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
+        <div class="section-heading">
+          <h2 id="dukaz-nadpis">Srovnání s měřením</h2>
+          <p>Model vystihl, že voda srazí první ohyb zhruba na polovinu a krut zasáhne nejméně. Frekvence ve vodě se od měření liší o <strong>+1,6, −2,3 a +6,4&nbsp;%</strong>. Předem jsem si dal mez 10&nbsp;% pro každý tvar.</p>
+        </div>
+        <div class="text-band"><p>Měření provedli O.&nbsp;De&nbsp;La&nbsp;Torre a kolegové. Do hliníkové lopatky zapustili dvě tenké piezoelektrické destičky. Jedna ji rozkmitala tónem s plynule rostoucí frekvencí, druhá snímala odezvu a rezonance se projevila jejím maximem. Nejdřív měřili v prázdném tunelu, potom v tunelu plném stojaté vody.</p></div>
+        <figure class="cmp-fig"><div class="klic"><span><i style="background:#b2552d"></i>Měření</span><span><i style="background:#0877aa"></i>Výpočet</span></div><div class="par"><div><h3>Ve vzduchu</h3><svg class="cmp" viewBox="0 0 1000 514" role="img" aria-label="Naměřené a vypočtené frekvence ve vzduchu"><path d="M80 430H940" class="g"/><text x="68" y="436" text-anchor="end">0</text><path d="M80 330H940" class="g"/><text x="68" y="336" text-anchor="end">500</text><path d="M80 230H940" class="g"/><text x="68" y="236" text-anchor="end">1&#8239;000</text><path d="M80 130H940" class="g"/><text x="68" y="136" text-anchor="end">1&#8239;500</text><path d="M80 30H940" class="g"/><text x="68" y="36" text-anchor="end">2&#8239;000</text><text class="lx" x="510" y="504" text-anchor="middle">Tvar kmitu</text><text x="80" y="14">Frekvence (Hz)</text><rect x="119" y="376.0" width="100" height="54.0" fill="#b2552d"/><text x="169" y="367" text-anchor="middle" class="h">270</text><rect x="227" y="374.4" width="100" height="55.6" fill="#0877aa"/><text x="277" y="365" text-anchor="middle" class="h">278</text><text x="223" y="458" text-anchor="middle" class="x">1. ohyb</text><rect x="406" y="226.3" width="100" height="203.7" fill="#b2552d"/><text x="456" y="217" text-anchor="middle" class="h">1&#8239;019</text><rect x="514" y="233.0" width="100" height="197.0" fill="#0877aa"/><text x="564" y="224" text-anchor="middle" class="h">985</text><text class="lx" x="510" y="458" text-anchor="middle" class="x">Krut</text><rect x="693" y="95.8" width="100" height="334.2" fill="#b2552d"/><text x="743" y="87" text-anchor="middle" class="h">1&#8239;671</text><rect x="801" y="94.0" width="100" height="336.0" fill="#0877aa"/><text x="851" y="85" text-anchor="middle" class="h">1&#8239;680</text><text x="797" y="458" text-anchor="middle" class="x">2. ohyb</text></svg></div><div><h3>Ve vodě</h3><svg class="cmp" viewBox="0 0 1000 514" role="img" aria-label="Naměřené a vypočtené frekvence ve vodě"><path d="M80 430H940" class="g"/><text x="68" y="436" text-anchor="end">0</text><path d="M80 330H940" class="g"/><text x="68" y="336" text-anchor="end">500</text><path d="M80 230H940" class="g"/><text x="68" y="236" text-anchor="end">1&#8239;000</text><path d="M80 130H940" class="g"/><text x="68" y="136" text-anchor="end">1&#8239;500</text><path d="M80 30H940" class="g"/><text x="68" y="36" text-anchor="end">2&#8239;000</text><text class="lx" x="510" y="504" text-anchor="middle">Tvar kmitu</text><text x="80" y="14">Frekvence (Hz)</text><rect x="119" y="404.0" width="100" height="26.0" fill="#b2552d"/><text x="169" y="395" text-anchor="middle" class="h">130</text><rect x="227" y="403.6" width="100" height="26.4" fill="#0877aa"/><text x="277" y="395" text-anchor="middle" class="h">132</text><text x="223" y="458" text-anchor="middle" class="x">1. ohyb</text><rect x="406" y="307.0" width="100" height="123.0" fill="#b2552d"/><text x="456" y="298" text-anchor="middle" class="h">615</text><rect x="514" y="309.8" width="100" height="120.2" fill="#0877aa"/><text x="564" y="301" text-anchor="middle" class="h">601</text><text class="lx" x="510" y="458" text-anchor="middle" class="x">Krut</text><rect x="693" y="252.8" width="100" height="177.2" fill="#b2552d"/><text x="743" y="244" text-anchor="middle" class="h">886</text><rect x="801" y="241.5" width="100" height="188.5" fill="#0877aa"/><text x="851" y="232" text-anchor="middle" class="h">943</text><text x="797" y="458" text-anchor="middle" class="x">2. ohyb</text></svg></div></div><figcaption>Frekvence ve vzduchu posloužily k nastavení jediného parametru, tuhosti materiálu. Voda byla určená ke kontrole a podle ní jsem nic neupravoval.</figcaption></figure>
+        <figure class="cmp-fig"><div class="klic"><span><i style="background:#b2552d"></i>Měření</span><span><i style="background:#0877aa"></i>Výpočet</span></div><svg class="cmp" viewBox="0 0 1000 514" role="img" aria-label="Naměřený a vypočtený pokles frekvence"><path d="M80 430H940" class="g"/><text x="68" y="436" text-anchor="end">0</text><path d="M80 350H940" class="g"/><text x="68" y="356" text-anchor="end">20</text><path d="M80 270H940" class="g"/><text x="68" y="276" text-anchor="end">40</text><path d="M80 190H940" class="g"/><text x="68" y="196" text-anchor="end">60</text><path d="M80 110H940" class="g"/><text x="68" y="116" text-anchor="end">80</text><path d="M80 30H940" class="g"/><text x="68" y="36" text-anchor="end">100</text><text class="lx" x="510" y="504" text-anchor="middle">Tvar kmitu</text><text x="80" y="14">Pokles frekvence po ponoření (%)</text><rect x="119" y="222.7" width="100" height="207.3" fill="#b2552d"/><text x="169" y="214" text-anchor="middle" class="h">51,8</text><rect x="227" y="220.2" width="100" height="209.8" fill="#0877aa"/><text x="277" y="211" text-anchor="middle" class="h">52,4</text><text x="223" y="458" text-anchor="middle" class="x">1. ohyb</text><rect x="406" y="271.4" width="100" height="158.6" fill="#b2552d"/><text x="456" y="262" text-anchor="middle" class="h">39,6</text><rect x="514" y="274.0" width="100" height="156.0" fill="#0877aa"/><text x="564" y="265" text-anchor="middle" class="h">39,0</text><text class="lx" x="510" y="458" text-anchor="middle" class="x">Krut</text><rect x="693" y="242.1" width="100" height="187.9" fill="#b2552d"/><text x="743" y="233" text-anchor="middle" class="h">47,0</text><rect x="801" y="254.4" width="100" height="175.6" fill="#0877aa"/><text x="851" y="245" text-anchor="middle" class="h">43,9</text><text x="797" y="458" text-anchor="middle" class="x">2. ohyb</text></svg><figcaption>Pokles proti vzduchu téměř nezávisí na tuhosti materiálu, ukazuje proto samotný vliv vody.</figcaption></figure>
+        <p>Pokles jsem určil s rozdílem nejvýš 3,1 procentního bodu. Největší odchylka vyšla u druhého ohybu, ve vodě o 57&nbsp;Hz víc než v měření. Skutečná lopatka má pod povrchem kapsy s destičkami a epoxidem, které v modelu nahrazuje jeden průměrný materiál, a každý tvar kmitu je zatěžuje jinak.</p>
+        <details><summary>Všechny frekvence a odchylky</summary><div class="vtab" tabindex="0" role="region" aria-label="Frekvence a odchylky"><table class="result-table"><thead><tr><th>Tvar</th><th>Vzduch, měření (Hz)</th><th>Vzduch, výpočet (Hz)</th><th>Odchylka (%)</th><th>Voda, měření (Hz)</th><th>Voda, výpočet (Hz)</th><th>Odchylka (%)</th></tr></thead><tbody><tr><td>1. ohyb</td><td>270,2</td><td>278,1</td><td>+2,9</td><td>130,2</td><td>132,2</td><td>+1,6</td></tr><tr><td>Krut</td><td>1018,6</td><td>984,8</td><td>−3,3</td><td>614,8</td><td>600,8</td><td>−2,3</td></tr><tr><td>2. ohyb</td><td>1671,0</td><td>1680,0</td><td>+0,5</td><td>886,0</td><td>942,6</td><td>+6,4</td></tr></tbody></table></div></details>
+      </section>
+      <section id="postup" aria-labelledby="postup-nadpis" class="model">
+  <h2 id="postup-nadpis">Výpočetní model</h2>
+  <p>Lopatka kmitá, protože ji pružnost vrací zpět a setrvačnost nese dál. Ve vzduchu rozhoduje jen její vlastní hmotnost. Ve vodě musí při každém kmitu uhnout i okolní kapalina a její setrvačnost se přičte. Tuhost lopatky se nezmění, kmitá ale víc hmoty, a proto pomaleji.</p>
+  <p id="vztahy">Tlak ve vodě <math display="inline"><mi>p</mi></math> (Pa) počítám z vlnové rovnice <math display="inline"><msup><mo>∇</mo><mn>2</mn></msup><mi>p</mi><mo>+</mo><mfrac><mrow><msup><mi>ω</mi><mn>2</mn></msup></mrow><mrow><msup><mi>c</mi><mn>2</mn></msup></mrow></mfrac><mi>p</mi><mo>=</mo><mn>0</mn></math>, kde <math display="inline"><mi>ω</mi></math> je úhlová frekvence (rad·s⁻¹) a <math display="inline"><mi>c</mi></math> rychlost zvuku ve vodě, 1&nbsp;450&nbsp;m·s⁻¹. Na povrchu lopatky se obě tělesa ovlivňují navzájem. Zrychlující stěna budí tlak <math display="inline"><mfrac><mrow><mo>∂</mo><mi>p</mi></mrow><mrow><mo>∂</mo><mi>n</mi></mrow></mfrac><mo>=</mo><mi>ρ</mi><msup><mi>ω</mi><mn>2</mn></msup><msub><mi>u</mi><mi>n</mi></msub></math> a tlak zpětně zatěžuje lopatku. <math display="inline"><msub><mi>u</mi><mi>n</mi></msub></math> je výchylka kolmo k povrchu (m) a <math display="inline"><mi>ρ</mi></math> hustota vody, 1&nbsp;000&nbsp;kg·m⁻³.</p>
+  <p>Kolik vody se veze s lopatkou, vyjadřuje součinitel přidané hmoty <math display="inline"><msub><mi>C</mi><mi>M</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><mfrac><mrow><msub><mi>f</mi><mi>suchá</mi></msub></mrow><mrow><msub><mi>f</mi><mi>voda</mi></msub></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>1</mn></math> (bezrozměrný). U prvního ohybu mi vyšel 3,4, u krutu 1,7 a u druhého ohybu 2,2. Při prvním ohybu se tedy s lopatkou pohybuje voda, která setrvačností odpovídá víc než trojnásobku její hmotnosti. Vodu beru jako stlačitelnou, bez vazkosti a bez proudění, výchylky jako malé a tlumení vynechávám.</p>
+  <h3 id="geometrie" data-step="01">Geometrie</h3>
+  <p>Lopatka má souměrný profil NACA&nbsp;0009 s délkou 100&nbsp;mm, největší tloušťkou 9,9&nbsp;mm a uříznutou odtokovou hranou silnou 3,22&nbsp;mm. Tvar počítám z rovnic, které publikovala stejná laboratoř. Tunel je 750&nbsp;mm dlouhý a má průřez 150&nbsp;×&nbsp;150&nbsp;mm. Lopatka ho přetíná téměř celý, volný konec dělí od protější stěny mezera 0,12&nbsp;mm. Její velikost u měření uvedená není, převzal jsem ji z pozdější výpočetní studie.</p>
+  <p>Místo hliníku s destičkami a epoxidem zadávám jeden stejnorodý materiál s hustotou 2&nbsp;700&nbsp;kg·m⁻³ a Poissonovým číslem 0,30 (bezrozměrné). Výchozí modul pružnosti 54&nbsp;GPa pochází z numerické studie, není to změřená vlastnost. Je nižší než u běžného hliníku, asi 70&nbsp;GPa, protože zahrnuje oslabení kapsami. S ním vyšel první ohyb ve vzduchu o 5,1&nbsp;% výš než v měření. Podle předem zapsaného pravidla jsem proto modul jednou upravil na 51,7&nbsp;GPa a model zmrazil. Teprve potom jsem počítal vodu.</p>
+  <h3 id="okraje" data-step="02">Okrajové podmínky</h3>
+  <figure class="boundary"><a href="okraje.svg" title="Otevřít celé schéma"><span><img src="okraje.svg" width="1440" height="628" loading="lazy" alt="Řezy zkušebním tunelem s lopatkou a stejným modelem s označenými místy A až D."></span>
+<span aria-hidden="true"><img src="okraje.svg" width="1440" height="628" alt=""></span></a>
+    <figcaption>Nahoře řez po délce lopatky, dole řez po délce tunelu. Mezera u volného konce je zvětšená.</figcaption></figure>
+  <dl class="bc-map">
+<div class="bc-item"><dt><span style="--key:#bc4434">A</span>Upevnění lopatky</dt><dd><b>V pokusu</b> Kořen lopatky je pevně sevřený v boční stěně tunelu.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Fixed Constraint</strong> Celý průřez na jednom konci má nulové posunutí ve všech směrech.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#0877aa">B</span>Povrch lopatky</dt><dd><b>V pokusu</b> Voda se dotýká obou stran, odtokové hrany i volného konce.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Acoustic–Structure Boundary</strong> Zrychlení povrchu budí tlak ve vodě a tlak zatěžuje lopatku. Jinak je lopatka volná. Stejná vazba platí i pro vzduch.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#00797d">C</span>Stěny tunelu</dt><dd><b>V pokusu</b> Tlusté stěny uzavírají vodu nahoře, dole i po stranách, včetně mezery u volného konce.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Sound Hard Boundary</strong> Nulové zrychlení kapaliny kolmo ke stěně. Stěna se nehýbe a tlak odráží.</span></dd></div>
+<div class="bc-item"><dt><span style="--key:#b2552d">D</span>Konce tunelu</dt><dd><b>V pokusu</b> Měřicí úsek pokračuje dál do okruhu s vodou.</dd><dd><b>V modelu</b><span class="bc-setting"><strong>Sound Hard Boundary</strong> Také odraz, stejně jako ve výpočtu autorů měření. Volbu jsem ověřil opačnou podmínkou s nulovým tlakem.</span></dd></div>
+  </dl>
+  <h3 id="sit" data-step="03">Výpočetní síť</h3>
+  <p>Rovinnou síť trojúhelníků kolem profilu táhnu po délce lopatky. Vznikne 54&nbsp;120 hranolů s kvadratickým průběhem výchylky i tlaku. U profilu mají hranu do 3&nbsp;mm, směrem k volnému konci se vrstvy ztenčují a v mezeře leží dvě. Když jsem síť zjemnil ve všech směrech na 0,7násobek, frekvence se změnily nejvýš o 0,3&nbsp;%. Zjemnění jen u konce a obrysu je posunulo do 0,1&nbsp;%.</p>
+  <h3 id="overeni" data-step="04">Ověření výsledků</h3>
+  <p>Kinetická energie lopatky a vody se rovná energii pružné s přesností na tisícinu procenta. Lopatka ve vzduchu kmitá jen o 0,3&nbsp;% jinak než zcela suchá, vazba s okolím tedy nic nepřidává navíc. Zkrácení tunelu na 300&nbsp;mm, prodloužení na 1&nbsp;500&nbsp;mm nebo volný tlak na jeho koncích změnily výsledek nejvýš o 0,3&nbsp;%. Tvary ve vodě odpovídají tvarům suché lopatky, shoda MAC je aspoň 0,97 (bezrozměrná, 1 znamená totožný tvar).</p>
+  <p>Neznámá velikost mezery hraje malou roli. S poloviční mezerou se frekvence ve vodě změní do 0,5&nbsp;%, s dvojnásobnou do 0,9&nbsp;%. Blízké stěny tunelu vodu trochu svírají. Ve dvakrát vyšším tunelu by první ohyb kmital o 2,3&nbsp;% rychleji, ostatní tvary nejvýš o 0,8&nbsp;%. S původním modulem 54&nbsp;GPa by odchylky ve vodě byly +3,8, −0,2 a +8,7&nbsp;%, mez by tedy platila také. S modulem plného hliníku 70&nbsp;GPa by dosáhly až 24&nbsp;%.</p>
+  <p class="note"><strong>Hranice modelu.</strong> Počítám frekvence a tvary kmitu ve stojaté vodě. Velikost kmitů, vliv proudění ani bublin neurčuji. Naměřené hodnoty jsem znal předem, takže nejde o předpověď naslepo. Tvary kmitu autoři neměřili, srovnávám proto jen frekvence.</p>
+      </section>
+    </main>
+    <footer class="study-footer">
+      <p>Měření provedli O.&nbsp;De&nbsp;La&nbsp;Torre, X.&nbsp;Escaler, E.&nbsp;Egusquiza a M.&nbsp;Farhat, <cite>Journal of Fluids and Structures</cite> 39, 173–187 (2013). Rovnice profilu uvádí P.&nbsp;Ausoni v disertaci EPFL č.&nbsp;4475 (2009). Výchozí modul, hustotu a mezeru jsem převzal ze studie W.&nbsp;Wanga a kol., <cite>Energies</cite> 12, 1758 (2019). Nákresy, výpočet a zpracování pro portfolio jsem udělal sám.</p>
+      <nav aria-label="Zdroje"><a href="https://doi.org/10.1016/j.jfluidstructs.2013.01.008">Měření</a><a href="https://doi.org/10.5075/epfl-thesis-4475">Tvar profilu</a><a href="https://doi.org/10.3390/en12091758">Vlastnosti materiálu</a></nav>
+    </footer>
+  </div>
+  <script defer src="lopatka.js"></script>
+</body>
+</html>
