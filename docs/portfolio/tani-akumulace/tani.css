@@ -1,0 +1,14 @@
+.vlab-fig canvas{height:auto;aspect-ratio:2.1}
+.vlab-fig button{white-space:nowrap}
+.vread dd small{font-size:.8em;font-weight:400;color:#b9d3db}
+.vkey .kl{display:inline-flex;align-items:center;gap:.45rem}
+.mapa .vpic img{height:clamp(15rem,34vw,28rem)}
+.study-page .gallery-section>.vmap+p{margin-top:1.4rem}
+.study-page .result-section>p{margin:1em 0}
+.chart-legend{display:flex;gap:.5rem 1.4rem;flex-wrap:wrap;font:500 1rem/1.4 var(--sans);color:#314e55;margin:1.6rem auto .9rem;max-width:64rem}
+.chart-legend span{display:inline-flex;align-items:center;gap:.5rem}
+.chart-legend+.cmp-fig{margin-top:1rem}
+.stavy{width:100%;border-collapse:collapse;font-size:.95rem;text-align:right;font-variant-numeric:tabular-nums}
+.stavy :is(th,td){padding:.45rem .7rem;border-bottom:1px solid var(--line);white-space:nowrap}
+.stavy th{font-weight:600;vertical-align:bottom;white-space:normal}
+@media(max-width:42rem){.vlab-fig canvas{aspect-ratio:.62}.stavy{font-size:.85rem}.stavy :is(th,td){padding:.4rem .45rem}}

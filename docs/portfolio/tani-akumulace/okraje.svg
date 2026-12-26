@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="628" viewBox="0 0 1440 628" lang="cs" role="img" aria-labelledby="tit"><title id="tit">Okrajové podmínky tající vrstvy</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1440" height="628" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><text x="34" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">01</text><text x="89" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Pokus · nádoba v řezu</text><path d="M34 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" /><path d="M34 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<text x="754" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">02</text><text x="809" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Model · svislý sloupec</text><path d="M754 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none" /><path d="M754 73h34" stroke="#00797d" stroke-width="4" fill="none" />
+<rect x="82" y="210" width="556" height="232" fill="#f3efe4" stroke="#a99a72" stroke-width="2.2" rx="6"/>
+<rect x="118" y="226" width="484" height="164" fill="#e6c4b0" stroke="#b2552d" stroke-width="2.2" />
+<rect x="140" y="194" width="440" height="32" fill="#e6c4b0" stroke="#b2552d" stroke-width="2.2" />
+<rect x="140" y="224" width="440" height="12" fill="#c4ccd2" stroke="#193748" stroke-width="2.2" />
+<rect x="140" y="236" width="440" height="128" fill="#dcebf3" stroke="#193748" stroke-width="2.2" />
+<rect x="141" y="237" width="438" height="44" fill="#fbe3c4" stroke="none" stroke-width="0" />
+<circle cx="280" cy="256" r="5" fill="#b2552d"/>
+<circle cx="280" cy="276" r="5" fill="#b2552d"/>
+<circle cx="280" cy="296" r="5" fill="#b2552d"/>
+<circle cx="280" cy="316" r="5" fill="#b2552d"/>
+<circle cx="280" cy="336" r="5" fill="#b2552d"/>
+<circle cx="320" cy="256" r="5" fill="#b2552d"/>
+<circle cx="320" cy="276" r="5" fill="#b2552d"/>
+<circle cx="320" cy="296" r="5" fill="#b2552d"/>
+<circle cx="320" cy="316" r="5" fill="#b2552d"/>
+<circle cx="320" cy="336" r="5" fill="#b2552d"/>
+<circle cx="360" cy="256" r="5" fill="#b2552d"/>
+<circle cx="360" cy="276" r="5" fill="#b2552d"/>
+<circle cx="360" cy="296" r="5" fill="#b2552d"/>
+<circle cx="360" cy="316" r="5" fill="#b2552d"/>
+<circle cx="360" cy="336" r="5" fill="#b2552d"/>
+<circle cx="380" cy="256" r="5" fill="#b2552d"/>
+<circle cx="380" cy="276" r="5" fill="#b2552d"/>
+<circle cx="380" cy="296" r="5" fill="#b2552d"/>
+<circle cx="380" cy="316" r="5" fill="#b2552d"/>
+<circle cx="380" cy="336" r="5" fill="#b2552d"/>
+<circle cx="420" cy="256" r="5" fill="#b2552d"/>
+<circle cx="420" cy="276" r="5" fill="#b2552d"/>
+<circle cx="420" cy="296" r="5" fill="#b2552d"/>
+<circle cx="420" cy="316" r="5" fill="#b2552d"/>
+<circle cx="420" cy="336" r="5" fill="#b2552d"/>
+<circle cx="460" cy="256" r="5" fill="#b2552d"/>
+<circle cx="460" cy="276" r="5" fill="#b2552d"/>
+<circle cx="460" cy="296" r="5" fill="#b2552d"/>
+<circle cx="460" cy="316" r="5" fill="#b2552d"/>
+<circle cx="460" cy="336" r="5" fill="#b2552d"/>
+<text x="360" y="140" fill="#bc4434" font-size="21" font-weight="600" text-anchor="middle">Topná deska</text>
+<path d="M360 150V222" stroke="#bc4434" stroke-width="1.8" fill="none" marker-end="url(#mbc4434)"/>
+<text x="360" y="430" fill="#76683f" font-size="20" font-weight="600" text-anchor="middle">Izolace</text>
+<text x="198" y="266" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">kapalina</text>
+<text x="198" y="336" fill="#0877aa" font-size="19" font-weight="400" text-anchor="middle">pevná</text>
+<path d="M140 468H580" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="360" y="498" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">220 mm</text>
+<circle cx="150" cy="547" r="6" fill="#b2552d"/>
+<text x="166" y="554" fill="#b2552d" font-size="20" font-weight="400" text-anchor="start">čidla 10 až 50 mm pod deskou</text>
+<text x="360" y="596" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Teploty desky a dna zadávám, čidla předpovídám.</text>
+<rect x="1000" y="150" width="150" height="147.4" fill="#fbe3c4" stroke="none" stroke-width="0" />
+<rect x="1000" y="297.4" width="150" height="50.25" fill="#f1d9d2" stroke="none" stroke-width="0" />
+<rect x="1000" y="347.65" width="150" height="137.35" fill="#dcebf3" stroke="none" stroke-width="0" />
+<path d="M1000 150V485M1150 150V485" stroke="#00797d" stroke-width="3" fill="none" stroke-dasharray="9 7"/>
+<path d="M1000 150H1150" stroke="#bc4434" stroke-width="6" fill="none" />
+<path d="M1000 485H1150" stroke="#0877aa" stroke-width="6" fill="none" />
+<circle cx="1051.0" cy="200.0" r="6" fill="#b2552d"/><text x="1067.0" y="207.0" fill="#193748" font-size="19" font-weight="400" text-anchor="start">10 mm</text>
+<circle cx="1051.0" cy="250.0" r="6" fill="#b2552d"/><text x="1067.0" y="257.0" fill="#193748" font-size="19" font-weight="400" text-anchor="start">20 mm</text>
+<circle cx="1051.0" cy="300.0" r="6" fill="#b2552d"/><text x="1067.0" y="307.0" fill="#193748" font-size="19" font-weight="400" text-anchor="start">30 mm</text>
+<circle cx="1051.0" cy="350.0" r="6" fill="#b2552d"/><text x="1067.0" y="357.0" fill="#193748" font-size="19" font-weight="400" text-anchor="start">40 mm</text>
+<circle cx="1051.0" cy="400.0" r="6" fill="#b2552d"/><text x="1067.0" y="407.0" fill="#193748" font-size="19" font-weight="400" text-anchor="start">50 mm</text>
+<circle cx="1075.0" cy="116" r="17" fill="#bc4434"/><text x="1075.0" y="123" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<text x="1103.0" y="123" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">naměřená teplota desky</text>
+<circle cx="1075.0" cy="521" r="17" fill="#0877aa"/><text x="1075.0" y="528" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<text x="1103.0" y="528" fill="#0877aa" font-size="20" font-weight="600" text-anchor="start">naměřená teplota dna</text>
+<circle cx="968" cy="317.5" r="17" fill="#00797d"/><text x="968" y="324.5" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<circle cx="1182" cy="317.5" r="17" fill="#00797d"/><text x="1182" y="324.5" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<text x="940" y="324.5" fill="#00797d" font-size="20" font-weight="600" text-anchor="end">bez toku tepla</text>
+<path d="M1236 150V485" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="1248" y="324.5" fill="#193748" font-size="20" font-weight="400" text-anchor="start">67 mm</text>
+<text x="1080" y="596" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Teplota se mění jen s výškou a časem.</text></g></svg>

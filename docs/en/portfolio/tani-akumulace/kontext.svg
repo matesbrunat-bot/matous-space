@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="en" role="img" aria-labelledby="tit"><title id="tit">Storing heat by melting</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker><marker id="m476573" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#476573"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif"><path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" /><path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none" />
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text><text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Heat for the evening</text><path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text><text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Test container</text><path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text><text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Melting layer</text><path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none" /><path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none" />
+<path d="M120 450V270L255 165L390 270V450Z" stroke="#193748" stroke-width="2.6" fill="#f4f8f8" />
+<path d="M270 158L388 250L376 264L258 172Z" stroke="#0877aa" stroke-width="2.6" fill="#cfe4f0" />
+<circle cx="410" cy="125" r="21" fill="#fbe3c4" stroke="#bc4434" stroke-width="2.6"/>
+<path d="M440 125L451 125" stroke="#bc4434" stroke-width="2.4" fill="none" />
+<path d="M431 146L439 154" stroke="#bc4434" stroke-width="2.4" fill="none" />
+<path d="M410 155L410 166" stroke="#bc4434" stroke-width="2.4" fill="none" />
+<path d="M389 146L381 154" stroke="#bc4434" stroke-width="2.4" fill="none" />
+<path d="M380 125L369 125" stroke="#bc4434" stroke-width="2.4" fill="none" />
+<path d="M389 104L381 96" stroke="#bc4434" stroke-width="2.4" fill="none" />
+<path d="M410 95L410 84" stroke="#bc4434" stroke-width="2.4" fill="none" />
+<path d="M431 104L439 96" stroke="#bc4434" stroke-width="2.4" fill="none" />
+<path d="M330 218V330H262" stroke="#bc4434" stroke-width="3" fill="none" />
+<rect x="180" y="296" width="82" height="118" fill="#fbe3c4" stroke="#00797d" stroke-width="2.8" rx="8"/>
+<path d="M180 355H262" stroke="#00797d" stroke-width="1.6" fill="none" stroke-dasharray="6 5"/>
+<text x="221" y="438" fill="#00797d" font-size="20" font-weight="600" text-anchor="middle">Heat store</text>
+<path d="M262 392H330" stroke="#bc4434" stroke-width="3" fill="none" />
+<path d="M330 392v-14h26" stroke="#193748" stroke-width="2.4" fill="none" />
+<path d="M356 378v8" stroke="#193748" stroke-width="2.4" fill="none" />
+<path d="M356 394q-7 12 0 15q7-3 0-15Z" fill="#0877aa"/>
+<text x="96" y="228" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">Collector</text>
+<path d="M142 222H296L318 206" stroke="#0877aa" stroke-width="1.5" fill="none" />
+<text x="250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Midday heat is stored</text>
+<text x="250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">in a material that melts.</text>
+<path d="M570 236l74 -58h300l-74 58Z" stroke="#193748" stroke-width="2.2" fill="#d9dee2" />
+<path d="M870 236l74 -58v110l-74 58Z" stroke="#193748" stroke-width="2.2" fill="#eef2f3" />
+<rect x="570" y="236" width="300" height="14" fill="#c4ccd2" stroke="#193748" stroke-width="2.2" />
+<rect x="570" y="250" width="300" height="96" fill="#dcebf3" stroke="#193748" stroke-width="2.2" />
+<rect x="572" y="251" width="296" height="34" fill="#fbe3c4" stroke="none" stroke-width="0" />
+<path d="M660 222q8 -12 0 -22t0 -22" stroke="#bc4434" stroke-width="2.6" fill="none" />
+<path d="M690 222q8 -12 0 -22t0 -22" stroke="#bc4434" stroke-width="2.6" fill="none" />
+<path d="M720 222q8 -12 0 -22t0 -22" stroke="#bc4434" stroke-width="2.6" fill="none" />
+<path d="M750 222q8 -12 0 -22t0 -22" stroke="#bc4434" stroke-width="2.6" fill="none" />
+<path d="M780 222q8 -12 0 -22t0 -22" stroke="#bc4434" stroke-width="2.6" fill="none" />
+<circle cx="660" cy="264" r="4" fill="#b2552d"/>
+<circle cx="660" cy="279" r="4" fill="#b2552d"/>
+<circle cx="660" cy="294" r="4" fill="#b2552d"/>
+<circle cx="660" cy="309" r="4" fill="#b2552d"/>
+<circle cx="660" cy="324" r="4" fill="#b2552d"/>
+<circle cx="690" cy="264" r="4" fill="#b2552d"/>
+<circle cx="690" cy="279" r="4" fill="#b2552d"/>
+<circle cx="690" cy="294" r="4" fill="#b2552d"/>
+<circle cx="690" cy="309" r="4" fill="#b2552d"/>
+<circle cx="690" cy="324" r="4" fill="#b2552d"/>
+<circle cx="720" cy="264" r="4" fill="#b2552d"/>
+<circle cx="720" cy="279" r="4" fill="#b2552d"/>
+<circle cx="720" cy="294" r="4" fill="#b2552d"/>
+<circle cx="720" cy="309" r="4" fill="#b2552d"/>
+<circle cx="720" cy="324" r="4" fill="#b2552d"/>
+<circle cx="750" cy="264" r="4" fill="#b2552d"/>
+<circle cx="750" cy="279" r="4" fill="#b2552d"/>
+<circle cx="750" cy="294" r="4" fill="#b2552d"/>
+<circle cx="750" cy="309" r="4" fill="#b2552d"/>
+<circle cx="750" cy="324" r="4" fill="#b2552d"/>
+<circle cx="780" cy="264" r="4" fill="#b2552d"/>
+<circle cx="780" cy="279" r="4" fill="#b2552d"/>
+<circle cx="780" cy="294" r="4" fill="#b2552d"/>
+<circle cx="780" cy="309" r="4" fill="#b2552d"/>
+<circle cx="780" cy="324" r="4" fill="#b2552d"/>
+<text x="750" y="122" fill="#bc4434" font-size="20" font-weight="600" text-anchor="middle">Heating plate at 67 °C</text>
+<text x="720.0" y="390" fill="#b2552d" font-size="20" font-weight="600" text-anchor="middle">30 temperature sensors</text>
+<path d="M720 372V328" stroke="#b2552d" stroke-width="1.5" fill="none" />
+<path d="M570 414H870" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="720.0" y="440" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">220 mm</text>
+<text x="750" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Lauric acid, heated from above</text>
+<text x="750" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">for 28 hours.</text>
+<rect x="1070" y="136" width="250" height="16" fill="#c4ccd2" stroke="#193748" stroke-width="2.2" />
+<rect x="1070" y="152" width="250" height="110" fill="#fbe3c4" stroke="none" stroke-width="0" />
+<rect x="1070" y="262" width="250" height="52" fill="#f1d9d2" stroke="none" stroke-width="0" />
+<rect x="1070" y="314" width="250" height="96" fill="#dcebf3" stroke="none" stroke-width="0" />
+<path d="M1070 262H1320M1070 314H1320" stroke="#bc4434" stroke-width="2" fill="none" stroke-dasharray="8 6"/>
+<rect x="1070" y="152" width="250" height="258" fill="none" stroke="#193748" stroke-width="2.4" />
+<text x="1195" y="200" fill="#193748" font-size="21" font-weight="600" text-anchor="middle">Liquid</text>
+<text x="1195" y="295" fill="#bc4434" font-size="21" font-weight="600" text-anchor="middle">Melting</text>
+<text x="1195" y="384" fill="#0877aa" font-size="21" font-weight="600" text-anchor="middle">Solid</text>
+<path d="M1100 172V350" stroke="#bc4434" stroke-width="5" fill="none" marker-end="url(#mbc4434)"/>
+<text x="1096" y="438" fill="#bc4434" font-size="20" font-weight="600" text-anchor="middle">Heat</text>
+<path d="M1346 152V410" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)" marker-start="url(#m193748)"/>
+<text x="1358" y="288" fill="#193748" font-size="20" font-weight="400" text-anchor="start">67 mm</text>
+<text x="1336" y="268" fill="#193748" font-size="20" font-weight="400" text-anchor="middle"></text>
+<text x="1250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The liquid blocks the heat,</text>
+<text x="1250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">so melting slows down.</text></g></svg>
