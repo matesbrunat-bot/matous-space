@@ -2,7 +2,7 @@
   'use strict';
   const get = id => document.getElementById(id);
   const en = document.documentElement.lang === 'en';
-  const cards = [...document.querySelectorAll('.study-card')];
+  const cards = [...document.querySelectorAll('#studie .study-card')];
   const controls = [...get('filters').querySelectorAll('select')];
   const subjects = [...get('subjects').querySelectorAll('button')];
   const features = [...document.querySelectorAll('[data-feature]')];

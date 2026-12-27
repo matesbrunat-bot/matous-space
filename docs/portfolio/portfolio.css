@@ -68,7 +68,10 @@ figcaption h2 { font-size: clamp(2rem, 3vw, 3.1rem); margin: .6rem 0; text-wrap:
 figcaption p { color: #d8e6e9; font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.5; text-wrap: pretty; }
 #preview figcaption a { display: inline-block; margin-top: 1.1rem; color: #84eddf; font-weight: 600; text-decoration: none; }
 #preview figcaption a:hover, .study-card:hover strong { text-decoration: underline; text-decoration-thickness: 1px; }
-#studie { border-top: 1px solid var(--rule); padding-top: 2rem; }
+#studie, #optimalizace { border-top: 1px solid var(--rule); padding-top: 2rem; }
+#optimalizace { margin-bottom: 3.5rem; }
+#optimalizace .catalog-head { margin-bottom: .6rem; }
+.group-note { margin: 0 0 1.7rem; }
 .catalog-head, #filters { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
 .catalog-head { justify-content: space-between; margin-bottom: 1.7rem; }
 .catalog-head h2 { font-size: clamp(2.6rem, 4vw, 3.8rem); }
