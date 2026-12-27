@@ -15,7 +15,7 @@
   <meta property="og:description" content="Můj model určil tah a moment pětilistého lodního šroubu. V pásmu J 0,67 až 1,33 se od měření liší v průměru o 5,6 % u tahu a 0,8 % u momentu.">
   <meta property="og:image" content="https://matous.space/portfolio/lodni-sroub/vysledkova-karta.jpg">
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Šroub s částicemi vody a srovnání tahu s měřením.">
+  <meta property="og:image:alt" content="Schematický šroub a vypočtená rychlost vody za ním.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../assets/sekce.css?v=10">
   <link rel="stylesheet" href="../bifurkace/studie.css">
@@ -23,7 +23,7 @@
   <script src="../../assets/site-menu.js?v=5" defer></script>
   <link rel="stylesheet" href="../kontext.css?v=6">
   <link rel="stylesheet" href="../papirensky-valec/valec.css">
-  <link rel="stylesheet" href="vrtule.css">
+  <link rel="stylesheet" href="sroub.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Přejít na obsah</a>
@@ -51,26 +51,18 @@
       <a href="#dukaz">Jak vyšlo srovnání s měřením <span aria-hidden="true">↓</span></a>
     </div>
   </div>
-  <figure class="vlab-fig" id="proud" data-lang="cs" data-src="vrtule-" data-stavy='[{"n":14.981,"T":[497.819,517.02],"Q":[29.01121,29.013],"e":[45.5748211776428,47.32973286532545]},{"n":14.978,"T":[301.6631,318.74],"Q":[19.83379,19.907],"e":[64.6461416549311,68.05450544420931]},{"n":15.028,"T":[176.251,196.45],"Q":[13.50392,13.88],"e":[69.11314503044117,74.94652309605915]}]'>
-    <div class="vbar"><div role="group" aria-label="Zatížení šroubu"><button data-stav aria-pressed="false">Velké zatížení, 2,5&nbsp;m·s⁻¹</button><button data-stav aria-pressed="true">Střední zatížení, 4,0&nbsp;m·s⁻¹</button><button data-stav aria-pressed="false">Malé zatížení, 5,0&nbsp;m·s⁻¹</button></div><span>Čas <b data-cas>0 ms</b></span></div>
-    <canvas class="vrt" width="960" height="540" role="img" aria-label="Otáčející se šroub s barevně vyznačeným tlakem na listech. Částice vody přitékají zleva, u listů zrychlují a za šroubem se stáčejí."></canvas>
-    <p data-err hidden>Animaci se nepodařilo načíst. Tlak a rychlost jsou na obrázcích níže.</p>
-    <div class="vkey"><span>Rychlost částic podél osy proti rychlosti přítoku (bezrozměrná)</span><b>1<i class="rych"></i>2,2</b></div>
-    <div class="vkey"><span>Přetlak na listech (kPa)</span><b>−25<i class="tlak"></i>+25</b></div>
-    <dl class="vread"><div><dt>Tah</dt><dd><span data-tah></span><small>měření <span data-tahm></span></small></dd></div><div><dt>Moment</dt><dd><span data-mom></span><small>měření <span data-momm></span></small></dd></div><div><dt>Účinnost</dt><dd><span data-uc></span><small>měření <span data-ucm></span></small></dd></div></dl>
-    <div class="vbar"><div><button data-play>Pozastavit</button><button data-zac>Od začátku</button></div><label>Zpomalení <select><option value="100">100×</option><option value="200" selected>200×</option><option value="500">500×</option></select></label></div>
-    <noscript>Pro animaci zapni JavaScript. Tlak a rychlost jsou i na obrázcích níže.</noscript>
-  </figure>
-  <p class="caption">Přepni zatížení a sleduj částice za šroubem. Při pomalém přítoku je listy urychlí nejvíc a silně roztočí. Částice jsem nechal unášet vypočteným ustáleným polem, které se otáčí spolu s listy. Hodnoty za okrajem stupnice mají krajní barvu.</p>
+  <div id="proud">
+    <div class="stup"><span>1</span><i class=""></i><span>2,2</span><span>rychlost podél osy proti rychlosti přítoku (bezrozměrná)</span></div>
+    <div class="trojice"><figure><h3>Velké zatížení, 2,5&nbsp;m·s⁻¹</h3><img src="rychlost-1.webp" width="990" height="484" loading="lazy" alt="Rychlost vody podél osy v řezu od osy k okraji šroubu, přítok 2,5 m/s."><table><thead><tr><th></th><th scope="col">výpočet</th><th scope="col">měření</th></tr></thead><tbody><tr><th scope="row">Tah (N)</th><td>497,8</td><td>517,0</td></tr><tr><th scope="row">Moment (N·m)</th><td>29,01</td><td>29,01</td></tr><tr><th scope="row">Účinnost (%)</th><td>45,6</td><td>47,3</td></tr></tbody></table><figcaption>Za šroubem má voda v průměru 1,88násobek rychlosti přítoku.</figcaption></figure><figure><h3>Střední zatížení, 4,0&nbsp;m·s⁻¹</h3><img src="rychlost-2.webp" width="990" height="484" loading="lazy" alt="Rychlost vody podél osy v řezu od osy k okraji šroubu, přítok 4,0 m/s."><table><thead><tr><th></th><th scope="col">výpočet</th><th scope="col">měření</th></tr></thead><tbody><tr><th scope="row">Tah (N)</th><td>301,7</td><td>318,7</td></tr><tr><th scope="row">Moment (N·m)</th><td>19,83</td><td>19,91</td></tr><tr><th scope="row">Účinnost (%)</th><td>64,6</td><td>68,1</td></tr></tbody></table><figcaption>Za šroubem má voda v průměru 1,30násobek rychlosti přítoku.</figcaption></figure><figure><h3>Malé zatížení, 5,0&nbsp;m·s⁻¹</h3><img src="rychlost-3.webp" width="990" height="484" loading="lazy" alt="Rychlost vody podél osy v řezu od osy k okraji šroubu, přítok 5,0 m/s."><table><thead><tr><th></th><th scope="col">výpočet</th><th scope="col">měření</th></tr></thead><tbody><tr><th scope="row">Tah (N)</th><td>176,3</td><td>196,4</td></tr><tr><th scope="row">Moment (N·m)</th><td>13,50</td><td>13,88</td></tr><tr><th scope="row">Účinnost (%)</th><td>69,1</td><td>74,9</td></tr></tbody></table><figcaption>Za šroubem má voda v průměru 1,13násobek rychlosti přítoku.</figcaption></figure></div>
+  </div>
+  <p class="caption">Voda proudí zleva doprava, x je vzdálenost za rovinou listů a r vzdálenost od osy. Rychlost je zprůměrovaná po obvodu. Světlý obdélník zakrývá oblast listů, náboj s hřídelem je nakreslený schematicky šedě. Průměry pod řezy platí 100&nbsp;mm za listy v pásu 40 až 125&nbsp;mm od osy.</p>
       </header>
       <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
         <h2 id="galerie-nadpis" class="flow-heading">Odkud se bere tah</h2>
-        <div class="stup"><span>−25</span><i class="tlak"></i><span>+25</span><span>kPa, přetlak na listech</span></div>
-        <div class="dvojice"><figure><img src="sani.webp" width="1000" height="1000" loading="lazy" alt="Pohled na šroub zepředu, na listech převládá podtlak."><figcaption><strong>Přední strana.</strong> Listy vodu nasávají, převládá na nich podtlak. Nejsilnější je u náběžné hrany a blízko náboje.</figcaption></figure>
-        <figure><img src="tlak.webp" width="1000" height="1000" loading="lazy" alt="Pohled na šroub zezadu, na listech převládá přetlak."><figcaption><strong>Zadní strana.</strong> Listy vodu tlačí dozadu a převládá přetlak. Při rychlosti 4&nbsp;m·s⁻¹ dává rozdíl tlaků 307,5&nbsp;N, tření 5,8&nbsp;N ubírá a zbývá tah 301,7&nbsp;N.</figcaption></figure></div>
-        <div class="stup"><span>1</span><i class=""></i><span>2,2</span><span>rychlost podél osy proti rychlosti přítoku (bezrozměrná)</span></div>
-        <div class="trojice"><figure><img src="rez-1.webp" width="990" height="550" loading="lazy" alt="Rychlost vody podél osy v řezu od osy k okraji šroubu, přítok 2,5 m/s."><figcaption><strong>Velké zatížení, 2,5&nbsp;m·s⁻¹.</strong> Za šroubem má voda v průměru 1,88násobek rychlosti přítoku.</figcaption></figure><figure><img src="rez-2.webp" width="990" height="550" loading="lazy" alt="Rychlost vody podél osy v řezu od osy k okraji šroubu, přítok 4,0 m/s."><figcaption><strong>Střední zatížení, 4,0&nbsp;m·s⁻¹.</strong> Za šroubem má voda v průměru 1,30násobek rychlosti přítoku.</figcaption></figure><figure><img src="rez-3.webp" width="990" height="550" loading="lazy" alt="Rychlost vody podél osy v řezu od osy k okraji šroubu, přítok 5,0 m/s."><figcaption><strong>Malé zatížení, 5,0&nbsp;m·s⁻¹.</strong> Za šroubem má voda v průměru 1,13násobek rychlosti přítoku.</figcaption></figure></div>
-        <p class="caption">Voda proudí zleva doprava, x je vzdálenost za rovinou listů a r vzdálenost od osy. Rychlost je zprůměrovaná po obvodu, bílý obrys ukazuje prostor, kterým listy procházejí. Průměry v popiscích platí 100&nbsp;mm za listy v pásu 40 až 125&nbsp;mm od osy.</p>
+        <p>Přední strana listu vodu nasává a vzniká na ní podtlak, zadní ji tlačí dozadu a vzniká na ní přetlak. Při přítoku 4&nbsp;m·s⁻¹ dává rozdíl tlaků na všech pěti listech 307,5&nbsp;N dopředu. Tření 5,8&nbsp;N ubírá a zbývá tah 301,7&nbsp;N.</p>
+        <figure class="boundary"><a href="sily.svg" title="Otevřít celý nákres"><span><img src="sily.svg" width="1440" height="628" loading="lazy" alt="List v řezu s podtlakem vpředu a přetlakem vzadu a tři pruhy: rozdíl tlaků, tření a výsledný tah."></span>
+<span aria-hidden="true"><img src="sily.svg" width="1440" height="628" alt=""></span></a>
+          <figcaption>Schematický nákres s obecným tvarem šroubu. Délky pruhů odpovídají vypočteným silám.</figcaption></figure>
       </section>
       <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
         <div class="section-heading">
@@ -116,6 +108,5 @@
       <p><a href="https://www.sva-potsdam.de/wp-content/uploads/2016/04/SVA_report_3752.pdf">Protokol s měřením</a> · <a href="https://www.sva-potsdam.de/pptc-smp11-workshop/">Podklady šroubu VP1304</a></p>
     </footer>
   </div>
-  <script defer src="vrtule.js"></script>
 </body>
 </html>

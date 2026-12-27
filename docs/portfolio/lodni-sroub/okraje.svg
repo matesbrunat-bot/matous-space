@@ -7,7 +7,7 @@
 <path d="M424 117H352" stroke="#193748" stroke-width="3" fill="none" marker-end="url(#m193748)"/>
 <rect x="500" y="138" width="34" height="212" fill="#dfe6e8" stroke="#193748" stroke-width="2.2" />
 <path d="M400 350H590V384H400Z" stroke="#193748" stroke-width="2.2" fill="#dfe6e8" />
-<path d="M319.7 350.8H452.0V383.2H319.7Z" stroke="#193748" stroke-width="2" fill="#dfe6e8" /><path d="M260.3 340.0H319.7L349.4 350.8V383.2L319.7 394.0H260.3C206.3 389.95 190.1 375.1 190.1 367C190.1 358.9 206.3 344.05 260.3 340.0Z" stroke="#193748" stroke-width="2.2" fill="#cfd9dc" /><path d="M271.1 341.35C244.1 304.9 260.3 267.1 303.5 253.6C317.0 283.3 311.6 313.0 307.55 341.35Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" /><path d="M271.1 392.65C244.1 429.1 260.3 466.9 303.5 480.4C317.0 450.7 311.6 421.0 307.55 392.65Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" /><path d="M273.8 383.2C254.9 361.6 271.1 337.3 295.4 326.5C311.6 345.4 308.9 369.7 303.5 383.2Z" stroke="#b2552d" stroke-width="2.2" fill="#fbf1ea" />
+<path d="M319.7 350.8H452.0V383.2H319.7Z" stroke="#193748" stroke-width="2" fill="#dfe6e8" /><ellipse cx="290.0" cy="296.8" rx="17.6" ry="44.6" fill="#f6e4da" stroke="#b2552d" stroke-width="2.2" transform="rotate(-8 290.0 296.8)" /><ellipse cx="290.0" cy="437.2" rx="17.6" ry="44.6" fill="#f6e4da" stroke="#b2552d" stroke-width="2.2" transform="rotate(8 290.0 437.2)" /><path d="M257.6 337.3H322.4V396.7H257.6A29.700000000000003 29.700000000000003 0 0 1 257.6 337.3Z" stroke="#193748" stroke-width="2.2" fill="#cfd9dc" /><ellipse cx="290.0" cy="367.0" rx="10.8" ry="36.5" fill="#f6e4da" stroke="#b2552d" stroke-width="2.2" transform="rotate(16 290.0 367.0)" />
 <text x="310" y="218" fill="#0877aa" font-size="20" font-weight="400" text-anchor="middle">Hladina</text>
 <text x="290" y="520" fill="#b2552d" font-size="21" font-weight="400" text-anchor="middle">Šroub</text>
 <path d="M290 500V484" stroke="#b2552d" stroke-width="1.7" fill="none" />
@@ -19,7 +19,7 @@
 <path d="M1190 150V470" stroke="#00797d" stroke-width="4" fill="none" />
 <path d="M790 150H1190M790 470H1190" stroke="#476573" stroke-width="4" fill="none" />
 <rect x="985" y="301" width="205" height="18" fill="#dfe6e8" stroke="#193748" stroke-width="2.2" />
-<path d="M945.9 298.6H1039.0V321.4H945.9Z" stroke="#193748" stroke-width="2" fill="#dfe6e8" /><path d="M904.1 291.0H945.9L966.8 298.6V321.4L945.9 329.0H904.1C866.1 326.15 854.7 315.7 854.7 310C854.7 304.3 866.1 293.85 904.1 291.0Z" stroke="#193748" stroke-width="2.2" fill="#cfd9dc" /><path d="M911.7 291.95C892.7 266.3 904.1 239.7 934.5 230.2C944.0 251.1 940.2 272.0 937.35 291.95Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" /><path d="M911.7 328.05C892.7 353.7 904.1 380.3 934.5 389.8C944.0 368.9 940.2 348.0 937.35 328.05Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" /><path d="M913.6 321.4C900.3 306.2 911.7 289.1 928.8 281.5C940.2 294.8 938.3 311.9 934.5 321.4Z" stroke="#b2552d" stroke-width="2.2" fill="#fbf1ea" />
+<path d="M945.9 298.6H1039.0V321.4H945.9Z" stroke="#193748" stroke-width="2" fill="#dfe6e8" /><ellipse cx="925.0" cy="260.6" rx="12.3" ry="31.3" fill="#f6e4da" stroke="#b2552d" stroke-width="2.2" transform="rotate(-8 925.0 260.6)" /><ellipse cx="925.0" cy="359.4" rx="12.3" ry="31.3" fill="#f6e4da" stroke="#b2552d" stroke-width="2.2" transform="rotate(8 925.0 359.4)" /><path d="M902.2 289.1H947.8V330.9H902.2A20.9 20.9 0 0 1 902.2 289.1Z" stroke="#193748" stroke-width="2.2" fill="#cfd9dc" /><ellipse cx="925.0" cy="310.0" rx="7.6" ry="25.6" fill="#f6e4da" stroke="#b2552d" stroke-width="2.2" transform="rotate(16 925.0 310.0)" />
 <path d="M798 200h42" stroke="#0877aa" stroke-width="2.6" fill="none" marker-end="url(#m0877aa)"/>
 <path d="M798 250h42" stroke="#0877aa" stroke-width="2.6" fill="none" marker-end="url(#m0877aa)"/>
 <path d="M798 370h42" stroke="#0877aa" stroke-width="2.6" fill="none" marker-end="url(#m0877aa)"/>
@@ -35,7 +35,7 @@
 <text x="1058" y="524" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">2 m</text>
 <text x="990" y="120" fill="#193748" font-size="19" font-weight="400" text-anchor="middle">plášť 1 m od osy</text>
 <path d="M1318 400L1221.0 266.5A165 165 0 0 1 1415.0 266.5Z" stroke="#bc4434" stroke-width="3" fill="#e6f3f8" />
-<g><path d="M1309 372C1274 342 1284 302 1338 302C1348 306 1326 340 1331 374Z" stroke="#b2552d" stroke-width="2.2" fill="#f6e4da" /></g>
+<ellipse cx="1318.0" cy="339.0" rx="19.0" ry="37.0" fill="#f6e4da" stroke="#b2552d" stroke-width="2.2" transform="rotate(0 1318.0 339.0)" />
 <path d="M1300.4 375.7A30 30 0 0 1 1335.6 375.7L1318 400Z" stroke="#193748" stroke-width="2" fill="#cfd9dc" />
 <circle cx="1266.977179816602" cy="313.2786404500042" r="17" fill="#bc4434"/><text x="1266.977179816602" y="320.2786404500042" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">E</text>
 <circle cx="1371.022820183398" cy="313.2786404500042" r="17" fill="#bc4434"/><text x="1371.022820183398" y="320.2786404500042" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">E</text>

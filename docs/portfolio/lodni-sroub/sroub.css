@@ -1,8 +1,3 @@
-.vlab-fig canvas.vrt{height:auto;aspect-ratio:16/9;border-radius:.3rem}
-#proud .vkey{justify-content:space-between;margin-top:.5rem}#proud .vread{margin-top:1.4rem}
-#proud .vkey i.rych{background:linear-gradient(90deg,#2f86a6,#43b5a8,#a5d99a,#f4e3a1,#ffb35c,#f0733a)}
-#proud .vkey i.tlak,.stup i.tlak{background:linear-gradient(90deg,#134b87,#4a9bc7,#cfe4ef,#f7f6f6,#fbd0b9,#d8604c,#8a0b25)}
-#proud .vread small{display:block;font-size:.85rem;font-weight:400;color:#b9d3db;white-space:normal}
 .klic{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;margin:0 0 .8rem;font-size:.98rem;color:#3d524a}
 .klic span{display:inline-flex;align-items:center;gap:.55rem}
 .klic i{display:inline-block;width:.95rem;height:.95rem;border-radius:.15rem}
@@ -14,14 +9,17 @@
 .siroka .cmp .hm{fill:#b2552d}.siroka .cmp .hv{fill:#0877aa}
 .stup{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .7rem;font-size:.95rem;color:#3d524a;margin:.7rem 0 .4rem}
 .stup i{display:inline-block;width:clamp(7rem,16vw,13rem);height:.7rem;border-radius:.2rem;background:linear-gradient(90deg,#2f86a6,#43b5a8,#a5d99a,#f4e3a1,#ffb35c,#f0733a)}
-.dvojice{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-bottom:2rem}
-.dvojice figure,.trojice figure{margin:0}
+.trojice figure{margin:0}
 .trojice{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem}
-.dvojice img,.trojice img{display:block;width:100%;height:auto}
-.dvojice img{max-width:34rem;margin-inline:auto}
-.dvojice figcaption,.trojice figcaption{margin-top:.4rem;color:var(--subtle);font-size:1rem;line-height:1.55}
+.trojice img{display:block;width:100%;height:auto}
+.trojice figcaption{margin-top:.4rem;color:var(--subtle);font-size:1rem;line-height:1.55}
 .vtab table{width:100%;border-collapse:collapse;font-size:.98rem;font-variant-numeric:tabular-nums}
 .vtab th,.vtab td{padding:.45rem .6rem;border-bottom:1px solid #d7ded9;text-align:right;white-space:nowrap}
 .vtab th{font-weight:600;color:#3d524a}
 .vtab caption{text-align:left;font-weight:600;padding:.6rem 0;color:#3d524a}
-@media(max-width:42rem){.par,.dvojice,.trojice{grid-template-columns:1fr}.siroka .cmp text{font-size:34px}.vread dd{text-align:right}}
+@media(max-width:42rem){.par,.trojice{grid-template-columns:1fr}.siroka .cmp text{font-size:34px}}
+#proud{margin:0 0 1.4rem}.study-page #galerie figure.boundary{margin-bottom:0}
+.trojice h3{margin:0 0 .5rem;font:600 1.1rem var(--sans);color:#3d524a}
+.trojice table{width:100%;margin-top:.7rem;border-collapse:collapse;font-size:1rem;font-variant-numeric:tabular-nums}
+.trojice :is(th,td){padding:.4rem .3rem;border-bottom:1px solid #d7ded9;text-align:right;font-weight:400;color:#3d524a}
+.trojice th:first-child{text-align:left}.trojice thead th{font-size:.92rem}.trojice td:nth-child(2){font-weight:650}

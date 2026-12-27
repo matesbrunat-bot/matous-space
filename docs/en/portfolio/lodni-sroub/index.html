@@ -15,7 +15,7 @@
   <meta property="og:description" content="My model found the thrust and torque of a five-bladed ship propeller. For J from 0.67 to 1.33 it differs from measurements by 5.6% in thrust and 0.8% in torque on average.">
   <meta property="og:image" content="https://matous.space/portfolio/lodni-sroub/vysledkova-karta.jpg">
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Propeller with water particles and thrust compared with measurements.">
+  <meta property="og:image:alt" content="Schematic propeller and the calculated water speed behind it.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../../assets/sekce.css?v=10">
   <link rel="stylesheet" href="../../../portfolio/bifurkace/studie.css">
@@ -23,7 +23,7 @@
   <script src="../../../assets/site-menu.js?v=5" defer></script>
   <link rel="stylesheet" href="../../../portfolio/kontext.css?v=6">
   <link rel="stylesheet" href="../../../portfolio/papirensky-valec/valec.css">
-  <link rel="stylesheet" href="../../../portfolio/lodni-sroub/vrtule.css">
+  <link rel="stylesheet" href="../../../portfolio/lodni-sroub/sroub.css">
 </head>
 <body class="laboratory study-page">
   <a class="skip" href="#obsah">Skip to content</a>
@@ -51,26 +51,18 @@
       <a href="#dukaz">How it compares with measurements <span aria-hidden="true">↓</span></a>
     </div>
   </div>
-  <figure class="vlab-fig" id="proud" data-lang="en" data-src="../../../portfolio/lodni-sroub/vrtule-" data-stavy='[{"n":14.981,"T":[497.819,517.02],"Q":[29.01121,29.013],"e":[45.5748211776428,47.32973286532545]},{"n":14.978,"T":[301.6631,318.74],"Q":[19.83379,19.907],"e":[64.6461416549311,68.05450544420931]},{"n":15.028,"T":[176.251,196.45],"Q":[13.50392,13.88],"e":[69.11314503044117,74.94652309605915]}]'>
-    <div class="vbar"><div role="group" aria-label="Propeller load"><button data-stav aria-pressed="false">Heavy load, 2.5&nbsp;m·s⁻¹</button><button data-stav aria-pressed="true">Medium load, 4.0&nbsp;m·s⁻¹</button><button data-stav aria-pressed="false">Light load, 5.0&nbsp;m·s⁻¹</button></div><span>Time <b data-cas>0 ms</b></span></div>
-    <canvas class="vrt" width="960" height="540" role="img" aria-label="A rotating propeller with pressure on the blades shown in colour. Water particles arrive from the left, speed up at the blades and swirl behind the propeller."></canvas>
-    <p data-err hidden>The animation could not be loaded. Pressure and velocity are shown in the images below.</p>
-    <div class="vkey"><span>Particle speed along the axis relative to inflow speed (dimensionless)</span><b>1<i class="rych"></i>2.2</b></div>
-    <div class="vkey"><span>Gauge pressure on the blades (kPa)</span><b>−25<i class="tlak"></i>+25</b></div>
-    <dl class="vread"><div><dt>Thrust</dt><dd><span data-tah></span><small>measured <span data-tahm></span></small></dd></div><div><dt>Torque</dt><dd><span data-mom></span><small>measured <span data-momm></span></small></dd></div><div><dt>Efficiency</dt><dd><span data-uc></span><small>measured <span data-ucm></span></small></dd></div></dl>
-    <div class="vbar"><div><button data-play>Pause</button><button data-zac>Restart</button></div><label>Slowed down <select><option value="100">100×</option><option value="200" selected>200×</option><option value="500">500×</option></select></label></div>
-    <noscript>Turn on JavaScript for the animation. Pressure and velocity are also shown in the images below.</noscript>
-  </figure>
-  <p class="caption">Switch the load and watch the particles behind the propeller. With slow inflow the blades speed them up most and give them a strong swirl. I let the particles drift in the calculated steady field, which rotates with the blades. Values beyond the scale take the end colour.</p>
+  <div id="proud">
+    <div class="stup"><span>1</span><i class=""></i><span>2.2</span><span>speed along the axis relative to inflow speed (dimensionless)</span></div>
+    <div class="trojice"><figure><h3>Heavy load, 2.5&nbsp;m·s⁻¹</h3><img src="../../../portfolio/lodni-sroub/rychlost-1.webp" width="990" height="484" loading="lazy" alt="Water speed along the axis in a section from the axis outwards, inflow 2.5 m/s."><table><thead><tr><th></th><th scope="col">calculated</th><th scope="col">measured</th></tr></thead><tbody><tr><th scope="row">Thrust (N)</th><td>497.8</td><td>517.0</td></tr><tr><th scope="row">Torque (N·m)</th><td>29.01</td><td>29.01</td></tr><tr><th scope="row">Efficiency (%)</th><td>45.6</td><td>47.3</td></tr></tbody></table><figcaption>Behind the propeller the water averages 1.88 times the inflow speed.</figcaption></figure><figure><h3>Medium load, 4.0&nbsp;m·s⁻¹</h3><img src="../../../portfolio/lodni-sroub/rychlost-2.webp" width="990" height="484" loading="lazy" alt="Water speed along the axis in a section from the axis outwards, inflow 4.0 m/s."><table><thead><tr><th></th><th scope="col">calculated</th><th scope="col">measured</th></tr></thead><tbody><tr><th scope="row">Thrust (N)</th><td>301.7</td><td>318.7</td></tr><tr><th scope="row">Torque (N·m)</th><td>19.83</td><td>19.91</td></tr><tr><th scope="row">Efficiency (%)</th><td>64.6</td><td>68.1</td></tr></tbody></table><figcaption>Behind the propeller the water averages 1.30 times the inflow speed.</figcaption></figure><figure><h3>Light load, 5.0&nbsp;m·s⁻¹</h3><img src="../../../portfolio/lodni-sroub/rychlost-3.webp" width="990" height="484" loading="lazy" alt="Water speed along the axis in a section from the axis outwards, inflow 5.0 m/s."><table><thead><tr><th></th><th scope="col">calculated</th><th scope="col">measured</th></tr></thead><tbody><tr><th scope="row">Thrust (N)</th><td>176.3</td><td>196.4</td></tr><tr><th scope="row">Torque (N·m)</th><td>13.50</td><td>13.88</td></tr><tr><th scope="row">Efficiency (%)</th><td>69.1</td><td>74.9</td></tr></tbody></table><figcaption>Behind the propeller the water averages 1.13 times the inflow speed.</figcaption></figure></div>
+  </div>
+  <p class="caption">Water flows from left to right; x is the distance behind the blade plane and r the distance from the axis. The speed is averaged around the circumference. The light rectangle covers the blade region; the hub and shaft are drawn schematically in grey. The averages below the sections apply 100&nbsp;mm behind the blades, 40 to 125&nbsp;mm from the axis.</p>
       </header>
       <section id="galerie" aria-labelledby="galerie-nadpis" class="gallery-section">
         <h2 id="galerie-nadpis" class="flow-heading">Where thrust comes from</h2>
-        <div class="stup"><span>−25</span><i class="tlak"></i><span>+25</span><span>kPa, gauge pressure on the blades</span></div>
-        <div class="dvojice"><figure><img src="../../../portfolio/lodni-sroub/sani.webp" width="1000" height="1000" loading="lazy" alt="The propeller from the front, with mostly low pressure on the blades."><figcaption><strong>Front.</strong> The blades draw water in and low pressure prevails. It is strongest at the leading edge and near the hub.</figcaption></figure>
-        <figure><img src="../../../portfolio/lodni-sroub/tlak.webp" width="1000" height="1000" loading="lazy" alt="The propeller from behind, with mostly high pressure on the blades."><figcaption><strong>Back.</strong> The blades push water backwards and high pressure prevails. At 4&nbsp;m·s⁻¹ the pressure difference gives 307.5&nbsp;N, friction takes away 5.8&nbsp;N and 301.7&nbsp;N of thrust remains.</figcaption></figure></div>
-        <div class="stup"><span>1</span><i class=""></i><span>2.2</span><span>speed along the axis relative to inflow speed (dimensionless)</span></div>
-        <div class="trojice"><figure><img src="../../../portfolio/lodni-sroub/rez-1.webp" width="990" height="550" loading="lazy" alt="Water speed along the axis in a section from the axis outwards, inflow 2.5 m/s."><figcaption><strong>Heavy load, 2.5&nbsp;m·s⁻¹.</strong> Behind the propeller the water averages 1.88 times the inflow speed.</figcaption></figure><figure><img src="../../../portfolio/lodni-sroub/rez-2.webp" width="990" height="550" loading="lazy" alt="Water speed along the axis in a section from the axis outwards, inflow 4.0 m/s."><figcaption><strong>Medium load, 4.0&nbsp;m·s⁻¹.</strong> Behind the propeller the water averages 1.30 times the inflow speed.</figcaption></figure><figure><img src="../../../portfolio/lodni-sroub/rez-3.webp" width="990" height="550" loading="lazy" alt="Water speed along the axis in a section from the axis outwards, inflow 5.0 m/s."><figcaption><strong>Light load, 5.0&nbsp;m·s⁻¹.</strong> Behind the propeller the water averages 1.13 times the inflow speed.</figcaption></figure></div>
-        <p class="caption">Water flows from left to right; x is the distance behind the blade plane and r the distance from the axis. The speed is averaged around the circumference and the white outline marks the space swept by the blades. The averages in the captions apply 100&nbsp;mm behind the blades, 40 to 125&nbsp;mm from the axis.</p>
+        <p>The front of the blade draws water in and creates low pressure; the back pushes it away and creates high pressure. At an inflow of 4&nbsp;m·s⁻¹ the pressure difference on all five blades gives 307.5&nbsp;N forward. Friction takes away 5.8&nbsp;N and 301.7&nbsp;N of thrust remains.</p>
+        <figure class="boundary"><a href="sily.svg" title="Open the full drawing"><span><img src="sily.svg" width="1440" height="628" loading="lazy" alt="A blade section with low pressure at the front and high pressure at the back, and three bars: pressure difference, friction and resulting thrust."></span>
+<span aria-hidden="true"><img src="sily.svg" width="1440" height="628" alt=""></span></a>
+          <figcaption>Schematic drawing with a generic propeller shape. The bar lengths match the calculated forces.</figcaption></figure>
       </section>
       <section id="dukaz" aria-labelledby="dukaz-nadpis" class="result-section">
         <div class="section-heading">
@@ -116,6 +108,5 @@
       <p><a href="https://www.sva-potsdam.de/wp-content/uploads/2016/04/SVA_report_3752.pdf">Test report</a> · <a href="https://www.sva-potsdam.de/pptc-smp11-workshop/">VP1304 propeller data</a></p>
     </footer>
   </div>
-  <script defer src="../../../portfolio/lodni-sroub/vrtule.js"></script>
 </body>
 </html>
