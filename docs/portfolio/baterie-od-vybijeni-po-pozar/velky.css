@@ -27,3 +27,4 @@ html{scroll-padding-top:4.2rem}
 @media(max-width:36rem){.vp-souhrn{grid-template-columns:1fr}.vp-souhrn li+li{border-left:0;border-top:1px solid var(--line)}.vp-souhrn a{padding-inline:0}.vp-titul{bottom:2rem}.vp-nav{padding-inline:1rem;gap:.2rem 1.3rem}}
 .vp-bar .vp-logo{font:400 1.7rem/1 var(--serif)}
 .vp-vpravo{display:flex;gap:26px;align-items:center}.vp-jazyk{display:flex;gap:12px}.vp-jazyk [aria-current]{text-decoration:underline;text-underline-offset:5px}
+html:has(body.velky),body.velky{overflow-x:clip}
