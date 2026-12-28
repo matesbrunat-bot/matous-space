@@ -1,0 +1,22 @@
+.koncept{margin:0;padding:.5rem 1rem;background:#fff2cf;color:#4b3a00;font:600 .95rem/1.4 "Segoe UI",sans-serif;text-align:center}
+.study-page main p:not(.trail,.caption){hyphenate-limit-chars:7 3 3}
+.vlab-fig canvas.tpole{height:auto;aspect-ratio:1.95;touch-action:manipulation}
+.vkey i.tep{background:linear-gradient(90deg,#1b0c42,#4b0c6b,#781c6d,#a52c60,#cf4446,#ed6925,#fb9a06,#f7d03c,#fcffa4)}
+.vread.v4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rez-fig{margin:0;max-width:none}
+.rez-fig svg{display:block;width:100%;height:auto}
+.stavy.dlouha{font-size:.88rem}
+.study-page main>section.stred{padding-block:clamp(1rem,2vw,2rem) clamp(2rem,4vw,4rem)}
+@media(max-width:60rem){.vread.v4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:42rem){.vlab-fig canvas.tpole{aspect-ratio:.62}.vread.v4{grid-template-columns:1fr}.jen-siroke{display:none}}
+@media(min-width:42.01rem){.jen-uzke{display:none}}
+.vkey .obrys{display:inline-flex;align-items:center;gap:.45rem;margin-left:1.4rem}.vkey .obrys i{width:1rem;height:1rem;border-radius:50%;background:none;border:3px solid #ffb35c}
+.serie{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6rem;margin:2rem 0 0;padding:0;list-style:none}
+.serie li{display:flex;flex-direction:column;gap:.55rem;border-top:2px solid var(--forest);padding-top:.9rem}
+.serie .pole{display:flex;align-items:center;justify-content:center;height:19rem;background:#061925;border-radius:.4rem}
+.study-page .serie .pole img{display:block;width:auto;max-width:88%;height:auto;max-height:17rem}
+.serie .mer{display:flex;align-items:center;gap:.5rem;font-size:.88rem;color:var(--subtle)}.serie .mer i{flex:1;height:.55rem;border-radius:.2rem;background:linear-gradient(90deg,#1b0c42,#4b0c6b,#781c6d,#a52c60,#cf4446,#ed6925,#fb9a06,#f7d03c,#fcffa4)}
+.serie h3{margin:.3rem 0 0;font-size:1.45rem;line-height:1.15}.study-page main .serie p.cislo:not(.trail,.caption,.note,.limits){margin:0;font:400 2.3rem/1.05 var(--serif);color:var(--teal);white-space:nowrap}.study-page main .serie p{text-align:left;margin:0}
+.serie a{margin-top:auto}
+@media(max-width:66rem){.serie{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:36rem){.serie{grid-template-columns:1fr}.vkey .obrys{margin-left:0}}
+.study-page .texty th,.study-page .texty td{text-align:left;white-space:normal}

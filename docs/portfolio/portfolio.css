@@ -118,3 +118,13 @@ figcaption p { color: #d8e6e9; font-size: clamp(1rem, 1.2vw, 1.125rem); line-hei
   .portfolio-page .section-bar .lang-switch { margin-left: auto; }
   .all-studies { order: 3; width: 100%; margin: 0; }
 }
+/* Velké projekty */
+#velke-projekty{border-top:1px solid var(--rule);padding-top:2rem;margin-bottom:3.5rem}#velke-projekty .catalog-head{margin-bottom:.6rem}
+#velke-projekty .big-card{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);background:#05080d;gap:0;color:#eef4fa;text-decoration:none;border-radius:.75rem;overflow:hidden}
+#velke-projekty .big-card img{border-radius:0;display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:8/5}
+.big-body{background:#05080d;display:flex;flex-direction:column;gap:1rem;padding:clamp(1.4rem,3vw,2.8rem)}
+.big-body strong{font:400 clamp(2.3rem,4vw,3.9rem)/1 var(--serif);letter-spacing:-.02em;text-wrap:balance}.big-card:hover strong{text-decoration:underline;text-decoration-thickness:1px}
+.big-body .card-question{color:#c9d8e4;font-size:1.08rem;margin:0}
+.big-kap{display:grid;margin-top:auto}.big-kap span{padding:.55rem 0;border-top:1px solid #26384a}
+.big-body .card-key{border-color:#26384a;margin:0}.big-body .card-key b{color:#ffb36b}.big-body .card-meta{color:#a9bccd}
+@media(max-width:56rem){#velke-projekty .big-card{grid-template-columns:minmax(0,1fr)}}

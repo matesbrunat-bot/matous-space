@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="en" role="img" aria-labelledby="tit"><title id="tit">When a battery overheats</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif">
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text>
+<text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Battery module</text>
+<path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none"/>
+<path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none"/>
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text>
+<text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Heating the cell</text>
+<path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none"/>
+<path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none"/>
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text>
+<text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Section of the cell</text>
+<path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none"/>
+<path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none"/>
+<path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none"/>
+<path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none"/>
+<path d="M76 190V340A28.0 8.4 0 0 0 132 340V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="104.0" cy="190" rx="28.0" ry="8.4" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="104.0" cy="187" rx="11.2" ry="3.4" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<path d="M144 190V340A28.0 8.4 0 0 0 200 340V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="172.0" cy="190" rx="28.0" ry="8.4" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="172.0" cy="187" rx="11.2" ry="3.4" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<path d="M212 190V340A28.0 8.4 0 0 0 268 340V190" stroke="#193748" stroke-width="2.6" fill="#f6c9b0"/>
+<ellipse cx="240.0" cy="190" rx="28.0" ry="8.4" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="240.0" cy="187" rx="11.2" ry="3.4" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<path d="M280 190V340A28.0 8.4 0 0 0 336 340V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="308.0" cy="190" rx="28.0" ry="8.4" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="308.0" cy="187" rx="11.2" ry="3.4" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<path d="M348 190V340A28.0 8.4 0 0 0 404 340V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="376.0" cy="190" rx="28.0" ry="8.4" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="376.0" cy="187" rx="11.2" ry="3.4" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<rect x="60" y="352" width="366" height="30" fill="#dfe7e9" stroke="#193748" stroke-width="2.4" rx="5"/>
+<path d="M226 172c-9-10 9-16 0-28" stroke="#bc4434" stroke-width="2.8" fill="none"/>
+<path d="M240 172c-9-10 9-16 0-28" stroke="#bc4434" stroke-width="2.8" fill="none"/>
+<path d="M254 172c-9-10 9-16 0-28" stroke="#bc4434" stroke-width="2.8" fill="none"/>
+<path d="M213 268H194" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M267 268H286" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#mbc4434)"/>
+<text x="240" y="130" fill="#bc4434" font-size="20" font-weight="600" text-anchor="middle">overheated cell</text>
+<text x="250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The hot cell heats</text>
+<text x="250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">the casing of its neighbours.</text>
+<path d="M690 190V400A60.0 18.0 0 0 0 810 400V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="750.0" cy="190" rx="60.0" ry="18.0" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="750.0" cy="187" rx="24.0" ry="7.2" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<text x="750" y="306" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">LG M50</text>
+<path d="M600 230H680" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M900 230H820" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M600 295H680" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M900 295H820" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M600 360H680" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M900 360H820" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#mbc4434)"/>
+<text x="640" y="205" fill="#bc4434" font-size="21" font-weight="600" text-anchor="middle">100 W</text>
+<text x="750" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">The power heats the casing</text>
+<text x="750" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">equally from all sides.</text>
+<rect x="1186" y="120" width="96.6" height="322.0" fill="#cfd8dc" stroke="#193748" stroke-width="2.4" rx="0"/>
+<rect x="1188.76" y="122.76" width="91.08" height="316.47999999999996" fill="#fff" stroke="#193748" stroke-width="1.2" rx="0"/>
+<rect x="1189.0" y="136.1" width="37.3" height="299.0" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.6" rx="0"/>
+<rect x="1242.3" y="136.1" width="37.3" height="299.0" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.6" rx="0"/>
+<path d="M1195.2 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1201.4 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1207.6 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1213.8 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1220.0 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1248.6 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1254.8 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1261.0 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1267.2 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1273.4 137.9V433.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<rect x="1189.0" y="136.1" width="9.2" height="299.0" fill="#f3b08a" stroke="#bc4434" stroke-width="1.4" rx="0"/>
+<rect x="1270.4" y="136.1" width="9.2" height="299.0" fill="#f3b08a" stroke="#bc4434" stroke-width="1.4" rx="0"/>
+<path d="M1234.3 106V456.0" stroke="#193748" stroke-width="1.6" fill="none" stroke-dasharray="12 5 2 5"/>
+<text x="1064" y="214" fill="#193748" font-size="20" font-weight="400" text-anchor="start">cavity</text>
+<path d="M1128 208H1233" stroke="#193748" stroke-width="1.6" fill="none" marker-end="url(#m193748)"/>
+<text x="1064" y="304" fill="#b2552d" font-size="20" font-weight="600" text-anchor="start">jelly roll</text>
+<path d="M1128 298H1209" stroke="#b2552d" stroke-width="1.6" fill="none" marker-end="url(#mb2552d)"/>
+<text x="1330" y="250" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">hot layer</text>
+<text x="1330" y="276" fill="#bc4434" font-size="20" font-weight="400" text-anchor="start">under the casing</text>
+<path d="M1324 252H1276" stroke="#bc4434" stroke-width="1.6" fill="none" marker-end="url(#mbc4434)"/>
+<text x="1250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Decomposition starts under the casing,</text>
+<text x="1250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">the centre stays cool.</text>
+</g></svg>

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="568" viewBox="0 0 1500 568" lang="cs" role="img" aria-labelledby="tit"><title id="tit">Chlazení baterie přes dno</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker></defs><rect width="1500" height="568" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif">
+<text x="40" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">01</text>
+<text x="87" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Články na desce</text>
+<path d="M40 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none"/>
+<path d="M40 78h28" stroke="#00797d" stroke-width="3.8" fill="none"/>
+<text x="540" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">02</text>
+<text x="587" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Zkouška článku</text>
+<path d="M540 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none"/>
+<path d="M540 78h28" stroke="#00797d" stroke-width="3.8" fill="none"/>
+<text x="1040" y="53" fill="#00797d" font-size="21" font-weight="700" text-anchor="start">03</text>
+<text x="1087" y="54" fill="#193748" font-size="28" font-weight="700" text-anchor="start">Řez článkem</text>
+<path d="M1040 78h419" stroke="#b1c6cb" stroke-width="1.5" fill="none"/>
+<path d="M1040 78h28" stroke="#00797d" stroke-width="3.8" fill="none"/>
+<path d="M478 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none"/>
+<path d="M978 279h43m-12-12 12 12-12 12" stroke="#00797d" stroke-width="3.5" fill="none"/>
+<path d="M62 190V370A31.0 9.3 0 0 0 124 370V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="93.0" cy="190" rx="31.0" ry="9.3" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="93.0" cy="187" rx="12.4" ry="3.7" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<path d="M140 190V370A31.0 9.3 0 0 0 202 370V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="171.0" cy="190" rx="31.0" ry="9.3" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="171.0" cy="187" rx="12.4" ry="3.7" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<path d="M218 190V370A31.0 9.3 0 0 0 280 370V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="249.0" cy="190" rx="31.0" ry="9.3" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="249.0" cy="187" rx="12.4" ry="3.7" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<path d="M296 190V370A31.0 9.3 0 0 0 358 370V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="327.0" cy="190" rx="31.0" ry="9.3" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="327.0" cy="187" rx="12.4" ry="3.7" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<path d="M374 190V370A31.0 9.3 0 0 0 436 370V190" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="405.0" cy="190" rx="31.0" ry="9.3" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="405.0" cy="187" rx="12.4" ry="3.7" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<rect x="44" y="392" width="412" height="44" fill="#cfe6f2" stroke="#0877aa" stroke-width="2.6" rx="6"/>
+<path d="M70 414H190" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M310 414H430" stroke="#0877aa" stroke-width="3" fill="none" marker-end="url(#m0877aa)"/>
+<text x="250" y="421" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">voda</text>
+<path d="M93 290V366" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M171 290V366" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M249 290V366" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M327 290V366" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M405 290V366" stroke="#bc4434" stroke-width="2.8" fill="none" marker-end="url(#mbc4434)"/>
+<text x="250" y="150" fill="#193748" font-size="20" font-weight="600" text-anchor="middle">články elektromobilu</text>
+<text x="250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Teplo jde z článků dolů</text>
+<text x="250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">do desky s chladicí kapalinou.</text>
+<rect x="640" y="104" width="170" height="226" fill="#f3efe4" stroke="#a08d5c" stroke-width="2.2" rx="8" stroke-dasharray="7 5"/>
+<path d="M690 142V307A35.0 10.5 0 0 0 760 307V142" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="725.0" cy="142" rx="35.0" ry="10.5" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="725.0" cy="139" rx="14.0" ry="4.2" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<rect x="712" y="322" width="26" height="86" fill="#e5c98a" stroke="#b2552d" stroke-width="2.2" rx="0"/>
+<rect x="655" y="408" width="140" height="26" fill="#cfe6f2" stroke="#0877aa" stroke-width="2.4" rx="4"/>
+<text x="725" y="463" fill="#0877aa" font-size="20" font-weight="600" text-anchor="middle">chlazený konec</text>
+<circle cx="725" cy="132" r="6.5" fill="#fff" stroke="#bc4434" stroke-width="2.8"/>
+<circle cx="760" cy="170" r="6.5" fill="#fff" stroke="#bc4434" stroke-width="2.8"/>
+<circle cx="760" cy="228" r="6.5" fill="#fff" stroke="#bc4434" stroke-width="2.8"/>
+<circle cx="760" cy="288" r="6.5" fill="#fff" stroke="#bc4434" stroke-width="2.8"/>
+<circle cx="725" cy="320" r="6.5" fill="#fff" stroke="#bc4434" stroke-width="2.8"/>
+<text x="846" y="176" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">čidla</text>
+<path d="M840 170H774" stroke="#bc4434" stroke-width="1.6" fill="none" marker-end="url(#mbc4434)"/>
+<text x="622" y="232" fill="#6f5f31" font-size="20" font-weight="400" text-anchor="end">izolace</text>
+<text x="846" y="372" fill="#b2552d" font-size="20" font-weight="400" text-anchor="start">tyč</text>
+<path d="M840 366H746" stroke="#b2552d" stroke-width="1.6" fill="none" marker-end="url(#mb2552d)"/>
+<text x="750" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Střídavý proud článek jen hřeje.</text>
+<text x="750" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Měří se teploty od víčka ke dnu.</text>
+<rect x="1186" y="112" width="96.6" height="322.0" fill="#cfd8dc" stroke="#193748" stroke-width="2.4" rx="0"/>
+<rect x="1188.76" y="114.76" width="91.08" height="316.47999999999996" fill="#fff" stroke="#193748" stroke-width="1.2" rx="0"/>
+<rect x="1189.0" y="128.1" width="37.3" height="299.0" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.6" rx="0"/>
+<rect x="1242.3" y="128.1" width="37.3" height="299.0" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.6" rx="0"/>
+<path d="M1195.2 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1201.4 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1207.6 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1213.8 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1220.0 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1248.6 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1254.8 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1261.0 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1267.2 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1273.4 129.9V425.3" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<rect x="1188.76" y="427.1" width="91.08" height="4.1" fill="#8cc4dd" stroke="#0877aa" stroke-width="1" rx="0"/>
+<rect x="1166" y="437.0" width="136.6" height="16" fill="#8cc4dd" stroke="#0877aa" stroke-width="2" rx="0"/>
+<path d="M1207 232V416" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M1261 232V416" stroke="#bc4434" stroke-width="3" fill="none" marker-end="url(#mbc4434)"/>
+<text x="1336" y="190" fill="#b2552d" font-size="20" font-weight="600" text-anchor="start">svitek</text>
+<path d="M1330 184H1264" stroke="#b2552d" stroke-width="1.6" fill="none" marker-end="url(#mb2552d)"/>
+<text x="1336" y="300" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">teplo</text>
+<path d="M1330 294H1263" stroke="#bc4434" stroke-width="1.6" fill="none" marker-end="url(#mbc4434)"/>
+<text x="1336" y="404" fill="#0877aa" font-size="20" font-weight="400" text-anchor="start">vrstva</text>
+<text x="1336" y="429" fill="#0877aa" font-size="20" font-weight="400" text-anchor="start">u dna</text>
+<path d="M1330 412L1276 429" stroke="#0877aa" stroke-width="1.6" fill="none" marker-end="url(#m0877aa)"/>
+<text x="1166" y="122" fill="#193748" font-size="20" font-weight="400" text-anchor="end">víčko</text>
+<text x="1250" y="505" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Všechno teplo projde dnem,</text>
+<text x="1250" y="533" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">proto je víčko nejteplejší.</text>
+</g></svg>

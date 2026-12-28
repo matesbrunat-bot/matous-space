@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="628" viewBox="0 0 1440 628" lang="en" role="img" aria-labelledby="tit"><title id="tit">Boundary conditions of the cell model</title><defs><marker id="m193748" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#193748"/></marker><marker id="m00797d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#00797d"/></marker><marker id="m0877aa" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#0877aa"/></marker><marker id="mb2552d" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#b2552d"/></marker><marker id="mbc4434" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="6.3" refY="3.5" orient="auto-start-reverse" viewBox="0 0 7 7"><path d="M0 0 7 3.5 0 7 1.3 3.5Z" fill="#bc4434"/></marker></defs><rect width="1440" height="628" fill="#fff"/><g stroke-linejoin="round" stroke-linecap="round" font-family="Segoe UI, Arial, sans-serif">
+<text x="34" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">01</text>
+<text x="89" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Test · cell in the chamber</text>
+<path d="M34 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none"/>
+<path d="M34 73h34" stroke="#00797d" stroke-width="4" fill="none"/>
+<text x="754" y="48" fill="#00797d" font-size="23" font-weight="700" text-anchor="start">02</text>
+<text x="809" y="49" fill="#193748" font-size="29" font-weight="650" text-anchor="start">Model · section of the cell</text>
+<path d="M754 73h652" stroke="#b3c9c9" stroke-width="1.6" fill="none"/>
+<path d="M754 73h34" stroke="#00797d" stroke-width="4" fill="none"/>
+<rect x="56" y="120" width="330" height="350" fill="#f6faf9" stroke="#193748" stroke-width="2.4" rx="10"/>
+<text x="221" y="154" fill="#193748" font-size="20" font-weight="600" text-anchor="middle">temperature chamber</text>
+<path d="M170 230V420A50.0 15.0 0 0 0 270 420V230" stroke="#193748" stroke-width="2.6" fill="#eef3f4"/>
+<ellipse cx="220.0" cy="230" rx="50.0" ry="15.0" fill="#fff" stroke="#193748" stroke-width="2.6"/>
+<ellipse cx="220.0" cy="227" rx="20.0" ry="6.0" fill="#dfe7e9" stroke="#193748" stroke-width="2"/>
+<text x="220" y="335" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">LG M50</text>
+<path d="M220 220V196H500V250" stroke="#bc4434" stroke-width="2.8" fill="none"/>
+<path d="M220 436V452H500V370" stroke="#193748" stroke-width="2.8" fill="none"/>
+<rect x="420" y="250" width="240" height="120" fill="#eaf4fa" stroke="#0877aa" stroke-width="2.4" rx="8"/>
+<text x="540" y="300" fill="#0877aa" font-size="21" font-weight="600" text-anchor="middle">Discharger</text>
+<text x="540" y="332" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">measures voltage</text>
+<circle cx="270" cy="325" r="7" fill="#fff" stroke="#b2552d" stroke-width="2.6"/>
+<path d="M277 325H306" stroke="#b2552d" stroke-width="1.8" fill="none"/>
+<text x="312" y="332" fill="#b2552d" font-size="20" font-weight="400" text-anchor="start">sensor</text>
+<text x="430" y="182" fill="#bc4434" font-size="20" font-weight="600" text-anchor="start">current 0.5 to 7.5 A</text>
+<path d="M162 280H112" stroke="#bc4434" stroke-width="2.6" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M162 325H112" stroke="#bc4434" stroke-width="2.6" fill="none" marker-end="url(#mbc4434)"/>
+<path d="M162 370H112" stroke="#bc4434" stroke-width="2.6" fill="none" marker-end="url(#mbc4434)"/>
+<text x="360" y="530" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Discharge from 4.2 V to 2.5 V.</text>
+<text x="360" y="560" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">Surface and chamber temperatures are recorded.</text>
+<rect x="1000" y="112" width="113.4" height="378.0" fill="#cfd8dc" stroke="#193748" stroke-width="2.4" rx="0"/>
+<rect x="1003.24" y="115.24" width="106.92000000000002" height="371.52" fill="#fff" stroke="#193748" stroke-width="1.2" rx="0"/>
+<rect x="1003.5" y="130.9" width="43.7" height="351.0" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.6" rx="0"/>
+<rect x="1066.2" y="130.9" width="43.7" height="351.0" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.6" rx="0"/>
+<path d="M1010.8 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1018.1 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1025.4 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1032.7 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1040.0 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1073.4 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1080.7 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1088.0 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1095.3 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1102.6 133.1V479.7" stroke="#b2552d" stroke-width="0.8" fill="none"/>
+<path d="M1056.7 94V508.0" stroke="#193748" stroke-width="1.6" fill="none" stroke-dasharray="12 5 2 5"/>
+<path d="M994 180H948" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M994 300H948" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#m0877aa)"/>
+<path d="M994 420H948" stroke="#0877aa" stroke-width="2.8" fill="none" marker-end="url(#m0877aa)"/>
+<circle cx="922" cy="300" r="17" fill="#0877aa"/><text x="922" y="307" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<circle cx="1024.3" cy="241.60000000000002" r="17" fill="#bc4434"/><text x="1024.3" y="248.60000000000002" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<circle cx="1056.7" cy="106" r="17" fill="#193748"/><text x="1056.7" y="113" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<circle cx="1226" cy="371.20000000000005" r="17" fill="#b2552d"/><text x="1226" y="378.20000000000005" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">D</text>
+<path d="M1208 371.20000000000005H1109" stroke="#b2552d" stroke-width="1.8" fill="none" marker-end="url(#mb2552d)"/>
+<text x="1300" y="142" fill="#193748" font-size="20" font-weight="600" text-anchor="middle">layers in the jelly roll</text>
+<rect x="1190" y="160" width="12" height="110" fill="#d99a78" stroke="#b2552d" stroke-width="1.8" rx="0"/>
+<rect x="1202" y="160" width="85" height="110" fill="#e2e7ea" stroke="#193748" stroke-width="1.6" rx="0"/>
+<rect x="1287" y="160" width="14" height="110" fill="#fff" stroke="#193748" stroke-width="1.4" rx="0" stroke-dasharray="4 4"/>
+<rect x="1301" y="160" width="76" height="110" fill="#f6d9c4" stroke="#b2552d" stroke-width="1.6" rx="0"/>
+<rect x="1377" y="160" width="12" height="110" fill="#cfd8dc" stroke="#193748" stroke-width="1.8" rx="0"/>
+<path d="M1086 214H1184" stroke="#00797d" stroke-width="1.8" fill="none" stroke-dasharray="6 5"/>
+<circle cx="1414" cy="214" r="17" fill="#00797d"/><text x="1414" y="221" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">E</text>
+<path d="M1396 214H1391" stroke="#00797d" stroke-width="1.8" fill="none"/>
+<text x="1244" y="296" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">negative</text>
+<text x="1340" y="296" fill="#b2552d" font-size="20" font-weight="400" text-anchor="middle">positive</text>
+<text x="1080" y="560" fill="#193748" font-size="20" font-weight="400" text-anchor="middle">I calculate the right half; the left is its mirror image.</text>
+</g></svg>
