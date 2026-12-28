@@ -166,6 +166,8 @@ function init(el){
   if(hero)return;
   const row=d.curve[frame];
   $('.tempMax').textContent=num(row[1])+' °C';$('.probe').textContent=num(row[2])+' °C';
+  $('.outW').textContent=num(d.water[frame][0],3)+' °C';
+  $('.waterPower').textContent=num(d.water[frame][2],1)+' W';
   $('.time').textContent=num(row[0],frame===d.curve.length-1?2:0)+' s';
   $('.range').max=d.curve.length-1;$('.range').value=frame;$('.range').setAttribute('aria-valuetext',$('.time').textContent);
   $('.pipes').setAttribute('aria-pressed',String(bores));

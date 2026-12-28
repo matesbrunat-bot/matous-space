@@ -102,3 +102,8 @@
  .vp-nav{gap:1rem}
  .cooling .hint{font-size:.91rem;padding:.7rem 1rem}
 }
+.readings .flow-line{color:#d8e8f4;font-size:.96rem}
+.readings .flow-line b{font-size:1.04rem}
+.readings .flow-line:nth-child(3){margin-top:.65rem;border-top:1px solid #42637a;padding-top:.45rem}
+.study-page .tabarea .accent{color:#00797d}
+@media(max-width:42rem){.info .plot{height:115px}.readings .flow-line{font-size:.87rem}.readings .flow-line b{font-size:.92rem}}
