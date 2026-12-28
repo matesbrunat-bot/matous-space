@@ -75,7 +75,7 @@ test('tok: schodek jako přítok Půjčky, drobné položky sloučené, součty 
   assert.equal(await tok.locator('svg a.kg-odkaz').count(), 7 + 7);
 });
 
-test('Kam jde 100 Kč: 100 čtverečků, věta se součtem přesně 100', async (t) => {
+test('Rozdělení 100 Kč: 100 čtverečků, věta se součtem přesně 100', async (t) => {
   const page = await open(t);
   const sto = page.locator('#graf-sto');
   assert.equal(await sto.locator('svg rect').count(), 100);

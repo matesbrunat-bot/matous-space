@@ -1412,7 +1412,7 @@
     selector.onchange = () => go({body:selector.value});
     el('scatter-scope-note').hidden = !worldwide || !hasBudget;
     el('scatter-scope-note').textContent = L('U veřejných financí mimo EU se může lišit vykazované období i rozsah institucí. Bod spojuje hodnoty označené stejným rokem.', 'For public finances outside the EU, the reporting period and the institutions covered may differ. Each point pairs values labelled with the same year.');
-    el('scatter-heading').textContent = debtPair ? L('Dluh a úrokové výdaje', 'Debt and interest expenditure') : L('Vztah dvou ukazatelů', 'How two indicators relate');
+    el('scatter-heading').textContent = debtPair ? L('Dluh a úrokové výdaje', 'Debt and interest expenditure') : L('Vztah dvou ukazatelů', 'Two indicators compared');
 
     // Data všech let pro státy v rozsahu a ve výběru tabulky.
     const scopeMembers = db.countries.filter((c) => (worldwide || c.eu) && visible.has(c.code));

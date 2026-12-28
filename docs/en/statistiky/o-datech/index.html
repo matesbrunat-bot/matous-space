@@ -55,7 +55,7 @@
     </header>
 
     <nav class="od-obsah" aria-label="On this page">
-      <a href="#zdroje">Sources</a><a href="#zpracovani">Processing</a><a href="#rozdily">Why numbers differ</a><a href="#aktualizace">Updates</a><a href="#pojmy">Terms</a><a href="#licence">Licence and citation</a>
+      <a href="#zdroje">Sources</a><a href="#zpracovani">Processing</a><a href="#rozdily">Differences</a><a href="#aktualizace">Updates</a><a href="#pojmy">Terms</a><a href="#licence">Licence and citation</a>
     </nav>
 
     <section class="od-oddil" id="v-kostce" aria-labelledby="kostka-title">
@@ -70,7 +70,7 @@
     </section>
 
     <section class="od-oddil" id="zdroje" aria-labelledby="zdroje-title">
-      <h2 id="zdroje-title">What comes from where</h2>
+      <h2 id="zdroje-title">Data sources</h2>
       <p>The import reads data from seven publishers. The table counts source entries in the catalogue. A dataset can include several separately listed series.</p>
       <div class="scroll"><table class="od-tabulka" aria-labelledby="zdroje-title">
         <thead><tr><th scope="col">Publisher</th><th scope="col">What we use</th><th scope="col">Source entries</th><th scope="col">Latest release</th></tr></thead>
@@ -88,7 +88,7 @@
     </section>
 
     <section class="od-oddil" id="zpracovani" aria-labelledby="zpracovani-title">
-      <h2 id="zpracovani-title">What we do with the data</h2>
+      <h2 id="zpracovani-title">Data processing</h2>
       <ul class="od-body">
         <li><strong>Public finances means the general government sector.</strong> It includes the state, regions, municipalities, health insurance funds and other public funds (code S.13 in national accounts). It is therefore broader than the state budget approved by parliament.</li>
         <li><strong>Amounts are at current prices.</strong> The Budget book uses the currency in which the country reports. In the tables you can convert amounts to euros at Eurostat’s average exchange rate for the year.</li>
@@ -100,7 +100,7 @@
     </section>
 
     <section class="od-oddil" id="rozdily" aria-labelledby="rozdily-title">
-      <h2 id="rozdily-title">Why numbers can differ between sources</h2>
+      <h2 id="rozdily-title">Differences between sources</h2>
       <p><strong>Different scope of government.</strong> European countries report the whole general government sector under common EU rules. Some countries outside Europe send the IMF data for central government only, without municipalities and regions. India, for example, reports its central government and state governments. The debt of such a country may therefore not be directly comparable with that of Czechia. The Budget book shows the scope of government for each country.</p>
       <p><strong>Different accounting periods.</strong> Most countries report by calendar year. India’s fiscal year runs from April to March, Pakistan’s from July to June. For some countries, a year in a chart therefore covers a slightly different period. The country profile always says so.</p>
       <p><strong>Revisions and different releases.</strong> Statistical offices revise older figures when they receive more accurate information. The same figure may therefore differ from the one you saw a year ago or in another database. We always show the source’s latest release. Some indicators, such as unemployment from the International Labour Organization or the UN’s demographic estimates, are also modelled and may not match national statistics.</p>
@@ -116,7 +116,7 @@
     </section>
 
     <section class="od-oddil" id="aktualizace" aria-labelledby="aktualizace-title">
-      <h2 id="aktualizace-title">How often the data is updated</h2>
+      <h2 id="aktualizace-title">Data updates</h2>
       <p>Every day at 11:37 Prague time, all data is downloaded from the sources again and rebuilt from scratch, so we also pick up revisions to earlier years. If a download fails or the totals do not add up, the previous verified release stays on the site. We always keep two releases, the current one and the previous one.</p>
       <p><span id="od-vydani">The current release contains data for 2015 to 2026.</span> The sources themselves release new figures at different intervals. Eurostat publishes annual budgets in April and October, the IMF publishes its World Economic Outlook in April and October, and the World Bank updates its data throughout the year.</p>
       <p>You can download the complete verified file as <a href="../../../statistiky/finance/finance-eu.json" download>finance-eu.json</a> and find its checksum in <a href="../../../statistiky/finance/overeni.sha256">overeni.sha256</a>. Technical details of the data files are in the <a href="../../../statistiky/data/v1/index.json">release index</a>.</p>
@@ -145,7 +145,7 @@
         <li><a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada</a>: Statistics Canada Open Licence.</li>
         <li><a href="https://ilostat.ilo.org/">ILOSTAT</a>, <a href="https://population.un.org/wpp/">UN World Population Prospects</a> and <a href="https://hdr.undp.org/">UNDP</a>: free use with attribution under the terms on the publisher’s site.</li>
       </ul>
-      <h3>How to cite</h3>
+      <h3>Citation example</h3>
       <p>If you use a chart or a figure from these pages, credit the original source (shown below each chart) and link to the page. For example:</p>
       <p class="od-citace" id="od-citace">Eurostat, Government deficit and debt (gov_10dd_edpt1). Processed in: Statistics for 156 countries, matous.space, https://matous.space/en/statistiky/, accessed 15 December 2026.</p>
       <button type="button" class="od-kopirovat" id="od-kopirovat">Copy citation</button>

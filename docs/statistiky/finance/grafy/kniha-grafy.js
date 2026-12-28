@@ -569,7 +569,7 @@
       const {polozky} = ucely(model);
       const fig = html('figure', 'kg-figura');
       const cap = html('figcaption', 'kg-hlava');
-      cap.append(html('span', 'kg-nadpis', model.title || L('Kam jde 100 ' + (mena(model.currency) || KC), 'Where 100 ' + (mena(model.currency) || KC) + ' goes')));
+      cap.append(html('span', 'kg-nadpis', model.title || L('Rozdělení 100 ' + (mena(model.currency) || KC), 'Breakdown of 100 ' + (mena(model.currency) || KC))));
       if (model.year) cap.append(html('span', 'kg-celek', L('Výdaje podle účelu (COFOG) · ', 'Expenditure by function (COFOG) · ') + model.year));
       if (!model.strucne) fig.append(cap);
       if (!polozky.length) { fig.append(html('p', 'kg-poznamka', L('Rozpis výdajů podle účelu chybí.', 'No breakdown of expenditure by function is available.'))); kontejner.replaceChildren(fig); return; }
@@ -661,7 +661,7 @@
       const fig = html('section', 'kg-figura');
       fig.setAttribute('aria-labelledby', id + '-n');
       const cap = html('div', 'kg-hlava');
-      const n = html('span', 'kg-nadpis', model.title || L('Kam jdou mé daně', 'Where my taxes go'));
+      const n = html('span', 'kg-nadpis', model.title || L('Moje daně', 'My taxes'));
       n.id = id + '-n';
       cap.append(n);
       if (model.year) cap.append(html('span', 'kg-celek', L('Podle výdajů ', 'Based on expenditure in ') + model.year));

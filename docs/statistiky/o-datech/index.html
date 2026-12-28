@@ -54,7 +54,7 @@
     </header>
 
     <nav class="od-obsah" aria-label="Obsah stránky">
-      <a href="#zdroje">Zdroje</a><a href="#zpracovani">Zpracování</a><a href="#rozdily">Proč se čísla liší</a><a href="#aktualizace">Aktualizace</a><a href="#pojmy">Pojmy</a><a href="#licence">Licence a citace</a>
+      <a href="#zdroje">Zdroje</a><a href="#zpracovani">Zpracování</a><a href="#rozdily">Rozdíly</a><a href="#aktualizace">Aktualizace</a><a href="#pojmy">Pojmy</a><a href="#licence">Licence a citace</a>
     </nav>
 
     <section class="od-oddil" id="v-kostce" aria-labelledby="kostka-title">
@@ -69,7 +69,7 @@
     </section>
 
     <section class="od-oddil" id="zdroje" aria-labelledby="zdroje-title">
-      <h2 id="zdroje-title">Odkud co bereme</h2>
+      <h2 id="zdroje-title">Zdroje dat</h2>
       <p>Import čte data od sedmi vydavatelů. Tabulka počítá položky v katalogu zdrojů. Jedna datová sada může obsahovat více samostatně evidovaných řad.</p>
       <div class="scroll"><table class="od-tabulka" aria-labelledby="zdroje-title">
         <thead><tr><th scope="col">Vydavatel</th><th scope="col">Co od něj bereme</th><th scope="col">Položky katalogu zdrojů</th><th scope="col">Poslední vydání</th></tr></thead>
@@ -87,7 +87,7 @@
     </section>
 
     <section class="od-oddil" id="zpracovani" aria-labelledby="zpracovani-title">
-      <h2 id="zpracovani-title">Co s daty děláme</h2>
+      <h2 id="zpracovani-title">Zpracování dat</h2>
       <ul class="od-body">
         <li><strong>Veřejné finance znamenají sektor vládních institucí.</strong> Patří do něj stát, kraje, obce, zdravotní pojišťovny a další veřejné fondy (v účetnictví se značí S.13). Nejde tedy jen o státní rozpočet, který schvaluje parlament.</li>
         <li><strong>Částky jsou v běžných cenách.</strong> Rozpočtová kniha ukazuje měnu, ve které stát vykazuje. V tabulkách lze zvolit přepočet na eura průměrným kurzem Eurostatu za daný rok.</li>
@@ -99,7 +99,7 @@
     </section>
 
     <section class="od-oddil" id="rozdily" aria-labelledby="rozdily-title">
-      <h2 id="rozdily-title">Proč se čísla mezi zdroji můžou lišit</h2>
+      <h2 id="rozdily-title">Rozdíly mezi zdroji</h2>
       <p><strong>Různý rozsah státu.</strong> Evropské státy vykazují celý sektor vládních institucí podle jednotných pravidel EU. Některé země mimo Evropu posílají MMF jen údaje za ústřední vládu, tedy bez obcí a regionů. Indie například vykazuje ústřední vládu a vlády jednotlivých států. Dluh takové země proto nemusí být přímo srovnatelný s dluhem Česka. Rozsah vlády u každé země ukazuje Rozpočtová kniha.</p>
       <p><strong>Různé účetní období.</strong> Většina zemí účtuje za kalendářní rok. Indie má fiskální rok od dubna do března, Pákistán od července do června. Rok v grafu proto u některých zemí znamená trochu jiné období, karta státu to vždy uvádí.</p>
       <p><strong>Revize a různá vydání.</strong> Statistické úřady starší čísla zpětně opravují, když dostanou přesnější podklady. Stejný údaj se proto může lišit od čísla, které jsi viděl před rokem nebo v jiné databázi. My vždy ukazujeme poslední vydání zdroje. Některé ukazatele, například nezaměstnanost podle Mezinárodní organizace práce nebo demografické odhady OSN, jsou navíc modelové odhady a nemusí se shodovat s národní statistikou.</p>
@@ -115,7 +115,7 @@
     </section>
 
     <section class="od-oddil" id="aktualizace" aria-labelledby="aktualizace-title">
-      <h2 id="aktualizace-title">Jak často se data obnovují</h2>
+      <h2 id="aktualizace-title">Aktualizace dat</h2>
       <p>Každý den v 11.37 pražského času se všechna data stáhnou ze zdrojů znovu a sestaví se od začátku. Zachytíme tak i zpětné opravy starších let. Když se stahování nepovede nebo nesedí součty, zůstane na webu předchozí ověřené vydání. Na disku držíme vždy dvě vydání, aktuální a předchozí.</p>
       <p><span id="od-vydani">Současné vydání obsahuje data za roky 2015 až 2026.</span> Zdroje samy vydávají nová čísla různě často. Eurostat zveřejňuje roční rozpočty v dubnu a říjnu, MMF svůj World Economic Outlook v dubnu a říjnu a Světová banka průběžně během roku.</p>
       <p>Celý ověřený soubor si můžeš stáhnout jako <a href="../finance/finance-eu.json" download>finance-eu.json</a> a jeho kontrolní součet najdeš v souboru <a href="../finance/overeni.sha256">overeni.sha256</a>. Technický popis datových souborů je v <a href="../data/v1/index.json">rozcestníku vydání</a>.</p>
@@ -144,7 +144,7 @@
         <li><a href="https://www.statcan.gc.ca/en/reference/licence">Statistics Canada</a>: Statistics Canada Open Licence.</li>
         <li><a href="https://ilostat.ilo.org/">ILOSTAT</a>, <a href="https://population.un.org/wpp/">OSN World Population Prospects</a> a <a href="https://hdr.undp.org/">UNDP</a>: volné použití s uvedením zdroje podle podmínek na stránkách vydavatele.</li>
       </ul>
-      <h3>Jak citovat</h3>
+      <h3>Vzor citace</h3>
       <p>Když použiješ graf nebo číslo z těchto stránek, uveď původní zdroj (najdeš ho pod každým grafem) a odkaz na stránku. Například:</p>
       <p class="od-citace" id="od-citace">Eurostat, Deficit a dluh vládních institucí (gov_10dd_edpt1). Zpracováno v: Statistiky 156 států, matous.space, https://matous.space/statistiky/, staženo 15. 12. 2026.</p>
       <button type="button" class="od-kopirovat" id="od-kopirovat">Zkopírovat citaci</button>

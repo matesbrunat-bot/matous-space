@@ -308,7 +308,7 @@ window.KnihaDoplnky = (() => {
       el('ledger').querySelector('.spread').before(box);
       box.addEventListener('click', (e) => naKnihu(e, '#ledger .leaf:not([hidden]) .book-path a:last-of-type'));
       const saldo = k.accounts(k.year, k.country, {id:'bilance'}).B9?.[1];
-      grafy.push(KnihaGrafy.tok(box, {currency:null, unit, title:L('Odkud peníze přicházejí a kam odcházejí', 'Where the money comes from and where it goes'),
+      grafy.push(KnihaGrafy.tok(box, {currency:null, unit, title:L('Tok peněz rozpočtem', 'Money flow through the budget'),
         revenue:model(k, sp, sp.root), expense:model(k, sv, sv.root), balance:saldo == null ? undefined : prepocet(k, saldo)}));
     }
   }
@@ -381,7 +381,7 @@ window.KnihaDoplnky = (() => {
       radek(L('Kapitálové saldo', 'Capital balance'), d9r - (p5 + np + d9p), L('přijaté kapitálové transfery − investice a kapitálové transfery', 'capital transfers received − investment and capital transfers paid'));
     }
     if (uroky != null) radek(L('Primární saldo', 'Primary balance'), saldo + uroky, L('saldo bez placených úroků (', 'balance without interest paid (') + sUnit(k.measured(uroky, measure, bases), unit) + ')');
-    s.append(tabulka(radky, [L('Saldo', 'Balance'), unit, L('Jak se počítá', 'How it is calculated')], 2));
+    s.append(tabulka(radky, [L('Saldo', 'Balance'), unit, L('Výpočet', 'Calculation')], 2));
     return s;
   }
 
@@ -395,7 +395,7 @@ window.KnihaDoplnky = (() => {
     const bunky = k.accounts(rok, country, sekce);
     const items = sekce.rows.filter((r) => r.parent === 'TOTAL' && castka(bunky, r.code) > 0).map((r) => ({code:r.code, name:k.bookName(r), amount:castka(bunky, r.code)}));
     if (items.length < 3) return null;
-    const s = kapitola('kniha-sto', L('Kam jde 100 ' + k.currency, 'Where 100 ' + k.currency + ' goes'),
+    const s = kapitola('kniha-sto', L('Rozdělení 100 ' + k.currency, 'Breakdown of 100 ' + k.currency),
       L('Veřejné výdaje podle účelu (klasifikace COFOG) za rok ' + rok, 'Public expenditure by function (COFOG classification) in ' + rok) +
       (rok !== year ? L(', novější rozpad zatím nevyšel.', '. A newer breakdown has not been published yet.') : '.'));
     s.classList.add('siroka');
@@ -406,7 +406,7 @@ window.KnihaDoplnky = (() => {
     s.append(dvojice);
     requestAnimationFrame(() => {
       grafy.push(KnihaGrafy.sto(graf, {currency:k.currency, year:rok, items, strucne:true}));
-      grafy.push(KnihaGrafy.kalkulacka(kalk, {currency:k.currency, year:rok, items, title:L('Kam jdou moje daně', 'Where my taxes go')}));
+      grafy.push(KnihaGrafy.kalkulacka(kalk, {currency:k.currency, year:rok, items, title:L('Moje daně', 'My taxes')}));
     });
     // Kniha, která výdaje podle účelu už ukazuje (Čína), odkaz nepotřebuje.
     if (!country.bookExpense) {
@@ -426,7 +426,7 @@ window.KnihaDoplnky = (() => {
     if (te == null) return null;
     const uroky = castka(k.accounts(year, country, k.bookSection(country, 'vydaje')), 'D41PAY');
     const dni = (Number(year) % 4 === 0) ? 366 : 365;
-    const s = kapitola('kniha-kolik', L('Kolik to dělá', 'What it adds up to'), L('Roční částky přepočtené na den a na jednoho obyvatele, aby se daly představit.', 'Annual amounts converted to a single day and a single person to make them easier to picture.'));
+    const s = kapitola('kniha-kolik', L('Částky na den a osobu', 'Per day and per person'), L('Roční částky přepočtené na den a na jednoho obyvatele, aby se daly představit.', 'Annual amounts converted to a single day and a single person to make them easier to picture.'));
     const radky = [];
     const mil = (x) => x >= 1000 ? fmt1(x / 1000) + L(' mld. ', ' bn ') + currency : fmt0(x) + L(' mil. ', ' m ') + currency;
     radky.push({bunky:[L('Výdaje za jeden den', 'Expenditure per day'), mil(te / dni)]});
@@ -476,7 +476,7 @@ window.KnihaDoplnky = (() => {
       ['S14_S15', L('Domácnosti', 'Households')], ['S2', L('Zahraničí', 'Holders abroad')]].filter(([kod]) => drz[kod]?.[1] != null);
     const rokDrzitelu = drzitele.length ? year : null;
     if (drzitele.length) {
-      s.append(prvek('h3', null, L('Kdo státu půjčil', 'Who lent the money')));
+      s.append(prvek('h3', null, L('Věřitelé státu', 'Government creditors')));
       const celek = drz.S1_S2?.[1] || drzitele.reduce((a, [kod]) => a + drz[kod][1], 0);
       s.append(pruhy(drzitele.map(([kod, n]) => ({nazev:n, hodnota:drz[kod][1] / celek * 100, text:fmt0(drz[kod][1] / celek * 100) + PROC}))));
       if (drz.S121?.[1] > 0) s.append(prvek('p', 'kniha-poznamka', L('Centrální banka drží ', 'The central bank holds ') + sUnit(k.measured(drz.S121[1], measure, bases), unit) + '.'));
@@ -509,7 +509,7 @@ window.KnihaDoplnky = (() => {
       .filter(([kod]) => sub[kod + '.TR']?.[1] != null || sub[kod + '.TE']?.[1] != null);
     if (!urovne.length) return null;
     const unit = k.measureUnit(measure, currency);
-    const s = kapitola('kniha-urovne', L('Kdo hospodaří', 'Who manages the money'), L('Vládní instituce tvoří stát, samosprávy a fondy sociálního zabezpečení (u Česka hlavně zdravotní pojišťovny). Součet úrovní je vyšší než celek, protože převody mezi nimi (například dotace státu obcím) se v celku započítávají jen jednou.', 'General government consists of the state, regional and local authorities, and social security funds (in Czechia mainly the health insurance companies). The levels add up to more than the total, because transfers between them, such as state grants to municipalities, count only once in the total.'));
+    const s = kapitola('kniha-urovne', L('Úrovně vlády', 'Levels of government'), L('Vládní instituce tvoří stát, samosprávy a fondy sociálního zabezpečení (u Česka hlavně zdravotní pojišťovny). Součet úrovní je vyšší než celek, protože převody mezi nimi (například dotace státu obcím) se v celku započítávají jen jednou.', 'General government consists of the state, regional and local authorities, and social security funds (in Czechia mainly the health insurance companies). The levels add up to more than the total, because transfers between them, such as state grants to municipalities, count only once in the total.'));
     s.append(tabulka(urovne.map(([kod, n]) => {
       const saldo = sub[kod + '.B9']?.[1];
       return {bunky:[n, k.measured(sub[kod + '.TR']?.[1], measure, bases), k.measured(sub[kod + '.TE']?.[1], measure, bases), saldo == null ? '—' : (saldo > 0 ? '+' : '') + k.measured(saldo, measure, bases)]};
