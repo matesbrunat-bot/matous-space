@@ -228,6 +228,37 @@
     }
     return znic;
   }
+  // ---------- Velikost map vedle sebe ----------
+  // Výřez Svět bez prázdného západního Pacifiku, aby pevnina vyplnila mapu. Celý zůstane, když tam leží sledovaný stát.
+  const ZAPAD = 66;
+  function vyrezMapy(vyrez, data, staty) {
+    const box = M.vyrezy[vyrez].box;
+    if (vyrez !== 'svet' || data.features.some((f) => staty.has(f.code) && f.point[0] < ZAPAD)) return box;
+    return [ZAPAD, box[1], box[0] + box[2] - ZAPAD, box[3]];
+  }
+  // Výška pro mapy na celé obrazovce (pod plochou zbude místo na legendu), jinak null.
+  const LEGENDA = 92;
+  const vyskaCele = (panel, plocha) => document.fullscreenElement?.contains(panel) ?
+    innerHeight - plocha.getBoundingClientRect().top - LEGENDA : null;
+  // Mřížka pro n map s poměrem stran `pomer`: {sloupcu, W, H}. Na stránce mají mapy všech výřezů podobnou plochu
+  // a stránka se posouvá; na celé obrazovce je počet sloupců takový, aby se všechny vešly a byly co největší.
+  function mrizkaMap({n, Wp, pomer, mezeraX, mezeraY, popisek, vyska}) {
+    const sirka = (s) => Math.floor((Wp - mezeraX * (s - 1)) / s);
+    const nejmensi = 276 * Math.sqrt(pomer);
+    if (vyska) {
+      let nej = null;
+      for (let s = 1; s <= n; s += 1) {
+        const radku = Math.ceil(n / s);
+        const H = Math.floor(Math.min(sirka(s) / pomer, (vyska - mezeraY * (radku - 1)) / radku - popisek));
+        if (!nej || H > nej.H) nej = {sloupcu:s, H};
+      }
+      // Mapa vyplní celý sloupec; co je nad poměr výřezu, ukáže okolí.
+      if (nej.H * pomer >= Math.min(Wp, nejmensi * .8)) return {...nej, W:sirka(nej.sloupcu)};
+    }
+    const sloupcu = Wp < 560 ? (pomer < 1 ? Math.min(2, n) : 1) :
+      Math.min(n, Math.max(Wp < 640 ? 1 : 2, Math.floor((Wp + mezeraX) / (nejmensi + mezeraX))));
+    return {sloupcu, W:sirka(sloupcu), H:Math.round(Math.min(sirka(sloupcu) / pomer, Math.max(240, innerHeight * .8)))};
+  }
   const sirkaPlochy = (plocha, panel) => Math.max(280, plocha.clientWidth || panel.clientWidth || 600);
 
   // Obsah bubliny: stát, hodnoty obou let a změna.
@@ -311,10 +342,13 @@
     const hodnotyA = kody.map((k) => d.hodnota(a, k)), hodnotyB = kody.map((k) => d.hodnota(b, k));
     const stup = stupniceLet([...hodnotyA, ...hodnotyB], typStupnice);
 
-    const Wp = sirkaPlochy(plocha, panel), vedle = Wp >= 680, mezera = 14;
+    const Wp = sirkaPlochy(plocha, panel), mezera = 14;
+    const box = vyrezMapy(vyrez, data, d.staty), cela = Wp >= 680 ? vyskaCele(panel, plocha) : null;
+    // Na celé obrazovce vedle sebe, nebo pod sebou podle toho, kdy jsou mapy větší.
+    const vedle = Wp >= 680 && (!cela || mrizkaMap({n:2, Wp, pomer:box[2] / box[3], mezeraX:mezera, mezeraY:mezera, popisek:34, vyska:cela}).sloupcu === 2);
     const W = vedle ? Math.floor((Wp - mezera) / 2) : Wp;
-    const box = M.vyrezy[vyrez].box;
-    const H = Math.round(Math.min(vedle ? 440 : 330, Math.max(vedle ? 200 : 160, W * box[3] / box[2])));
+    const strop = cela ? Math.max(200, vedle ? cela - 34 : (cela - mezera) / 2 - 34) : vedle ? Math.max(440, innerHeight * .7) : 330;
+    const H = Math.round(Math.min(strop, Math.max(vedle ? 200 : 160, W * box[3] / box[2])));
     const dvojice = el('div', 'mroky-dvojice' + (vedle ? ' je-vedle' : ''));
     plocha.append(dvojice);
 
@@ -517,11 +551,8 @@
     const kody = [...d.vybrane];
     const stup = stupniceLet(roky.flatMap((r) => kody.map((k) => d.hodnota(r, k))), typStupnice);
 
-    const Wp = sirkaPlochy(plocha, panel), mezera = 10;
-    const sloupcu = Math.max(2, Math.min(6, Math.floor((Wp + mezera) / 230)));
-    const W = Math.floor((Wp - mezera * (sloupcu - 1)) / sloupcu);
-    const box = M.vyrezy[vyrez].box;
-    const H = Math.round(Math.min(W * .9, Math.max(90, W * box[3] / box[2])));
+    const Wp = sirkaPlochy(plocha, panel), box = vyrezMapy(vyrez, data, d.staty);
+    const {sloupcu, W, H} = mrizkaMap({n:roky.length, Wp, pomer:box[2] / box[3], mezeraX:14, mezeraY:14, popisek:28, vyska:vyskaCele(panel, plocha)});
     const mrizka = el('div', 'mroky-mrizka');
     mrizka.style.setProperty('--sloupcu', sloupcu);
     plocha.append(mrizka);
@@ -531,7 +562,7 @@
       const platno = M.platno({W, H, box, svet:data.world, predpona:'mapa', priblizeni:false,
         popis:item.name + ' · ' + rok + L(' · mapa ', ' · map: ') + M.vyrezy[vyrez].nazev});
       platno.svg.classList.add('mroky-mini-svg');
-      const prvky = kresliStaty(platno, data, {vybrane:d.vybrane, sledovane:d.staty, polomer:2.4});
+      const prvky = kresliStaty(platno, data, {vybrane:d.vybrane, sledovane:d.staty, polomer:3});
       vyznacVybrane(prvky, ctx);
       let s = 0;
       for (const [kod, z] of prvky) {

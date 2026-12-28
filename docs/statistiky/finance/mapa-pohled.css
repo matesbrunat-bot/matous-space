@@ -65,7 +65,7 @@
 /* ---------- Panel mapy (všechny typy): nízký řádek nástrojů, pod ním graf ---------- */
 [data-page="mapa"] #annual-visual { padding: .4rem .55rem .55rem; }
 [data-page="mapa"] #annual-visual > .graf-nastroje { margin: 0 0 .35rem; }
-[data-page="mapa"] #annual-visual .graf-nastroje :is([aria-label="Nižší graf"], [aria-label="Vyšší graf"], .graf-vyska) { display: none; }
+[data-page="mapa"] #annual-visual .graf-nastroje :is([aria-label="Nižší graf"], [aria-label="Vyšší graf"], [aria-label="Shorter chart"], [aria-label="Taller chart"], .graf-vyska) { display: none; }
 [data-page="mapa"] #annual-visual :is(.graf-nastroje button, .visual-download, .mapa-akce button) {
   min-height: 1.85rem; margin: 0; padding: .25rem .6rem; border: 1px solid #afc7e5; background: #f8fbff; color: var(--cover);
   box-shadow: none; font: 550 .76rem/1 var(--sans, system-ui); }
@@ -80,6 +80,20 @@
 [data-page="mapa"] #annual-visual:not([data-type="mapa"]) > .graf-nastroje { grid-column: 2; grid-row: 1; flex-wrap: nowrap; margin: 0; }
 [data-page="mapa"] #annual-visual:not([data-type="mapa"]) > .visual-heading { grid-column: 1; grid-row: 1; margin: 0; }
 [data-page="mapa"] #annual-visual:not([data-type="mapa"]) > .graf-nastroje .graf-cela { margin-inline-end: 0; }
+/* celá obrazovka: řádky těsně pod sebou, volné místo patří mapám */
+[data-page="mapa"] #annual-visual:not([data-type="mapa"]):fullscreen { align-content: start; padding: .8rem 1rem; }
+@media (min-width: 44rem) {
+  /* otevřené nastavení je jen řádek voleb bez nadpisu; legenda a CSV pod mapou v jednom řádku */
+  [data-page="mapa"] #annual-visual:not([data-type="mapa"]) > .graf-nastaveni[open] { margin: .3rem 0 .4rem; }
+  [data-page="mapa"] #annual-visual:not([data-type="mapa"]) > .graf-nastaveni[open] > summary { display: none; }
+  [data-page="mapa"] #annual-visual[data-type^="mapa-"]:has(> .mapa-legenda) > .mapa-legenda { grid-column: 1; }
+  [data-page="mapa"] #annual-visual[data-type^="mapa-"]:has(> .mapa-legenda) > .visual-download { grid-column: 2; align-self: end; justify-self: end; }
+  [data-page="mapa"] #annual-visual:is([data-type="mapa-po-letech"], [data-type="mapa-dva-roky"], [data-type="mapa-zmena"], [data-type="mapa-dlazdice"]) > .mapa-legenda { display: grid; grid-template-columns: minmax(0, 34rem) auto; align-items: end; justify-content: space-between; gap: .3rem 2rem; }
+  [data-page="mapa"] #annual-visual:is([data-type="mapa-po-letech"], [data-type="mapa-dva-roky"], [data-type="mapa-zmena"], [data-type="mapa-dlazdice"]) > .mapa-legenda > .mapa-pata { grid-column: 2; flex-flow: row wrap; gap: .3rem 1rem; padding: 0; border: 0; }
+  [data-page="mapa"] #annual-visual:is([data-type="mapa-po-letech"], [data-type="mapa-dva-roky"], [data-type="mapa-zmena"], [data-type="mapa-dlazdice"]) > .mapa-legenda:has(> .mapa-tridy) { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-page="mapa"] #annual-visual:is([data-type="mapa-po-letech"], [data-type="mapa-dva-roky"], [data-type="mapa-zmena"], [data-type="mapa-dlazdice"]) > .mapa-legenda > .mapa-klic-nazev { grid-column: 1 / -1; }
+  [data-page="mapa"] #annual-visual:is([data-type="mapa-po-letech"], [data-type="mapa-dva-roky"], [data-type="mapa-zmena"], [data-type="mapa-dlazdice"]) > .mapa-legenda > .mapa-tridy { display: flex; flex-flow: row wrap; gap: .3rem 1rem; }
+}
 
 /* ---------- Mapa hodnot: řádek nástrojů | mapa | časová osa ---------- */
 [data-page="mapa"] #annual-visual[data-type="mapa"] {

@@ -21,18 +21,18 @@
 /* Změna */
 .mroky-zmena { position:relative; }
 
-/* Po letech: mřížka malých map */
-.mroky-mrizka { position:relative; display:grid; grid-template-columns:repeat(var(--sloupcu, 3), minmax(0, 1fr)); gap:16px 10px; }
+/* Po letech: mřížka map, počet sloupců počítá mrizkaMap() */
+.mroky-mrizka { position:relative; display:grid; grid-template-columns:repeat(var(--sloupcu, 3), minmax(0, 1fr)); gap:14px; }
 .mroky-mini { margin:0; min-width:0; }
 .mroky-mini figcaption { margin-bottom:.2rem; }
 .mroky-mini-odkaz { display:inline-flex; align-items:baseline; gap:.45rem; color:inherit; text-decoration:none; padding:.1rem .15rem; }
 .mroky-mini-odkaz:hover .mroky-rok, .mroky-mini-odkaz:focus-visible .mroky-rok { color:#1649cc; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
 .mroky-mini-odkaz:focus-visible { outline:2px solid #1649cc; outline-offset:2px; }
-.mroky-mini .mroky-rok { font-size:1.2rem; }
+.mroky-mini .mroky-rok { font-size:1.35rem; }
 .mroky-mini.je-aktualni .mapa-obal { box-shadow:0 0 0 2px #1649cc; }
 .mroky-mini.je-aktualni .mroky-rok { color:#1649cc; }
 .mroky-mini .mapa-svg.mroky-mini-svg { cursor:pointer; touch-action:auto; }
-.mroky-mini .mapa-stat { stroke-width:.35px; }
+.mroky-mini .mapa-stat { stroke-width:.45px; }
 
 /* Bublina s vývojem státu */
 .mroky-krivka { display:inline-block; margin:.25rem 0 .1rem; overflow:visible; }

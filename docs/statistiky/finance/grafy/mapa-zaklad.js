@@ -301,7 +301,8 @@
   // ---------- Výška mapy ----------
   // rezim 'pohled': mapa vyplní okno pod horní hranou plochy; jinak poměr výřezu se stropem.
   function vyskaMapy({W, box, plocha, panel, rezim = 'graf', strop = 560}) {
-    if (rezim === 'pohled') return Math.max(320, Math.round(innerHeight - plocha.getBoundingClientRect().top - 16));
+    // Na celé obrazovce zůstane pod mapou místo na legendu.
+    if (rezim === 'pohled') return Math.max(320, Math.round(innerHeight - plocha.getBoundingClientRect().top - (document.fullscreenElement?.contains(panel) ? 100 : 16)));
     return S.vyska(Math.round(Math.min(strop, Math.max(W < 520 ? 200 : 260, W * box[3] / box[2]))), panel);
   }
 
